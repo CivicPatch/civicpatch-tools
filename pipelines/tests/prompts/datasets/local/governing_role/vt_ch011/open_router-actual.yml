@@ -36,7 +36,8 @@
     label: Mayor
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The legal voters of the City shall elect a Mayor
+    quote: The legal voters of the City shall elect a Mayor who shall be a legal voter
+      in the City.
   - established: true
     label: Mayor
     filled_by: elected_by_voters
@@ -62,9 +63,9 @@
   - established: true
     label: City Manager
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The City Manager shall be chosen and appointed by majority vote of the
-      City Council for an indefinite term
+      City Council
 - role_id: clerk
   expected: appointed
   presiding: false
@@ -98,12 +99,12 @@
   - established: true
     label: City Treasurer
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The City Council shall appoint a City Treasurer.
   - established: true
     label: City Treasurer
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The City Council shall appoint a City Treasurer.
 - role_id: council-president
   expected: elected_by_members

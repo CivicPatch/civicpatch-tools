@@ -176,8 +176,13 @@ async def extract(limits: PipelineRunLimits, logger: PipelineRunLogger, context:
 
 async def _answer(context: OrganizationsCollectorContext, logger: PipelineRunLogger, ask: RoleAsk) -> RoleAnswer | None:
     """None when the question still failed after `run_prompt`'s retries: the role goes unanswered
-    and VERIFY asks it again, rather than one role's failure ending the run."""
-    question = open_router_prompts.governing_role_question(ask.role_label, ask.organization_name)
+    and VERIFY asks it again, rather than one role's failure ending the run. Asked again, the question
+    carries the quotes VERIFY rejected, so the model looks elsewhere instead of repeating them."""
+    rejected = verify_rules.rejected_quotes(context.data.claims, ask.role_id)
+    if rejected:
+        question = open_router_prompts.governing_role_question_again(ask.role_label, ask.organization_name, rejected)
+    else:
+        question = open_router_prompts.governing_role_question(ask.role_label, ask.organization_name)
     try:
         response = await _ask(context, "governing_role", question, RoleAnswer)
     except Exception as error:

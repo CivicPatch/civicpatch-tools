@@ -14,8 +14,13 @@ from shared.utils.layered_config import GovernedBy
 from shared.utils.statuses import PipelineRunStatus
 from utils import cost_utils
 from utils.log_utils import PipelineRunLogger
+from utils.request_utils import with_retry
 
 Step = tuple[GoverningLawCollectorContext, GoverningLawCollectorState]
+
+FETCH_RETRIES = 2
+# A host's answer stands; only a dropped connection or a timeout is tried again.
+NOT_RETRIED = (fetchers.RefusedByHost, fetchers.OffLimits, httpx.HTTPStatusError)
 
 
 def _next(context: GoverningLawCollectorContext, **data_updates) -> GoverningLawCollectorContext:
@@ -88,7 +93,7 @@ async def _read(url: str, logger: PipelineRunLogger) -> Optional[str]:
 
 async def _read_once(url: str, logger: PipelineRunLogger, *, by_browser: bool) -> Optional[str]:
     try:
-        page = await fetchers.fetch(url, by_browser=by_browser)
+        page = await with_retry(logger, fetchers.fetch, url, by_browser=by_browser, max_retries=FETCH_RETRIES, not_retried=NOT_RETRIED)
         # In a thread, as the crawl does: a scan's OCR would hold the event loop for minutes.
         return await asyncio.to_thread(converters.to_markdown, page)
     except fetchers.RefusedByHost as refused:

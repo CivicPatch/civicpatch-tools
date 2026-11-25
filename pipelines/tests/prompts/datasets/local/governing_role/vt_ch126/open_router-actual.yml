@@ -19,7 +19,7 @@
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: 'The municipal officers elected by the Town shall be: (1) five members
-      of the Selectboard;'
+      of the Selectboard'
 - role_id: moderator
   expected: elected_by_voters
   presiding: false
@@ -34,13 +34,14 @@
     label: Moderator
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Moderator shall be elected annually
+    quote: Moderator. The Moderator shall be elected annually and shall perform those
+      duties prescribed by State law.
   - established: true
     label: Moderator
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: 'The municipal officers elected by the Town shall be: (1) five members
-      of the Selectboard; (2) one Moderator;'
+    quote: The Moderator shall be elected annually and shall perform those duties
+      prescribed by State law.
 - role_id: clerk
   expected: elected_by_voters
   presiding: false
@@ -77,7 +78,7 @@
   right: true
   rounds: 1
   each_right:
-  - false
+  - true
   - true
   agreed: true
   answers:
@@ -85,7 +86,12 @@
     label: Town Treasurer
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: 'The municipal officers elected by the Town shall be: (9) one Town Treasurer'
+    quote: 'The municipal officers elected by the Town shall be: (1) five members
+      of the Selectboard; (2) one Moderator; (3) five Trustees of the Cobleigh Library;
+      (4) three, four, or five listers, as determined by the Selectboard; (5) one
+      Town Agent; (6) one Town Clerk; (7) three Trustees of the Sanborn School Fund;
+      (8) Justices of the peace, the number of which shall be determined in accordance
+      with the Vermont Constitution; and (9) one Town Treasurer.'
   - established: true
     label: Town Treasurer
     filled_by: elected_by_voters
@@ -103,17 +109,17 @@
   agreed: true
   answers:
   - established: true
-    label: chair
+    label: Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Immediately after the annual Town meeting, the Selectboard shall elect
-      a chair and a vice chair by vote of the majority of the entire Selectboard.
+    quote: the Selectboard shall elect a chair and a vice chair by vote of the majority
+      of the entire Selectboard.
   - established: true
-    label: chair
+    label: Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Immediately after the annual Town meeting, the Selectboard shall elect
-      a chair and a vice chair by vote of the majority of the entire Selectboard.
+    quote: the Selectboard shall elect a chair and a vice chair by vote of the majority
+      of the entire Selectboard
 - role_id: vice-chair
   expected: elected_by_members
   presiding: true
@@ -125,17 +131,17 @@
   agreed: true
   answers:
   - established: true
-    label: vice chair
+    label: Vice Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Immediately after the annual Town meeting, the Selectboard shall elect
-      a chair and a vice chair by vote of the majority of the entire Selectboard.
+    quote: the Selectboard shall elect a chair and a vice chair by vote of the majority
+      of the entire Selectboard.
   - established: true
-    label: vice chair
+    label: Vice Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Immediately after the annual Town meeting, the Selectboard shall elect
-      a chair and a vice chair by vote of the majority of the entire Selectboard.
+    quote: the Selectboard shall elect a chair and a vice chair by vote of the majority
+      of the entire Selectboard
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

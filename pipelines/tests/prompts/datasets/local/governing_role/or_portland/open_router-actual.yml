@@ -81,7 +81,9 @@
     label: City Administrator
     filled_by: appointed
     maximum_memberships: 1
-    quote: Appoint the City Administrator, subject to Council confirmation
+    quote: The City Administrator must be a person of demonstrated administrative
+      ability with experience in a responsible, important executive capacity and must
+      be chosen by the Mayor solely on the basis of executive and administrative qualifications.
   - established: true
     label: City Administrator
     filled_by: appointed
@@ -94,21 +96,20 @@
   rounds: 1
   each_right:
   - true
-  - true
+  - false
   agreed: true
   answers:
   - established: true
     label: City Attorney
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: Appoint, subject to Council confirmation, the City Attorney and the Chief
       of Police.
   - established: true
     label: City Attorney
     filled_by: appointed
-    maximum_memberships: null
-    quote: The Mayor appoints, subject to Council confirmation, the City Administrator,
-      the City Attorney and the Chief of Police.
+    maximum_memberships: 1
+    quote: The Mayor appoints, subject to Council confirmation, the City Attorney
 - role_id: president
   expected: elected_by_members
   presiding: true
@@ -129,8 +130,9 @@
     label: President
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council shall elect a President and Vice President by majority vote
-      of those present
+    quote: At its first regular meeting each calendar year, or oftener at its option,
+      the Council shall elect a President and Vice President by majority vote of those
+      present.
 - role_id: vice-president
   expected: elected_by_members
   presiding: true
@@ -151,5 +153,6 @@
     label: Vice President
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council shall elect a President and Vice President by majority vote
-      of those present
+    quote: At its first regular meeting each calendar year, or oftener at its option,
+      the Council shall elect a President and Vice President by majority vote of those
+      present.

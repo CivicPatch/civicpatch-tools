@@ -9,17 +9,19 @@
   agreed: true
   answers:
   - established: true
-    label: trustees
+    label: Trustees
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: At the annual meeting, the following officers shall be elected by the voters
-      of the Village of Hyde Park... (1) Five trustees.
+      of the Village of Hyde Park, and unless the voters have previously voted to
+      proceed by Australian ballot pursuant to 17 V.S.A. § 2680, voting for all such
+      officers shall be by paper ballot. (1) Five trustees.
   - established: true
-    label: trustees
+    label: Trustees
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: At the annual meeting, the following officers shall be elected by the voters
-      of the Village of Hyde Park... (1) Five trustees.
+    quote: the following officers shall be elected by the voters of the Village of
+      Hyde Park... (1) Five trustees.
 - role_id: clerk
   expected: appointed
   presiding: false
@@ -34,9 +36,9 @@
     label: Village Clerk
     filled_by: appointed
     maximum_memberships: 1
-    quote: 'the Board of Trustees shall meet and, by a majority vote, shall appoint
-      other Village officers as allowed by law, including the following: (1) One Village
-      Clerk.'
+    quote: 'Within 14 days following the annual Village meeting, the Board of Trustees
+      shall meet and, by a majority vote, shall appoint other Village officers as
+      allowed by law, including the following: (1) One Village Clerk.'
   - established: true
     label: Village Clerk
     filled_by: appointed
@@ -83,15 +85,13 @@
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: The trustees shall meet within 14 business days after the annual election
-      to elect a Chair and to designate one of their Board or the Village Clerk as
-      Clerk of the Board.
+      to elect a Chair
   - established: true
     label: Chair
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: The trustees shall meet within 14 business days after the annual election
-      to elect a Chair and to designate one of their Board or the Village Clerk as
-      Clerk of the Board.
+      to elect a Chair
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

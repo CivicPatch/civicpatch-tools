@@ -40,7 +40,9 @@
     label: Councilor
     filled_by: elected_by_voters
     maximum_memberships: 9
-    quote: The Council shall be composed of nine Councilors, one from each ward.
+    quote: The Council shall be composed of nine Councilors, one from each ward. The
+      term of office of Councilors shall be two years. There shall be elected one
+      Councilor from each ward at each general municipal election.
 - role_id: city-manager
   expected: appointed
   presiding: false
@@ -54,14 +56,14 @@
   - established: true
     label: City Manager
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The offices of City Manager, Municipal Judge, and City Attorney are hereby
       created. The Council shall fill each of these offices by appointment as the
       need so arises.
   - established: true
     label: City Manager
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The offices of City Manager, Municipal Judge, and City Attorney are hereby
       created. The Council shall fill each of these offices by appointment as the
       need so arises.
@@ -139,15 +141,14 @@
     label: president
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: At its first meeting after this Charter takes effect and thereafter at
-      its first meeting of each odd-numbered year, the Council by ballot shall elect
-      a president and a vice-president from its membership.
+    quote: the Council by ballot shall elect a president and a vice-president from
+      its membership.
   - established: true
     label: president
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+      its membership
 - role_id: vice-president
   expected: elected_by_members
   presiding: true
@@ -162,12 +163,11 @@
     label: vice-president
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: At its first meeting after this Charter takes effect and thereafter at
-      its first meeting of each odd-numbered year, the Council by ballot shall elect
-      a president and a vice-president from its membership.
+    quote: the Council by ballot shall elect a president and a vice-president from
+      its membership.
   - established: true
     label: vice-president
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+      its membership

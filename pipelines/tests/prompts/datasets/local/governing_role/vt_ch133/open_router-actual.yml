@@ -36,12 +36,12 @@
     label: Town Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Town Clerk shall be elected for a three-year term.
+    quote: Town Clerk. The Town Clerk shall be elected for a three-year term.
   - established: true
     label: Town Clerk
     filled_by: elected_by_voters
     maximum_memberships: null
-    quote: Town Clerk. The Town Clerk shall be elected for a three-year term.
+    quote: The Town Clerk shall be elected for a three-year term.
 - role_id: treasurer
   expected: elected_by_voters
   presiding: false

@@ -11,7 +11,7 @@
   - established: true
     label: Vice Chair
     filled_by: elected_by_members
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The Selectboard shall elect a Vice Chair at its organizational meeting.
   - established: true
     label: Vice Chair

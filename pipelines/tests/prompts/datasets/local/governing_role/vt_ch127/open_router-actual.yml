@@ -15,9 +15,9 @@
     quote: 'The officers elected by the Town at its annual meeting shall be: (1) Five
       Selectboard members.'
   - established: true
-    label: Selectboard members
+    label: Selectboard member
     filled_by: elected_by_voters
-    maximum_memberships: 5
+    maximum_memberships: 7
     quote: 'The officers elected by the Town at its annual meeting shall be: (1) Five
       Selectboard members.'
 - role_id: city-manager

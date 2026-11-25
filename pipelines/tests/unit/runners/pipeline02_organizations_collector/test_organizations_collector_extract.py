@@ -120,6 +120,24 @@ async def test_a_re_ask_does_not_ask_the_presiding_question_again():
     assert _prompt_names(model).count("governing_role") == ASKS_PER_QUESTION
 
 
+@pytest.mark.asyncio
+async def test_a_re_ask_names_the_quotes_verify_rejected():
+    rejected = RoleClaim(ask=_MEMBER, answer=RoleAnswer.model_validate({**_ANSWER, "quote": "elected to each board"}))
+    other_role = RoleClaim(ask=_CHAIR, answer=RoleAnswer.model_validate({**_ANSWER, "quote": "elect a Chair"}))
+
+    _, _, model = await _extract(_context([_MEMBER], claims=[rejected, other_role], passes=1))
+
+    questions = [call.kwargs["content"][len(_LAW):] for call in model.call_args_list]
+    assert all('"elected to each board"' in question and "elect a Chair" not in question for question in questions)
+
+
+@pytest.mark.asyncio
+async def test_a_first_ask_names_no_earlier_quote():
+    _, _, model = await _extract(_context([_MEMBER]))
+
+    assert all("Earlier answers quoted" not in call.kwargs["content"] for call in model.call_args_list)
+
+
 def test_an_office_the_question_did_not_list_is_dropped():
     answer = PresidingAnswer.model_validate({"offices": [{**_PRESIDING["offices"][0], "role_id": "town-moderator"}]})
 

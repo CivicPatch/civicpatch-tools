@@ -1,0 +1,57 @@
+- role_id: member
+  expected: elected_by_voters
+  presiding: false
+  right: true
+  rounds: 2
+  each_right:
+  - false
+  - false
+  agreed: true
+  answers:
+  - established: true
+    label: member of a select board
+    filled_by: elected_by_voters
+    maximum_memberships: null
+    quote: A town may determine at a meeting held at least 90 days before the annual
+      meeting whether 3, 5 or 7 will be elected to each board and their terms of office.
+  - established: true
+    label: member of the select board
+    filled_by: elected_by_voters
+    maximum_memberships: null
+    quote: A town may determine at a meeting held at least 90 days before the annual
+      meeting whether 3, 5 or 7 will be elected to each board and their terms of office.
+  - established: true
+    label: member of the select board
+    filled_by: elected_by_voters
+    maximum_memberships: null
+    quote: In order to hold office as a member of a select board, a person must be
+      a voter in the town in which that person is elected.
+  - established: true
+    label: member of a select board
+    filled_by: elected_by_voters
+    maximum_memberships: null
+    quote: In order to hold office as a member of a select board, a person must be
+      a voter in the town in which that person is elected.
+- role_id: chair
+  expected: elected_by_members
+  presiding: false
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: true
+    label: chair of the board
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: the board shall elect by ballot a chair from its own membership
+  - established: true
+    label: chair
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: A town, in electing members of the select board and overseers, may designate
+      one of them as chair of the board. (1) If no person is designated as chair,
+      the board shall elect by ballot a chair from its own membership, before assuming
+      the duties of office.

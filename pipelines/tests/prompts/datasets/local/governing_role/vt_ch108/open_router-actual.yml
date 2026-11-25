@@ -9,18 +9,23 @@
   agreed: true
   answers:
   - established: true
-    label: Selectboard member
+    label: member of the Selectboard
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: The two additional members shall be first elected at the 1995 Bristol annual
-      Town meeting.
+    quote: The Town of Bristol shall continue to have the officers as provided for
+      towns by the general laws of the State. However, there shall be added to the
+      existing three members of the Selectboard an additional two members for a total
+      of five. The two additional members shall be first elected at the 1995 Bristol
+      annual Town meeting.
   - established: true
-    label: Selectboard member
+    label: members of the Selectboard
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: there shall be added to the existing three members of the Selectboard an
-      additional two members for a total of five. The two additional members shall
-      be first elected at the 1995 Bristol annual Town meeting.
+    quote: The Town of Bristol shall continue to have the officers as provided for
+      towns by the general laws of the State. However, there shall be added to the
+      existing three members of the Selectboard an additional two members for a total
+      of five. The two additional members shall be first elected at the 1995 Bristol
+      annual Town meeting.
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

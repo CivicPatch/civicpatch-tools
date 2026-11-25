@@ -4,10 +4,20 @@
   right: true
   rounds: 1
   each_right:
-  - false
   - true
+  - false
   agreed: true
   answers:
+  - established: true
+    label: Trustee
+    filled_by: elected_by_voters
+    maximum_memberships: 4
+    quote: (a) The officers of said corporation shall be a Moderator, a President,
+      a Clerk, a Treasurer, a Collector of Taxes, four Trustees, and three Auditors
+      of Accounts. No person shall hold office of Treasurer and Auditor of Accounts
+      simultaneously. (b) All officers of said Village shall be residents and elected
+      at the annual meeting of said Village, except Collector of Taxes, who shall
+      be appointed by the Board of Trustees.
   - established: true
     label: Trustees
     filled_by: elected_by_voters
@@ -17,12 +27,6 @@
       All officers of said Village shall be residents and elected at the annual meeting
       of said Village, except Collector of Taxes, who shall be appointed by the Board
       of Trustees.
-  - established: true
-    label: Trustee
-    filled_by: elected_by_voters
-    maximum_memberships: 4
-    quote: The officers of said corporation shall be a Moderator, a President, a Clerk,
-      a Treasurer, a Collector of Taxes, four Trustees, and three Auditors of Accounts.
 - role_id: commission-president
   expected: probably_not_established
   presiding: true
@@ -226,11 +230,11 @@
 - role_id: chair
   expected: probably_not_established
   presiding: true
-  right: false
+  right: true
   rounds: 1
   each_right:
   - false
-  - false
+  - true
   agreed: false
   answers:
   - established: true
@@ -239,12 +243,11 @@
     maximum_memberships: 1
     quote: In the absence of the President, the Trustees shall elect a chair from
       among their number.
-  - established: true
-    label: President
-    filled_by: elected_by_voters
-    maximum_memberships: 1
-    quote: By virtue of the office, the President shall be a member of the Board of
-      Trustees and shall preside over meetings of the Board of Trustees.
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
 - role_id: vice-chair
   expected: probably_not_established
   presiding: true
