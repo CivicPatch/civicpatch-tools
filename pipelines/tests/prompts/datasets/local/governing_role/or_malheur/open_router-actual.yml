@@ -5,22 +5,19 @@
   rounds: 1
   each_right:
   - true
-  - false
+  - true
   agreed: true
   answers:
   - established: true
     label: county judge
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: an elected county judge
   - established: true
     label: county judge
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: a county court shall be the governing body and shall exercise general legislative
-      authority over all matters of county concern and shall consist of the county
-      judge and two county commissioners and a majority of those persons shall constitute
-      a quorum.
+    quote: an elected county judge
 - role_id: member
   expected: elected_by_voters
   presiding: false
@@ -28,13 +25,13 @@
   rounds: 1
   each_right:
   - true
-  - false
+  - true
   agreed: true
   answers:
   - established: true
     label: county commissioner
     filled_by: elected_by_voters
-    maximum_memberships: 2
+    maximum_memberships: null
     quote: 'The following county officers shall be elected at the primary election
       or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
       clerk. (c) A county assessor. (d) A county treasurer. (e) A county commissioner
@@ -45,7 +42,12 @@
     label: county commissioner
     filled_by: elected_by_voters
     maximum_memberships: 2
-    quote: consist of the county judge and two county commissioners
+    quote: 'The following county officers shall be elected at the primary election
+      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
+      clerk. (c) A county assessor. (d) A county treasurer. (e) A county commissioner
+      to succeed any commissioner whose term of office expires the following January.
+      (f) In any county where there is a vacancy from any cause in the office of county
+      commissioner, an additional commissioner to fill the vacancy.'
 - role_id: sheriff
   expected: elected_by_voters
   presiding: false
@@ -65,7 +67,7 @@
   - established: true
     label: sheriff
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: 'The following county officers shall be elected at the primary election
       or general election, as provided in ORS 249.088: (a) A sheriff.'
 - role_id: clerk
@@ -74,8 +76,8 @@
   right: true
   rounds: 1
   each_right:
-  - true
   - false
+  - true
   agreed: true
   answers:
   - established: true
@@ -83,36 +85,42 @@
     filled_by: elected_by_voters
     maximum_memberships: 1
     quote: 'The following county officers shall be elected at the primary election
-      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
-      clerk.'
+      or general election, as provided in ORS 249.088: ... (b) A county clerk.'
   - established: true
     label: county clerk
     filled_by: elected_by_voters
     maximum_memberships: null
     quote: 'The following county officers shall be elected at the primary election
-      or general election, as provided in ORS 249.088: ... (b) A county clerk.'
+      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
+      clerk. (c) A county assessor. (d) A county treasurer. (e) A county commissioner
+      to succeed any commissioner whose term of office expires the following January.
+      (f) In any county where there is a vacancy from any cause in the office of county
+      commissioner, an additional commissioner to fill the vacancy.'
 - role_id: assessor
   expected: elected_by_voters
   presiding: false
   right: true
   rounds: 1
   each_right:
-  - false
   - true
+  - false
   agreed: true
   answers:
   - established: true
     label: county assessor
     filled_by: elected_by_voters
     maximum_memberships: null
-    quote: A county assessor.
+    quote: 'The following county officers shall be elected at the primary election
+      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
+      clerk. (c) A county assessor. (d) A county treasurer. (e) A county commissioner
+      to succeed any commissioner whose term of office expires the following January.
+      (f) In any county where there is a vacancy from any cause in the office of county
+      commissioner, an additional commissioner to fill the vacancy.'
   - established: true
     label: county assessor
     filled_by: elected_by_voters
-    maximum_memberships: 1
-    quote: 'The following county officers shall be elected at the primary election
-      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
-      clerk. (c) A county assessor.'
+    maximum_memberships: null
+    quote: A county assessor.
 - role_id: treasurer
   expected: elected_by_voters
   presiding: false
@@ -126,6 +134,11 @@
   - established: true
     label: county treasurer
     filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: (d) A county treasurer.
+  - established: true
+    label: county treasurer
+    filled_by: elected_by_voters
     maximum_memberships: null
     quote: 'The following county officers shall be elected at the primary election
       or general election, as provided in ORS 249.088: ... (d) A county treasurer.'
@@ -133,24 +146,15 @@
     label: county treasurer
     filled_by: elected_by_voters
     maximum_memberships: null
-    quote: A county treasurer
-  - established: true
-    label: county treasurer
-    filled_by: elected_by_voters
-    maximum_memberships: null
-    quote: 'The following county officers shall be elected at the primary election
-      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
-      clerk. (c) A county assessor. (d) A county treasurer. (e) A county commissioner
-      to succeed any commissioner whose term of office expires the following January.
-      (f) In any county where there is a vacancy from any cause in the office of county
-      commissioner, an additional commissioner to fill the vacancy.'
-  - established: true
-    label: county treasurer
-    filled_by: elected_by_voters
-    maximum_memberships: null
     quote: 'The following county officers shall be elected at the primary election
       or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
       clerk. (c) A county assessor. (d) A county treasurer.'
+  - established: true
+    label: county treasurer
+    filled_by: elected_by_voters
+    maximum_memberships: null
+    quote: 'The following county officers shall be elected at the primary election
+      or general election, as provided in ORS 249.088: ... (d) A county treasurer.'
 - role_id: surveyor
   expected: appointed
   presiding: false
@@ -176,22 +180,20 @@
 - role_id: chair
   expected: probably_not_established
   presiding: true
-  right: false
+  right: true
   rounds: 1
   each_right:
-  - false
-  - false
+  - true
+  - true
   agreed: true
   answers:
-  - established: true
-    label: chairperson
-    filled_by: elected_by_members
-    maximum_memberships: 1
-    quote: appoint a chairperson from among their number
-  - established: true
-    label: chairperson
-    filled_by: elected_by_members
-    maximum_memberships: 1
-    quote: Except as otherwise provided in ORS 203.230 (5) or an order issued under
-      ORS 203.230 (1), appoint a chairperson from among their number who shall serve
-      until the first Monday in January next following appointment.
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''

@@ -9,7 +9,7 @@
   agreed: true
   answers:
   - established: true
-    label: Trustee
+    label: trustees
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: The Village shall, at every annual meeting elect a Moderator, Clerk, Treasurer,
@@ -39,7 +39,9 @@
     filled_by: elected_by_voters
     maximum_memberships: 1
     quote: The Village shall, at every annual meeting elect a Moderator, Clerk, Treasurer,
-      three auditors
+      three auditors, and the number of trustees as are necessary to fill vacancies
+      where terms of office have expired or a member has resigned, died, or been removed
+      in order to make a full board of five trustees.
   - established: true
     label: Clerk
     filled_by: elected_by_voters
@@ -69,7 +71,7 @@
   - established: true
     label: Treasurer
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Village shall, at every annual meeting elect a Moderator, Clerk, Treasurer,
       three auditors, and the number of trustees as are necessary to fill vacancies
       where terms of office have expired or a member has resigned, died, or been removed
@@ -88,14 +90,11 @@
     label: Moderator
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Village shall, at every annual meeting elect a Moderator, Clerk, Treasurer,
-      three auditors, and the number of trustees as are necessary to fill vacancies
-      where terms of office have expired or a member has resigned, died, or been removed
-      in order to make a full board of five trustees.
+    quote: The Village shall, at every annual meeting elect a Moderator
   - established: true
     label: Moderator
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The Village shall, at every annual meeting elect a Moderator
 - role_id: chair
   expected: elected_by_members
@@ -117,7 +116,8 @@
     label: Chairperson
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: elect from its number a Chairperson
+    quote: The Board of Trustees shall annually, at its first regular meeting, elect
+      from its number a Chairperson and Vice Chairperson.
 - role_id: vice-chair
   expected: elected_by_members
   presiding: true
@@ -138,7 +138,8 @@
     label: Vice Chairperson
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: and Vice Chairperson
+    quote: The Board of Trustees shall annually, at its first regular meeting, elect
+      from its number a Chairperson and Vice Chairperson.
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

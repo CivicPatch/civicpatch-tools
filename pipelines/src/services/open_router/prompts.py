@@ -447,6 +447,18 @@ def governing_role_question(role_label: str, organization_name: str) -> str:
     """
 
 
+def governing_role_question_again(role_label: str, organization_name: str, rejected_quotes: List[str]) -> str:
+    """The question once more, with the quotes earlier answers gave that did not support a post, so
+    this round can look for a passage that does instead of repeating them."""
+    rejected = "\n".join(f'    - "{quote}"' for quote in rejected_quotes)
+    return governing_role_question(role_label, organization_name) + f"""
+    Earlier answers quoted these passages, and none of them names the office of {role_label}, as
+    the law writes it, together with how it is filled:
+{rejected}
+    Quote a different passage that names both, if the law has one.
+    """
+
+
 def governing_presiding_question(organization_name: str, candidates: List[tuple[str, List[str]]]) -> str:
     """Offices most laws never set up, asked together: one question for all of them, not one
     each. `candidates` is each office's id and the names the law may write it by."""

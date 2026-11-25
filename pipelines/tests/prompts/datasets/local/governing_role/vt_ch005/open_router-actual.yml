@@ -39,9 +39,7 @@
     label: Council member
     filled_by: elected_by_voters
     maximum_memberships: 6
-    quote: The City Council shall consist of the Mayor and two Council members from
-      each voting district. Members shall be elected by the voters of each respective
-      district.
+    quote: Members shall be elected by the voters of each respective district.
 - role_id: city-manager
   expected: appointed
   presiding: false
@@ -57,7 +55,7 @@
     filled_by: appointed
     maximum_memberships: 1
     quote: The City Manager shall be chosen and appointed by majority vote of the
-      City Council
+      City Council for an indefinite term
   - established: true
     label: City Manager
     filled_by: appointed

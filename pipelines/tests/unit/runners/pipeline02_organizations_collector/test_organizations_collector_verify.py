@@ -17,7 +17,7 @@ from runners.pipeline02_organizations_collector.schemas import (
 )
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage
 from runners.pipeline02_organizations_collector.transitions.main import verify
-from runners.pipeline02_organizations_collector.verify import MAX_ROUNDS, citation, role_outcomes, role_summaries, unquoted_charter_urls
+from runners.pipeline02_organizations_collector.verify import MAX_ROUNDS, citation, rejected_quotes, role_outcomes, role_summaries, unquoted_charter_urls
 from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, QuoteScope, SelectionMethod
 from shared.utils.layered_config import Classification, ConfigFile, GovernedBy, GoverningLawConfig, merged_config
 
@@ -100,6 +100,17 @@ def test_the_log_keeps_every_quote_in_full_for_an_office_found_but_not_posted():
     assert role_summaries(claims, _outcomes(claims)) == [
         f"Select Board / Select Board Member: 3 of 3 found it (elected_by_voters), asked again, quotes {[long_quote, _NOT_IN_THE_LAW]!r}",
     ]
+
+
+def test_the_rejected_quotes_are_the_roles_distinct_quotes_of_an_established_office():
+    claims = [
+        _claim(_MEMBER, "elected to each board", FilledBy.ELECTED_BY_VOTERS),
+        _claim(_MEMBER, "elected to each board", FilledBy.ELECTED_BY_VOTERS),
+        _claim(_MEMBER, "", FilledBy.NOT_STATED, established=False),
+        _claim(_CLERK, "the board shall appoint a clerk", FilledBy.APPOINTED),
+    ]
+
+    assert rejected_quotes(claims, _MEMBER.role_id) == ["elected to each board"]
 
 
 def test_a_role_both_answers_say_is_not_established_has_no_post_and_is_not_asked_again():

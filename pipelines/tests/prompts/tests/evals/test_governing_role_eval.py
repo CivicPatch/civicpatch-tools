@@ -89,10 +89,13 @@ def is_right(law: str, role: dict, answer: RoleAnswer) -> bool:
     return answer.filled_by.value == role["expected"] and is_verified_post(law, role, answer)
 
 
-async def ask(case: dict, role: dict) -> RoleAnswer | None:
+async def ask(case: dict, role: dict, rejected_quotes: list[str]) -> RoleAnswer | None:
     """None when the call still failed after `run_prompt`'s retries, scored wrong, as EXTRACT
-    leaves such a role unanswered."""
-    question = open_router_prompts.governing_role_question(role["role_label"], role["organization_name"])
+    leaves such a role unanswered. A re-ask carries the quotes that did not support a post."""
+    if rejected_quotes:
+        question = open_router_prompts.governing_role_question_again(role["role_label"], role["organization_name"], rejected_quotes)
+    else:
+        question = open_router_prompts.governing_role_question(role["role_label"], role["organization_name"])
     try:
         response = await open_router_llm.run_prompt(
             _EVAL_RUN_ID,
@@ -109,7 +112,7 @@ async def ask(case: dict, role: dict) -> RoleAnswer | None:
 
 
 async def run_role(case: dict, role: dict) -> dict:
-    answers = await asyncio.gather(*[ask(case, role) for _ in range(ASKS_PER_QUESTION)])
+    answers = await asyncio.gather(*[ask(case, role, []) for _ in range(ASKS_PER_QUESTION)])
     return await _result(case, role, list(answers))
 
 
@@ -122,13 +125,14 @@ def _is_cited(law: str, role: dict, answer: RoleAnswer) -> bool:
 
 
 async def _re_asked(case: dict, role: dict, answers: list[RoleAnswer | None]) -> list[RoleAnswer | None]:
-    """VERIFY's re-ask: no answer cited but one found the office, up to MAX_ROUNDS rounds, each on its own question."""
+    """VERIFY's re-ask: no answer cited but one found the office, up to MAX_ROUNDS rounds, each told the quotes so far."""
     rounds = 1
     while rounds < MAX_ROUNDS:
         given = [answer for answer in answers if answer is not None]
         if any(_is_cited(case["law"], role, answer) for answer in given) or not any(answer.established for answer in given):
             break
-        answers = [*answers, *await asyncio.gather(*[ask(case, role) for _ in range(ASKS_PER_QUESTION)])]
+        rejected = list(dict.fromkeys(answer.quote for answer in given if answer.established and answer.quote))
+        answers = [*answers, *await asyncio.gather(*[ask(case, role, rejected) for _ in range(ASKS_PER_QUESTION)])]
         rounds += 1
     return answers
 

@@ -12,13 +12,13 @@
     label: Selectboard member
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: All Selectboard members shall be elected at large.
-  - established: true
-    label: Selectboard members
-    filled_by: elected_by_voters
-    maximum_memberships: 5
     quote: 'The elected officers of the Town of Stowe shall be: Selectboard members,
       Moderator, and listers.'
+  - established: true
+    label: Selectboard member
+    filled_by: elected_by_voters
+    maximum_memberships: 5
+    quote: All Selectboard members shall be elected at large.
 - role_id: city-manager
   expected: appointed
   presiding: false
@@ -67,13 +67,13 @@
   right: true
   rounds: 1
   each_right:
+  - false
   - true
-  - true
-  agreed: true
+  agreed: false
   answers:
   - established: true
     label: Clerk
-    filled_by: appointed
+    filled_by: elected_by_members
     maximum_memberships: 1
     quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
       by a majority vote of the entire Selectboard
@@ -123,8 +123,9 @@
     label: Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
-      by a majority vote of the entire Selectboard
+    quote: Forthwith after their election and qualification, the Selectboard shall
+      organize and elect a Chair, Vice Chair, and Clerk by a majority vote of the
+      entire Selectboard
   - established: true
     label: Chair
     filled_by: elected_by_members
@@ -145,8 +146,9 @@
     label: Vice Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
-      by a majority vote of the entire Selectboard
+    quote: Forthwith after their election and qualification, the Selectboard shall
+      organize and elect a Chair, Vice Chair, and Clerk by a majority vote of the
+      entire Selectboard
   - established: true
     label: Vice Chair
     filled_by: elected_by_members

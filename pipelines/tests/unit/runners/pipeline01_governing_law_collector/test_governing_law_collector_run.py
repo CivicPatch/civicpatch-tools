@@ -77,7 +77,9 @@ async def _run(
     engine_api.submit_job_artifacts = AsyncMock(return_value=MagicMock(is_success=True))
     with patch(f"{MAIN}.civicpatch_api", api), patch("runners.engine.civicpatch_api", engine_api), patch(
         "runners.engine.log_system_usage"
-    ), patch(f"{MAIN}.finders.find", new=AsyncMock(return_value=answer)), patch(f"{MAIN}.fetchers.fetch", new=fetch):
+    ), patch(f"{MAIN}.finders.find", new=AsyncMock(return_value=answer)), patch(f"{MAIN}.fetchers.fetch", new=fetch), patch(
+        "utils.request_utils.asyncio.sleep", new=AsyncMock()
+    ):
         context = await run_pipeline(_context(config), MagicMock(), MACHINE, AsyncMock())
     return context, api
 
@@ -175,6 +177,38 @@ async def test_a_url_that_fails_to_fetch_is_skipped_and_the_next_one_stored(erro
     assert context.data.skipped_urls == [_CHARTER]
     written = api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law
     assert (written.kind, written.source_page_ids) == (GoverningLawKind.GENERAL_LAW, ["page-1"])
+
+
+@pytest.mark.asyncio
+async def test_a_dropped_connection_is_tried_again_and_the_page_stored():
+    answer = FinderAnswer(found_by=FoundBy.STATE_INDEX, classification="town", law_urls=_law(statutes=(_STATUTE,)))
+    spy = AsyncMock(side_effect=[httpx.ConnectError("connection reset"), httpx.ReadTimeout("timed out"), _html(_STATUTE, _TEXT)])
+
+    context, api = await _run(answer, spy)
+
+    assert spy.await_count == 3
+    assert context.data.skipped_urls == []
+    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.source_page_ids == ["page-1"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "error",
+    [
+        httpx.HTTPStatusError("404", request=httpx.Request("GET", _STATUTE), response=httpx.Response(404)),
+        RefusedByHost(_STATUTE, 429),
+        OffLimits("http://10.0.0.5/charter"),
+    ],
+    ids=["404", "refused", "off-limits"],
+)
+async def test_a_host_answer_is_not_tried_again(error: Exception):
+    answer = FinderAnswer(found_by=FoundBy.STATE_INDEX, classification="town", law_urls=_law(statutes=(_STATUTE,)))
+    spy = AsyncMock(side_effect=error)
+
+    context, _ = await _run(answer, spy)
+
+    assert spy.await_count == 1
+    assert context.data.skipped_urls == [_STATUTE]
 
 
 @pytest.mark.asyncio

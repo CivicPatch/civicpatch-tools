@@ -613,3 +613,344 @@ runs:
     vt_ch291: 1.0
     vt_johnson_village: 1.0
   dispositions: {}
+- timestamp: '2026-11-25T00:43:18+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.004477256
+  elapsed_seconds: 49.21
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 0.5
+    single_ask_right: 0.5
+  cases:
+    me_town: 0.5
+  dispositions: {}
+- timestamp: '2026-11-25T00:44:35+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.002702336
+  elapsed_seconds: 47.26
+  scores:
+    agreement: 0.5
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 0.5
+    single_ask_right: 0.25
+  cases:
+    me_town: 0.5
+  dispositions: {}
+- timestamp: '2026-11-25T00:45:28+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.001416268
+  elapsed_seconds: 22.66
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 0
+    roles_right: 1.0
+    single_ask_right: 0.5
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T00:46:41+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.002720256
+  elapsed_seconds: 43.85
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 0.5
+    single_ask_right: 0.5
+  cases:
+    me_town: 0.5
+  dispositions: {}
+- timestamp: '2026-11-25T00:48:01+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.003045336
+  elapsed_seconds: 49.84
+  scores:
+    agreement: 0.5
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.25
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T00:53:12+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 34416e94952c
+  cost_usd: 0.00230552
+  elapsed_seconds: 28.21
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 0
+    roles_right: 1.0
+    single_ask_right: 0.75
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T00:53:59+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 34416e94952c
+  cost_usd: 0.001449868
+  elapsed_seconds: 19.16
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 0
+    roles_right: 1.0
+    single_ask_right: 0.75
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T00:54:56+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 34416e94952c
+  cost_usd: 0.002996476
+  elapsed_seconds: 30.07
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 0.5
+    single_ask_right: 0.5
+  cases:
+    me_town: 0.5
+  dispositions: {}
+- timestamp: '2026-11-25T00:55:41+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 34416e94952c
+  cost_usd: 0.001887732
+  elapsed_seconds: 17.51
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.5
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T00:56:40+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 34416e94952c
+  cost_usd: 0.002391396
+  elapsed_seconds: 31.89
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 0.5
+    single_ask_right: 0.5
+  cases:
+    me_town: 0.5
+  dispositions: {}
+- timestamp: '2026-11-25T01:02:49+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.003042564
+  elapsed_seconds: 17.56
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.25
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T01:03:37+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.002206792
+  elapsed_seconds: 19.86
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.5
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T01:04:23+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.002045932
+  elapsed_seconds: 20.15
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.5
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T01:05:11+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.002325232
+  elapsed_seconds: 19.75
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.5
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T01:06:20+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.003280256
+  elapsed_seconds: 42.17
+  scores:
+    agreement: 1.0
+    candidates_asked: 0
+    candidates_verified: 0
+    presiding_gold_asked: 0
+    presiding_gold_right: 0
+    roles_re_asked: 1
+    roles_right: 1.0
+    single_ask_right: 0.25
+  cases:
+    me_town: 1.0
+  dispositions: {}
+- timestamp: '2026-11-25T01:22:18+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 38e82ee685c8
+  cost_usd: 0.183937936
+  elapsed_seconds: 725.62
+  scores:
+    agreement: 0.9656862745098039
+    candidates_asked: 638
+    candidates_verified: 4
+    presiding_gold_asked: 48
+    presiding_gold_right: 48
+    roles_re_asked: 7
+    roles_right: 0.9705882352941176
+    single_ask_right: 0.9191176470588235
+  cases:
+    me_town: 1.0
+    or_corvallis: 1.0
+    or_lakeview: 1.0
+    or_lane: 0.7777777777777778
+    or_malheur: 1.0
+    or_portland: 1.0
+    orc_corvallis: 1.0
+    orc_lakeview: 0.75
+    orc_lane: 0.6666666666666666
+    vt_ch003: 1.0
+    vt_ch004: 1.0
+    vt_ch005: 1.0
+    vt_ch007: 1.0
+    vt_ch011: 1.0
+    vt_ch013: 1.0
+    vt_ch101: 1.0
+    vt_ch105: 1.0
+    vt_ch108: 1.0
+    vt_ch110: 1.0
+    vt_ch113: 1.0
+    vt_ch117: 1.0
+    vt_ch126: 1.0
+    vt_ch127: 1.0
+    vt_ch129: 1.0
+    vt_ch129D: 1.0
+    vt_ch133: 1.0
+    vt_ch141: 1.0
+    vt_ch142: 1.0
+    vt_ch143: 1.0
+    vt_ch147: 1.0
+    vt_ch149: 1.0
+    vt_ch151: 1.0
+    vt_ch153: 1.0
+    vt_ch163: 1.0
+    vt_ch175: 1.0
+    vt_ch207: 1.0
+    vt_ch213: 1.0
+    vt_ch215: 1.0
+    vt_ch219: 1.0
+    vt_ch225: 1.0
+    vt_ch227: 1.0
+    vt_ch239: 1.0
+    vt_ch245: 1.0
+    vt_ch247: 1.0
+    vt_ch249: 1.0
+    vt_ch251: 1.0
+    vt_ch253: 1.0
+    vt_ch257: 1.0
+    vt_ch261: 1.0
+    vt_ch279: 1.0
+    vt_ch285: 1.0
+    vt_ch289: 1.0
+    vt_ch291: 1.0
+    vt_johnson_village: 1.0
+  dispositions: {}

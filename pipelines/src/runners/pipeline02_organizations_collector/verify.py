@@ -50,6 +50,11 @@ def unanswered_asks(asks: List[RoleAsk], claims: List[RoleClaim]) -> List[RoleAs
     return [ask for ask in asks if ask.role_id not in answered]
 
 
+def rejected_quotes(claims: List[RoleClaim], role_id: str) -> List[str]:
+    """A role is asked again only while none of its quotes supports a post, so each one it has was rejected."""
+    return list(dict.fromkeys(claim.answer.quote for claim in claims if claim.ask.role_id == role_id and claim.answer.established and claim.answer.quote))
+
+
 def unquoted_charter_urls(
     posts: List[GoverningLawPost],
     pages: List[GoverningLawPage],
