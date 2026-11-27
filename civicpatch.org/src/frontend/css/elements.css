@@ -22,10 +22,17 @@ table {
   text-indent: 0;
 }
 
+/* One rule under the header, soft lines between rows. */
 thead td,
 thead th {
-  --font-weight: 600;
-  --border-width: 0.1875rem;
+  --font-weight: 500;
+  --border-width: 1px;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+tbody td {
+  border-bottom-color: var(--border-subtle);
 }
 
 td,
@@ -39,17 +46,13 @@ th {
   text-align: start;
 }
 
-/* A data table with no row actions — the stripe is the row separator, so body cells
-   drop the per-row border-bottom the base rule above gives every table; the header
-   keeps its own (from `thead td, thead th` above). The specificity here (table.striped
-   tbody tr td) has to beat both the bare `td` rules above, which it does by a wide
-   margin, so no `!important` or cascade-order fragility either way. */
-table.striped tbody tr td {
-  border-bottom: none;
+/* A row that opens something (utils/row-link.ts): clickable anywhere, marked by tint alone. */
+tr.row-link {
+  cursor: pointer;
 }
 
-table.striped tbody tr:nth-child(even) td {
-  background-color: var(--surface-stripe);
+tr.row-link:hover td {
+  background-color: color-mix(in srgb, var(--accent) 6%, var(--bg));
 }
 
 /* ── Links ───────────────────────────────────────────────────────────────────

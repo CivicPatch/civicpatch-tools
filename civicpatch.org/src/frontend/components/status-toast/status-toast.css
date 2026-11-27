@@ -1,35 +1,43 @@
 @layer components {
+/* The demo's `.toast-bar`: a full-width strip along the bottom edge. */
 status-toast {
   position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 1000;
 }
+
 .status-toast {
-  display: inline-flex;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.6rem 0.85rem 0.6rem 1rem;
-  background: var(--text);
-  color: var(--bg);
-  border-radius: var(--radius);
-  font-size: 0.9rem;
+  padding: 0.214rem 0.857rem;
+  background: var(--accent-fill);
+  color: var(--accent-text);
+  font-size: 0.893rem;
 }
+
+/* Error text on the page colour: the error hue is too light to carry inverted text in dark themes. */
+.status-toast--error {
+  background: var(--surface);
+  color: var(--error);
+  border-top: 2px solid var(--error);
+}
+
 .status-toast__message {
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+
 .status-toast__close {
   background: transparent;
-  border: none;
+  border: 1px solid currentColor;
   color: inherit;
-  font-size: 1.1rem;
+  font-size: 0.893rem;
   line-height: 1;
-  padding: 0.1rem 0.35rem;
+  padding: 0 0.357rem;
   cursor: pointer;
-  opacity: 0.7;
-}
-.status-toast__close:hover {
-  opacity: 1;
 }
 }

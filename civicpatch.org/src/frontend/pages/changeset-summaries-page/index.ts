@@ -19,6 +19,7 @@ import {
 import { renderElections, type Election } from "./elections.js";
 import { SectionNav, ACTIVITY_SECTION } from "../../components/section-nav/index.js";
 import { hasPickedEverything, isShown, toggle } from "./selection.js";
+import { pane } from "../../components/panel/pane.js";
 
 const WINDOW_DAYS = 30;
 
@@ -52,28 +53,25 @@ function renderLifecycle(shown: StateRollup[]) {
   const total = totals.reduce((sum, band) => sum + band.n, 0);
   if (!total) return nothing;
 
-  return html`
-    <section class="panel cs-flow">
-      <div class="panel__cap">
-        <b>lifecycle</b>
-        <span class="panel__cap-right">${total} changesets</span>
-      </div>
-      ${totals.map(
-        (band) => html`
-          <div class="cs-flow__row">
-            <span class="cs-flow__label">${band.label}</span>
-            <span class="cs-flow__bar"
-              ><i
-                class="cs-flow__fill cs-flow__fill--${band.tone}"
-                style="width:${((band.n / total) * 100).toFixed(1)}%"
-              ></i
-            ></span>
-            <span class="cs-flow__n">${band.n}</span>
-          </div>
-        `,
-      )}
-    </section>
-  `;
+  return pane(
+    html`<b>lifecycle</b>
+      <span class="pane__title-right">${total} changesets</span>`,
+    null,
+    html`${totals.map(
+      (band) => html`
+        <div class="cs-flow__row">
+          <span class="cs-flow__label">${band.label}</span>
+          <span class="cs-flow__bar"
+            ><i
+              class="cs-flow__fill cs-flow__fill--${band.tone}"
+              style="width:${((band.n / total) * 100).toFixed(1)}%"
+            ></i
+          ></span>
+          <span class="cs-flow__n">${band.n}</span>
+        </div>
+      `,
+    )}`,
+  );
 }
 
 type Sort = (a: StateRollup, b: StateRollup) => number;
@@ -250,10 +248,10 @@ function CivChangesetSummaries() {
   const shown = ordered.filter((row) => isShown(picked, row.state));
 
   return html`
-    <main class="cs-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Changesets</h1>
-        <div class="page-focal__end">${renderLedger(shown)}</div>
+    <main class="cs-page page-content" data-layout="mux">
+      <div class="page-head">
+        <h1 class="page-head__title">Changesets</h1>
+        <div class="page-head__end">${renderLedger(shown)}</div>
       </div>
 
       <div class="sectioned">

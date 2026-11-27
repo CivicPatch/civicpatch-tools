@@ -3,6 +3,7 @@
 // handler yet but real <button>s — the natural place to hang a later "open this entry" action.
 
 import { html, nothing } from "lit-html";
+import { pane } from "../../components/panel/pane.js";
 
 export interface Election {
   date: string;
@@ -68,12 +69,14 @@ export function renderElections(elections: Election[]) {
   const byState = groupByState(elections);
   const states = [...byState.keys()].sort();
   return html`
-    <section class="panel cs-elections">
-      <div class="panel__cap">
-        <b>elections</b>
-        <span class="panel__cap-right">${elections.length} upcoming</span>
-      </div>
-      ${states.map((state) => renderRow(state, byState.get(state) ?? []))}
-    </section>
+    ${pane(
+      html`<b>elections</b>
+        <span class="pane__title-right">${elections.length} upcoming</span>`,
+      null,
+      html`${states.map((state) => renderRow(state, byState.get(state) ?? []))}`,
+      undefined,
+      undefined,
+      "cs-elections",
+    )}
   `;
 }

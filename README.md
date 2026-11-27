@@ -35,7 +35,7 @@ The data lives in [open-data](https://github.com/CivicPatch/open-data/).
              │ calls                         │ reads/writes
              ▼                               ▼
   ┌──────────────────────┐       ┌───────────────────────┐
-  │  pipelines           │       │  civicpatch.org API   │◄── GitHub webhooks
+  │  pipelines           │       │  civicpatch.org       │◄── GitHub webhooks
   │  :8001 (local)       │       │  :8000 (local)        │◄── browser / frontend
   │                      │       │                       │◄── agents (MCP, API keys)
   │  - scrapes municipal │       │  - job registration   │

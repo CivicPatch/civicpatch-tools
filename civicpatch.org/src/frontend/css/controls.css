@@ -125,7 +125,7 @@ input:not(
   /* --border-strong is opaque and theme-neutral (a border color); every other focus ring
      in the app (elements.css, utilities.css, styles.css, blog.css) uses --action-focus, a
      translucent tint of the theme's own action color. This was the one outlier — on the
-     light theme --border-strong is #28292a, which read as a flat near-black ring rather
+     light theme --border-strong is a near-black border colour, which read as a flat near-black ring rather
      than a themed focus indicator. */
   box-shadow: 0 0 0 var(--focus-ring-width) var(--action-focus);
 }

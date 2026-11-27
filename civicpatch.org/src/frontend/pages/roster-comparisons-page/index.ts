@@ -6,6 +6,8 @@ import { SectionNav, manageSection } from "../../components/section-nav/index.js
 import { useAuth } from "../../hooks/useAuth.js";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { percent } from "../roster-comparison-page/labels.js";
+import { pane } from "../../components/panel/pane.js";
+import { openRowLink } from "../../utils/row-link.js";
 import { outcomeBar } from "../roster-comparison-page/summary.js";
 import { OUTCOMES, type RosterComparisonListItem, type RosterComparisonListPage } from "../roster-comparison-page/types.js";
 import "../../components/panel/panel.css";
@@ -17,14 +19,13 @@ const PAGE_PATH = "/roster-comparisons";
 function runRow(run: RosterComparisonListItem) {
   const outcomes = run.rates.outcomes;
   const people = OUTCOMES.reduce((sum, outcome) => sum + outcomes[outcome], 0);
-  return html`<tr>
+  return html`<tr class="row-link" @click=${openRowLink}>
     <td>${run.state.toUpperCase()}</td>
-    <td><a href=${run.page_url}>${formatDateTime(run.started_at)}</a></td>
+    <td><a href=${run.page_url} data-row-link>${formatDateTime(run.started_at)}</a></td>
     <td><a href=${`/~${run.started_by}`}>${run.started_by}</a></td>
     <td class="rc-number">${run.jurisdictions_named}</td>
     <td>${outcomeBar(outcomes, run.state.toUpperCase(), true)}</td>
     <td class="rc-number">${percent(outcomes.matched, people)}</td>
-    <td><a class="btn btn-sm" href=${run.page_url}>Open</a></td>
   </tr>`;
 }
 
@@ -42,7 +43,6 @@ function runsTable(page: RosterComparisonListPage, onPage: (page: number) => voi
             <th class="rc-number">Jurisdictions</th>
             <th>People</th>
             <th class="rc-number">Matched</th>
-            <th></th>
           </tr>
         </thead>
         <tbody>${page.data.map(runRow)}</tbody>
@@ -68,18 +68,19 @@ function RosterComparisonsPage() {
     load(1);
   }, []);
 
-  return html`<main class="page-content rc-page">
-    <div class="page-focal">
-      <h1 class="page-focal__title">Roster comparisons</h1>
+  return html`<main class="page-content rc-page" data-layout="mux">
+    <div class="page-head">
+      <h1 class="page-head__title">Roster comparisons</h1>
     </div>
     <div class="sectioned">
       ${SectionNav("manage", manageSection(permissions), PAGE_PATH)}
       <div class="secbody">
-        <section class="panel">
-          <div class="panel__cap"><b>runs</b><span class="panel__cap-right">newest first</span></div>
-          ${error ? html`<p class="rc-error">${error}</p>` : null}
-          ${page ? runsTable(page, load) : html`<p class="rc-note">Loading…</p>`}
-        </section>
+        ${pane(
+          html`<b>runs</b><span class="pane__title-right">newest first</span>`,
+          null,
+          html`${error ? html`<p class="rc-error">${error}</p>` : null}
+          ${page ? runsTable(page, load) : html`<p class="rc-note">Loading…</p>`}`,
+        )}
       </div>
     </div>
   </main>`;

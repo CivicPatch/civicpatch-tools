@@ -81,7 +81,6 @@
   padding: 0.1rem 0.3rem 0.35rem;
   font-size: var(--font-size-xs);
   text-transform: lowercase;
-  font-family: var(--font-mono);
   font-weight: 400;
   color: var(--text-muted);
   background: var(--surface-2);
@@ -166,8 +165,8 @@
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
-.review-modal__person-issue { color: var(--info); font-weight: 700; }
-.review-modal__person-done { color: var(--diff-added); font-weight: 700; }
+.review-modal__person-issue { color: var(--info); font-weight: 600; }
+.review-modal__person-done { color: var(--diff-added); font-weight: 600; }
 .review-modal__head {
   position: sticky;
   top: -0.75rem;

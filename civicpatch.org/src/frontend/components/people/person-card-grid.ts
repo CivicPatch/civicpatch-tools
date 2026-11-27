@@ -21,7 +21,7 @@ import {
 } from "../review-preview/preview-values.js";
 import { groupByRole, roleWithLabel } from "./person-card-grid-model.js";
 
-const AVATAR_SIZE = "4rem";
+const AVATAR_SIZE = "var(--row-photo)";
 
 // The url scheme a contact field's value needs prepended to become a link — email and phone
 // render identically otherwise, so this is the only thing that told them apart.
@@ -79,7 +79,7 @@ export function renderCardShell(
     onOpenPerson(card);
   };
   return html`
-    <div
+    <li
       class="rperson ${onOpenPerson ? "rperson--interactive" : ""} ${isOpen
         ? "rperson--open"
         : ""} ${extraClass}"
@@ -95,7 +95,7 @@ export function renderCardShell(
           ></button>`
         : nothing}
       ${content}
-    </div>
+    </li>
   `;
 }
 
@@ -127,9 +127,9 @@ function renderFields(record: DiffRecord, sources: SourceMap) {
     .map((field) => [field, values(record, field)] as const)
     .filter(([, list]) => list.length > 0);
   return html`<span class="pc-vals">
-    ${populated.map(([field, list]) => renderFieldRow(field, list))}
-    ${renderSources(record, sources)}
-  </span>`;
+      ${populated.map(([field, list]) => renderFieldRow(field, list))}
+    </span>
+    <span class="pc-srcs">${renderSources(record, sources)}</span>`;
 }
 
 interface Subtitle {
@@ -167,9 +167,8 @@ function renderPerson(
   const ariaSubtitle = [post && `post ${post}`, member && `member ${member}`]
     .filter(Boolean)
     .join(", ");
-  const nameBlock = html`<span class="pc-name">${name}</span> ${post
-      ? html`<span class="pc-sub"><span class="pvk">post</span>${post}</span>`
-      : nothing}
+  // The group heading names the office, so the row carries only the membership's own label.
+  const nameBlock = html`<h4 class="pc-name">${name}</h4>
     ${member
       ? html`<span class="pc-sub"><span class="pvk">member</span>${member}</span>`
       : nothing}`;
@@ -205,11 +204,11 @@ function renderPerson(
 
 function renderGroupHead(roleLabel: string, count: number) {
   return html`
-    <div class="rgrouphead">
+    <h3 class="rgrouphead">
       ${roleLabel}${count > 1
         ? html` <span class="sub">${count}</span>`
         : nothing}
-    </div>
+    </h3>
   `;
 }
 
@@ -241,10 +240,10 @@ export function renderRoleGroup<T>(
       : -1;
   if (openIndex === -1) {
     return html`
-      <div class="rgroup" style="--group-cards: ${items.length}">
+      <section class="rgroup" style="--group-cards: ${items.length}">
         ${renderGroupHead(roleLabel, items.length)}
-        <div class="rgrid">${renderCards(items)}</div>
-      </div>
+        <ul class="rgrid" aria-label="${items.length} people">${renderCards(items)}</ul>
+      </section>
     `;
   }
   const upToOpen = items.slice(0, openIndex + 1);
@@ -252,16 +251,16 @@ export function renderRoleGroup<T>(
   // Both halves keep the whole group's width: a narrower first half fits beside the group
   // before it and jumps up a line.
   return html`
-    <div class="rgroup" style="--group-cards: ${items.length}">
+    <section class="rgroup" style="--group-cards: ${items.length}">
       ${renderGroupHead(roleLabel, items.length)}
-      <div class="rgrid">${renderCards(upToOpen)}</div>
-    </div>
+      <ul class="rgrid" aria-label="${upToOpen.length} people">${renderCards(upToOpen)}</ul>
+    </section>
     ${renderEditor!(items[openIndex])}
     ${after.length
       ? html`
-          <div class="rgroup" style="--group-cards: ${items.length}">
-            <div class="rgrid">${renderCards(after)}</div>
-          </div>
+          <section class="rgroup" style="--group-cards: ${items.length}">
+            <ul class="rgrid" aria-label="${after.length} people">${renderCards(after)}</ul>
+          </section>
         `
       : nothing}
   `;

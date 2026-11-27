@@ -86,7 +86,7 @@ function renderDetailsSection(
   blockedReason: string | null,
 ) {
   return html`
-    <section class="panel">
+    <section class="pane">
       <civ-jurisdiction-details
         .data=${jurisdictionData?.data}
         .governmentForm=${jurisdictionData?.government_form}
@@ -213,26 +213,7 @@ function JurisdictionPage({
   const canStartScrape = permissions.can_scrape;
 
   return html`
-    <main class="jurisdiction-page page-content">
-      ${renderJurisdictionHeader({
-        name: jurisdictionData?.data?.name,
-        ocdid: jurisdiction_ocdid,
-        isScraped: people?.length > 0,
-        hasUrl: !!jurisdictionData?.data?.url,
-        publishedAt: publishedAtDate,
-        activityHref,
-        canStartScrape,
-        isScrapeBlocked: peopleBlockers.length > 0,
-        isRunInProgress: !!isRunInProgress || isTriggering,
-        onScrapeClick: () => setScrapeModalOpen(true),
-        canManageOrganizations: !!permissions.can_manage_organizations,
-        onManageOrganizationsClick: () => setManageOrgsOpen(true),
-      })}
-      ${renderDataFlag(jurisdictionData?.data)}
-      ${scrapeError
-        ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
-        : nothing}
-
+    <main class="jurisdiction-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav(
           "jurisdiction",
@@ -243,6 +224,24 @@ function JurisdictionPage({
           `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
         )}
         <div class="secbody">
+          ${renderJurisdictionHeader({
+            name: jurisdictionData?.data?.name,
+            ocdid: jurisdiction_ocdid,
+            isScraped: people?.length > 0,
+            hasUrl: !!jurisdictionData?.data?.url,
+            publishedAt: publishedAtDate,
+            activityHref,
+            canStartScrape,
+            isScrapeBlocked: peopleBlockers.length > 0,
+            isRunInProgress: !!isRunInProgress || isTriggering,
+            onScrapeClick: () => setScrapeModalOpen(true),
+            canManageOrganizations: !!permissions.can_manage_organizations,
+            onManageOrganizationsClick: () => setManageOrgsOpen(true),
+          })}
+          ${renderDataFlag(jurisdictionData?.data)}
+          ${scrapeError
+            ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
+            : nothing}
           <div class="jurisdiction-page__cols">
             <div>
               ${renderDetailsSection(
@@ -252,14 +251,13 @@ function JurisdictionPage({
                 handleGovernmentFormChange,
                 jurisdictionEditBlockedReason(jurisdictionBlockers),
               )}
-            </div>
-            <div class="jurisdiction-page__col-main">
               ${renderPendingReviews(
                 awaitingReview,
                 jurisdiction_ocdid,
                 isSignedIn,
               )}
-
+            </div>
+            <div class="jurisdiction-page__col-main">
               <civ-roster-editor
                 .people=${people}
                 .jurisdictionOcdid=${jurisdiction_ocdid}

@@ -2,6 +2,7 @@ import { html } from "lit-html";
 import "../../components/panel/panel.css";
 import "./blog-updates.css";
 import type { BlogUpdate } from "./use-blog-updates.ts";
+import { pane } from "../../components/panel/pane.js";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
@@ -15,12 +16,11 @@ export function renderBlogUpdates({ updates }: { updates: BlogUpdate[] }) {
   if (updates.length === 0) return "";
 
   return html`
-    <div class="panel blog-updates">
-      <div class="panel__cap">
-        <b>updates</b>
-        <a class="panel__cap-right" href="/blog">all updates</a>
-      </div>
-      <div class="blog-updates__list">
+    ${pane(
+      html`<b>updates</b>
+        <a class="pane__title-right" href="/blog">all updates</a>`,
+      null,
+      html`<div class="blog-updates__list">
         ${updates.map(
           (post) => html`
             <article class="blog-updates__row">
@@ -36,7 +36,10 @@ export function renderBlogUpdates({ updates }: { updates: BlogUpdate[] }) {
             </article>
           `,
         )}
-      </div>
-    </div>
+      </div>`,
+      undefined,
+      undefined,
+      "blog-updates",
+    )}
   `;
 }

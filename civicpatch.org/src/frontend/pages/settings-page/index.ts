@@ -4,6 +4,7 @@ import { setUsername } from "../../api.js";
 import { usernameError } from "../../components/username-utils.js";
 import { SectionNav, settingsSection } from "../../components/section-nav/index.js";
 import "../../components/panel/panel.css";
+import { pane } from "../../components/panel/pane.js";
 import "./settings-page.css";
 
 type User = {
@@ -44,17 +45,18 @@ function SettingsPage({ user }: { user: string }) {
   };
 
   return html`
-    <main class="settings-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Settings</h1>
-      </div>
-
+    <main class="settings-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("settings", settingsSection(userData.permissions ?? {}), "/settings")}
         <div class="secbody">
-          <section class="panel">
-            <div class="panel__cap"><b>username</b></div>
-            <form class="settings-page__form" @submit=${onSubmit}>
+          <div class="page-head">
+            <h1 class="page-head__title">Settings</h1>
+          </div>
+          ${pane(
+            html`<b>username</b>`,
+            null,
+            html`
+              <form class="settings-page__form" @submit=${onSubmit}>
               <label class="settings-page__label" for="username">Username</label>
               <input
                 class="settings-page__input"
@@ -77,8 +79,8 @@ function SettingsPage({ user }: { user: string }) {
               >
                 ${saving ? "Saving…" : "Save"}
               </button>
-            </form>
-          </section>
+            </form>`,
+          )}
         </div>
       </div>
     </main>

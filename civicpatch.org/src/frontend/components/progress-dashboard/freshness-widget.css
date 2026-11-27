@@ -48,7 +48,7 @@
 }
 
 .freshness-widget__legend-count {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-default);
 }
 }

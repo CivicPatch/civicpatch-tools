@@ -38,6 +38,7 @@ export function renderInlinePersonEditor({
     >
       <div class="person-editor-inline__inner person-editor-list">
         <div class="person-editor-inline__summary">
+          <span class="person-editor-inline__label">Editing</span>
           ${renderPersonSummary(editorProps)}
         </div>
         ${renderPersonEditor(editorProps)}

@@ -15,13 +15,20 @@
 
 import { test, expect } from "../fixtures/index.js";
 import { SCALE_CHANGESET_ID, READ_ONLY_CHANGESET_ID, ROSTER_COMPARISON_RUN_ID } from "../fixtures/db.js";
+import { paletteEntry } from "../fixtures/palettes.js";
 
-const THEMES = ["light", "dark"];
+// Every palette the app ships, each with its mode, at a desktop and a phone width.
+const PALETTES = [
+  { palette: "one-light", mode: "light" },
+  { palette: "nord-light", mode: "light" },
+  { palette: "nord-dark", mode: "dark" },
+  { palette: "terminal", mode: "dark" },
+];
+const WIDTHS = [
+  { label: "1440", width: 1440, height: 900 },
+  { label: "390", width: 390, height: 844 },
+];
 
-// useLocalStorage wraps values; the theme is stored with no expiry, so the
-// navbar reads it back as a plain string on first paint.
-const themeEntry = (theme) =>
-  JSON.stringify({ __value: theme, __expiresAt: null });
 
 // Every page a reviewer or maintainer can land on. Blog and login are included
 // because styles.css spends 511 lines on them — they are the most Pico-exposed
@@ -46,27 +53,13 @@ const PAGES = [
     name: "review-modal",
     path: `/review/session?changeset_id=${SCALE_CHANGESET_ID}`,
     open: async (page) => {
-      await page.locator(".review-row__open").first().click();
-      await page.locator("dialog[open]").waitFor();
+      await page.locator("review-overview .rperson .pc-name").first().click();
+      await page.locator(".person-editor-inline").first().waitFor();
     },
   },
   { name: "issues", path: "/issues", role: "admin" },
-  // The config editor is a modal, so it needs a click to exist. It is the only
-  // place config-editor.css renders, and that file carries the largest cluster
-  // of Pico accordion overrides — an unopened baseline would leave them
-  // unverified.
-  {
-    name: "issues-config-editor",
-    path: "/issues",
-    role: "admin",
-    open: async (page) => {
-      await page.getByRole("button", { name: "Resolve" }).first().click();
-      // Wait on the dialog, not the host: <issues-config-editor> wraps a
-      // <civ-modal> and has no layout box of its own, so a visibility check on
-      // the host can never pass.
-      await page.locator("dialog[open]").waitFor();
-    },
-  },
+  // The config editor is rendered on the roles page, so the capture is that page.
+  { name: "issues-config-editor", path: "/roles", role: "admin" },
   { name: "activity", path: "/activity/all-activity" },
   // Maintainer, so the capture includes the scrape control the page carries; a default-role
   // reader sees the same page without it.
@@ -77,7 +70,7 @@ const PAGES = [
   },
   { name: "settings", path: "/settings" },
   { name: "roles", path: "/roles", role: "maintainer" },
-  { name: "municipalities", path: "/nj/local" },
+  { name: "municipalities", path: "/nj/municipalities" },
   // The jurisdiction detail page is the catch-all route, reached by folder form.
   // It is the largest surface the baseline was missing, and the only place
   // edit-people renders.
@@ -173,6 +166,9 @@ async function waitForDomQuiet(page, quietMs = 400, timeoutMs = 15_000) {
 async function waitForIconFont(page) {
   await page.waitForFunction(
     () =>
+      [...document.querySelectorAll(".fa-solid, .fa-regular, .fa-brands")].every(
+        (icon) => icon.getClientRects().length === 0,
+      ) ||
       [...document.fonts].some(
         (f) => /Font Awesome/i.test(f.family) && f.status === "loaded",
       ),
@@ -192,18 +188,22 @@ async function settle(page) {
 
 // Playwright reads the fixtures a test needs from the literal destructuring in
 // its callback, so the three roles are spelled out rather than looked up.
-async function capture(page, { name, path, theme, open }) {
+async function capture(page, { name, path, palette, mode, width, open }) {
+  await page.setViewportSize({ width: width.width, height: width.height });
   await page.addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
-    ["app:theme", themeEntry(theme)],
+    ["app:theme", paletteEntry(palette)],
   );
   await page.goto(path);
 
   // The inline script in base.html applies the theme before first paint, so
   // this is both the theme gate and the "document is up" gate.
   await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.palette))
+    .toBe(palette);
+  await expect
     .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
-    .toBe(theme);
+    .toBe(mode);
 
   await settle(page);
   if (open) {
@@ -211,7 +211,7 @@ async function capture(page, { name, path, theme, open }) {
     await settle(page);
   }
 
-  await expect(page).toHaveScreenshot(`${name}-${theme}.png`, {
+  await expect(page).toHaveScreenshot(`${name}-${palette}-${width.label}.png`, {
     fullPage: true,
     animations: "disabled",
     caret: "hide",
@@ -222,24 +222,26 @@ async function capture(page, { name, path, theme, open }) {
 const forRole = (role) =>
   PAGES.filter((p) => (p.role ?? "contributor") === role);
 
-for (const theme of THEMES) {
-  test.describe(`visual — ${theme}`, () => {
-    for (const entry of forRole("contributor")) {
-      test(entry.name, async ({ authenticatedPage: page }) => {
-        await capture(page, { ...entry, theme });
-      });
-    }
+for (const { palette, mode } of PALETTES) {
+  for (const width of WIDTHS) {
+    test.describe(`visual: ${palette} ${width.label}`, () => {
+      for (const entry of forRole("contributor")) {
+        test(entry.name, async ({ authenticatedPage: page }) => {
+          await capture(page, { ...entry, palette, mode, width });
+        });
+      }
 
-    for (const entry of forRole("maintainer")) {
-      test(entry.name, async ({ maintainerPage: page }) => {
-        await capture(page, { ...entry, theme });
-      });
-    }
+      for (const entry of forRole("maintainer")) {
+        test(entry.name, async ({ maintainerPage: page }) => {
+          await capture(page, { ...entry, palette, mode, width });
+        });
+      }
 
-    for (const entry of forRole("admin")) {
-      test(entry.name, async ({ adminPage: page }) => {
-        await capture(page, { ...entry, theme });
-      });
-    }
-  });
+      for (const entry of forRole("admin")) {
+        test(entry.name, async ({ adminPage: page }) => {
+          await capture(page, { ...entry, palette, mode, width });
+        });
+      }
+    });
+  }
 }

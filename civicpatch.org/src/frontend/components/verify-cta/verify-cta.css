@@ -10,7 +10,6 @@
   background: none;
   color: var(--text-muted);
   font-size: var(--font-size-sm);
-  font-family: var(--font-mono);
   text-align: center;
 }
 

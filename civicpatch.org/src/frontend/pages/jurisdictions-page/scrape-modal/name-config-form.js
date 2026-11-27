@@ -50,7 +50,7 @@ function NameConfigForm({ onChange, identities = {} }) {
           placeholder="Add identity name..."
           style="flex: 1;"
         />
-        <button type="submit" class="secondary">Add Identity</button>
+        <button type="submit" class="secondary">Add identity</button>
       </form>
     </div>
   `;

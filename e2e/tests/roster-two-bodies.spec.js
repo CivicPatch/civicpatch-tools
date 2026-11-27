@@ -25,7 +25,7 @@ const ADA = "Ada Two-Body";
 const BO = "Bo Council-Only";
 
 const section = (page, name) =>
-  page.locator("section.panel").filter({ has: page.locator(`.panel__cap b:text-is("${name}")`) });
+  page.locator("section.pane").filter({ has: page.locator(`.pane__title b:text-is("${name}")`) });
 
 const row = (page, name, person) =>
   section(page, name).locator(".rperson").filter({ hasText: person });

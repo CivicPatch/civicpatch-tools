@@ -34,6 +34,7 @@ import {
 import { useSummary } from "../../hooks/useSummary.js";
 import { toggleSelection } from "../../utils/toggle-selection.js";
 import { loadingLine } from "./loading-line.js";
+import { pane } from "../../components/panel/pane.js";
 
 const POLL_INTERVAL_MS = 2000;
 const HISTORY_PER_PAGE = 10;
@@ -45,7 +46,7 @@ function progressPanel(batch: ImportProgress | null) {
   // Null for the moment between starting and the first poll returning.
   const total = batch?.items_total;
   return html`
-    <section class="panel import-panel import-progress">
+    <section class="pane import-panel import-progress">
       <h3 class="import-section__title">Importing…</h3>
       <p class="import-progress__count">
         ${batch ? batch.items_done : 0}${total == null ? "" : ` of ${total}`}
@@ -338,10 +339,7 @@ function ImportPage() {
   });
 
   return html`
-    <main class="import-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Sheet import</h1>
-      </div>
+    <main class="import-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav(
           "manage",
@@ -349,13 +347,17 @@ function ImportPage() {
           "/imports",
         )}
         <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">Sheet import</h1>
+          </div>
           ${error ? html`<p class="import-error">${error}</p>` : null}
           ${running
             ? progressPanel(batch)
             : html`
-                <section class="panel import-panel">
-                  <h2 class="import-panel__title">Import from the sheet</h2>
-                  ${sheetUrl
+                ${pane(
+                  html`<b>import from the sheet</b>`,
+                  null,
+                  html`${sheetUrl
                     ? html`<p class="import-hint">
                         <a href=${sheetUrl} target="_blank" rel="noreferrer"
                           >Open the sheet</a
@@ -372,11 +374,11 @@ function ImportPage() {
                     @click=${handleStart}
                   >
                     ${busy ? "Importing…" : "Import"}
-                  </button>
-                </section>
+                  </button>`,
+                )}
               `}
           ${preview
-            ? html`<section class="panel import-panel">
+            ? html`<section class="pane import-panel">
                 <import-preview .preview=${preview}></import-preview>
               </section>`
             : null}
@@ -388,7 +390,7 @@ function ImportPage() {
                   ${history.map((b) => {
                     const open = openBatchIds.includes(b.batch_id);
                     return html`
-                      <section class="panel import-panel">
+                      <section class="pane import-panel">
                         ${batchHeader(b, open, () => toggleBatch(b.batch_id))}
                         ${open ? batchBody(b) : null}
                       </section>

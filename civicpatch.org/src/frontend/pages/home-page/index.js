@@ -23,6 +23,7 @@ import { renderCoverageByState } from "./coverage-by-state.ts";
 import { useBlogUpdates } from "./use-blog-updates.ts";
 import { renderBlogUpdates } from "./blog-updates.ts";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.ts";
+import { pane } from "../../components/panel/pane.ts";
 
 // A handful of recognizable towns across different states, each confirmed to already
 // have a published roster — a chip that returns nothing undercuts the point of showing one.
@@ -109,7 +110,7 @@ function HomePage() {
           (location) => html`
             <button
               type="button"
-              class="civ-badge civ-badge--secondary"
+              class="home-page__example"
               @click=${() => setExampleQuery(location)}
             >
               ${location}
@@ -154,15 +155,19 @@ function HomePage() {
   `;
 
   return html`
-    <div class="home-page">
+    <div class="home-page" data-layout=${user ? "mux" : ""}>
       ${user
         ? html`
             <div class="home-page__grid home-page__grid--3col">
               <div class="home-page__select-col">
-                <div class="panel home-page__finder">
-                  <div class="panel__cap"><b>search</b></div>
-                  ${finder}
-                </div>
+                ${pane(
+                  html`<b>search</b>`,
+                  null,
+                  html`${finder}`,
+                  undefined,
+                  undefined,
+                  "home-page__finder",
+                )}
 
                 ${renderCoverageByState({
                   statesData: dashboardData?.states ?? {},
@@ -190,14 +195,14 @@ function HomePage() {
                       state: selectedState,
                     })
                   : ""}
+                ${renderBlogUpdates({ updates: blogUpdates })}
+              </div>
+
+              <div class="home-page__third-col">
                 ${renderRecentActivity({
                   entries: recentActivity,
                   canViewProfiles: !!permissions?.can_manage_roles,
                 })}
-              </div>
-
-              <div class="home-page__third-col">
-                ${renderBlogUpdates({ updates: blogUpdates })}
               </div>
             </div>
           `

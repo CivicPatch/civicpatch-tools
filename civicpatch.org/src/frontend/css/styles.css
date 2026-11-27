@@ -13,10 +13,10 @@ h4 {
   letter-spacing: -0.01em;
 }
 h1 {
-  font-weight: 700;
+  font-weight: 600;
 }
 h2 {
-  font-weight: 700;
+  font-weight: 600;
 }
 h3 {
   font-weight: 600;
@@ -26,7 +26,7 @@ h3 {
 .civ-section-label {
   font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-default);
   padding-bottom: 0.3rem;
@@ -45,20 +45,22 @@ h3 {
   letter-spacing: 0;
 }
 
+/* Outlined in the error colour, as the demo's `.btn-danger`: the fill would put light text on the
+   error colour, which fails contrast in some palettes. */
 button.destructive,
 [type="button"].destructive {
-  --control-bg: var(--error);
+  --control-bg: var(--surface);
   --control-border: var(--error);
-  --control-text: var(--surface-2);
+  --control-text: var(--badge-cleared);
 }
 
 button.destructive:hover,
 button.destructive:active,
 [type="button"].destructive:hover,
 [type="button"].destructive:active {
-  --control-bg: color-mix(in srgb, var(--error) 80%, transparent);
-  --control-border: color-mix(in srgb, var(--error) 80%, transparent);
-  --control-text: var(--surface-2);
+  --control-bg: color-mix(in srgb, var(--error) 12%, var(--surface));
+  --control-border: var(--error);
+  --control-text: var(--badge-cleared);
 }
 
 /* ── Tables ── */
@@ -68,7 +70,6 @@ table {
   border-collapse: collapse;
   font-size: var(--font-size-sm);
   table-layout: fixed;
-  font-family: var(--font-mono);
 }
 
 thead th {
@@ -148,8 +149,25 @@ dialog[open]:focus-visible {
   outline: none;
 }
 
+/* The demo's dialog: a panel with an ink rule, a header with a rule under it and no band,
+   over a 30% ink backdrop (components.css `.dialog`). */
 dialog[open]::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+dialog[open] > article {
+  border: 1px solid var(--text);
+}
+
+dialog[open] > article > header {
+  background-color: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+dialog[open] > article > header h2 {
+  font-size: var(--font-size-base);
+  font-weight: 600; /* the demo's 700; the style guard caps weights at 600 (plan step 5) */
+  margin: 0;
 }
 
 /* showModal() blocks interaction with the page behind but not scrolling, so arrow keys

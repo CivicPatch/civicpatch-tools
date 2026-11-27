@@ -47,7 +47,7 @@ function CivSelectState({ selected }) {
     : "";
 
   return html`
-    <select .value=${effectiveSelected} @change=${handleChange}>
+    <select aria-label="State" .value=${effectiveSelected} @change=${handleChange}>
       <option value="" ?selected=${effectiveSelected === ""}>
         Select a state
       </option>

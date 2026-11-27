@@ -7,6 +7,7 @@ import {
   fetchRosterComparisonPeople,
 } from "../../api-roster-comparisons.js";
 import { useAsyncData } from "../../hooks/use-async-data.js";
+import { pane } from "../../components/panel/pane.js";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { fieldList } from "./field-list.js";
 import { jurisdictionsPanel } from "./jurisdictions.js";
@@ -129,19 +130,21 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
           onToggle: handleToggle,
         })}`;
 
-  return html`<main class="page-content rc-page">
-    <div class="page-focal">
-      <h1 class="page-focal__title">${run.state.toUpperCase()} roster comparison</h1>
+  return html`<main class="page-content rc-page" data-layout="mux">
+    <div class="page-head">
+      <h1 class="page-head__title">${run.state.toUpperCase()} roster comparison</h1>
     </div>
     <p class="rc-meta">${metaLine(run, summary.jurisdictions.length)}</p>
     ${notComparedLine(run.jurisdictions_not_named, notCompared, handleNotComparedToggle)}
-    ${organizationsPanel({
-      organizations: summary.organizations,
-      compared: compared ?? summary.compared_organizations,
-      onChange: handleCompare,
-    })}
-    ${comparisonPanels}
-    ${correctionsPanel(run)}
+    <div class="rc-body">
+      ${organizationsPanel({
+        organizations: summary.organizations,
+        compared: compared ?? summary.compared_organizations,
+        onChange: handleCompare,
+      })}
+      ${comparisonPanels}
+      ${correctionsPanel(run)}
+    </div>
   </main>`;
 }
 
@@ -177,13 +180,14 @@ function count(n: number, noun: string): string {
 }
 
 function correctionsPanel(run: RosterComparisonRun) {
-  return html`<section class="panel">
-    <div class="panel__cap"><b>corrections, reported by the agent</b></div>
-    ${run.corrections.length
+  return pane(
+    html`<b>corrections, reported by the agent</b>`,
+    null,
+    html`${run.corrections.length
       ? html`<ul class="rc-list">${run.corrections.map((line) => html`<li>${line}</li>`)}</ul>`
       : html`<p class="rc-note">The agent reported no corrections.</p>`}
-    <p class="rc-note">civicpatch never sees the original file, so this list is the agent's own account.</p>
-  </section>`;
+    <p class="rc-note">civicpatch never sees the original file, so this list is the agent's own account.</p>`,
+  );
 }
 
 customElements.define(

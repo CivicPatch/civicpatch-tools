@@ -11,6 +11,28 @@
     gap: 1rem;
 }
 
+/* Each town is a heading with a line, not a framed card: pick, name, then its links at the right. */
+.bulk-review__card-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+}
+
+.bulk-review__card-header a:first-of-type {
+    font-family: var(--font-mono);
+}
+
+.bulk-review__card-header a + a {
+    margin-left: auto;
+}
+
+.bulk-review__pick {
+    margin: 0;
+}
+
 .bulk-review__state-filter {
     display: flex;
     align-items: center;

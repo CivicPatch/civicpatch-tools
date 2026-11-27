@@ -42,7 +42,7 @@
 
 .municipalities-table__sort-btn--active {
   color: var(--text-default);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .municipalities-table td {
@@ -77,16 +77,18 @@
   border: 1px solid var(--accent);
   color: var(--accent);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .municipalities-table__officials {
   width: 6rem;
-  text-align: center;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .municipalities-table__officials .municipalities-table__sort-btn {
-  justify-content: center;
+  justify-content: flex-end;
 }
 
 /* ── Empty state ──────────────────────────────────────────────────────────── */

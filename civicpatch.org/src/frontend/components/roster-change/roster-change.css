@@ -20,7 +20,7 @@
 
 .change-badge__sigil {
   font-family: var(--font-mono, monospace);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .change-badge__who {
@@ -50,7 +50,7 @@
 
 .change-row__sigil {
   font-family: var(--font-mono, monospace);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .change-row__who {

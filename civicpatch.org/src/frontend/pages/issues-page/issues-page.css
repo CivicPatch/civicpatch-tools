@@ -52,33 +52,29 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: var(--radius-sm);
+    padding: 0.2rem 0;
     font-size: var(--font-size-sm);
-    font-family: var(--font-mono);
     font-weight: 500;
     cursor: pointer;
-    border: 1px solid var(--border);
+    border: none;
     background: transparent;
     color: var(--text-muted);
-    transition: border-color 0.1s, background 0.1s, color 0.1s;
+    transition: color 0.1s;
     min-width: unset;
     min-height: unset;
     line-height: 1.4;
     margin: 0;
 }
 .issues-page__issue-tag:hover {
-    border-color: var(--action);
     color: var(--action);
 }
 .issues-page__issue-tag--active {
-    background: var(--action);
-    border-color: var(--action);
-    color: var(--action-text);
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
 }
 .issues-page__issue-tag--active:hover {
-    opacity: 0.85;
-    color: var(--action-text);
+    color: var(--action);
 }
 .issues-page__issue-tag-x {
     font-size: 1em;
@@ -150,12 +146,10 @@
 }
 .issues-page__issue-type-chip {
     display: inline-block;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--radius-sm);
+    padding: 0;
     font-size: var(--font-size-sm);
-    font-family: var(--font-mono);
     font-weight: 500;
-    background: var(--surface-2);
+    background: none;
     color: var(--text-muted);
     word-break: break-all;
     overflow-wrap: anywhere;
@@ -202,7 +196,6 @@
     padding: 0.1rem 0.4rem;
     border-radius: var(--radius);
     font-size: var(--font-size-sm);
-    font-family: var(--font-mono);
     font-weight: 600;
     background: var(--surface-2);
     color: var(--text-muted);

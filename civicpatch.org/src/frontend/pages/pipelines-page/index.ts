@@ -330,21 +330,20 @@ function PipelinesPage() {
   if (error) return html`<main class="pipelines-page page-content"><p class="pipelines-page__empty">${error}</p></main>`;
 
   return html`
-    <main class="pipelines-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Pipelines</h1>
-        ${budget
-          ? html`<div class="page-focal__end">
-              ${renderLedger(budget, !!permissions.can_write_global_config, () =>
-                setEditingBudget(true),
-              )}
-            </div>`
-          : nothing}
-      </div>
-
+    <main class="pipelines-page page-content" data-layout="mux">
       <div class="sectioned">
       ${SectionNav("admin", adminSection(permissions), "/pipelines")}
       <div class="secbody">
+        <div class="page-head">
+          <h1 class="page-head__title">Pipelines</h1>
+          ${budget
+            ? html`<div class="page-head__end">
+                ${renderLedger(budget, !!permissions.can_write_global_config, () =>
+                  setEditingBudget(true),
+                )}
+              </div>`
+            : nothing}
+        </div>
 
       ${editingBudget && budget
         ? html`<civ-global-budget-modal

@@ -51,7 +51,7 @@
   .review-overview .review-row--added {
     background: color-mix(
       in srgb,
-      color-mix(in srgb, #000 var(--tint-shade), var(--tile-added))
+      color-mix(in srgb, black var(--tint-shade), var(--tile-added))
         var(--tint-strength),
       var(--surface)
     );
@@ -59,7 +59,7 @@
   .review-overview .review-row--changed {
     background: color-mix(
       in srgb,
-      color-mix(in srgb, #000 var(--tint-shade), var(--tile-changed))
+      color-mix(in srgb, black var(--tint-shade), var(--tile-changed))
         var(--tint-strength),
       var(--surface)
     );
@@ -68,10 +68,15 @@
   .review-overview .review-row--deleted {
     background: color-mix(
       in srgb,
-      color-mix(in srgb, #000 var(--tint-shade), var(--tile-cleared))
+      color-mix(in srgb, black var(--tint-shade), var(--tile-cleared))
         var(--tint-strength),
       var(--surface)
     );
+  }
+  /* Open for editing, a row takes the editor's tint so the two read as one block; the status
+     word under the name still says what changed. */
+  .review-overview .rperson--open {
+    background: var(--editing-tint);
   }
   .review-overview .review-row--removed .pc-name,
   .review-overview .review-row--deleted .pc-name {
@@ -96,6 +101,24 @@
   .review-overview .pv ins {
     color: var(--tile-added);
     text-decoration: none;
+  }
+
+  /* A diff reads as text: one value per line, "-" gone, "+" new, kept values aligned with both. */
+  .review-overview .pv-line {
+    display: block;
+    font-family: var(--font-mono);
+  }
+  .review-overview .pv-line::before {
+    content: "  ";
+    white-space: pre;
+  }
+  .review-overview .pv-line--removed::before {
+    content: "- ";
+    color: var(--tile-cleared);
+  }
+  .review-overview .pv-line--added::before {
+    content: "+ ";
+    color: var(--tile-added);
   }
 
   /* Photo row */
@@ -132,7 +155,6 @@
     margin-left: auto;
     display: inline-flex;
     gap: 0.2rem;
-    opacity: 0.6;
   }
   .review-row__sources:hover {
     opacity: 1;
@@ -148,33 +170,29 @@
     font-weight: 500;
     white-space: nowrap;
   }
+  /* The status as a plain coloured word under the name, as the demo has it. */
   .review-row__badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0 0.35rem;
-    border-radius: var(--radius);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    text-transform: lowercase;
     white-space: nowrap;
   }
   .review-row__badge--added {
-    background: var(--diff-added-bg);
-    color: var(--tile-added);
+    color: var(--badge-added);
   }
   .review-row__badge--removed,
   .review-row__badge--deleted {
-    background: var(--diff-removed-bg);
-    color: var(--tile-cleared);
+    color: var(--badge-cleared);
   }
   .review-row__badge--changed {
-    background: color-mix(in srgb, var(--tile-changed) 16%, transparent);
-    color: var(--tile-changed);
+    color: var(--badge-changed);
   }
   .review-row__badge--restored,
   .review-row__badge--unchanged,
   .review-row__badge--no-term {
-    background: color-mix(in srgb, var(--text-muted) 16%, transparent);
     color: var(--text-muted);
   }
   .review-overview__tally {
@@ -189,7 +207,7 @@
     padding: 0 0.35rem;
     border-radius: var(--radius);
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
     flex: none;
   }
@@ -251,24 +269,34 @@
      different card sizes. A `minmax(..., 1fr)` track here (an earlier version of this rule)
      stretched chips to fill whatever their own group happened to be, so a lone card in a
      small group and a packed group of eight rendered at visibly different widths. */
+  /* Unchanged people run on as plain names, several per line, as the demo has them. */
   .review-overview__strip {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, min(var(--card-w), 100%));
-    gap: var(--card-gap);
+    list-style: none;
+  }
+  .review-overview__run {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review-overview__run > li {
+    list-style: none;
   }
   .review-fold {
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     min-width: 0;
-    padding-right: 1.6rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 0.286rem 1.143rem 0.286rem 0;
+    border: none;
+    border-radius: 0;
   }
   .review-fold:hover,
   .review-fold:focus-within {
-    border-color: var(--text-default);
+    color: var(--text-default);
   }
   /* Same treatment as .rperson--open (person-card-grid.css) — an opened card reads as open
      the same way everywhere, folded chip or full card. */
@@ -342,7 +370,6 @@
   .review-fold__sub {
     font-size: var(--font-size-xs);
     line-height: 1.2;
-    opacity: 0.8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

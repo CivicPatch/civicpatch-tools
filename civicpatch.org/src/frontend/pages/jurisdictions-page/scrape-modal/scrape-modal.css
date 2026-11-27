@@ -21,7 +21,6 @@
     font-size: var(--font-size-sm);
     font-weight: 400;
     text-transform: lowercase;
-    font-family: var(--font-mono);
     color: var(--text-muted);
     padding: 0 0.25rem;
     margin-bottom: 0.25rem;
@@ -62,7 +61,6 @@
     font-size: var(--font-size-sm);
     font-weight: 400;
     text-transform: lowercase;
-    font-family: var(--font-mono);
     color: var(--text-muted);
 }
 

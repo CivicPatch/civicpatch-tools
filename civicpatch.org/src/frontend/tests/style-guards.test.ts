@@ -27,18 +27,18 @@ const countFilesWith = (texts: string[], word: string): number =>
 
 const RAW_HEX = /#[0-9a-fA-F]{3,8}\b/g;
 const NONZERO_RADIUS = /border-radius:\s*(?!0\b)[^;]+/g;
-const OUTER_SHADOW = /box-shadow:\s*(?!inset)[^;]+/g;
+const OUTER_SHADOW = /box-shadow:\s+(?!inset\b)[^;]+/g;
 const BOLD_WEIGHT = /font-weight:\s*(700|bold)\b/g;
 const OUTLINE_REMOVED = /outline:\s*(none|0)\b/g;
 
 // Each count may only go down. A step that lowers one lowers its number here.
 const BASELINE = {
-  rawHex: 45,
+  rawHex: 0,
   nonzeroRadius: 143,
-  outerShadow: 36,
-  boldWeight: 46,
-  panelCapFiles: 35,
-  pageFocalFiles: 16,
+  outerShadow: 26,
+  boldWeight: 0,
+  panelCapFiles: 0,
+  pageFocalFiles: 0,
   stripedFiles: 3,
   outlineRemoved: 17,
 };

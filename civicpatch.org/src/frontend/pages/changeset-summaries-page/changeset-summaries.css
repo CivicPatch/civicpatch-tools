@@ -30,7 +30,6 @@
 }
 
 .cs-ledger__label {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   text-transform: lowercase;
@@ -47,7 +46,6 @@
 }
 
 .cs-chips__label {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   text-transform: lowercase;
@@ -88,7 +86,7 @@
 }
 
 .cs-running__n {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cs-running__where {
@@ -115,7 +113,7 @@
 .cs-compare .cs-chips__chip[aria-pressed="true"] {
   border-color: var(--text-default);
   border-width: 2px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The chips already say which states are picked, so the note only says how many. */
@@ -142,7 +140,7 @@
 .cs-row__state {
   flex: 0 0 var(--cs-state-w);
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   text-transform: lowercase;
 }
 
@@ -157,11 +155,10 @@
 
 .cs-figure__n {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cs-figure__label {
-  font-family: var(--font-mono);
   color: var(--text-muted);
   font-size: var(--font-size-xs);
 }
@@ -319,7 +316,6 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-default);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
   font-size: var(--font-size-xs);
   line-height: 1.5;
   text-align: left;
@@ -332,7 +328,7 @@
 }
 
 .cs-pop__head {
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.2rem;
 }
 
@@ -471,7 +467,6 @@
 }
 
 .cs-flow__label {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
 }
@@ -547,7 +542,7 @@
 
 .cs-echip__date {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cs-echip__title {

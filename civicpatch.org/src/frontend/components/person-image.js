@@ -26,7 +26,7 @@ function PersonImage({ person, onClick, size = "2rem" }) {
         display: flex; align-items: center; justify-content: center;
         font-size: calc(${size} * 0.3); font-weight: 600;
         background: var(--surface-2);
-        color: var(--text-muted);
+        color: var(--text);
       "
       >
         ${initials}

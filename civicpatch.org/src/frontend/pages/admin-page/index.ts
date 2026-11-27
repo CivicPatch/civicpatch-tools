@@ -1,7 +1,8 @@
 import { html } from "lit-html";
-import { component, useState, useEffect, useRef } from "haunted";
+import { component, useState, useEffect } from "haunted";
 import { fetchAdminUsers, setUserRole } from "../../api.js";
 import { useAuth } from "../../hooks/useAuth.js";
+import { useToast } from "../../hooks/use-toast.js";
 import { SectionNav, adminSection } from "../../components/section-nav/index.js";
 import {
   DEFAULT_ROLE,
@@ -18,9 +19,9 @@ import "../../components/status-toast/status-toast.css";
 import "./confirm-role-modal.js";
 import "./admin-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
+import { openRowLink } from "../../utils/row-link.js";
 
 const SELF_LOCK_TOOLTIP = "To change your own role, use `mise run grant_role`.";
-const TOAST_TIMEOUT_MS = 10_000;
 
 type AdminUser = {
   id: string;
@@ -72,8 +73,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<number | null>(null);
+  const { toast, showSuccess, dismissToast } = useToast();
 
   const [pendingConfirm, setPendingConfirm] =
     useState<ConfirmRoleContext | null>(null);
@@ -87,29 +87,6 @@ function AdminPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    };
-  }, []);
-
-  const dismissToast = () => {
-    if (toastTimer.current !== null) {
-      window.clearTimeout(toastTimer.current);
-      toastTimer.current = null;
-    }
-    setToast(null);
-  };
-
-  const showToast = (message: string) => {
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    setToast(message);
-    toastTimer.current = window.setTimeout(() => {
-      setToast(null);
-      toastTimer.current = null;
-    }, TOAST_TIMEOUT_MS);
-  };
-
   // Persist the new role and update the local row on success.
   const commitRole = async (
     user: AdminUser,
@@ -121,7 +98,7 @@ function AdminPage() {
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, role: toRole } : u)),
       );
-      showToast(changedMessage(user, fromRole, toRole));
+      showSuccess(changedMessage(user, fromRole, toRole));
       return true;
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
@@ -195,10 +172,10 @@ function AdminPage() {
                     const isSelf =
                       currentUserId !== null && user.id === currentUserId;
                     return html`
-                      <tr>
+                      <tr class="row-link" @click=${openRowLink}>
                         <td>
                           ${user.username
-                            ? html`<a href="/~${user.username}">${user.username}</a>`
+                            ? html`<a href="/~${user.username}" data-row-link>${user.username}</a>`
                             : "—"}
                           ${isSelf
                             ? html`<span class="admin-users-table__self-tag"
@@ -244,7 +221,7 @@ function AdminPage() {
       ${toast
         ? html`
             <status-toast
-              .message=${toast}
+              .toast=${toast}
               .onDismiss=${dismissToast}
             ></status-toast>
           `

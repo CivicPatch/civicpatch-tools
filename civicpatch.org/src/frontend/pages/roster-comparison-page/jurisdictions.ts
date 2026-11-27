@@ -3,6 +3,7 @@ import { CANDIDATE_REASON_LABELS, OUTCOME_LABELS } from "./labels.js";
 import { outcomeBar } from "./summary.js";
 import { fieldValues, rowRef, warningIcon, warningList } from "./values.js";
 import type { JurisdictionRates, OutcomeCounts, PersonComparison } from "./types.js";
+import { pane } from "../../components/panel/pane.js";
 
 export interface JurisdictionsView {
   jurisdictions: JurisdictionRates[];
@@ -14,10 +15,10 @@ export interface JurisdictionsView {
 const COLUMNS = 6;
 
 export function jurisdictionsPanel(view: JurisdictionsView) {
-  return html`<section class="panel">
-    <div class="panel__cap">
-      <b>jurisdictions</b><span class="panel__cap-right">most unmatched first</span>
-    </div>
+  return pane(
+    html`<b>jurisdictions</b><span class="pane__title-right">most unmatched first</span>`,
+    null,
+    html`
     <p class="rc-note">A jurisdiction's name opens its civicpatch page; the rest of the row shows its people here.</p>
     <div class="rc-scroll">
       <table class="rc-table rc-table--wide">
@@ -36,7 +37,8 @@ export function jurisdictionsPanel(view: JurisdictionsView) {
         </tbody>
       </table>
     </div>
-  </section>`;
+  `,
+  );
 }
 
 function jurisdictionRows(jurisdiction: JurisdictionRates, view: JurisdictionsView) {

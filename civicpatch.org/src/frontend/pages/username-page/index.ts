@@ -5,6 +5,7 @@ import { setUsername } from "../../api.js";
 import { usernameError } from "../../components/username-utils.js";
 import "../../components/panel/panel.css";
 import "./username-page.css";
+import { pane } from "../../components/panel/pane.js";
 
 function UsernamePage(): TemplateResult {
   const [value, setValue] = useState("");
@@ -31,9 +32,10 @@ function UsernamePage(): TemplateResult {
   };
 
   return html`
-    <section class="panel username-page">
-      <div class="panel__cap"><b>one more step</b></div>
-      <p class="username-page__hint">Pick a username before you continue.</p>
+    ${pane(
+      html`<b>one more step</b>`,
+      null,
+      html`<p class="username-page__hint">Pick a username before you continue.</p>
       <form class="username-page__form" @submit=${onSubmit}>
         <label for="username-page-input">Username</label>
         <input
@@ -55,8 +57,11 @@ function UsernamePage(): TemplateResult {
         <button type="submit" ?disabled=${saving || !!usernameError(value)}>
           ${saving ? "Saving…" : "Continue"}
         </button>
-      </form>
-    </section>
+      </form>`,
+      undefined,
+      undefined,
+      "username-page",
+    )}
   `;
 }
 

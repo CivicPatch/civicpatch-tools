@@ -36,7 +36,6 @@
 }
 
 .unmatched-text__term {
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     color: var(--text-default);
 }

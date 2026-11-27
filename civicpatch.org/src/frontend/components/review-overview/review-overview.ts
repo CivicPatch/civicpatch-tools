@@ -86,9 +86,11 @@ function renderCardRuns(
 ) {
   return runsOf(cards).map((run) =>
     run.folded
-      ? html`<div class="review-overview__strip">
-          ${run.cards.map((card) => renderFold(card, props))}
-        </div>`
+      ? html`<li class="review-overview__strip">
+          <ul class="review-overview__run">
+            ${run.cards.map((card) => html`<li>${renderFold(card, props)}</li>`)}
+          </ul>
+        </li>`
       : run.cards.map((card) => renderDiffCard(card, props, sources)),
   );
 }
@@ -162,9 +164,9 @@ function renderDepartingSection(
   if (!cards.length) return nothing;
   const shown = cards.slice(0, DEPARTING_SHOWN);
   const rest = cards.slice(DEPARTING_SHOWN);
-  const head = html`<div class="rgrouphead">
+  const head = html`<h3 class="rgrouphead">
     ${DEPARTING_SECTION_LABEL} <span class="sub">${cards.length}</span>
-  </div>`;
+  </h3>`;
   const openIndex = props.openCardKey
     ? shown.findIndex((card) => cardKey(card) === props.openCardKey)
     : -1;
@@ -174,13 +176,13 @@ function renderDepartingSection(
       (card) => cardKey(card) === props.openCardKey && rest.includes(card),
     );
     return html`
-      <div class="rgroup" style="--group-cards: ${shown.length}">
+      <section class="rgroup" style="--group-cards: ${shown.length}">
         ${head}
-        <div class="rgrid">
+        <ul class="rgrid" aria-label="${shown.length} people">
           ${shown.map((card) => renderDiffCard(card, props, sources))}
-        </div>
+        </ul>
         ${rest.length ? renderDepartingChips(rest, props) : nothing}
-      </div>
+      </section>
       ${openInRest ? renderInlineEditor(openInRest, props) : nothing}
     `;
   }
@@ -188,28 +190,28 @@ function renderDepartingSection(
   const upToOpen = shown.slice(0, openIndex + 1);
   const after = shown.slice(openIndex + 1);
   return html`
-    <div class="rgroup" style="--group-cards: ${shown.length}">
+    <section class="rgroup" style="--group-cards: ${shown.length}">
       ${head}
-      <div class="rgrid">
+      <ul class="rgrid" aria-label="${upToOpen.length} people">
         ${upToOpen.map((card) => renderDiffCard(card, props, sources))}
-      </div>
-    </div>
+      </ul>
+    </section>
     ${renderInlineEditor(shown[openIndex], props)}
     ${after.length || rest.length
       ? html`
-          <div class="rgroup" style="--group-cards: ${shown.length}">
-            <div class="rgrid">
+          <section class="rgroup" style="--group-cards: ${shown.length}">
+            <ul class="rgrid" aria-label="${after.length} people">
               ${after.map((card) => renderDiffCard(card, props, sources))}
-            </div>
+            </ul>
             ${rest.length ? renderDepartingChips(rest, props) : nothing}
-          </div>
+          </section>
         `
       : nothing}
   `;
 }
 
-/** One organization's roster, headed the way the jurisdiction page heads its own (`.panel`,
- * `panel__cap`), with the roles inside it. */
+/** One organization's roster, headed the way the jurisdiction page heads its own (`.pane`,
+ * `pane__title`), with the roles inside it. */
 function renderOrganization(
   organizationId: string,
   entries: CardInOrganization[],
@@ -222,8 +224,8 @@ function renderOrganization(
     props.organizations?.find((organization) => organization.id === organizationId)?.name ??
     "This jurisdiction";
   return html`
-    <section class="panel review-overview__organization">
-      <div class="panel__cap">
+    <section class="pane review-overview__organization">
+      <div class="pane__title">
         <b>${name}</b>
         <span class="jurisdiction-section__meta">
           ${organizationMeta(

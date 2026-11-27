@@ -4,47 +4,55 @@
    intent, so they win without needing `!important`. */
 
 /* ── Source-url colour utilities ─────────────────────────────────────────── */
+
+.src-swatch {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.3em;
+  background: oklch(var(--src-l) var(--src-c) var(--src-h));
+}
 /* getSourceColorClass() in utils/source-color-utils.js hashes a URL to one. */
 
 .color-1 {
   --_c: var(--color-1);
-  color: rgb(var(--color-1));
+  color: var(--action);
 }
 .color-2 {
   --_c: var(--color-2);
-  color: rgb(var(--color-2));
+  color: var(--action);
 }
 .color-3 {
   --_c: var(--color-3);
-  color: rgb(var(--color-3));
+  color: var(--action);
 }
 .color-4 {
   --_c: var(--color-4);
-  color: rgb(var(--color-4));
+  color: var(--action);
 }
 .color-5 {
   --_c: var(--color-5);
-  color: rgb(var(--color-5));
+  color: var(--action);
 }
 .color-6 {
   --_c: var(--color-6);
-  color: rgb(var(--color-6));
+  color: var(--action);
 }
 .color-7 {
   --_c: var(--color-7);
-  color: rgb(var(--color-7));
+  color: var(--action);
 }
 .color-8 {
   --_c: var(--color-8);
-  color: rgb(var(--color-8));
+  color: var(--action);
 }
 .color-9 {
   --_c: var(--color-9);
-  color: rgb(var(--color-9));
+  color: var(--action);
 }
 .color-10 {
   --_c: var(--color-10);
-  color: rgb(var(--color-10));
+  color: var(--action);
 }
 
 /* ── Button utilities ─────────────────────────────────────────────────────────
@@ -80,7 +88,7 @@
 }
 
 .btn-gradient {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -106,7 +114,6 @@
   margin: 0;
   padding: 0.2em 0.75em;
   font-size: var(--font-size-sm);
-  font-family: var(--font-mono);
   white-space: nowrap;
 }
 
@@ -148,8 +155,10 @@ a.btn:active {
 
 /* ── Chip ──────────────────────────────────────────────────────────────────── */
 
+/* Boxed, as the demo's default chip is (components.css `.chip`): a thin rule, no fill. */
 .chip {
   padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
 }
@@ -176,6 +185,15 @@ a.btn:active {
   width: 100%;
   max-width: var(--page-width);
   margin-inline: auto;
+}
+
+/* The multiplexer fills the window, as the demo's frame does. Here, not in layout.css:
+   this layer outranks layout's. */
+@media (min-width: 901px) and (min-height: 900px) {
+  .page-content[data-layout="mux"],
+  .page-content:has([data-layout="mux"]) {
+    max-width: none;
+  }
 }
 
 a.btn:focus-visible {

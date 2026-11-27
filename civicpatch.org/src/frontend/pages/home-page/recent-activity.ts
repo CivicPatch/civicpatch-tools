@@ -1,4 +1,4 @@
-import { html } from "lit-html";
+import { html, nothing } from "lit-html";
 import "../../components/panel/panel.css";
 import "./recent-activity.css";
 import {
@@ -6,6 +6,8 @@ import {
   jurisdictionOcdidToState,
 } from "../../components/ocdid-utils.js";
 import type { RecentActivityEntry } from "./use-recent-activity.ts";
+import { pane } from "../../components/panel/pane.js";
+import { activityRow, type ActivityRowTone } from "../../components/activity-row/activity-row.js";
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -70,6 +72,52 @@ export function markFreshEntries<T extends { id: string }>(
   }));
 }
 
+// Actor first, unlike recent-publications' passive phrasing: that feed has no author at all.
+// A system actor names nobody: "edited Jane Doe", not "CivicPatch edited".
+function renderEntry(entry: RecentActivityEntry, canViewProfiles: boolean) {
+  const authorMode = authorDisplayMode(entry.is_system, canViewProfiles);
+  const tones: ActivityRowTone[] = [];
+  if (entry.is_system) tones.push("system");
+  if (entry.isFresh) tones.push("fresh");
+  return activityRow({
+    at: formatDate(entry.created_at),
+    lead: [],
+    what: html`${authorMode === "link"
+        ? html`<a class="recent-activity__author activity-row__above" href="/~${entry.author_name}"
+            >${entry.author_name}</a
+          >`
+        : authorMode === "text"
+          ? html`<span class="recent-activity__author">${entry.author_name}</span>`
+          : ""}
+      <span class="recent-activity__summary recent-activity__summary--${roleForType(entry.type)}"
+        >${entry.summary}</span
+      >
+      ${entry.jurisdiction_path
+        ? html`<a
+            class="recent-activity__jurisdiction activity-row__stretch"
+            href="/${jurisdictionOcdidToPath(entry.jurisdiction_path)}"
+            >${entry.jurisdiction_name}</a
+          >`
+        : entry.jurisdiction_name
+          ? html`<span>${entry.jurisdiction_name}</span>`
+          : ""}`,
+    trail: [
+      entry.pull_request_url
+        ? html`<a
+            class="activity-row__above"
+            href=${entry.pull_request_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            >commit</a
+          >`
+        : html``,
+      html`${jurisdictionOcdidToState(entry.jurisdiction_ocdid).toUpperCase()}`,
+    ],
+    detail: nothing,
+    tones,
+  });
+}
+
 // Logged-in only. Renders entry.summary as-is (core/activity.py::summarize_activity
 // already computed it), so there's no verb mapping to duplicate here.
 export function renderRecentActivity({
@@ -82,65 +130,16 @@ export function renderRecentActivity({
   if (entries.length === 0) return "";
 
   return html`
-    <div class="panel recent-activity">
-      <div class="panel__cap">
-        <b>activity</b>
-        <a class="panel__cap-right" href="/activity">all activity</a>
-      </div>
-      <div class="recent-activity__list">
-        ${entries.map((entry) => {
-          const authorMode = authorDisplayMode(entry.is_system, canViewProfiles);
-          return html`
-            <div
-              class="recent-activity__row${entry.jurisdiction_path
-                ? " recent-activity__row--linked"
-                : ""}${entry.is_system ? " recent-activity__row--system" : ""}${entry.isFresh
-                ? " recent-activity__row--fresh"
-                : ""}"
-            >
-              <span class="recent-activity__at">${formatDate(entry.created_at)}</span>
-              <span class="recent-activity__body">
-                <!-- Actor first, unlike .recent-publications' passive phrasing —
-                     that feed has no author at all, this one does. A system actor
-                     names nobody: "edited Jane Doe", not "CivicPatch edited". -->
-                ${authorMode === "link"
-                  ? html`<a class="recent-activity__author" href="/~${entry.author_name}"
-                      >${entry.author_name}</a
-                    >`
-                  : authorMode === "text"
-                    ? html`<span class="recent-activity__author">${entry.author_name}</span>`
-                    : ""}
-                <span class="recent-activity__summary recent-activity__summary--${roleForType(entry.type)}"
-                  >${entry.summary}</span
-                >
-                ${entry.jurisdiction_path
-                  ? html`<a
-                      class="recent-activity__jurisdiction"
-                      href="/${jurisdictionOcdidToPath(entry.jurisdiction_path)}"
-                      >${entry.jurisdiction_name}</a
-                    >`
-                  : entry.jurisdiction_name
-                    ? html`<span>${entry.jurisdiction_name}</span>`
-                    : ""}
-              </span>
-              <span class="recent-activity__commit">
-                ${entry.pull_request_url
-                  ? html`<a
-                      class="recent-activity__pr"
-                      href=${entry.pull_request_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >commit</a
-                    >`
-                  : ""}
-              </span>
-              <span class="recent-activity__state"
-                >${jurisdictionOcdidToState(entry.jurisdiction_ocdid).toUpperCase()}</span
-              >
-            </div>
-          `;
-        })}
-      </div>
-    </div>
+    ${pane(
+      html`<b>activity</b>
+        <a class="pane__title-right" href="/activity">all activity</a>`,
+      null,
+      html`<div class="activity-row-list recent-activity__list">
+        ${entries.map((entry) => renderEntry(entry, canViewProfiles))}
+      </div>`,
+      undefined,
+      undefined,
+      "recent-activity",
+    )}
   `;
 }

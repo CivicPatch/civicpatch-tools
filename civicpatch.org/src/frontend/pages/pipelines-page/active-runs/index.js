@@ -9,6 +9,7 @@ import { Pagination } from "../../../components/pagination/index.js";
 import { cancelPipelineRun } from "../../../api.js";
 import { jurisdictionOcdidToPath } from "../../../components/ocdid-utils.js";
 import { usePagerRef } from "../../../hooks/use-pager-ref.ts";
+import { pane } from "../../../components/panel/pane.ts";
 
 // Rows, not a table: every column but the name is fixed width, so a grid keeps them
 // aligned down the page without a <table>'s header furniture. Follows the demo's
@@ -79,17 +80,14 @@ function ActiveRuns({ jobs, page = 1, totalPages = 1, perPage = 25, onPageChange
     onPerPageChange,
   });
 
-  return html`
-    <section class="panel" ${ref(listRef)}>
-      <div class="panel__cap">
-        <b>runs</b>
-        <span class="panel__cap-right">${jobs.length} on this page</span>
-      </div>
-      ${pager}
+  return pane(
+    html`<b>runs</b><span class="pane__title-right">${jobs.length} on this page</span>`,
+    null,
+    html`${pager}
       ${jobs.map(row)}
-      ${pager}
-    </section>
-  `;
+      ${pager}`,
+    ref(listRef),
+  );
 }
 
 customElements.define("pipeline-runs-list", component(ActiveRuns, { useShadowDOM: false }));

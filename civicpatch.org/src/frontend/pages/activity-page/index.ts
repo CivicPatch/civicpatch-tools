@@ -15,6 +15,8 @@ import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { authorDisplayMode } from "../home-page/recent-activity.js";
 import { formatDateTime } from "../../utils/date-utils.js";
+import { pane } from "../../components/panel/pane.js";
+import { activityRow, activityRowHeader } from "../../components/activity-row/activity-row.js";
 
 const PER_PAGE = 50;
 
@@ -100,67 +102,40 @@ function renderChange(entry) {
   });
 }
 
-// A row, not a table row: every column but the summary is a fixed width, and the
-// field diff needs to sit under the head rather than inside a cell.
+function renderWho(entry, canViewProfiles: boolean) {
+  const authorMode = authorDisplayMode(entry.is_system, canViewProfiles);
+  return html`${authorMode === "link"
+      ? html`<a href="/~${entry.author_name}">${entry.author_name}</a>`
+      : authorMode === "text"
+        ? entry.author_name
+        : ""}
+    <span class="activity-row__role">${entry.is_system ? "system" : entry.author_role}</span>`;
+}
+
 function renderRow(entry, markQuarantined: boolean, canViewProfiles: boolean) {
   // The system user carries the default role too, but is no new account to quarantine.
   const quarantined = markQuarantined && !entry.is_system && entry.author_role === QUARANTINED_ROLE;
-  const authorMode = authorDisplayMode(entry.is_system, canViewProfiles);
-  return html`
-    <div class="activity-row ${quarantined ? "activity-row--quarantined" : ""}">
-      <div class="activity-row__head">
-        <span class="activity-row__type">${formatType(entry.type)}</span>
-        <span class="activity-row__who">
-          ${authorMode === "link"
-            ? html`<a href="/~${entry.author_name}">${entry.author_name}</a>`
-            : authorMode === "text"
-              ? entry.author_name
-              : ""}
-          ${entry.is_system
-            ? html`<span class="activity-row__role">system</span>`
-            : html`<span class="activity-row__role">${entry.author_role}</span>`}
-        </span>
-        <span class="activity-row__what">
-          ${entry.jurisdiction_path
-            ? html`<a
-                href="/${jurisdictionOcdidToPath(entry.jurisdiction_path)}"
-                target="_blank"
-                rel="noopener"
-                >${entry.jurisdiction_name}</a
-              >`
-            : (entry.jurisdiction_name ?? "")}
-          <span class="activity-row__summary">${entry.summary}</span>
-        </span>
-        ${entry.pull_request_url
-          ? html`<a
-              class="activity-row__pr"
-              href=${entry.pull_request_url}
-              target="_blank"
-              rel="noopener"
-              >commit</a
-            >`
-          : html`<span></span>`}
-        <!-- Masked in the visual suite: seeded with NOW(), so it renders the day
-             the run happens on and would rot the baseline overnight. -->
-        <span class="activity-row__at" data-visual-volatile
-          >${formatDateTime(entry.created_at)}</span
-        >
-      </div>
-      ${renderChange(entry)}
-    </div>
-  `;
-}
-
-// A sibling of the row list, not its first child: `.activity-row:nth-child(even)` stripes
-// by position within `.activity-row-list`, so a header sharing that parent would shift every
-// row's parity and flip the stripe.
-function renderHeader() {
-  return html`
-    <div class="activity-row-list__head">
-      <span>type</span><span>who</span><span>what</span><span></span
-      ><span>at</span>
-    </div>
-  `;
+  const fields = renderChange(entry);
+  return activityRow({
+    at: formatDateTime(entry.created_at),
+    lead: [html`${formatType(entry.type)}`, renderWho(entry, canViewProfiles)],
+    what: html`${entry.jurisdiction_path
+        ? html`<a
+            href="/${jurisdictionOcdidToPath(entry.jurisdiction_path)}"
+            target="_blank"
+            rel="noopener"
+            >${entry.jurisdiction_name}</a
+          >`
+        : (entry.jurisdiction_name ?? "")}
+      <span class="activity-row__summary">${entry.summary}</span>`,
+    trail: [
+      entry.pull_request_url
+        ? html`<a href=${entry.pull_request_url} target="_blank" rel="noopener">commit</a>`
+        : html``,
+    ],
+    detail: fields === nothing ? nothing : html`${fields}`,
+    tones: quarantined ? ["quarantined"] : [],
+  });
 }
 
 function renderList(
@@ -227,17 +202,14 @@ function ActivityPage() {
   });
 
   return html`
-    <main class="activity-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">All activity</h1>
-      </div>
-
+    <main class="activity-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("activity", ACTIVITY_SECTION, "/activity/all-activity")}
         <div class="secbody">
-          <section class="panel activity-page__section" ${ref(listRef)}>
-            <div class="panel__cap">
-              <span class="panel__cap-right">
+          <div class="activity-page__section">
+            ${pane(
+              html`<b>all activity</b>
+                <span class="pane__title-right">
                 <label class="activity-page__filter">
                   <input
                     type="checkbox"
@@ -247,13 +219,19 @@ function ActivityPage() {
                   quarantined only
                 </label>
                 ${total || ""}
-              </span>
-            </div>
-            ${pager}
-            ${entries.length > 0 ? renderHeader() : ""}
-            ${renderList(entries, !quarantinedOnly, canViewProfiles)}
-            ${pager}
-          </section>
+              </span>`,
+              null,
+              html`<div class="page-head">
+                  <h1 class="page-head__title">All activity</h1>
+                  <span class="page-head__desc">${total} changes, newest first</span>
+                </div>
+                ${pager}
+              ${entries.length > 0 ? activityRowHeader(["at", "type", "who", "what", ""]) : ""}
+              ${renderList(entries, !quarantinedOnly, canViewProfiles)}
+              ${pager}`,
+              ref(listRef),
+            )}
+          </div>
         </div>
       </div>
     </main>

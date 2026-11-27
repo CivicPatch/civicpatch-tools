@@ -1,0 +1,125 @@
+@layer components {
+/* ── List ── */
+
+.activity-row-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Row ── */
+
+/* Every row of a list is its own grid on the same tracks, so columns line up as a table. */
+.activity-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--activity-row-columns);
+  gap: 0.15rem 0.7rem;
+  align-items: baseline;
+  padding: 0.25rem 0.3rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--font-size-md);
+}
+
+.activity-row--header {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  border-bottom-color: var(--border);
+}
+
+.activity-row__at {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.activity-row__what,
+.activity-row__cell {
+  min-width: 0;
+}
+
+.activity-row__detail {
+  grid-column: var(--activity-row-detail-column, 2 / -1);
+}
+
+/* A link that makes the whole row its target (stretched link); other links sit above it. */
+.activity-row__stretch {
+  text-decoration: none;
+}
+
+.activity-row__stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.activity-row__stretch:focus-visible {
+  outline: none;
+}
+
+.activity-row:has(.activity-row__stretch:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+.activity-row__above {
+  position: relative;
+  z-index: 1;
+}
+
+.activity-row:has(.activity-row__stretch) {
+  cursor: pointer;
+}
+
+.activity-row:has(.activity-row__stretch):hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+/* ── Tones ── */
+
+.activity-row--quarantined {
+  background: var(--warning-tint);
+}
+
+/* The seeded system account, not a person: mono, smaller, muted. */
+.activity-row--system {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Arrived on a live refresh, not on the first load (use-recent-activity.ts isFresh). */
+.activity-row--fresh {
+  animation: activity-row-rise 0.9s ease-out;
+}
+
+@keyframes activity-row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Narrow ── */
+
+@media (max-width: 820px) {
+  .activity-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .activity-row--header {
+    display: none;
+  }
+
+  .activity-row__what,
+  .activity-row__detail {
+    flex-basis: 100%;
+  }
+}
+}

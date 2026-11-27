@@ -3,11 +3,37 @@
     display: block;
     z-index: 100;
   }
-  /* Base flex/width layout lives in layout.css, on `civ-navbar nav, nav.nav--logged-out` —
-   shared with the static logged-out nav, which never loads this stylesheet's JS path. */
-  civ-navbar nav {
+  /* Brand and links take the header ink, or they keep the page's text colours on the bar.
+     Lives here, not in layout, because this layer's own colour rules would beat layout's. */
+  civ-navbar nav :is(.nav-brand, .nav-brand-icon, .nav-link, .nav-group__caret, .login-link, .nav-logout, .user-name, .nav-beta-badge, .theme-select, .nav-shortcuts-hint, .nav-shortcuts-hint-key),
+  nav.nav--logged-out :is(.nav-brand, .nav-brand-icon, .nav-link, .login-link, .nav-beta-badge) {
+    color: var(--header-ink);
+  }
+  civ-navbar nav :is(.nav-brand, .nav-link, .login-link, .nav-logout):hover,
+  nav.nav--logged-out .nav-brand:hover {
+    color: var(--header-ink);
+  }
+  /* Dimmed text fails contrast on the bar, so the sign-out link is not dimmed. */
+  civ-navbar nav .nav-logout,
+  civ-navbar nav .nav-beta-badge,
+  civ-navbar nav .theme-select,
+  nav.nav--logged-out .nav-beta-badge {
+    opacity: 1;
+  }
+  civ-navbar nav .nav-beta-badge,
+  nav.nav--logged-out .nav-beta-badge {
+    border-color: var(--header-ink);
+  }
+  /* The grey fill fails contrast with the ink, and an ink tint still does. */
+  civ-navbar nav .nav-link--active,
+  nav.nav--logged-out .nav-link--active {
     background: transparent;
   }
+  civ-navbar nav .theme-select__control {
+    color: var(--control-text);
+  }
+  /* Base flex/width layout lives in layout.css, on `civ-navbar nav, nav.nav--logged-out`,
+   shared with the static logged-out nav, which never loads this stylesheet's JS path. */
   .nav-logout {
     font-size: var(--font-size-md);
     font-weight: 400;
@@ -35,7 +61,7 @@
   }
   .nav-brand {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.125rem;
     text-decoration: none;
     color: var(--control-text);
@@ -61,7 +87,7 @@
   .nav-beta-badge {
     font-size: 0.6rem;
     font-family: var(--font-mono);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.05em;
     line-height: 1;
     color: var(--warning);
@@ -114,11 +140,10 @@
     white-space: nowrap;
   }
   .nav-link {
-    font-size: var(--font-size-md);
+    font-size: 0.9rem;
     font-weight: 400;
     color: var(--action);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration: none;
     opacity: 1;
     transition: opacity 0.15s ease;
     white-space: nowrap;
@@ -128,13 +153,11 @@
     color: var(--action);
     text-decoration: underline;
   }
-  .nav-link--active::before {
-    content: "> ";
-  }
+  /* The demo marks the current page with a thick underline, not a prefix or a fill. */
   .nav-link--active {
-    background: var(--surface-2);
-    border-radius: var(--radius);
-    padding: 0.1rem 0.4rem;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 2px;
   }
   .btn-outline {
     display: inline-flex;

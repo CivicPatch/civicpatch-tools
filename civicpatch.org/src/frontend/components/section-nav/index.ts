@@ -12,8 +12,11 @@ export function SectionNav(
   items: SectionNavItem[],
   currentPath: string,
 ): TemplateResult {
+  const current = items.find((item) => item.href === currentPath);
   return html`
     <nav class="secnav" aria-label="${label}">
+      <div class="secnav__bar">${current?.label ?? label}</div>
+      <div class="secnav__group">pages</div>
       ${items.map(
         (item) => html`<a
           class="secnav__item ${item.href === currentPath ? "secnav__item--on" : ""}"

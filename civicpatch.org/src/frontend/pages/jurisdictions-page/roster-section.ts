@@ -5,6 +5,7 @@
 
 import { html, nothing } from "lit-html";
 import "../../components/panel/panel.css";
+import { pane } from "../../components/panel/pane.js";
 import "../../components/person-image.js";
 import {
   renderPersonCardGrid,
@@ -36,22 +37,15 @@ export function renderRosterCards(props: RosterCardsProps) {
   const { cards, isLoading, blockedReason, actions, onOpenPerson, openCardKey, editorFor, roles, title } =
     props;
 
-  return html`
-    <section class="panel">
-      <div class="panel__cap">
-        <b>${title}</b>
-        <span class="jurisdiction-section__meta">
-          ${isLoading
-            ? "Loading…"
-            : `${cards.length} ${cards.length === 1 ? "person" : "people"}`}
-        </span>
-        ${actions
-          ? html`<span class="jurisdiction-section__actions panel__cap-right"
-              >${actions}</span
-            >`
-          : nothing}
-      </div>
+  const heading = html`<b>${title}</b>
+    <span class="jurisdiction-section__meta">
+      ${isLoading ? "Loading…" : `${cards.length} ${cards.length === 1 ? "person" : "people"}`}
+    </span>
+    ${actions
+      ? html`<span class="jurisdiction-section__actions pane__title-right">${actions}</span>`
+      : nothing}`;
 
+  const body = html`
       ${blockedReason
         ? html`<p class="jurisdiction-section__blocked">
             <i class="fa-solid fa-lock" aria-hidden="true"></i> ${blockedReason}
@@ -78,6 +72,7 @@ export function renderRosterCards(props: RosterCardsProps) {
                 : null,
             })
           : html`<p class="jurisdiction-section__meta">No one published here yet.</p>`}
-    </section>
   `;
+
+  return pane(heading, null, body);
 }

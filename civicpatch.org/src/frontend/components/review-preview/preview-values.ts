@@ -11,6 +11,7 @@ import {
   type DiffRecord,
   type FieldSpec,
 } from "../fields/field-model.js";
+import { sourceHue } from "../../utils/source-color-utils.js";
 
 export const DETAIL_FIELDS = FIELD_SCHEMA.filter(
   (field) =>
@@ -60,12 +61,12 @@ export function renderSources(record: DiffRecord, sources: SourceMap) {
     ${urls.map((url: string) => {
       const entry = sources.get(url);
       return entry
-        ? renderLink(
+        ? html`<span class="src-swatch" style="--src-h:${sourceHue(url)}" aria-hidden="true"></span>${renderLink(
             url,
             `[${entry.number}]`,
             SOURCE_LINK_TARGET,
             `pc-source ${entry.colorClass}`,
-          )
+          )}`
         : nothing;
     })}
   </span>`;

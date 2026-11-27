@@ -7,7 +7,6 @@
 /* The same head idiom as .rgrouphead (person-card-grid.css), not that class: it carries the
    card-packing flex sizing, which means nothing inside an editor. */
 .person-memberships__orghead {
-  font-family: var(--font-mono);
   font-size: 0.714rem;
   color: var(--text-muted);
   text-transform: lowercase;
@@ -46,7 +45,6 @@
 .person-memberships__act {
   padding: 0.05rem 0.4rem;
   width: auto;
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   letter-spacing: 0.02em;
   border: 1px solid var(--border);

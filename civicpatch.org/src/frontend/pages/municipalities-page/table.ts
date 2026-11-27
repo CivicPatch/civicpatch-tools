@@ -1,9 +1,10 @@
 import './table.css';
 import { html } from 'lit-html';
-import { STATUS_LABELS } from '../../components/progress-dashboard/status-segments.js';
 import { dateStringToFriendly } from '../../utils/date-utils.js';
 import { jurisdictionOcdidToPath } from '../../components/ocdid-utils.js';
 import { Municipality, SortKey, SortDir } from './municipalities-filter.js';
+import { statusChip } from "../../components/status-chip/status-chip.js";
+import { openRowLink } from "../../utils/row-link.js";
 
 function sortHeaders(sectionLabel: string): { key: SortKey; label: string; class?: string }[] {
   return [
@@ -25,17 +26,12 @@ export interface MunicipalitiesTableProps {
 
 function renderRow(m: Municipality, jurisdictionHref: string) {
   return html`
-    <tr class="municipalities-table__row">
+    <tr class="municipalities-table__row row-link" @click=${openRowLink}>
       <td>
-        <a href="${jurisdictionHref}">${m.name}</a>
+        <a href="${jurisdictionHref}" data-row-link>${m.name}</a>
       </td>
       <td>
-        <span
-          class="chip"
-          style="background:var(--status-${m.status}); color:var(--bg)"
-        >
-          ${STATUS_LABELS[m.status] ?? m.status}
-        </span>
+        ${statusChip(m.status)}
         ${m.needs_review
           ? html`<span class="municipalities-table__needs-review-badge">Needs review</span>`
           : ''}
@@ -45,9 +41,6 @@ function renderRow(m: Municipality, jurisdictionHref: string) {
       </td>
       <td style=${m.status === 'stale' ? 'color:var(--status-stale)' : ''}>
         ${m.last_collected_at ? dateStringToFriendly(m.last_collected_at) : '—'}
-      </td>
-      <td>
-        <a href="${jurisdictionHref}">View <i class="fa-solid fa-arrow-right"></i></a>
       </td>
     </tr>
   `;
@@ -94,11 +87,10 @@ export function renderMunicipalitiesTable({
 
   return html`
     <div class="municipalities-table__wrapper">
-      <table class="municipalities-table striped">
+      <table class="municipalities-table">
         <thead>
           <tr>
             ${sortHeaders(sectionLabel).map((h) => renderSortHeader(h, sortKey, sortDir, onSortChange))}
-            <th>Action</th>
           </tr>
         </thead>
         <tbody>
