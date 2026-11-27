@@ -1,7 +1,7 @@
 export const STATUS_ORDER = ["fresh", "stale", "gap", "untracked"];
 
 export const STATUS_LABELS = {
-  fresh: "Fresh",
+  fresh: "Up to date",
   stale: "Stale",
   gap: "No data",
   untracked: "Untracked",

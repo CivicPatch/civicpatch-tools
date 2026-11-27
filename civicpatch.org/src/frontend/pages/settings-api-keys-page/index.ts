@@ -23,8 +23,8 @@ function SettingsApiKeysPage({ user }: { user: string }) {
 
   return html`
     <main class="settings-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Settings</h1>
+      <div class="page-head">
+        <h1 class="page-head__title">Settings</h1>
       </div>
 
       <div class="sectioned">

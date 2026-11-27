@@ -7,6 +7,7 @@
 
 import { component, useState, useEffect } from "haunted";
 import { ref } from "lit/directives/ref.js";
+import { pane } from "../../../components/panel/pane.js";
 import { useAuth } from "../../../hooks/useAuth.js";
 import { html, nothing } from "lit-html";
 import { usePagerRef } from "../../../hooks/use-pager-ref.js";
@@ -163,15 +164,7 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
   });
 
   return html`
-    <main class="jurisdiction-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Activity</h1>
-        <span class="page-focal__end jurisdiction-page__published">
-          ${jurisdictionName}, ${totalChangesets}
-          ${totalChangesets === 1 ? "changeset" : "changesets"}
-        </span>
-      </div>
-
+    <main class="jurisdiction-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav(
           "jurisdiction",
@@ -179,11 +172,19 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
           activityUrl(jurisdictionPath),
         )}
         <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">Activity</h1>
+            <span class="page-head__end jurisdiction-page__published">
+              ${jurisdictionName}, ${totalChangesets}
+              ${totalChangesets === 1 ? "changeset" : "changesets"}
+            </span>
+          </div>
           ${running.length || awaiting.length
             ? html`
-                <section class="panel" id="${IN_PROGRESS_ANCHOR}">
-                  <div class="panel__cap"><b>In progress</b></div>
-                  ${running.map(
+                ${pane(
+                  html`<b>In progress</b>`,
+                  null,
+                  html`${running.map(
                     (entry) => html`<civ-scrape-in-progress
                       .scrape=${entry}
                       .canCancel=${permissions.can_cancel_pipeline_run}
@@ -197,14 +198,17 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
                     ${awaiting.map((entry) =>
                       renderAwaiting(entry, jurisdictionOcdid, isSignedIn),
                     )}
-                  </div>
-                </section>
+                  </div>`,
+                  undefined,
+                  IN_PROGRESS_ANCHOR,
+                )}
               `
             : nothing}
 
-          <section class="panel" ${ref(pastRef)}>
-            <div class="panel__cap"><b>Past</b></div>
-            ${loadFailed
+          ${pane(
+            html`<b>Past</b>`,
+            null,
+            html`            ${loadFailed
               ? html`<p class="tl-empty">That activity could not be loaded.</p>`
               : entries.length
                 ? html`
@@ -222,8 +226,9 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
                   `
                 : html`<p class="tl-empty">
                     Nothing has been scraped, imported or edited here yet.
-                  </p>`}
-          </section>
+                  </p>`}`,
+            ref(pastRef),
+          )}
         </div>
       </div>
     </main>

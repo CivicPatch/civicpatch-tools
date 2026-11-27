@@ -23,7 +23,7 @@
   border-bottom: none;
   font-size: var(--font-size-sm);
   color: var(--text-muted);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.2rem;
 }
 
 .jurisdiction-page__breadcrumb a {
@@ -52,9 +52,8 @@
 }
 
 .jurisdiction-page__h1 {
-  font-size: var(--font-size-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.15rem;
+  font-weight: 600;
   color: var(--text-default);
   margin: 0;
 }
@@ -62,6 +61,7 @@
 .jurisdiction-page__actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
@@ -73,8 +73,8 @@
 
 .jurisdiction-page__hairline {
   border: none;
-  border-top: 1px solid var(--border);
-  margin: 1rem 0 1.5rem 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 0.55rem 0;
 }
 
 /* ── Status pill ──────────────────────────────────────────────────────────── */
@@ -86,29 +86,10 @@
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   background: var(--surface-2);
   color: var(--text-muted);
-}
-
-/* Four states, same three signal colours the timeline uses: muted is nothing to do here,
-   green is healthy, yellow wants attention, red is a gap. The base rule above is muted, so
-   `--untracked` needs no override. */
-
-.jurisdiction-status--fresh {
-  background: var(--success-tint);
-  color: var(--success);
-}
-
-.jurisdiction-status--stale {
-  background: var(--warning-tint);
-  color: var(--warning);
-}
-
-.jurisdiction-status--empty {
-  background: var(--error-tint);
-  color: var(--error);
 }
 
 .jurisdiction-status__dot {
@@ -152,7 +133,7 @@
 
 .data-flag__title {
   font-size: var(--font-size-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-default);
   margin: 0 0 0.2rem 0;
 }
@@ -188,6 +169,36 @@
   min-width: 0;
 }
 
+/* Multiplexer: the roster is the main pane and leads. From 1680px, details and pending reviews sit
+   beside it; below, they move under it and wrap in columns of at least 440px (the demo's
+   mux--side-below). */
+@media (min-width: 901px) and (min-height: 900px) {
+  main[data-layout="mux"] .jurisdiction-page__col-main {
+    order: -1;
+  }
+
+  main[data-layout="mux"] .jurisdiction-page__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main[data-layout="mux"] .jurisdiction-page__cols > :not(.jurisdiction-page__col-main) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1680px) and (min-height: 900px) {
+  main[data-layout="mux"] .jurisdiction-page__cols {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 520px);
+  }
+
+  main[data-layout="mux"] .jurisdiction-page__cols > :not(.jurisdiction-page__col-main) {
+    display: block;
+  }
+}
+
 /* ── Sections ─────────────────────────────────────────────────────────────── */
 
 .jurisdiction-section__meta {
@@ -201,23 +212,6 @@
   gap: 0.6rem;
 }
 
-/* Discard/Publish/toast, in the roster's own panel__cap — flex-end for its own children
-   (several items, not the single control panel__cap-right normally holds), combined with
-   panel__cap-right so the whole group still pushes right against the "Roster" caption. */
-.roster-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-/* The roster header is only its caption, so the caption's hairline would sit on the panel's
-   own bottom border. It returns when a publish error sits beneath. */
-.roster-header .panel__cap:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
 
 /* Why editing is off. Never shown without the PR list above it. */
 .jurisdiction-section__blocked {
@@ -311,7 +305,6 @@
   font-size: var(--font-size-xs);
   font-weight: 400;
   text-transform: lowercase;
-  font-family: var(--font-mono);
   color: var(--text-muted);
   margin: 0 0 0.35rem 0;
 }

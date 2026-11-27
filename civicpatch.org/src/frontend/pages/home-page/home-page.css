@@ -7,8 +7,8 @@
   }
 
   /* Every flex/grid column of widgets on this page already sets its own `gap` —
-     .panel's own margin-bottom (for plain stacked use elsewhere) would double it up. */
-  .home-page .panel {
+     .pane's own margin-bottom (for plain stacked use elsewhere) would double it up. */
+  .home-page .pane {
     margin-bottom: 0;
   }
 
@@ -58,8 +58,27 @@
     align-items: start;
   }
 
+  /* Signed in, as the demo's home: search and coverage on the left, the map and the rest stacked
+   on the right. */
+  /* The demo's multiplexer widths: rail, centre, and the activity stack on the right. */
   .home-page__grid--3col {
-    grid-template-columns: minmax(220px, 1.25fr) minmax(0, 3fr) minmax(240px, 1.5fr);
+    grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr) clamp(340px, 24vw, 520px);
+  }
+
+  /* Multiplexer: each column scrolls inside the window, under its own sticky pane titles. */
+  @media (min-width: 901px) and (min-height: 900px) {
+    .home-page[data-layout="mux"] .home-page__grid--3col {
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .home-page[data-layout="mux"] .home-page__select-col,
+    .home-page[data-layout="mux"] .home-page__second-col,
+    .home-page[data-layout="mux"] .home-page__third-col {
+      min-height: 0;
+      overflow-y: auto;
+    }
   }
 
   .home-page__select-col,
@@ -102,7 +121,16 @@
     gap: 0.4rem;
   }
 
-  .home-page__example-chips button {
+  /* The example places are plain links, as the demo's search chips: link colour, underlined,
+   no box. */
+  .home-page__example {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-decoration: underline;
     cursor: pointer;
   }
 
@@ -172,13 +200,18 @@
 
   /* ── Responsive ────────────────────────────────────────────────────────────── */
 
+  /* Narrower: the activity stack drops under the centre column, beside the rail. */
   @media (max-width: 1400px) {
     .home-page__grid--3col {
-      grid-template-columns: minmax(220px, 1.25fr) minmax(0, 3fr);
+      grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr);
+    }
+
+    .home-page__grid--3col > .home-page__select-col {
+      grid-row: 1 / span 2;
     }
 
     .home-page__third-col {
-      grid-column: 1 / -1;
+      grid-column: 2;
     }
   }
 
@@ -236,7 +269,6 @@
     color: var(--text-muted);
     font-size: var(--font-size-sm);
     text-transform: lowercase;
-    font-family: var(--font-mono);
     margin-bottom: 0.5rem;
   }
 

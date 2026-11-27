@@ -209,7 +209,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
   text-decoration: none;
@@ -220,7 +219,6 @@
 }
 
 .blog-post__toc-label {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   margin-bottom: 0.5rem;
@@ -306,8 +304,7 @@
   width: auto;
   display: block;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 0;
   cursor: zoom-in;
   margin-block: 1.5rem;
   margin-inline: auto;
@@ -333,5 +330,5 @@
   max-width: 100%;
   max-height: 100vh;
   object-fit: contain;
-  border-radius: 0.5rem;
+  border-radius: 0;
 }

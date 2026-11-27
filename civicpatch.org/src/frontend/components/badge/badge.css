@@ -7,7 +7,6 @@ civ-badge {
 }
 
 .civ-badge {
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     font-weight: 400;
     text-transform: lowercase;
@@ -19,9 +18,9 @@ civ-badge {
 }
 
 .civ-badge--primary {
-    color: var(--bg, #fafafa);
-    background: var(--text-default, #111111);
-    border: 1px solid var(--text-default, #111111);
+    color: var(--bg);
+    background: var(--text-default);
+    border: 1px solid var(--text-default);
 }
 
 .civ-badge--secondary {

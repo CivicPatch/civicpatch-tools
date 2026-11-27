@@ -14,6 +14,6 @@ test("an organization read but found empty keeps its section and says so", async
 }) => {
   await page.goto(`/review/session?changeset_id=${SHAPES_CHANGESET_ID}`);
   const parks = page.locator("review-overview .review-overview__organization", { hasText: SHAPES_PARKS_BOARD });
-  await expect(parks.locator(".panel__cap")).toContainText("not found in this scrape, nothing here changes");
+  await expect(parks.locator(".pane__title")).toContainText("not found in this scrape, nothing here changes");
   await expect(parks).toContainText("Eve Parks");
 });

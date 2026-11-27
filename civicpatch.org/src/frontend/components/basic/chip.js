@@ -38,9 +38,9 @@ function ChipsInput({ value = [], onChange, placeholder = "Add..." }) {
       .chip-btn {
         display: inline-flex;
         align-items: center;
-        background: var(--action, #e0e8f3);
-        border: 1px solid var(--action, #264478);
-        border-radius: 2em;
+        background: var(--action);
+        border: 1px solid var(--action);
+        border-radius: 0;
         padding: 0.18em 0.7em 0.18em 0.7em;
         font-size: 0.97em;
         font-weight: 500;
@@ -64,14 +64,14 @@ function ChipsInput({ value = [], onChange, placeholder = "Add..." }) {
       }
       .chips-row input[type="text"] {
         min-width: 100px;
-        border: 1px solid var(--border, #e0e0e0);
+        border: 1px solid var(--border);
         padding: 0.25em 0.75em;
         font-size: 1em;
         outline: none;
         transition: border 0.2s;
       }
       .chips-row input[type="text"]:focus {
-        border: 1.5px solid var(--action, #0d6efd);
+        border: 1.5px solid var(--action);
       }
     </style>
     <div class="chips-row">

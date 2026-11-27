@@ -47,9 +47,9 @@ function IssuesPage() {
   const toggle = (kind) => setOpenSections({ ...openSections, [kind]: !openSections[kind] });
 
   return html`
-    <main class="issues-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Issues</h1>
+    <main class="issues-page page-content" data-layout="mux">
+      <div class="page-head">
+        <h1 class="page-head__title">Issues</h1>
       </div>
 
       <div class="sectioned">

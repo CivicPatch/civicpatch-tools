@@ -7,7 +7,6 @@
 .civ-tab {
     display: block;
     padding: 0.2rem 0.75rem;
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     color: var(--text-muted);
     background: var(--surface-2);

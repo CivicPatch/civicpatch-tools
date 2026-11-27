@@ -9,13 +9,13 @@ export const Pagination = ({ page, totalPages, onPrevious, onNext, perPage = nul
   return html`
     <div class="civ-pagination">
       <button
-        class="btn btn-sm civ-pagination__btn"
+        class="btn civ-pagination__btn"
         ?disabled=${page <= 1}
         @click=${onPrevious}
       ><i class="fa-solid fa-arrow-left"></i> Back</button>
       <span class="civ-pagination__counter">Page ${page} of ${totalPages}</span>
       <button
-        class="btn btn-sm civ-pagination__btn"
+        class="btn civ-pagination__btn"
         ?disabled=${page >= totalPages}
         @click=${onNext}
       >Next <i class="fa-solid fa-arrow-right"></i></button>

@@ -1,5 +1,6 @@
 import { html } from "lit-html";
 import type { RunOrganization } from "./types.js";
+import { pane } from "../../components/panel/pane.js";
 
 export interface OrganizationsView {
   organizations: RunOrganization[];
@@ -17,11 +18,10 @@ export function organizationsPanel(view: OrganizationsView) {
   };
   const handleSelectAll = () => view.onChange(allNames);
   const handleDeselectAll = () => view.onChange([]);
-  return html`<section class="panel">
-    <div class="panel__cap">
-      <b>organizations</b>
-      <span class="panel__cap-right">${view.compared.length} of ${view.organizations.length} compared</span>
-    </div>
+  return pane(
+    html`<b>organizations</b><span class="pane__title-right">${view.compared.length} of ${view.organizations.length} compared</span>`,
+    null,
+    html`
     <div class="rc-organizations__actions">
       <button
         type="button"
@@ -56,5 +56,6 @@ export function organizationsPanel(view: OrganizationsView) {
         </label>`,
       )}
     </fieldset>
-  </section>`;
+  `,
+  );
 }

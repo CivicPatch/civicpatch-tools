@@ -4,7 +4,7 @@
   max-width: 36rem;
 }
 
-.settings-page .panel,
+.settings-page .pane,
 .settings-page .api-keys {
   border-top-left-radius: 0;
 }
@@ -49,7 +49,6 @@ api-keys {
 }
 
 .api-keys__title {
-  font-family: var(--font-mono);
   font-weight: 400;
   font-size: var(--font-size-sm);
   color: var(--text-muted);

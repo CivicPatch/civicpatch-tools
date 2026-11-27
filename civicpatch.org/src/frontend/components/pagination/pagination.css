@@ -8,14 +8,13 @@
     margin-top: 0.7rem;
 }
 
-.panel__cap + .civ-pagination {
+.pane__title + .civ-pagination {
     margin-top: 0;
 }
 
 .civ-pagination__btn {
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
-    padding: 0.15em 0.7em;
+    padding: 0 0.286rem; /* 4px, the demo's .mini */
     width: auto;
     margin: 0;
     background: none;

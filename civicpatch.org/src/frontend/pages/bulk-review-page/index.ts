@@ -137,14 +137,13 @@ function BulkReviewPage() {
   const failed = results.filter((result) => !result.published);
 
   return html`
-    <main class="bulk-review page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Bulk review</h1>
-      </div>
-
+    <main class="bulk-review page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("manage", manageSection(permissions, globalSummary?.open_prs), "/bulk-review")}
         <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">Bulk review</h1>
+          </div>
           <div class="bulk-review__state-filter">
             <label>State</label>
             <civ-select-state .selected=${stateCode} @state-change=${handleStateChange}></civ-select-state>

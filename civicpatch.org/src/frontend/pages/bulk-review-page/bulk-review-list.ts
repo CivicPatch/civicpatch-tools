@@ -13,6 +13,7 @@ import { useEveryRole } from "../../hooks/use-jurisdiction-roles.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 import { toggleSelection } from "../../utils/toggle-selection.js";
 import type { ReviewCard } from "../../schemas/review-card.js";
+import { pane } from "../../components/panel/pane.js";
 
 const SELECTION_EVENT = "selection-change";
 const PUBLISH_EVENT = "publish-selection";
@@ -135,20 +136,17 @@ function BulkReviewList(host: BulkReviewListHost) {
     </section>
   `;
 
-  return html`
-    <section class="panel" ${ref(listRef)}>
-      <div class="panel__cap">
-        <b>awaiting review</b>
-        <span class="panel__cap-right">${host.rows.length} on this page</span>
-      </div>
-      ${actions}
+  return pane(
+    html`<b>awaiting review</b><span class="pane__title-right">${host.rows.length} on this page</span>`,
+    null,
+    html`${actions}
       <div class="bulk-review__pager-top">${pager}</div>
       ${host.rows.length === 0
         ? html`<p>Nothing awaiting review.</p>`
         : html`<div class="bulk-review__cards">${host.rows.map(card)}</div>`}
-      ${pager} ${actions}
-    </section>
-  `;
+      ${pager} ${actions}`,
+    ref(listRef),
+  );
 }
 
 customElements.define(

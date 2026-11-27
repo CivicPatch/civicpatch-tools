@@ -270,11 +270,11 @@ function IssuesSection(host: SectionHost) {
   `;
 
   return html`
-    <section class="panel issues-page__section" ${ref(sectionRef)}>
-      <div class="panel__cap issues-page__cap" @click=${() => host.dispatchEvent(new CustomEvent(SECTION_TOGGLE_EVENT, { bubbles: true, composed: true }))}>
+    <section class="pane issues-page__section" ${ref(sectionRef)}>
+      <div class="pane__title issues-page__cap" @click=${() => host.dispatchEvent(new CustomEvent(SECTION_TOGGLE_EVENT, { bubbles: true, composed: true }))}>
         <b>${showArchived ? config.archivedTitle : config.title}</b>
         <span>${total || ""}</span>
-        <i class="panel__cap-right fa-solid fa-chevron-down btn-icon${open ? " btn-icon--rotated" : ""}"></i>
+        <i class="pane__title-right fa-solid fa-chevron-down btn-icon${open ? " btn-icon--rotated" : ""}"></i>
       </div>
       ${open ? html`${filters}${loading ? html`<div>Loading…</div>` : table}` : null}
     </section>

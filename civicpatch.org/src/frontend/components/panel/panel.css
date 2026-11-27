@@ -2,13 +2,14 @@
 /* ── Panel ── */
 /* A bordered region with a caption on a hairline. No fill: depth is the border. */
 
-.panel {
-    border: 1px solid var(--border);
-    padding: 0.7rem 0.8rem 0.8rem;
-    margin-bottom: 1.4rem;
+.pane {
+    border: var(--pane-border);
+    border-radius: var(--pane-radius);
+    padding: 0 0.65rem 0.65rem;
+    margin-bottom: var(--pane-gap);
 }
 
-.panel__cap {
+.pane__title {
     display: flex;
     gap: 0.5rem;
     align-items: baseline;
@@ -16,20 +17,50 @@
     font-size: var(--font-size-sm);
     color: var(--text-muted);
     text-transform: lowercase;
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.35rem;
+    background: var(--bar-bg);
+    padding: 0.15rem 0.65rem 0.2rem;
+    margin: 0 -0.65rem 0.5rem;
     border-bottom: 1px solid var(--border-subtle);
 }
 
 /* The caption's own subject reads as text; everything else in it stays muted. */
-.panel__cap b {
+.pane__foot {
+    margin-top: 0.5rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.pane__title b {
     font-weight: 400;
     color: var(--text);
 }
 
 /* Anything pushed to the right of a caption — a count, a control. */
-.panel__cap-right {
+.pane__title-right {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
+}
+
+/* A pane's actions, in a row under its title bar. */
+.pane__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.6rem;
+    padding-top: 0.4rem;
+}
+
+/* A close or cancel in a pane's bar: an underlined link, never boxed. */
+.pane__title-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-muted);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
 }
 }

@@ -29,7 +29,7 @@
 
 .streak-graph__streak {
   font-size: var(--font-size-2xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: var(--action);
 }

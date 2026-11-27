@@ -1,8 +1,9 @@
 import { html, nothing } from "lit-html";
-import { component, useState, useEffect, useCallback, useRef } from "haunted";
+import { component, useState, useEffect, useCallback } from "haunted";
 import "./jurisdiction-page.css";
 import "../../components/status-toast/status-toast.js";
 import "../../components/status-toast/status-toast.css";
+import { useToast } from "../../hooks/use-toast.js";
 import { editJurisdictionRoster, generatePersonId } from "../../api.js";
 import { fetchPeopleClaims } from "../../api.js";
 import { usePeopleState } from "../../components/edit-people/hooks/use-people-state.js";
@@ -27,6 +28,7 @@ import { useRosterMemberships } from "../../hooks/use-roster-memberships.js";
 import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
 import { officeEditsIn } from "../../components/person-editor/office-edits.js";
 import { groupCardsByOrganization } from "./roster-organization-grouping.js";
+import { pane } from "../../components/panel/pane.js";
 
 interface RosterEditorProps {
   people: any[];
@@ -41,8 +43,6 @@ interface RosterEditorProps {
 }
 
 type PublishStage = "idle" | "publishing";
-
-const TOAST_TIMEOUT_MS = 10_000;
 
 function publishLabel(blockerCount: number, stage: PublishStage): string {
   if (blockerCount) return `${blockerCount} to fix before publishing`;
@@ -101,28 +101,7 @@ function RosterEditor({
   const [publishStage, setPublishStage] = useState<PublishStage>("idle");
   const [publishError, setPublishError] = useState<string | null>(null);
   const isPublishing = publishStage !== "idle";
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<number | null>(null);
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    };
-  }, []);
-  const dismissToast = () => {
-    if (toastTimer.current !== null) {
-      window.clearTimeout(toastTimer.current);
-      toastTimer.current = null;
-    }
-    setToast(null);
-  };
-  const showToast = (message: string) => {
-    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    setToast(message);
-    toastTimer.current = window.setTimeout(() => {
-      setToast(null);
-      toastTimer.current = null;
-    }, TOAST_TIMEOUT_MS);
-  };
+  const { toast, showSuccess, dismissToast } = useToast();
   useEffect(() => {
     assignPeople(published);
   }, [people]);
@@ -188,7 +167,7 @@ function RosterEditor({
       setOpenCardKey(null);
       setFocusFieldKey(null);
       setPublishStage("idle");
-      showToast("Changes published.");
+      showSuccess("Changes published.");
       onPublished();
     } catch (err: any) {
       setPublishError(err.message ?? "Failed to publish.");
@@ -258,13 +237,13 @@ function RosterEditor({
   // pop in and out of the layout; disabling them says the same thing without the jump.
   const header = canEdit
     ? html`
-        <div class="panel roster-header">
-          <div class="panel__cap">
-            <b>Roster</b>
-            <span class="panel__cap-right roster-toolbar">
+        ${pane(
+          html`<b>Roster</b>`,
+          null,
+          html`<div class="pane__toolbar">
               ${toast
                 ? html`<status-toast
-                    .message=${toast}
+                    .toast=${toast}
                     .onDismiss=${dismissToast}
                   ></status-toast>`
                 : nothing}
@@ -283,12 +262,14 @@ function RosterEditor({
               >
                 ${publishLabel(blockers.length, publishStage)}
               </button>
-            </span>
           </div>
           ${publishError
             ? html`<p style="color: var(--diff-removed);">${publishError}</p>`
-            : nothing}
-        </div>
+            : nothing}`,
+          undefined,
+          undefined,
+          "roster-header",
+        )}
       `
     : nothing;
   return html`

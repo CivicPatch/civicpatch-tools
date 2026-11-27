@@ -8,7 +8,7 @@ import "../inputs/auto-complete-select.js";
 const PAGE_SIZE = 10;
 // Examples carry the format better than an abstract label, and sitting in the input they
 // cost no vertical space next to the map.
-const PLACEHOLDER = 'Try “Seattle, WA” or “King County”';
+const PLACEHOLDER = "search by location";
 const SELECT_EVENT = "jurisdiction-select";
 
 interface SearchResult {

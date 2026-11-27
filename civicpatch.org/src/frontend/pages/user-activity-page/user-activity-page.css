@@ -31,12 +31,15 @@
 
 .candidate-row__checkbox {
   flex: none;
-  /* Was 0.5rem — measured 2.4px low of .activity-row__type's own vertical center on every
-     row (getBoundingClientRect, not eyeballed). */
   margin-top: 0.35rem;
 }
 
-.candidate-row .activity-row__head {
+/* Time, kind, jurisdiction, comment (rows from components/activity-row). */
+.candidate-row-list {
+  --activity-row-columns: 12rem 7rem 9rem minmax(0, 1fr);
+}
+
+.candidate-row .activity-row {
   flex: 1;
   min-width: 0;
 }

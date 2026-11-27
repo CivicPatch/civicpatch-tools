@@ -29,14 +29,13 @@
 
 .pc-sources-label {
   text-transform: lowercase;
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
 }
 
 /* Number and colour belong to the url, so [2] is the same page on every person. */
 .pc-source {
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 

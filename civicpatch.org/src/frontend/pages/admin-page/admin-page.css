@@ -4,7 +4,7 @@
 }
 .admin-page__title {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.5rem;
   margin: 0.5rem 0 1rem;
 }
@@ -68,14 +68,12 @@
   font-weight: 400;
   font-size: 0.8rem;
   text-transform: lowercase;
-  font-family: var(--font-mono);
   color: var(--text-muted);
 }
 .admin-users-table__self-tag {
   display: inline-block;
   margin-left: 0.4rem;
   font-size: 0.7rem;
-  font-family: var(--font-mono);
   font-weight: 400;
   text-transform: lowercase;
   color: var(--text-muted);
@@ -104,7 +102,7 @@
   color: var(--diff-removed);
 }
 .admin-users-table__row-status--saved {
-  color: var(--diff-added, #4caf50);
+  color: var(--diff-added);
 }
 role-chip {
   display: inline-block;
@@ -114,7 +112,6 @@ role-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -126,12 +123,9 @@ role-chip {
   transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   white-space: nowrap;
 }
-.role-chip--contributors { --role-bg: #ccfbf1; --role-text: #0f766e; --role-border: #5eead4; }
-.role-chip--maintainers  { --role-bg: #e0e7ff; --role-text: #4338ca; --role-border: #a5b4fc; }
-.role-chip--admins       { --role-bg: #fae8ff; --role-text: #a21caf; --role-border: #f0abfc; }
-[data-theme="dark"] .role-chip--contributors { --role-bg: #134e4a; --role-text: #5eead4; --role-border: #0f766e; }
-[data-theme="dark"] .role-chip--maintainers  { --role-bg: #312e81; --role-text: #a5b4fc; --role-border: #4338ca; }
-[data-theme="dark"] .role-chip--admins       { --role-bg: #701a75; --role-text: #f0abfc; --role-border: #a21caf; }
+.role-chip--contributors { --role-bg: var(--role-contributors-bg); --role-text: var(--role-contributors-text); --role-border: var(--role-contributors-border); }
+.role-chip--maintainers  { --role-bg: var(--role-maintainers-bg); --role-text: var(--role-maintainers-text); --role-border: var(--role-maintainers-border); }
+.role-chip--admins       { --role-bg: var(--role-admins-bg); --role-text: var(--role-admins-text); --role-border: var(--role-admins-border); }
 .role-chip--unassigned {
   background: transparent;
   color: var(--role-text);
@@ -164,7 +158,6 @@ role-chip {
   font-size: 0.75rem;
   font-weight: 400;
   text-transform: lowercase;
-  font-family: var(--font-mono);
   color: var(--text-muted);
   margin-bottom: 0.3rem;
 }

@@ -62,8 +62,9 @@
   }
 
   .rgrouphead {
-    font-family: var(--font-mono);
+    margin-top: 0;
     font-size: 0.714rem; /* 10px */
+    font-weight: 400;
     color: var(--text-muted);
     text-transform: lowercase;
     padding-bottom: 0.286rem; /* 4px */
@@ -75,20 +76,29 @@
     color: var(--text-muted);
   }
 
+  /* One person per full-width row, a rule between rows: people are read down, not across. */
   .rgrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, min(var(--card-w), 100%));
-    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rgrid > li {
+    list-style: none;
   }
 
   .rperson {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-columns: var(--row-photo) minmax(0, 1fr);
     gap: 0.643rem; /* 9px */
     align-items: start;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    padding: 0.429rem 0.5rem; /* 6px 7px */
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    padding: 0.429rem 0.5rem 0.429rem 0; /* 6px */
     position: relative;
   }
 
@@ -97,7 +107,7 @@
    descendant, `.rperson__open` included, up to this ancestor rule. */
   .rperson--interactive:hover,
   .rperson--open {
-    border-color: var(--text-default);
+    border-bottom-color: var(--text-default);
   }
 
   /* The stretched-target pattern, without stretching the hit target: a real, empty button covers
@@ -123,10 +133,20 @@
     pointer-events: none;
   }
 
-  .rperson:has(.rperson__open:focus-visible),
-  .rperson--open {
+  .rperson:has(.rperson__open:focus-visible) {
     outline: var(--focus-ring-width) solid var(--action-focus);
     outline-offset: 2px;
+  }
+
+  /* Open: the row and its editor below are one tinted block, not two boxes. */
+  .rperson.rperson--open {
+    background: var(--editing-tint);
+    border-bottom-color: transparent;
+  }
+
+  /* The editor follows the list that ends with the open row; no gap between them. */
+  .rgrid:has(> .rperson--open:last-child) {
+    margin-bottom: 0;
   }
 
   .rperson a {
@@ -136,7 +156,7 @@
 
   /* Rounded square, not a circle — the same --radius every other card/button in the app uses,
    not a bespoke value. Mono: person-image's initials fallback sets no font of its own, and
-   every other avatar-initials/chrome element in this panel (.panel__cap above it) is mono. */
+   every other avatar-initials/chrome element in this panel (.pane__title above it) is mono. */
   .pc-av {
     display: block;
     border-radius: var(--radius);
@@ -144,9 +164,31 @@
     font-family: var(--font-mono);
   }
 
+  /* A row: the name block, then the contact values and the sources, each in its own column. */
   .pc-ident {
-    display: block;
+    display: grid;
+    /* Text columns in rem so they grow with the reader's text size. The demo's 200px and 420px
+     (demo/css/components.css, `.dcard-body`) are these at this app's 14px root. */
+    grid-template-columns: 14rem 30rem max-content;
+    justify-content: start;
+    gap: 2rem;
+    align-items: start;
     min-width: 0;
+  }
+
+  /* Fixed text columns cannot share a phone's width: the name, contacts and sources stack. */
+  @media (max-width: 820px) {
+    .pc-ident {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+    }
+  }
+
+  .pc-srcs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    font-size: 0.786rem;
   }
 
   .pc-open {
@@ -167,14 +209,16 @@
     text-decoration-thickness: 1.5px;
   }
 
+  /* A heading now (h4), so its own weight and margins are set here; 600 is the step's spec. */
   .pc-name {
+    margin: 0;
     font-size: 1rem; /* 14px */
+    font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .pc-sub {
-    font-family: var(--font-mono);
     font-size: 0.786rem; /* 11px, same tier as .pc-vals — the mock has no per-person subtitle
                            of its own, this is the nearest sibling size */
     color: var(--text-muted);

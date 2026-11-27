@@ -1,17 +1,4 @@
 @layer components {
-/* Page knobs: the two sides' colours, validated for colour-blind contrast on each palette's surface */
-.rc-page {
-    --rc-matched: #1e66f5;
-    --rc-uploaded: #c86f00;
-    --rc-civicpatch: #8839ef;
-}
-
-[data-theme="dark"] .rc-page {
-    --rc-matched: #4a8ae0;
-    --rc-uploaded: #c27a20;
-    --rc-civicpatch: #9b6ff0;
-}
-
 /* Page */
 .rc-meta {
     margin: 0 0 1.4rem;
@@ -57,27 +44,27 @@
 }
 
 .rc-bar__segment:first-child {
-    border-radius: 4px 0 0 4px;
+    border-radius: 0;
 }
 
 .rc-bar__segment:last-child {
-    border-radius: 0 4px 4px 0;
+    border-radius: 0;
 }
 
 .rc-outcome--matched {
-    background: var(--rc-matched);
+    background: var(--side-matched);
 }
 
 .rc-outcome--possible_match {
-    background: repeating-linear-gradient(45deg, var(--rc-matched) 0 3px, var(--bg) 3px 6px);
+    background: repeating-linear-gradient(45deg, var(--side-matched) 0 3px, var(--bg) 3px 6px);
 }
 
 .rc-outcome--only_in_uploaded_data {
-    background: var(--rc-uploaded);
+    background: var(--side-uploaded);
 }
 
 .rc-outcome--only_in_civicpatch {
-    background: var(--rc-civicpatch);
+    background: var(--side-civicpatch);
 }
 
 /* Legend */
@@ -102,7 +89,7 @@
     width: 0.75rem;
     height: 0.75rem;
     margin-right: 0.35rem;
-    border-radius: 2px;
+    border-radius: 0;
     vertical-align: -0.1rem;
 }
 
@@ -185,7 +172,6 @@
 .rc-source {
     display: block;
     color: var(--text-muted);
-    font-family: var(--font-mono);
     font-size: var(--font-size-xs);
 }
 
@@ -200,7 +186,7 @@
 }
 
 .rc-count[aria-pressed="true"] {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 /* Jurisdictions */
@@ -242,7 +228,6 @@
     padding: 0.05rem 0.35rem;
     border-radius: var(--radius-sm);
     background: var(--text-muted-tint);
-    font-family: var(--font-mono);
     font-size: var(--font-size-xs);
 }
 
@@ -276,13 +261,13 @@
 }
 
 .rc-value--uploaded-only {
-    border-left-color: var(--rc-uploaded);
-    background: color-mix(in srgb, var(--rc-uploaded) 15%, transparent);
+    border-left-color: var(--side-uploaded);
+    background: color-mix(in srgb, var(--side-uploaded) 15%, transparent);
 }
 
 .rc-value--civicpatch-only {
-    border-left-color: var(--rc-civicpatch);
-    background: color-mix(in srgb, var(--rc-civicpatch) 15%, transparent);
+    border-left-color: var(--side-civicpatch);
+    background: color-mix(in srgb, var(--side-civicpatch) 15%, transparent);
 }
 
 .rc-value-legend {
@@ -336,5 +321,18 @@
 
 .rc-row-ref__extra {
     color: var(--text-muted);
+}
+
+/* Multiplexer: the organizations list leads; the panels below scroll inside the page, under the sticky title bars. */
+@media (min-width: 901px) and (min-height: 900px) {
+    main[data-layout="mux"] {
+        overflow: hidden;
+    }
+
+    main[data-layout="mux"] .rc-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
 }
 }

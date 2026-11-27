@@ -4,6 +4,7 @@ import "./coverage-by-state.css";
 import "../../components/verify-cta/verify-cta.ts";
 import { stateNameForCode } from "../../components/ocdid-utils.js";
 import { sortedRows, type DashboardState } from "./coverage-by-state-model.js";
+import { pane } from "../../components/panel/pane.js";
 
 export function renderCoverageByState({
   statesData,
@@ -24,15 +25,14 @@ export function renderCoverageByState({
   if (rows.length === 0) return "";
 
   return html`
-    <div class="panel coverage-by-state">
-      <div class="panel__cap">
-        <b>coverage by state</b>
+    ${pane(
+      html`<b>coverage by state</b>
         <span class="coverage-by-state__legend">
           <span class="coverage-by-state__swatch coverage-by-state__swatch--fresh"></span>fresh
           <span class="coverage-by-state__swatch coverage-by-state__swatch--stale"></span>stale
-        </span>
-      </div>
-      <div class="coverage-by-state__list">
+        </span>`,
+      null,
+      html`<div class="coverage-by-state__list">
         ${rows.map(
           (row) => html`
             <button
@@ -43,12 +43,14 @@ export function renderCoverageByState({
               aria-current=${row.code === selectedState ? "true" : "false"}
               @click=${() => onSelectState(row.code)}
             >
-              <span class="coverage-by-state__marker"
-                >${row.code === selectedState ? ">" : ""}</span
-              >
               <span class="coverage-by-state__name"
                 >${stateNameForCode(row.code)}</span
               >
+              ${isLoggedIn && row.needsReview > 0
+                ? html`<span class="coverage-by-state__count"
+                    >${row.needsReview} needs review</span
+                  >`
+                : ""}
               <span class="coverage-by-state__bar">
                 <i
                   class="coverage-by-state__segment coverage-by-state__segment--fresh"
@@ -59,11 +61,6 @@ export function renderCoverageByState({
                   style="width:${(row.stale / row.known) * 100}%"
                 ></i>
               </span>
-              ${isLoggedIn && row.needsReview > 0
-                ? html`<span class="coverage-by-state__count"
-                    >${row.needsReview} needs review</span
-                  >`
-                : ""}
             </button>
           `,
         )}
@@ -74,7 +71,10 @@ export function renderCoverageByState({
             .state=${selectedState}
             .hasActiveSession=${hasActiveSession}
           ></civ-verify-cta>`
-        : ""}
-    </div>
+        : ""}`,
+      undefined,
+      undefined,
+      "coverage-by-state",
+    )}
   `;
 }

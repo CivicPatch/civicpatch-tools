@@ -17,7 +17,7 @@
   bottom: 2.5rem;
   right: 0.5rem;
   z-index: 10;
-  background: var(--surface, #fff);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.4rem 0.6rem;
@@ -27,7 +27,7 @@
 }
 
 .map-locate-btn:hover {
-  background: var(--action, #e0e7ff);
+  background: var(--action);
 }
 
 .map-reset-btn {
@@ -44,7 +44,6 @@
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
 }
 
 .map-reset-btn:hover {
@@ -85,14 +84,13 @@
   align-items: center;
   gap: 0.35rem 0.7rem;
   max-width: calc(100% - 1rem);
-  background: var(--surface, #fff);
+  background: var(--surface);
   color: var(--text-default);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.4rem 0.6rem;
   font-size: 0.72rem;
   line-height: 1;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
 }
 
 .map-legend__item {
@@ -138,11 +136,10 @@
 
 /* maplibre popup chrome: match the app surface instead of the default white. */
 .map-tooltip-popup .maplibregl-popup-content {
-  background: var(--surface, #fff);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.45rem 0.6rem;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
 }
 
 .map-tooltip-popup .maplibregl-popup-tip {

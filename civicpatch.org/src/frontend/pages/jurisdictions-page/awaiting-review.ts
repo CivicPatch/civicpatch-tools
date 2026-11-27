@@ -9,6 +9,7 @@ import "../../components/panel/panel.css";
 import { dateStringToFriendly } from "../../utils/date-utils.js";
 import { jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { LOGIN_PATH, reviewSessionUrl } from "../review-routes.js";
+import { pane } from "../../components/panel/pane.js";
 
 // Mirrors shared/utils/statuses.py ChangesetKind — which producer made the changeset.
 // Only SCRAPE has a pipeline run behind it. JURISDICTION_EDIT is here only while those edits
@@ -148,15 +149,11 @@ function renderRow(entry: InFlightEntry, ocdid: string, isSignedIn: boolean) {
 export function renderPendingReviews(entries: InFlightEntry[], ocdid: string, isSignedIn: boolean) {
   if (!entries.length) return nothing;
 
-  return html`
-    <section class="panel">
-      <div class="panel__cap">
-        <b>Awaiting review</b>
-        <span class="panel__cap-right">${entries.length} pending</span>
-      </div>
-      <div class="pr-list">
+  return pane(
+    html`<b>Awaiting review</b><span class="pane__title-right">${entries.length} pending</span>`,
+    null,
+    html`<div class="pr-list">
         ${entries.map((entry) => renderRow(entry, ocdid, isSignedIn))}
-      </div>
-    </section>
-  `;
+      </div>`,
+  );
 }

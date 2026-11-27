@@ -13,8 +13,8 @@ function RolesPage() {
   const globalSummary = useSummary(true, "");
   return html`
     <main class="page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Roles</h1>
+      <div class="page-head">
+        <h1 class="page-head__title">Roles</h1>
       </div>
       <div class="sectioned">
         ${SectionNav("manage", manageSection(permissions, globalSummary?.open_prs), "/roles")}

@@ -1,6 +1,7 @@
 import './map.css';
 import { component, useEffect, useRef, useState } from 'haunted';
 import { html } from 'lit-html';
+import { STATUS_LABELS } from '../progress-dashboard/status-segments.js';
 import { ref } from 'lit-html/directives/ref.js';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMapEngine, type MapEngine } from './map-engine.js';
@@ -379,10 +380,10 @@ function BrowseMap(this: HTMLElement, {
       ${mapReady ? '' : html`<div class="map-loading">Loading map…</div>`}
       ${level !== 'national' ? html`<button class="map-reset-btn" title="Reset to national view" @click=${handleReset}>↩ Reset</button>` : ''}
       <div class="map-legend" aria-label="Map legend">
-        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--fresh"></span>Fresh</span>
-        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--stale"></span>Stale</span>
-        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--untracked"></span>Untracked</span>
-        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--gap"></span>No data</span>
+        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--fresh"></span>${STATUS_LABELS.fresh}</span>
+        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--stale"></span>${STATUS_LABELS.stale}</span>
+        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--untracked"></span>${STATUS_LABELS.untracked}</span>
+        <span class="map-legend__item"><span class="map-legend__swatch map-legend__swatch--gap"></span>${STATUS_LABELS.gap}</span>
         ${level === 'local' ? '' : html`<span class="map-legend__note">bolder = more covered</span>`}
       </div>
     </div>

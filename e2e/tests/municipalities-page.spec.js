@@ -44,7 +44,7 @@ test.describe("Municipalities page", () => {
   });
 
   test("status pill filters to an empty state, and Clear filters resets it", async ({ page }) => {
-    await page.locator(".municipalities-controls__pill", { hasText: "Fresh" }).click();
+    await page.locator(".municipalities-controls__pill", { hasText: "Up to date" }).click();
 
     await expect(page.locator(".municipalities-table__empty")).toBeVisible();
     await expect(page).toHaveURL(/[?&]status=fresh(&|$)/);
@@ -67,5 +67,13 @@ test.describe("Municipalities page", () => {
 
     await expect(nameCells.first()).toContainText("E2E Test City 3");
     await expect(page).toHaveURL(/[?&]dir=desc(&|$)/);
+  });
+
+  test("clicking a row's empty space opens its jurisdiction", async ({ page }) => {
+    const row = page.locator(".municipalities-table__row", { hasText: "E2E Test City 2" });
+    await row.locator(".municipalities-table__officials").click();
+
+    await expect(page).not.toHaveURL(/\/municipalities/);
+    await expect(page.locator(".jurisdiction-page__h1")).toHaveText("E2E Test City 2");
   });
 });

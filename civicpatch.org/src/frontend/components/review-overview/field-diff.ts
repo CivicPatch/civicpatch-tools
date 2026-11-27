@@ -15,21 +15,25 @@ import {
 } from "../fields/field-model.js";
 import { values } from "../review-preview/preview-values.js";
 
+// One value per line, marked "-" or "+" by CSS, as a text diff reads.
+const removedLine = (value: unknown) =>
+  html`<span class="pv-line pv-line--removed"><del>${value}</del></span>`;
+const addedLine = (value: unknown) =>
+  html`<span class="pv-line pv-line--added"><ins>${value}</ins></span>`;
+
 function renderMultiFieldDiff(
   field: FieldSpec,
   oldRecord: DiffRecord,
   newRecord: DiffRecord,
 ) {
   const diff = multiValueDiff(values(oldRecord, field), values(newRecord, field));
-  return diff.map((entry, i) => {
-    const value =
-      entry.status === "removed"
-        ? html`<del>${entry.value}</del>`
-        : entry.status === "added"
-          ? html`<ins>${entry.value}</ins>`
-          : entry.value;
-    return html`${i > 0 ? ", " : ""}${value}`;
-  });
+  return diff.map((entry) =>
+    entry.status === "removed"
+      ? removedLine(entry.value)
+      : entry.status === "added"
+        ? addedLine(entry.value)
+        : html`<span class="pv-line">${entry.value}</span>`,
+  );
 }
 
 function renderScalarFieldDiff(
@@ -44,9 +48,7 @@ function renderScalarFieldDiff(
   }
   const before = oldRecord ? displayScalar(field, oldRecord) : "";
   const after = newRecord ? displayScalar(field, newRecord) : "";
-  return html`${before ? html`<del>${before}</del> ` : nothing}${after
-    ? html`<ins>${after}</ins>`
-    : nothing}`;
+  return html`${before ? removedLine(before) : nothing}${after ? addedLine(after) : nothing}`;
 }
 
 const PHOTO_SIZE = "2.5rem";

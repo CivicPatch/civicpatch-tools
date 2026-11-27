@@ -5,10 +5,11 @@
 // which meant a single roster edit appeared as several independently-undoable rows even though
 // nothing could undo half of it.
 
-import { html } from "lit-html";
+import { html, nothing } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { ref } from "lit/directives/ref.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
+import { useToast } from "../../hooks/use-toast.js";
 import {
   fetchAdminUser,
   fetchRollbackCandidates,
@@ -32,12 +33,11 @@ import "../../components/status-toast/status-toast.css";
 import "../user-profile-page/user-profile-page.css";
 // Reused, not copied — the real activity feed's row is the visual reference, so this can
 // never drift from what `/activity` itself renders.
-import "../activity-page/activity-page.css";
 import "./confirm-rollback-modal.js";
 import "./user-activity-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
+import { activityRow } from "../../components/activity-row/activity-row.js";
 
-const TOAST_TIMEOUT_MS = 10_000;
 const PER_PAGE = 20;
 
 interface UserActivityPageProps {
@@ -57,7 +57,7 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
   const [comment, setComment] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const { toast, showSuccess, showError, dismissToast } = useToast();
   const { listRef, scrollToTop } = usePagerRef<HTMLElement>();
 
   useEffect(() => {
@@ -82,11 +82,6 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
     if (!target_user_id) return;
     refreshCandidates();
   }, [target_user_id]);
-
-  const showToast = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(null), TOAST_TIMEOUT_MS);
-  };
 
   const toggleOne = (changesetId: string) => {
     setSelected((prev) => {
@@ -154,13 +149,13 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
         comment,
       );
       const withdrawn = result.data.withdrawn as number;
-      showToast(`Rolled back ${withdrawn} fact${withdrawn === 1 ? "" : "s"} for ${label}`);
+      showSuccess(`Rolled back ${withdrawn} fact${withdrawn === 1 ? "" : "s"} for ${label}`);
       setComment("");
       setConfirmOpen(false);
       refreshCandidates();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
-      showToast(`Rollback failed: ${message}`);
+      showError(`Rollback failed: ${message}`);
     } finally {
       setSubmitting(false);
     }
@@ -198,7 +193,7 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
                   ${pageCandidates.map(
                     (candidate) => html`
                       <label
-                        class="activity-row candidate-row ${candidate.kind ===
+                        class="candidate-row ${candidate.kind ===
                         CHANGESET_KIND_ROLLBACK
                           ? "candidate-row--rollback"
                           : ""}"
@@ -209,26 +204,22 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
                           .checked=${selected.has(candidate.changeset_id)}
                           @change=${() => toggleOne(candidate.changeset_id)}
                         />
-                        <div class="activity-row__head">
-                          <span class="activity-row__type"
-                            >${changesetKindLabel(candidate.kind)}</span
-                          >
-                          <span class="activity-row__who">
-                            <a
+                        ${activityRow({
+                          at: formatDateTime(candidate.published_at),
+                          lead: [
+                            html`${changesetKindLabel(candidate.kind)}`,
+                            html`<a
                               href="/${jurisdictionOcdidToPath(candidate.jurisdiction_ocdid)}"
                               target="_blank"
                               rel="noopener"
                               >${jurisdictionOcdidToFriendly(candidate.jurisdiction_ocdid)}</a
-                            >
-                          </span>
-                          <span class="activity-row__what">
-                            <span class="activity-row__summary">${candidate.comment ?? ""}</span>
-                          </span>
-                          <span></span>
-                          <span class="activity-row__at"
-                            >${formatDateTime(candidate.published_at)}</span
-                          >
-                        </div>
+                            >`,
+                          ],
+                          what: html`${candidate.comment ?? ""}`,
+                          trail: [],
+                          detail: nothing,
+                          tones: [],
+                        })}
                       </label>
                     `,
                   )}
@@ -257,7 +248,7 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
             : null}
 
           ${toast
-            ? html`<status-toast .message=${toast} .onDismiss=${() => setToast(null)}></status-toast>`
+            ? html`<status-toast .toast=${toast} .onDismiss=${dismissToast}></status-toast>`
             : null}
           ${confirmOpen
             ? html`

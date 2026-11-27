@@ -7,6 +7,7 @@
  * Then a confirm step appears first
  * And only on confirming are exactly the selected changeset ids and the reason sent
  * But if there's nothing left to roll back, the failure is shown, not silently dropped
+ * And the failure stays until dismissed, while a success hides on its own
  *
  * These tests verified per-claim candidates and `claim_ids`. They now verify per-changeset
  * candidates, `changeset_ids` and a required `comment`, because step 13 made the changeset the
@@ -201,5 +202,64 @@ test.describe("User activity page rollback", () => {
       .click();
 
     await expect(page.locator(".status-toast")).toContainText("Rollback failed");
+  });
+
+  test("a failed rollback's toast stays until dismissed", async ({ adminPage: page }) => {
+    await page.clock.install();
+    await stubUser(page);
+    await stubCandidates(page);
+    await page.route(ROLLBACK_ENDPOINT, (route) =>
+      route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Nothing to roll back" }),
+      }),
+    );
+
+    await openHistoryPage(page);
+    await selectAll(page);
+    await giveReason(page);
+    await page.getByRole("button", { name: "Roll back 2 selected" }).click();
+    await page
+      .locator("confirm-rollback-modal")
+      .getByRole("button", { name: "Roll back" })
+      .click();
+    const toast = page.getByRole("alert").filter({ hasText: "Rollback failed" });
+    await expect(toast).toBeVisible();
+
+    // Past the success toast's 10 s timeout.
+    await page.clock.fastForward(30_000);
+    await expect(toast).toBeVisible();
+
+    // A failed rollback keeps the confirm open, and its modal makes the page behind it inert.
+    await page.locator("confirm-rollback-modal").getByRole("button", { name: "Cancel" }).click();
+    await toast.getByRole("button", { name: "Dismiss" }).click();
+    await expect(page.locator(".status-toast")).toHaveCount(0);
+  });
+
+  test("a successful rollback's toast hides on its own", async ({ adminPage: page }) => {
+    await page.clock.install();
+    await stubUser(page);
+    await stubCandidates(page);
+    await page.route(ROLLBACK_ENDPOINT, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ data: { withdrawn: 1 } }),
+      }),
+    );
+
+    await openHistoryPage(page);
+    await page.locator(".candidate-row input[type=checkbox]").nth(0).check();
+    await giveReason(page);
+    await page.getByRole("button", { name: "Roll back 1 selected" }).click();
+    await page
+      .locator("confirm-rollback-modal")
+      .getByRole("button", { name: "Roll back" })
+      .click();
+    await expect(page.getByRole("status").filter({ hasText: "Rolled back" })).toBeVisible();
+
+    await page.clock.fastForward(30_000);
+    await expect(page.locator(".status-toast")).toHaveCount(0);
   });
 });

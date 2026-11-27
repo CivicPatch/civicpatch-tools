@@ -17,7 +17,7 @@ function Leaderboard({ title, period = LEADERBOARD_PERIOD_ALL_TIME }) {
   }, [period]);
   const header = html`
     <div class="leaderboard__header">
-      <div class="panel__cap"><b>${title}</b></div>
+      <div class="pane__title"><b>${title}</b></div>
     </div>
   `;
   if (entries === null) {

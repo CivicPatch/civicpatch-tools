@@ -4,6 +4,7 @@ import { html } from 'lit-html';
 import { computeStatusSegments, STATUS_LABELS } from './status-segments.js';
 import { dateStringToFriendly } from '../../utils/date-utils.js';
 import { stateNameForCode } from '../ocdid-utils.js';
+import { pane } from "../panel/pane.js";
 
 interface Tier {
   known: number;
@@ -65,15 +66,14 @@ export function renderFreshnessWidget({ stats, state }: FreshnessWidgetProps) {
   const stateLabel = stateNameForCode(state) || state.toUpperCase();
 
   return html`
-    <div class="panel">
-      <div class="panel__cap">
-        <b>${stateLabel} progress</b>
+    ${pane(
+      html`<b>${stateLabel} progress</b>
         ${cutoff
-          ? html`<span class="panel__cap-right">Fresh = scraped after ${dateStringToFriendly(cutoff)}</span>`
-          : ''}
-      </div>
-      ${renderTierBar(municipalities, 'municipalities')}
-      ${hasAnyCoverage(counties) ? renderTierBar(counties, 'counties') : ''}
-    </div>
+          ? html`<span class="pane__title-right">Up to date = scraped after ${dateStringToFriendly(cutoff)}</span>`
+          : ''}`,
+      null,
+      html`${renderTierBar(municipalities, 'municipalities')}
+      ${hasAnyCoverage(counties) ? renderTierBar(counties, 'counties') : ''}`,
+    )}
   `;
 }

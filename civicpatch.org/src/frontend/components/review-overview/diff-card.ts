@@ -20,6 +20,7 @@ import {
   type MovedNote,
   type PersonCard,
 } from "../people/person-cards.js";
+import { sourceHue } from "../../utils/source-color-utils.js";
 import {
   diffValue,
   FieldReason,
@@ -59,7 +60,7 @@ function renderSources(card: PersonCard, sources: SourceMap) {
   return urls.map((url: string) => {
     const entry = sources.get(url);
     if (!entry) return nothing;
-    return html`<a
+    return html`<span class="src-swatch" style="--src-h:${sourceHue(url)}" aria-hidden="true"></span><a
       class="review-row__source ${entry.colorClass}"
       href=${ensureUrl(url)}
       target=${SOURCE_LINK_TARGET}

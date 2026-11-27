@@ -71,8 +71,44 @@
   --font-display: var(--font-sans);
   --control-pad-y: 0.5rem;
   --control-pad-x: 0.5rem;
-  --radius: 3px;
-  --radius-sm: 2px;
+  --radius: 0;
+  --radius-sm: 0;
+
+  /* Pane tokens take the demo's default look (mux.css `.mx`, `.mx-bar`): no outer box, a
+     grey title bar, panes separated by a gap. */
+  --header-bg: transparent;
+  --header-ink: var(--text);
+  --pane-line: var(--border-subtle);
+  --pane-gap: 0.5rem;
+  --pane-radius: var(--radius);
+  --pane-shadow: none;
+  --pane-border: none;
+  --pane-texture: none;
+  --bar-bg: var(--surface-2);
+  /* Badge text, on a 12% tint of the same colour. Light palettes darken these (see below). */
+  --badge-added: var(--diff-added);
+  --badge-cleared: var(--diff-removed);
+  --badge-changed: var(--warning);
+  --bar-font: var(--font-sans);
+  --page-wash: transparent;
+  --row-photo: clamp(48px, 3vw, 64px);
+  /* A person row open for editing and its editor, as one block. */
+  --editing-tint: color-mix(in srgb, var(--accent) 7%, var(--bg));
+
+  --src-l: 0.7;
+  --src-c: 0.12;
+  --side-matched: #1e66f5;
+  --side-uploaded: #c86f00;
+  --side-civicpatch: #8839ef;
+  --role-contributors-bg: #ccfbf1;
+  --role-contributors-text: #0f766e;
+  --role-contributors-border: #5eead4;
+  --role-maintainers-bg: #e0e7ff;
+  --role-maintainers-text: #4338ca;
+  --role-maintainers-border: #a5b4fc;
+  --role-admins-bg: #fae8ff;
+  --role-admins-text: #a21caf;
+  --role-admins-border: #f0abfc;
   --border-width: 0.03rem;
   --line-height: 1.65;
   --focus-ring-width: 0.2rem;
@@ -137,7 +173,33 @@
    that reads `data-theme` needs to change. See navbar.js's THEMES/DEFAULT_PALETTE for
    the id ↔ mode ↔ display-name mapping and the picker that sets `data-palette`. */
 
+[data-theme="dark"] {
+  --src-l: 0.8;
+  --src-c: 0.1;
+  --side-matched: #4a8ae0;
+  --side-uploaded: #c27a20;
+  --side-civicpatch: #9b6ff0;
+  --role-contributors-bg: #134e4a;
+  --role-contributors-text: #5eead4;
+  --role-contributors-border: #0f766e;
+  --role-maintainers-bg: #312e81;
+  --role-maintainers-text: #a5b4fc;
+  --role-maintainers-border: #4338ca;
+  --role-admins-bg: #701a75;
+  --role-admins-text: #f0abfc;
+  --role-admins-border: #a21caf;
+}
+
 [data-palette="one-light"] {
+  --header-bg: #2d6af1;
+  --header-ink: #ffffff;
+  --badge-added: #2f6a2e;
+  --badge-cleared: #b52a1a;
+  --badge-changed: #7a5200;
+
+  --header-bg: var(--accent-fill);
+  --header-ink: var(--accent-text);
+
   /* Without this, native form controls (checkbox/radio) paint with the OS's light theme
      regardless of the page's own palette — harmless here since this is a light palette,
      but declared for symmetry with the dark palettes below, where it is not harmless. */
@@ -153,7 +215,7 @@
   --surface-stripe: #f2f2f2;
   --text-default: #383a42;
   --text-secondary: #616269;
-  --text-muted: #71727a;
+  --text-muted: #5f6068;
   --border: #888991;
   --border-strong: #383a42;
   --accent: #2d6af1;
@@ -217,6 +279,15 @@
 }
 
 [data-palette="nord-light"] {
+  --header-bg: #4d6d95;
+  --header-ink: #ffffff;
+  --badge-added: #4b6239;
+  --badge-cleared: #8f363e;
+  --badge-changed: #6b5420;
+
+  --header-bg: var(--accent-fill);
+  --header-ink: var(--accent-text);
+
   color-scheme: light;
   /* ── Editorial palette tokens (nord light) ──────────────────────────────
      Nord's own editor colors, same contrast-nudging approach as one-light above. */
@@ -226,7 +297,7 @@
   --surface-stripe: #e6eaf1;
   --text-default: #2e3440;
   --text-secondary: #565b66;
-  --text-muted: #626d82;
+  --text-muted: #4a5468;
   --border: #7b869c;
   --border-strong: #2e3440;
   --accent: #4d6d95;
@@ -274,6 +345,13 @@
 }
 
 [data-palette="nord-dark"] {
+  --header-bg: #88c0d0;
+  --header-ink: #2e3440;
+  --tone-blue: 136, 192, 208;
+
+  --header-bg: var(--accent-fill);
+  --header-ink: var(--accent-text);
+
   /* This was never set anywhere, on any dark palette. Every native form control
      (checkbox, radio) was rendering with the OS's light widget theme regardless of the
      page's own dark palette — a bright white box with no relation to --surface/--border,
@@ -288,13 +366,13 @@
   --surface-2: #39414f;
   --surface-stripe: #2a2f3a;
   --text-default: #d8dee9;
-  --text-secondary: #9da2ad;
-  --text-muted: #8490a7;
+  --text-secondary: #aeb3bd;
+  --text-muted: #aab2c4;
   --border: #6f7d98;
   --border-strong: #d8dee9;
   --accent: #88c0d0;
   --accent-fill: var(--accent);
-  --level-note: #b48ead;
+  --level-note: #c29dbb;
   --accent-border: #63adc2;
   /* Reuses --bg: --accent-fill is bright enough that dark text clears 4.5:1 (7.29:1). */
   --accent-text: #242933;
@@ -329,7 +407,7 @@
   --info: #81a1c1;
   --warning: #ebcb8b;
   --success: #a3be8c;
-  --error: #c97a82;
+  --error: #d88f97;
 
   --placeholder: #8a95ab;
   --option-selected-bg: #36444f;
@@ -340,6 +418,13 @@
 }
 
 [data-palette="terminal"] {
+  --header-bg: #8ec07c;
+  --header-ink: #0f1310;
+  --badge-cleared: #e88282;
+
+  --header-bg: var(--accent-fill);
+  --header-ink: var(--accent-text);
+
   color-scheme: dark;
   /* ── Editorial palette tokens (terminal) ────────────────────────────────
      Replaces iceberg dark. A green-phosphor monochrome editor theme — its only defined
@@ -354,7 +439,7 @@
   --surface-stripe: #131714;
   --text-default: #c8d3c8;
   --text-secondary: #858e86;
-  --text-muted: #6f8373;
+  --text-muted: #869a8b;
   --border: #5a6b5e;
   --border-strong: #c8d3c8;
   --accent: #8ec07c;

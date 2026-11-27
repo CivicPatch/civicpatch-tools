@@ -9,6 +9,7 @@ import {
 import { formatDateTime } from "../../utils/date-utils.js";
 import { SectionNav, overviewSection } from "../../components/section-nav/index.js";
 import { sessionCountsFor } from "./session-counts.js";
+import { pane } from "../../components/panel/pane.js";
 
 function formatDuration(seconds) {
   if (seconds == null) return "—";
@@ -33,18 +34,19 @@ function ReviewLanding({
   const available = stats.available_count ?? 0;
   const canStart = resumable || (stateCode && available > 0);
   return html`
-    <main class="review-page review-page--narrow">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Overview</h1>
+    <main class="review-page review-page--narrow" data-layout="mux">
+      <div class="page-head">
+        <h1 class="page-head__title">Overview</h1>
       </div>
       <div class="sectioned">
         ${SectionNav("overview", overviewSection(), "/review")}
         <div class="secbody">
           <div class="review-page__layout">
             <div class="review-page__main">
-              <div class="panel review-page__ready-card">
-                <div class="panel__cap"><b>Ready for Review</b></div>
-                ${availableStates.length
+              ${pane(
+                html`<b>Ready for review</b>`,
+                null,
+                html`${availableStates.length
                   ? html`
                       <div class="review-page__state-chips">
                         ${availableStates.map(
@@ -118,11 +120,15 @@ function ReviewLanding({
                         ${resumable ? "Resume" : "Review"}
                         <i class="fa-solid fa-arrow-right"></i>
                       </button>
-                    `}
-              </div>
-              <div class="panel review-page__recent-card">
-                <div class="panel__cap"><b>Your Recent Activity</b></div>
-                ${stats.recent_activity?.length
+                    `}`,
+                undefined,
+                undefined,
+                "review-page__ready-card",
+              )}
+              ${pane(
+                html`<b>Your recent activity</b>`,
+                null,
+                html`${stats.recent_activity?.length
                   ? html`
                       <div class="review-page__recent-list">
                         ${stats.recent_activity.map(
@@ -146,11 +152,14 @@ function ReviewLanding({
                     `
                   : html`<p class="review-page__recent-empty">
                       Nothing published yet.
-                    </p>`}
-              </div>
+                    </p>`}`,
+                undefined,
+                undefined,
+                "review-page__recent-card",
+              )}
             </div>
             <div class="review-page__sidebar">
-              <div class="panel review-page__streak-card">
+              <div class="pane review-page__streak-card">
                 <civ-streak-graph
                   .dailyCounts=${stats.daily_counts ?? []}
                   .streak=${stats.streak}
@@ -186,15 +195,15 @@ function ReviewLanding({
                   },
                 ]}
               ></stat-cards>
-              <div class="panel review-page__leaderboard-card">
+              <div class="pane review-page__leaderboard-card">
                 <civ-leaderboard
-                  title="This Week"
+                  title="This week"
                   period=${LEADERBOARD_PERIOD_WEEK}
                 ></civ-leaderboard>
               </div>
-              <div class="panel review-page__leaderboard-card">
+              <div class="pane review-page__leaderboard-card">
                 <civ-leaderboard
-                  title="All Time"
+                  title="All time"
                   period=${LEADERBOARD_PERIOD_ALL_TIME}
                 ></civ-leaderboard>
               </div>

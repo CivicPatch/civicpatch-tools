@@ -14,16 +14,29 @@ import "../../components/status-toast/status-toast.css";
 import { Pagination } from "../../components/pagination/index.js";
 import { SectionNav, adminSection } from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
+import { useToast } from "../../hooks/use-toast.js";
+import { renderPersonCardGrid } from "../../components/people/person-card-grid.js";
+import {
+  PersonStatus,
+  type PersonCard,
+  type PersonStatusKey,
+} from "../../components/people/person-cards.js";
+import type { RoleOption } from "../../components/posts-list/posts-model.js";
 // Diff-chip classes are page-scoped to activity-page — imported here, not copied, so this
 // section can never show something the real page does not.
 import "../activity-page/activity-page.css";
+import { pane } from "../../components/panel/pane.js";
 
 function renderSection(title: string, content: unknown) {
   return html`
-    <section class="panel gallery-page__section">
-      <div class="panel__cap"><b>${title}</b></div>
-      <div class="gallery-page__stage">${content}</div>
-    </section>
+    ${pane(
+      html`<b>${title}</b>`,
+      null,
+      html`<div class="gallery-page__stage">${content}</div>`,
+      undefined,
+      undefined,
+      "gallery-page__section",
+    )}
   `;
 }
 
@@ -31,10 +44,10 @@ function renderPanel() {
   return renderSection(
     "Panel",
     html`
-      <div class="panel" style="max-width: 24rem">
-        <div class="panel__cap">
+      <div class="pane" style="max-width: 24rem">
+        <div class="pane__title">
           <b>caption</b>
-          <span class="panel__cap-right">12</span>
+          <span class="pane__title-right">12</span>
         </div>
         <p>Body content sits below the caption, on a hairline.</p>
       </div>
@@ -112,16 +125,18 @@ function renderDiffChips() {
 }
 
 function renderStatusToast() {
-  const [visible, setVisible] = useState(false);
+  const { toast, showSuccess, showError, dismissToast } = useToast();
   return renderSection(
     "Status toast",
     html`
-      <button class="btn btn-sm" @click=${() => setVisible(true)}>Show toast</button>
-      ${visible
-        ? html`<status-toast
-            .message=${"Rollback applied."}
-            .onDismiss=${() => setVisible(false)}
-          ></status-toast>`
+      <button class="btn btn-sm" @click=${() => showSuccess("Rollback applied.")}>
+        Show success
+      </button>
+      <button class="btn btn-sm" @click=${() => showError("Rollback failed: Nothing to roll back")}>
+        Show error
+      </button>
+      ${toast
+        ? html`<status-toast .toast=${toast} .onDismiss=${dismissToast}></status-toast>`
         : ""}
     `,
   );
@@ -147,23 +162,83 @@ function renderConfirmModal() {
   );
 }
 
+const SAMPLE_ROLES: RoleOption[] = [{ id: "member", label: "member" }];
+
+function sampleCard(
+  personId: string,
+  name: string,
+  status: PersonStatusKey,
+  phone: string,
+  newPhone: string = phone,
+): PersonCard {
+  const oldRecord = status === PersonStatus.ADDED ? null : { id: personId, name, phones: [phone] };
+  return {
+    personId,
+    status,
+    oldRecord,
+    newRecord: { id: personId, name, phones: [newPhone] },
+    surviving: [],
+    issues: [],
+  };
+}
+
+function renderPersonCards() {
+  return renderSection(
+    "person card: unchanged, changed, added",
+    renderPersonCardGrid(
+      [
+        sampleCard("p1", "Ada Two-Body", PersonStatus.UNCHANGED, "(555) 555-0101"),
+        sampleCard("p2", "Bo Council-Only", PersonStatus.CHANGED, "(555) 555-0102", "(555) 555-0199"),
+        sampleCard("p3", "Cy New-Hire", PersonStatus.ADDED, "(555) 555-0103"),
+      ],
+      SAMPLE_ROLES,
+    ),
+  );
+}
+
+// Families as the wire demo's components page groups them; the demo has nine, and this page
+// has sections for these five only.
+const FAMILIES = [
+  { id: "panel", label: "panel" },
+  { id: "navigation", label: "navigation" },
+  { id: "badges", label: "tags and badges" },
+  { id: "modals", label: "modals and toast" },
+  { id: "cards", label: "person card" },
+] as const;
+
+type FamilyId = (typeof FAMILIES)[number]["id"];
+
 function GalleryPage() {
   const { permissions } = useAuth();
+  const [family, setFamily] = useState<FamilyId>("panel");
+  // Every section renders on every pass, because each one holds its own hooks; the family only
+  // decides which of them reach the page.
+  const sections: Record<FamilyId, unknown> = {
+    panel: renderPanel(),
+    navigation: [renderSectionNav(), renderPagination()],
+    badges: [renderStatusBadges(), renderDiffChips()],
+    modals: [renderStatusToast(), renderConfirmModal()],
+    cards: renderPersonCards(),
+  };
   return html`
-    <main class="gallery-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">Components</h1>
+    <main class="gallery-page page-content" data-layout="mux">
+      <div class="page-head">
+        <h1 class="page-head__title">Components</h1>
       </div>
       <div class="sectioned">
       ${SectionNav("admin", adminSection(permissions), "/gallery")}
-      <div class="secbody">
-      ${renderPanel()}
-      ${renderSectionNav()}
-      ${renderPagination()}
-      ${renderStatusBadges()}
-      ${renderDiffChips()}
-      ${renderStatusToast()}
-      ${renderConfirmModal()}
+      <div class="secbody gallery-page__body">
+        <nav class="gallery-page__families" aria-label="component families">
+          ${FAMILIES.map(
+            (item) => html`<button
+              type="button"
+              class="gallery-page__family ${item.id === family ? "gallery-page__family--on" : ""}"
+              aria-pressed=${item.id === family}
+              @click=${() => setFamily(item.id)}
+            >${item.label}</button>`,
+          )}
+        </nav>
+        <div class="gallery-page__stage-col">${sections[family]}</div>
       </div>
       </div>
     </main>

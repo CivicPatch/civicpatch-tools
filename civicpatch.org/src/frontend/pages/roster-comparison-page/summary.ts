@@ -14,6 +14,7 @@ import {
   type PeopleSelection,
   type RosterComparisonRun,
 } from "./types.js";
+import { pane } from "../../components/panel/pane.js";
 
 /** One stacked bar: matched, possible, only in uploaded data, only in civicpatch. */
 export function outcomeBar(outcomes: OutcomeCounts, label: string, small = false) {
@@ -51,8 +52,10 @@ export function peoplePanel(
       @click=${() => onSelect({ outcome })}
     >${text}</button>`;
   };
-  return html`<section class="panel">
-    <div class="panel__cap"><b>people</b><span class="panel__cap-right">${whole}</span></div>
+  return pane(
+    html`<b>people</b><span class="pane__title-right">${whole}</span>`,
+    null,
+    html`
     ${outcomeBar(outcomes, "People")}
     <ul class="rc-legend">
       ${OUTCOMES.map(
@@ -68,7 +71,8 @@ export function peoplePanel(
         </p>`
       : null}
     <p class="rc-note">Possible match: linked only by a nickname, or a name that fits several people. Click a count to list those people across the state.</p>
-  </section>`;
+  `,
+  );
 }
 
 export function fieldsPanel(
@@ -88,8 +92,10 @@ export function fieldsPanel(
       @click=${() => onSelect({ field, filter })}
     >${text}</button>`;
   };
-  return html`<section class="panel">
-    <div class="panel__cap"><b>fields</b><span class="panel__cap-right">over ${matched} matched people</span></div>
+  return pane(
+    html`<b>fields</b><span class="pane__title-right">over ${matched} matched people</span>`,
+    null,
+    html`
     <div class="rc-scroll">
       <table class="rc-table rc-table--wide">
         <thead>
@@ -123,5 +129,6 @@ export function fieldsPanel(
       conflict in at least one field.
     </p>
     <p class="rc-note">Agree includes one side having more. "Has it" counts people with any value. Click a count to list those people.</p>
-  </section>`;
+  `,
+  );
 }

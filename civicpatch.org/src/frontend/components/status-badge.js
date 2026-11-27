@@ -7,7 +7,7 @@ const STATUS_BADGE_CSS = html`
       font-weight: 600;
       font-size: var(--badge-font-size, 0.8rem);
       padding: var(--badge-padding, 0.2rem 0.6rem);
-      border-radius: 999px;
+      border-radius: 0;
       display: inline-block;
       background: var(--badge-bg, var(--surface-2));
       color: var(--badge-color, inherit);

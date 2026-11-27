@@ -24,6 +24,7 @@ import { municipalitiesUrl, countiesUrl } from "./municipalities-routes.js";
 import { SectionNav, type SectionNavItem } from "../../components/section-nav/index.js";
 import { stateNameForCode } from "../../components/ocdid-utils.js";
 import "../../components/panel/panel.css";
+import { pane } from "../../components/panel/pane.js";
 import "./municipalities-page.css";
 
 // Large enough that even the biggest tracked state (MI, ~1,773 municipalities)
@@ -146,33 +147,30 @@ function MunicipalitiesPage({ state = "", level = "local" }: MunicipalitiesPageP
     !query && status === STATUS_FILTER_ALL && !needsReviewOnly;
 
   return html`
-    <main class="municipalities-page page-content">
-      <div class="page-focal">
-        <h1 class="page-focal__title">${stateLabel} ${sectionLabel}</h1>
-        ${cutoff
-          ? html`<p class="page-focal__end municipalities-page__cutoff">
-              Fresh = scraped after ${dateStringToFriendly(cutoff)}
-            </p>`
-          : ""}
-      </div>
-
+    <main class="municipalities-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav(sectionLabel, sections, currentPath)}
         <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">${stateLabel} ${sectionLabel}</h1>
+            ${cutoff
+              ? html`<p class="page-head__end municipalities-page__cutoff">
+                  Up to date = scraped after ${dateStringToFriendly(cutoff)}
+                </p>`
+              : ""}
+          </div>
           ${municipalities === null
             ? html`<p>Loading…</p>`
             : html`
-                <section class="panel municipalities-page__panel">
-                  <div class="panel__cap">
-                    <b>${sectionLabel}</b>
-                    <span class="panel__cap-right">
+                ${pane(
+                  html`<b>${sectionLabel}</b>
+                    <span class="pane__title-right">
                       ${isUnfiltered
                         ? `${sorted.length}`
                         : `${sorted.length} of ${all.length}`}
-                    </span>
-                  </div>
-
-                  ${renderControls({
+                    </span>`,
+                  null,
+                  html`${renderControls({
                     query,
                     onQueryChange: handleQueryChange,
                     status,
@@ -183,7 +181,6 @@ function MunicipalitiesPage({ state = "", level = "local" }: MunicipalitiesPageP
                     needsReviewCount,
                     sectionLabel,
                   })}
-
                   ${renderMunicipalitiesTable({
                     municipalities: pageInfo.pageItems,
                     sectionLabel,
@@ -196,8 +193,8 @@ function MunicipalitiesPage({ state = "", level = "local" }: MunicipalitiesPageP
                     page,
                     pageInfo,
                     onPageChange: setPage,
-                  })}
-                </section>
+                  })}`,
+                )}
               `}
         </div>
       </div>

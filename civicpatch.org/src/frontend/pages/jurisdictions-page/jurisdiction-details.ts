@@ -182,18 +182,21 @@ function JurisdictionDetails({
     setEditing(false);
   };
   const cap = html`
-    <div class="panel__cap">
+    <div class="pane__title">
       <b>Jurisdiction details</b>
-      ${canEditPermission
-        ? html`<span class="panel__cap-right">
-            ${editing
-              ? html`<button class="btn-quiet" @click=${handleDiscard}>
-                  ${hasChanges ? "Cancel" : "Done"}
-                </button>`
-              : html`<button class="btn-quiet" @click=${() => setEditing(true)}>Edit</button>`}
+      ${canEditPermission && editing
+        ? html`<span class="pane__title-right">
+            <button class="pane__title-link" @click=${handleDiscard}>
+              ${hasChanges ? "Cancel" : "Done"}
+            </button>
           </span>`
         : nothing}
     </div>
+    ${canEditPermission && !editing
+      ? html`<div class="pane__toolbar">
+          <button class="btn-quiet" @click=${() => setEditing(true)}>Edit</button>
+        </div>`
+      : nothing}
     ${blockedReason
       ? html`<p class="jurisdiction-section__blocked">
           <i class="fa-solid fa-lock" aria-hidden="true"></i> ${blockedReason}

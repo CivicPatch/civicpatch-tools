@@ -8,6 +8,7 @@ import { dateStringToFriendly } from "../../utils/date-utils.js";
 import { jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { IN_PROGRESS_ANCHOR } from "./activity/activity-routes.js";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
+import { statusChip } from "../../components/status-chip/status-chip.js";
 
 // Mirrors FRESH_SINCE_SQL in database/jurisdictions.py, which is what actually decides
 // whether a jurisdiction is offered up for re-scraping. Two copies of one number: if the
@@ -18,10 +19,10 @@ const FRESH_DAYS = 90;
 // to scrape, a place with a site but nothing collected, and a place whose roster is years old
 // all read the same.
 const STATUS = Object.freeze({
-  UP_TO_DATE: { label: "Up to date", modifier: "fresh" },
-  STALE: { label: "Stale", modifier: "stale" },
-  NO_DATA: { label: "No data", modifier: "empty" },
-  UNTRACKED: { label: "Untracked", modifier: "untracked" },
+  UP_TO_DATE: { key: "fresh" },
+  STALE: { key: "stale" },
+  NO_DATA: { key: "gap" },
+  UNTRACKED: { key: "untracked" },
 });
 
 const daysSince = (iso: string) =>
@@ -95,12 +96,9 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
     <div class="jurisdiction-page__title-row">
       <div class="jurisdiction-page__heading">
         <h1 class="jurisdiction-page__h1">${name}</h1>
-        <span class="jurisdiction-status jurisdiction-status--${status.modifier}">
-          <span class="jurisdiction-status__dot"></span>
-          ${status.label}${publishedAt
-            ? html`, ${dateStringToFriendly(publishedAt)}`
-            : nothing}
-        </span>
+        ${statusChip(status.key)}${publishedAt
+          ? html`<span class="jurisdiction-page__status-date">, ${dateStringToFriendly(publishedAt)}</span>`
+          : nothing}
         ${isRunInProgress
           ? html`<a
               class="jurisdiction-status jurisdiction-status--running"

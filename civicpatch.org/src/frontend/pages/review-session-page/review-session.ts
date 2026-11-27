@@ -288,7 +288,7 @@ function ReviewSession(host: ReviewSessionHost) {
     onPickPartner: handlePickPartner,
   };
   return html`
-    <main class="review-session page-content" @post-created=${reloadPosts}>
+    <main class="review-session page-content" data-layout="mux" @post-created=${reloadPosts}>
       <div class="review-session__header">
         <review-session-controls
           .progress=${progress}

@@ -1,10 +1,9 @@
 @layer components {
-/* A grid, not a flex column, and each row below is `subgrid` — so name/bar/count line
-   up in the same columns across every state, not just within one row's own text. */
+/* Each row is its name and count on one line, with its bar full width beneath, as the demo's
+   coverage list. */
 .coverage-by-state__list {
-  display: grid;
-  grid-template-columns: 0.6rem minmax(6.5rem, auto) 1fr auto;
-  row-gap: 0.3rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .coverage-by-state civ-verify-cta {
@@ -14,12 +13,12 @@
 
 .coverage-by-state__row {
   display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  align-items: center;
-  column-gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.45rem;
+  row-gap: 0.07rem;
+  align-items: baseline;
   width: 100%;
-  padding: 0.2rem 0.3rem;
+  padding: 0.3rem 0.85rem;
   background: none;
   border: none;
   font: inherit;
@@ -27,28 +26,26 @@
   cursor: pointer;
 }
 
-.coverage-by-state__row:nth-child(even) {
-  background: var(--surface-stripe);
-}
 
 .coverage-by-state__row:hover {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
-.coverage-by-state__marker {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  color: var(--accent);
 }
 
 .coverage-by-state__name {
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .coverage-by-state__row--selected .coverage-by-state__name {
   color: var(--accent);
+}
+
+.coverage-by-state__row--selected .coverage-by-state__name::before {
+  content: "> ";
+  font-family: var(--font-mono);
 }
 
 .coverage-by-state__row--selected .coverage-by-state__count {
@@ -56,11 +53,12 @@
 }
 
 .coverage-by-state__bar {
+  grid-column: 1 / -1;
   display: flex;
   /* A hairline gap, not flush — abutting segments anti-alias into each other at these
      widths and read as one smeared color instead of two distinct ones. */
   gap: 1px;
-  height: 5px;
+  height: 0.36rem;
   background: var(--border-subtle);
 }
 
@@ -79,9 +77,10 @@
 
 .coverage-by-state__count {
   color: var(--text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
 }
 
 .coverage-by-state__legend {
@@ -98,7 +97,7 @@
   display: inline-block;
   width: 0.6em;
   height: 0.6em;
-  border-radius: 1px;
+  border-radius: 0;
 }
 
 .coverage-by-state__swatch--fresh {

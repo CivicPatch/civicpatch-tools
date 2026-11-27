@@ -31,7 +31,7 @@ test("a card that read two bodies keeps them apart", async ({
   await expect(ada).toHaveCount(2);
 
   // And each section says which body it is, the way the jurisdiction page heads its own.
-  const organizations = page.locator("review-overview .review-overview__organization .panel__cap b");
+  const organizations = page.locator("review-overview .review-overview__organization .pane__title b");
   await expect(organizations).toContainText([TWO_BODY_COUNCIL, TWO_BODY_SCHOOL_BOARD]);
 
   // Opening one row opens one editor — the thing `cardKey` exists for.
