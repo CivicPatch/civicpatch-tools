@@ -13,7 +13,7 @@
  * Accept:  mise run visual-update   (only when a change is intended)
  */
 
-import { test, expect } from "../fixtures/index.js";
+import { test, expect } from "./fixtures.js";
 import { SCALE_CHANGESET_ID, READ_ONLY_CHANGESET_ID, ROSTER_COMPARISON_RUN_ID } from "../fixtures/db.js";
 import { paletteEntry } from "../fixtures/palettes.js";
 

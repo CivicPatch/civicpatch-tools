@@ -62,15 +62,14 @@ test.describe("Review card at scale", () => {
     // Ingest mints no posts, so a newcomer's ward names a post no row holds. The picker has to offer
     // it anyway — otherwise the derivation's answer is simply missing and the field reads as
     // unanswered — and has to say that accepting it creates the post.
-    // It says so on the division: the picker is two selects now, and a role paired with a
+    // It says so on the division: the field is two pickers now, and a role paired with a
     // division no post holds yet is marked there. (An at-large pairing gets no marker at all —
     // noted in the plan's §20.)
-    // The group, not `.field-control__office` — that class is on each of the two selects.
+    // The group, not `.picker__button`: that class is on each of the two pickers.
     const picker = editorFor(page, "Newcomer 01 Scale").locator(
       ".field-control__office-group",
     );
-    await expect(picker.getByLabel("Role", { exact: true }).locator("option:checked"))
-      .toContainText("Member");
-    await expect(picker.getByLabel("Division").locator("option:checked")).toContainText("(New)");
+    await expect(picker.getByRole("button", { name: /^Role:/ })).toContainText("Member");
+    await expect(picker.getByRole("button", { name: /^Division:/ })).toContainText("(New)");
   });
 });

@@ -94,21 +94,16 @@
   --row-photo: clamp(48px, 3vw, 64px);
   /* A person row open for editing and its editor, as one block. */
   --editing-tint: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  /* A row that waits on someone, as the demo's `--tint-diff`. */
+  --diff-tint: color-mix(in srgb, var(--status-stale) 9%, var(--surface));
+  /* The viewer's own row, as the demo's `--tint-self`. */
+  --self-tint: color-mix(in srgb, var(--status-fresh) 10%, var(--surface));
 
   --src-l: 0.7;
   --src-c: 0.12;
   --side-matched: #1e66f5;
   --side-uploaded: #c86f00;
   --side-civicpatch: #8839ef;
-  --role-contributors-bg: #ccfbf1;
-  --role-contributors-text: #0f766e;
-  --role-contributors-border: #5eead4;
-  --role-maintainers-bg: #e0e7ff;
-  --role-maintainers-text: #4338ca;
-  --role-maintainers-border: #a5b4fc;
-  --role-admins-bg: #fae8ff;
-  --role-admins-text: #a21caf;
-  --role-admins-border: #f0abfc;
   --border-width: 0.03rem;
   --line-height: 1.65;
   --focus-ring-width: 0.2rem;
@@ -179,15 +174,6 @@
   --side-matched: #4a8ae0;
   --side-uploaded: #c27a20;
   --side-civicpatch: #9b6ff0;
-  --role-contributors-bg: #134e4a;
-  --role-contributors-text: #5eead4;
-  --role-contributors-border: #0f766e;
-  --role-maintainers-bg: #312e81;
-  --role-maintainers-text: #a5b4fc;
-  --role-maintainers-border: #4338ca;
-  --role-admins-bg: #701a75;
-  --role-admins-text: #f0abfc;
-  --role-admins-border: #a21caf;
 }
 
 [data-palette="one-light"] {

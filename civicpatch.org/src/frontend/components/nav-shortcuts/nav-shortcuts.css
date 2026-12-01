@@ -36,7 +36,16 @@ dialog[open]:has(.nav-shortcuts-list) > article > section {
 }
 
 .nav-shortcuts-hint-key {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
 }
 
 .nav-shortcuts-list {
@@ -65,8 +74,11 @@ dialog[open]:has(.nav-shortcuts-list) > article > section {
   border-radius: var(--radius-sm);
 }
 
-.nav-shortcuts-row:hover {
-  background: var(--surface-2);
+/* The demo switcher's selected row: a solid fill with inverted text. The focus ring stays. */
+.nav-shortcuts-row:hover,
+.nav-shortcuts-row:focus-visible {
+  background: var(--accent-fill);
+  color: var(--accent-text);
 }
 
 .nav-shortcuts-row civ-badge {

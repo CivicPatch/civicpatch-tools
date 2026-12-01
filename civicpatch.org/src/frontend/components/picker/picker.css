@@ -1,0 +1,90 @@
+@layer components {
+/* Button: looks like the select it replaced. */
+civ-picker {
+    display: inline-block;
+}
+
+.picker__button {
+    display: block;
+    width: 100%;
+    min-width: 9rem;
+    margin: 0;
+    padding: var(--control-pad-y) calc(var(--control-pad-x) + 1.5rem) var(--control-pad-y) var(--control-pad-x);
+    border: var(--border-width) solid var(--field-border);
+    border-radius: var(--radius);
+    background: var(--surface) var(--icon-chevron) no-repeat center right 0.75rem / 1rem auto;
+    color: var(--text-default);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height);
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Popup */
+.picker__popup {
+    box-sizing: border-box;
+    width: min(18rem, calc(100vw - 2rem));
+    padding: 0.4rem;
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+    color: var(--text-default);
+    font-size: var(--font-size-sm);
+}
+
+.picker__popup:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+/* Under its button where the browser can anchor it; centred where it cannot. */
+@supports (position-area: bottom) {
+    .picker__popup {
+        inset: auto;
+        margin: 2px 0 0;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+}
+
+.picker__filter {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    font-size: inherit;
+}
+
+.picker__list {
+    display: flex;
+    flex-direction: column;
+    max-height: 14rem;
+    overflow-y: auto;
+}
+
+.picker__option {
+    margin: 0;
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-default);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.picker__option:hover {
+    background: var(--surface-hover);
+}
+
+.picker__option[aria-selected="true"] {
+    background: var(--action);
+    color: var(--action-text);
+}
+
+.picker__count {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+}

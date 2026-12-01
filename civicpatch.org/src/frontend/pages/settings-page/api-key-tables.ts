@@ -1,4 +1,5 @@
-import { html } from "lit-html";
+import { html, type TemplateResult } from "lit-html";
+import { INLINE_DETAIL_OWNER, INLINE_DETAIL_SCROLLER } from "../../components/inline-detail/inline-detail.js";
 
 // Mirrors ApiKeyScope in schemas/common.py.
 export const AGENT_SCOPE = "agent";
@@ -25,14 +26,20 @@ export function formatDate(value: string | null): string {
   return new Date(value).toLocaleDateString();
 }
 
+const ACTIVE_COLUMNS = 6;
+
+// The new key's detail goes under the row with its id, if the list has it.
+export type KeyDetail = { key_id: number; detail: TemplateResult };
+
 export function renderActiveKeys(
   keys: ApiKey[],
   revokingId: number | null,
   onRevoke: (id: number) => void,
+  keyDetail: KeyDetail | null,
 ) {
   if (!keys.length) return html`<p class="api-keys__hint">No keys yet.</p>`;
   return html`
-    <div class="api-keys__scroll">
+    <div class="api-keys__scroll ${INLINE_DETAIL_SCROLLER}">
       <table class="api-keys__table">
         <thead>
           <tr>
@@ -47,7 +54,7 @@ export function renderActiveKeys(
         <tbody>
           ${keys.map(
             (key) => html`
-              <tr>
+              <tr class=${keyDetail?.key_id === key.id ? INLINE_DETAIL_OWNER : ""}>
                 <td>${key.label ?? ""}</td>
                 <td class="api-key__suffix">…${key.suffix}</td>
                 <td>${SCOPE_NAMES[key.scope]}</td>
@@ -64,6 +71,9 @@ export function renderActiveKeys(
                   </button>
                 </td>
               </tr>
+              ${keyDetail?.key_id === key.id
+                ? html`<tr><td colspan=${ACTIVE_COLUMNS}>${keyDetail.detail}</td></tr>`
+                : null}
             `,
           )}
         </tbody>

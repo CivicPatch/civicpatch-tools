@@ -3,7 +3,6 @@
 {% block styles %}{% for href in vite_css('assets/review.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %} {% block title %}Overview{% endblock %}
 {% block main_class %}container-fluid--wide{% endblock %}
 {% block content %}
-<civ-navbar user='{{ user | tojson }}'></civ-navbar>
 
 <review-page></review-page>
 {% endblock %}

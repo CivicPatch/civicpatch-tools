@@ -93,12 +93,9 @@ A page the visitor can't view redirects to `/`.
 ### Contributors
 
 - View the Queue; publish or dismiss its cards; reject a scrape.
-- Delete directory people.
-- Say a membership ended, or never held.
 
 ### Maintainers
 
-- Delete a person.
 - See the pages a scrape read: on a jurisdiction's activity page and through
   `GET /api/v1/reviews/{changeset_id}/pages`. Hidden from everyone below.
 - Edit a jurisdiction's published data (opens a PR), and edit the live roster directly.

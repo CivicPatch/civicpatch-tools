@@ -3,6 +3,13 @@ import { html } from "lit-html";
 import { component, useState } from "haunted";
 import { REVIEW_ACTION } from "../review-card/review-action.js";
 
+// Mark, tone and word per entry status; anything else is still in flight.
+const ENTRY_LOOK = {
+  [REVIEW_ACTION.APPROVED]: { mark: "✓", tone: "done", word: "published" },
+  [REVIEW_ACTION.ERROR]: { mark: "✕", tone: "error", word: "failed" },
+};
+const IN_FLIGHT_LOOK = { mark: "…", tone: "pending", word: "publishing" };
+
 function ReviewLog({ entries = [] }) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -13,7 +20,8 @@ function ReviewLog({ entries = [] }) {
   return html`
     <div class="review-log">
       <div class="review-log__header">
-        <span class="review-log__title">Approving${inFlight ? html` <span class="civ-badge civ-badge--primary">${inFlight}</span>` : ""}</span>
+        <span class="review-log__title">approving</span>
+        <span class="review-log__count">${inFlight} in progress</span>
         <button
           class="review-log__toggle"
           @click=${() => setCollapsed((c) => !c)}
@@ -22,19 +30,12 @@ function ReviewLog({ entries = [] }) {
       ${collapsed ? null : html`
         <ul class="review-log__list">
           ${entries.map((e) => {
-            let statusEl = html`<span class="review-log__spinner"></span>`;
-            let modifierClass = "";
-            if (e.status === REVIEW_ACTION.APPROVED) {
-              statusEl = html`<span class="review-log__status">✓</span>`;
-              modifierClass = "review-log__item--done";
-            } else if (e.status === REVIEW_ACTION.ERROR) {
-              statusEl = html`<span class="review-log__status">✕</span>`;
-              modifierClass = "review-log__item--error";
-            }
+            const look = ENTRY_LOOK[e.status] ?? IN_FLIGHT_LOOK;
             return html`
-              <li class="review-log__item ${modifierClass}">
+              <li class="review-log__item review-log__item--${look.tone}">
+                <span class="review-log__status" aria-hidden="true">${look.mark}</span>
                 <span class="review-log__name">${e.jurisdiction_name}</span>
-                ${statusEl}
+                <span class="review-log__word">${look.word}</span>
               </li>
             `;
           })}

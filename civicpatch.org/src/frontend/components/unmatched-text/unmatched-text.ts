@@ -65,8 +65,8 @@ function UnmatchedText() {
   };
   // Back to the first page: the row that was at offset 40 is not at offset 40 of a
   // differently sized page, so holding the number would land somewhere arbitrary.
-  const handlePerPage = (e: Event) => {
-    setPerPage(Number((e.target as HTMLSelectElement).value));
+  const handlePerPage = (size: number) => {
+    setPerPage(size);
     setPage(1);
   };
 
@@ -84,46 +84,48 @@ function UnmatchedText() {
     </p>`;
   }
 
-  // Built once so Next/Previous re-orients to the top of the list either way — clicking
-  // the bottom pager most often leaves the reader below what just changed above them.
-  const pager = Pagination({
-    page,
-    totalPages: data.totalPages,
-    onPrevious: handlePrevious,
-    onNext: handleNext,
-    perPage,
-    onPerPageChange: handlePerPage,
-  });
-
   return html`
     <div class="unmatched-text" ${ref(listRef)}>
       <p class="unmatched-text__hint">
         Label text that matched neither a role nor a designation. Ordered by how many
         jurisdictions it appears in: a term in many towns is one rule that fixes them all.
       </p>
-      ${pager}
-      <ul class="unmatched-text__list">
-        ${terms.map(
-          (term) => html`
-            <li class="unmatched-text__row">
-              <div>
-                <span class="unmatched-text__term">${term.text}</span>
-                ${term.example_label
-                  ? html`<p class="unmatched-text__label">“${term.example_label}”</p>`
-                  : ""}
-                <p class="unmatched-text__where">
-                  ${term.examples.map(placeName).join(", ")}
-                </p>
-              </div>
-              <span class="unmatched-text__reach">
-                ${countLabel(term.jurisdictions, "jurisdiction")},
-                ${countLabel(term.occurrences, "use")}
-              </span>
-            </li>
-          `,
-        )}
-      </ul>
-      ${pager}
+      <table class="unmatched-text__table">
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th>Seen in</th>
+            <th class="unmatched-text__reach">Reach</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${terms.map(
+            (term) => html`
+              <tr>
+                <td>
+                  <span class="unmatched-text__term">${term.text}</span>
+                  ${term.example_label
+                    ? html`<p class="unmatched-text__label">“${term.example_label}”</p>`
+                    : ""}
+                </td>
+                <td class="unmatched-text__where">${term.examples.map(placeName).join(", ")}</td>
+                <td class="unmatched-text__reach">
+                  ${countLabel(term.jurisdictions, "jurisdiction")},
+                  ${countLabel(term.occurrences, "use")}
+                </td>
+              </tr>
+            `,
+          )}
+        </tbody>
+      </table>
+      ${Pagination({
+        page,
+        totalPages: data.totalPages,
+        onPrevious: handlePrevious,
+        onNext: handleNext,
+        perPage,
+        onPerPageChange: handlePerPage,
+      })}
     </div>
   `;
 }

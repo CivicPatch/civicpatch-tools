@@ -4,9 +4,10 @@ import {
   chooseSurvivor,
   mergeCandidates,
   planMerge,
-  setChoice,
   applyMergePlan,
   mergeCards,
+  mergePreview,
+  cameFromCandidate,
   MergeChoice,
 } from "../components/review/merge-model.js";
 import { PersonStatus, type PersonCard } from "../components/people/person-cards.js";
@@ -125,15 +126,6 @@ describe("planMerge defaults", () => {
     expect(merged.emails).toEqual(["shared@x.gov", "a@x.gov", "b@x.gov"]);
   });
 
-  it("honours a choice the reviewer changed", () => {
-    const survivor = existing("a", { name: "Alma Ruiz-Whitfield" });
-    const absorbed = added("b", { name: "Alma Ruiz Whitfield" });
-    const plan = setChoice(planMerge(survivor, absorbed), "name", MergeChoice.KEEP);
-    const merged = applyMergePlan(plan, survivor, absorbed);
-    expect(merged.name).toBe("Alma Ruiz-Whitfield");
-    expect(merged.other_names).toContain("Alma Ruiz Whitfield");
-  });
-
   it("drops the stale CDN copy when the photo is replaced", () => {
     const survivor = existing("a", { cdn_image: "https://cdn/old.jpg", image: null });
     const absorbed = added("b", { image: "https://city.gov/new.jpg" });
@@ -163,24 +155,29 @@ describe("fields that are never a choice", () => {
     }
   });
 
-  it("unions sources even when the reviewer tries to keep only the survivor's", () => {
+  it("unions sources", () => {
     const survivor = existing("a", { source_urls: ["https://x.gov/a"] });
     const absorbed = added("b", { source_urls: ["https://x.gov/b"] });
-    const plan = setChoice(planMerge(survivor, absorbed), "source_urls", MergeChoice.KEEP);
-    const merged = applyMergePlan(plan, survivor, absorbed);
+    const merged = mergeCards(survivor, absorbed);
     expect(merged.source_urls).toEqual(["https://x.gov/a", "https://x.gov/b"]);
   });
 });
 
-describe("setChoice", () => {
-  // Without the guard `both` on a date reaches the office-name join and
-  // produces "2023-01-03 - 2023-01-01".
-  it("ignores a choice the field does not offer", () => {
-    const survivor = existing("a", { start_date: "2023-01-03" });
-    const absorbed = added("b", { start_date: "2023-01-01" });
-    const plan = setChoice(planMerge(survivor, absorbed), "start_date", MergeChoice.BOTH);
-    const merged = applyMergePlan(plan, survivor, absorbed);
-    expect(merged.start_date).toBe("2023-01-01");
+describe("mergePreview", () => {
+  it("lists only fields some record fills, and marks what came from the candidate", () => {
+    const survivor = existing("a", { emails: ["a@x.gov"] });
+    const absorbed = added("b", { emails: ["b@x.gov"] });
+    const rows = mergePreview(survivor, absorbed, mergeCards(survivor, absorbed));
+    expect(rows.map((row) => row.field.key)).not.toContain("phones");
+    const emails = rows.find((row) => row.field.key === "emails")!;
+    expect(cameFromCandidate(emails)).toEqual(["b@x.gov"]);
+  });
+
+  it("marks a single value the candidate replaced", () => {
+    const survivor = existing("a", { name: "Alma Ruiz-Whitfield" });
+    const absorbed = added("b", { name: "Alma Whitfield" });
+    const rows = mergePreview(survivor, absorbed, mergeCards(survivor, absorbed));
+    expect(cameFromCandidate(rows.find((row) => row.field.key === "name")!)).toEqual(["Alma Whitfield"]);
   });
 });
 

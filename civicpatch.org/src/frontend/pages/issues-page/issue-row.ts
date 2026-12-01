@@ -1,5 +1,7 @@
 import { html, TemplateResult } from "lit-html";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
+import { INLINE_DETAIL_OWNER } from "../../components/inline-detail/inline-detail.js";
+import { openRowLink } from "../../utils/row-link.js";
 import { formatDate } from "./utils.js";
 
 export const PENDING = "pending";
@@ -13,7 +15,16 @@ export type Jurisdiction = {
 export type Issue = {
   id: string;
   issue_type: string;
-  data: { error?: string; title?: string; body?: string } | null;
+  data: {
+    error?: string;
+    title?: string;
+    body?: string;
+    original_url?: string;
+    discovered_url?: string;
+    resolved_url?: string;
+    failure_reason?: string;
+    failure_source?: string;
+  } | null;
   status: string;
   created_at: string | null;
   is_flagged: boolean;
@@ -26,6 +37,7 @@ export type RowHandlers = {
   isSelected: (issue: Issue) => boolean;
   onSelect: (issue: Issue) => void;
   onFlag: (issue: Issue, isFlagged: boolean) => void;
+  isOpen: (issue: Issue) => boolean;
   onDetails: (issue: Issue) => void;
   onDismiss: (issue: Issue) => void;
 };
@@ -33,8 +45,14 @@ export type RowHandlers = {
 // Only pending rows are selectable or dismissable — the rest are archive.
 export function IssueRow(issue: Issue, handlers: RowHandlers) {
   const isPending = issue.status === PENDING;
+  const isOpen = handlers.isOpen(issue);
+  const rowClasses = [
+    issue.is_flagged ? "issues-page__issue-row--flagged" : "",
+    isOpen ? INLINE_DETAIL_OWNER : "",
+    "row-link",
+  ];
   return html`
-    <tr class=${issue.is_flagged ? "issues-page__issue-row--flagged" : ""}>
+    <tr class=${rowClasses.join(" ").trim()} @click=${openRowLink}>
       <td class="issues-page__issue-select">
         ${isPending
           ? html`<input
@@ -67,7 +85,7 @@ export function IssueRow(issue: Issue, handlers: RowHandlers) {
       <td class="issues-page__issue-date" data-visual-volatile>${formatDate(issue.created_at)}</td>
       <td>
         <div class="issues-page__issue-actions">
-          <button class="civ-action-btn" @click=${() => handlers.onDetails(issue)}>Details</button>
+          <button class="civ-action-btn" data-row-link aria-expanded=${isOpen ? "true" : "false"} @click=${() => handlers.onDetails(issue)}>Details</button>
           ${isPending
             ? html`<button class="civ-action-btn civ-action-btn--danger" @click=${() => handlers.onDismiss(issue)}>Dismiss</button>`
             : null}

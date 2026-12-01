@@ -1,10 +1,10 @@
 import "./source-content-debug-modal.css";
 import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
-import { buildSourceUrlMap } from "../../utils/source-color-utils.js";
+import { buildSourceUrlMap, sourceKey } from "../../utils/source-color-utils.js";
 import { MODAL_SIZE_WIDE } from "../basic/modal.js";
 import "../basic/modal.js";
-import "../civ-tab-bar/civ-tab-bar.js";
+import { renderSegmented } from "../segmented/segmented.js";
 import { pageText } from "./page-text.js";
 import { dateStringToFriendly } from "../../utils/date-utils.js";
 
@@ -71,23 +71,19 @@ function SourceContentDebugModal(host: SourceContentDebugModalHost) {
   if (sourceContentUrls.length === 0) return html``;
 
   const urlMap = buildSourceUrlMap(sourceContentUrls);
-  const tabs = sourceContentUrls.map(({ url }) => {
+  const tabs = sourceContentUrls.map(({ url }, index) => {
     const entry = urlMap.get(url)!;
-    return { label: entry.number, colorClass: entry.colorClass };
+    return {
+      value: index,
+      label: html`<span class=${entry.colorClass}>${entry.number}</span> ${sourceKey(url)}`,
+    };
   });
 
   const content = html`
-    <civ-tab-bar
-      .tabs=${tabs}
-      .selectedIndex=${safeTab}
-      .onTabClick=${(idx: number) => setDebugTab(idx)}
-    ></civ-tab-bar>
-    <a
-      class="source-content-debug-modal__link"
-      href=${sourceContentUrls[safeTab].url}
-      target="_blank"
-      rel="noopener noreferrer"
-    >Live page</a>
+    ${renderSegmented<number>("Source", tabs, safeTab, (index) => setDebugTab(index))}
+    <p class="source-content-debug-modal__links">
+      <a href=${sourceContentUrls[safeTab].url} target="_blank" rel="noopener noreferrer">Live page</a>
+    </p>
     ${sourceContentUrls[safeTab].cached_at &&
     !sourceContentUrls[safeTab].is_cached_by_this_scrape
       ? html`<p class="source-content-debug-modal__stale">

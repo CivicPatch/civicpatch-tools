@@ -5,8 +5,8 @@
   }
   /* Brand and links take the header ink, or they keep the page's text colours on the bar.
      Lives here, not in layout, because this layer's own colour rules would beat layout's. */
-  civ-navbar nav :is(.nav-brand, .nav-brand-icon, .nav-link, .nav-group__caret, .login-link, .nav-logout, .user-name, .nav-beta-badge, .theme-select, .nav-shortcuts-hint, .nav-shortcuts-hint-key),
-  nav.nav--logged-out :is(.nav-brand, .nav-brand-icon, .nav-link, .login-link, .nav-beta-badge) {
+  civ-navbar nav :is(.nav-brand, .nav-link, .nav-group__caret, .login-link, .nav-logout, .user-name, .nav-beta-badge, .theme-select, .nav-shortcuts-hint, .nav-shortcuts-hint-key),
+  nav.nav--logged-out :is(.nav-brand, .nav-link, .login-link, .nav-beta-badge) {
     color: var(--header-ink);
   }
   civ-navbar nav :is(.nav-brand, .nav-link, .login-link, .nav-logout):hover,
@@ -75,14 +75,6 @@
     opacity: 0.7;
     color: var(--control-text);
     text-decoration: none;
-  }
-  .nav-brand-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--action);
-    font-size: 1rem;
-    flex-shrink: 0;
   }
   .nav-beta-badge {
     font-size: 0.6rem;
@@ -277,9 +269,25 @@
     color: var(--control-text);
     text-decoration: none;
   }
-  .nav-mobile-links {
+  .nav-shortcuts-hint-menu {
     display: none;
   }
+  /* The ? key box takes a tint of the header ink, as the demo's `.top .kc`. */
+  civ-navbar nav .nav-shortcuts-hint-key {
+    border-color: color-mix(in srgb, var(--header-ink) 40%, transparent);
+    background: color-mix(in srgb, var(--header-ink) 14%, transparent);
+  }
+  /* The demo's header stays one row: between phone and desktop, drop extras and tighten. */
+  @media (max-width: 1000px) {
+    civ-navbar nav {
+      gap: 0.85rem;
+    }
+    .nav-links,
+    .nav-controls {
+      gap: 0.6rem;
+    }
+  }
+  /* Phone: one row, as the demo's; the page links are behind "menu", the jump-to-a-page list. */
   @media (max-width: 640px) {
     .user-info {
       display: none;
@@ -290,6 +298,11 @@
       padding-top: 1rem;
       padding-bottom: 1rem;
       padding-inline: 0.5rem;
+    }
+    civ-navbar nav:not(.nav--logged-out) {
+      flex-wrap: nowrap;
+      padding-block: 0.2rem;
+      padding-inline: 0.75rem;
     }
     nav.nav--logged-out {
       flex-direction: column;
@@ -304,32 +317,16 @@
     nav:not(.nav--logged-out) .nav-links {
       display: none;
     }
-    nav:not(.nav--logged-out) .nav-mobile-links {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      width: 100%;
-      gap: 0.6rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--border-subtle);
+    .nav-shortcuts-hint-key {
+      display: none;
     }
-    .nav-mobile-links__label {
-      margin-top: 0.5rem;
-      font-family: var(--font-mono);
-      font-size: var(--font-size-xs);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
+    .nav-shortcuts-hint-menu {
+      display: inline;
     }
-    .nav-mobile-links__item--grouped {
-      padding-left: 1rem;
-    }
-    .nav-controls {
-      width: 100%;
-      margin-left: 0;
-      justify-content: flex-start;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+    civ-navbar nav .nav-shortcuts-hint {
+      min-height: 2.75rem;
+      font-family: inherit;
+      font-size: var(--font-size-md);
     }
   }
 }

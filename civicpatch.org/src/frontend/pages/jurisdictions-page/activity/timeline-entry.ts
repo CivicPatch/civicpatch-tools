@@ -5,6 +5,7 @@
 // check, rather than behind a second surface reached by clicking a date.
 
 import { component, useState } from "haunted";
+import { authorDisplayMode } from "../../home-page/recent-activity.js";
 import { html, nothing } from "lit-html";
 import "./timeline.css";
 import "./history.css";
@@ -261,6 +262,7 @@ type TimelineEntryProps = {
   isAdmin: boolean;
   isSignedIn: boolean;
   canViewScrapePages: boolean;
+  canViewProfiles: boolean;
   jurisdictionOcdid: string;
 };
 
@@ -269,6 +271,7 @@ function CivTimelineEntry({
   isAdmin,
   isSignedIn,
   canViewScrapePages,
+  canViewProfiles,
   jurisdictionOcdid,
 }: TimelineEntryProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -303,7 +306,9 @@ function CivTimelineEntry({
         ${entry.resolved_by
           ? html`<span class="tl-entry__by"
               >by
-              <a href="/~${entry.resolved_by}">${entry.resolved_by}</a></span
+              ${authorDisplayMode(false, canViewProfiles) === "link"
+                ? html`<a href="/~${entry.resolved_by}">${entry.resolved_by}</a>`
+                : entry.resolved_by}</span
             >`
           : nothing}
       </summary>

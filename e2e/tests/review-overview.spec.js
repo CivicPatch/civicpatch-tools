@@ -155,6 +155,10 @@ test.describe("Review overview", () => {
 
     await rowFor(page, "Sam 02 Scale").locator(".pc-name").click();
     await expect(editorFor(page, "Sam 02 Scale")).toBeVisible();
+    // The list item right after the row, in the row's own group.
+    await expect(
+      rowFor(page, "Sam 02 Scale").locator("xpath=following-sibling::li[1]"),
+    ).toHaveClass(/rgrid__editor/);
   });
 
   test("a folded person opens the editor too", async ({
@@ -166,6 +170,12 @@ test.describe("Review overview", () => {
     // still editable, and the fold is the only way to get to them here.
     await foldFor(page, "Sam 03 Scale").locator(".review-fold__open").click();
     await expect(editorFor(page, "Sam 03 Scale")).toBeVisible();
+    // The strip ends at them, so the editor follows them, not the whole strip.
+    const strip = page.locator(".review-overview__strip", {
+      has: page.locator(".review-fold__name", { hasText: "Sam 03 Scale" }),
+    });
+    await expect(strip.locator(".review-fold")).toHaveCount(1);
+    await expect(strip.locator("xpath=following-sibling::li[1]")).toHaveClass(/rgrid__editor/);
   });
 
   test("the whole card is one target — nothing in it opens something else", async ({

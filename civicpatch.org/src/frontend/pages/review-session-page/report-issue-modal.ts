@@ -1,6 +1,6 @@
 import { html } from "lit-html";
 import { component, useState } from "haunted";
-import "../../components/basic/modal.js";
+import { MODAL_KIND_WORK } from "../../components/basic/modal.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 
 type ReportIssueModalHost = HTMLElement & {
@@ -59,7 +59,7 @@ function ReportIssueModal(host: ReportIssueModalHost) {
       .title=${"Report an issue"}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleCancel }}
+      .modalProps=${{ open: true, onClose: handleCancel, kind: MODAL_KIND_WORK }}
     ></civ-modal>
   `;
 }

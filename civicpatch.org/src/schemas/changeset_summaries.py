@@ -1,6 +1,9 @@
 from datetime import date, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel
+
+from shared.utils.statuses import ChangesetKind, DismissalReason
 
 
 class StateRollup(BaseModel):
@@ -75,3 +78,30 @@ class BucketPage(BaseModel):
 
     total: int
     rows: list[BucketRow]
+
+
+class ChangesetOutcome(StrEnum):
+    """What became of a changeset, as a calendar day counts it."""
+
+    PUBLISHED = "published"
+    TO_REVIEW = "to_review"
+    DISMISSED = "dismissed"
+
+
+class DayChangeset(BaseModel):
+    """One changeset a calendar day counts. `dismissed_reason` is set only when dismissed."""
+
+    changeset_id: str
+    created_at: datetime
+    jurisdiction_ocdid: str
+    name: str | None
+    kind: ChangesetKind
+    outcome: ChangesetOutcome
+    dismissed_reason: DismissalReason | None
+
+
+class DayPage(BaseModel):
+    """One page of a day's changesets, and how many it is a page of."""
+
+    total: int
+    rows: list[DayChangeset]

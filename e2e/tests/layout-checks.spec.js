@@ -93,3 +93,30 @@ for (const entry of MUX_PAGES) {
     });
   });
 }
+
+// Every page with a rail: in a tall window its body still reaches the foot, and the rail keeps
+// its links together rather than spreading them down that height.
+const RAIL_PAGES = [
+  { name: "settings", path: "/settings" },
+  { name: "settings api keys", path: "/settings/api-keys" },
+  { name: "admin users", path: "/admin/users" },
+  { name: "user profile", path: "/~e2e-maintainer" },
+  { name: "user activity", path: "/~e2e-maintainer/activity" },
+  { name: "issues", path: "/issues" },
+  { name: "changesets", path: "/activity/calendar" },
+  { name: "roles", path: "/roles" },
+];
+
+for (const entry of RAIL_PAGES) {
+  test(`rail page ${entry.name}: the body reaches the foot of a tall window`, async ({ adminPage: page }) => {
+    await page.setViewportSize({ width: 1440, height: 1600 });
+    await page.goto(entry.path);
+    const body = page.locator(".secbody");
+    await expect(body).toBeVisible();
+    expect(Math.round((await body.boundingBox()).y + (await body.boundingBox()).height)).toBe(1600);
+    const items = page.locator(".secnav__item");
+    const first = await items.nth(0).boundingBox();
+    const second = await items.nth(1).boundingBox();
+    expect(second.y - (first.y + first.height)).toBeLessThan(8);
+  });
+}

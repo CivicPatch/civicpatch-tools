@@ -9,11 +9,9 @@ import "../posts-list/post-add.js";
 import { html } from "lit-html";
 import { component, useEffect, useState } from "haunted";
 import { createPost } from "../../api.js";
-import {
-  attachFocus,
-  inputValue,
-  type FocusRef,
-} from "../fields/field-utils.js";
+import { type FocusRef } from "../fields/field-utils.js";
+import "../picker/picker.js";
+import { type PickDetail } from "../picker/picker.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 import {
   AT_LARGE_DIVISION,
@@ -181,16 +179,16 @@ function OfficePicker(host: OfficePickerHost) {
     }
   };
 
-  const handleRole = (e: Event) => {
-    const id = inputValue(e);
+  const handleRole = (e: CustomEvent<PickDetail>) => {
+    const id = e.detail.value;
     setRoleId(id);
     setDivisionOcdid(atLarge);
     const match = matchFor(id, atLarge);
     if (match) notifyPicked(match.id);
     else void createAndPick(id, atLarge);
   };
-  const handleDivision = (e: Event) => {
-    const division = inputValue(e) || atLarge;
+  const handleDivision = (e: CustomEvent<PickDetail>) => {
+    const division = e.detail.value;
     setDivisionOcdid(division);
     const match = matchFor(roleId, division);
     if (match) notifyPicked(match.id);
@@ -220,40 +218,29 @@ function OfficePicker(host: OfficePickerHost) {
 
   return html`
     <span class="office-picker">
-      <select
-        ${attachFocus(host.focusRef ?? null)}
-        class="field-control__office"
-        aria-label="Role"
-        ?disabled=${creating}
-        @change=${handleRole}
-      >
-        <option value=${NO_ROLE} .selected=${roleId === NO_ROLE} disabled>
-          Choose a role…
-        </option>
-        ${roleOptions.map(
-          (role) =>
-            html`<option value=${role.id} .selected=${role.id === roleId}>
-              ${role.label}
-            </option>`,
-        )}
-      </select>
+      <civ-picker
+        .name=${"Role"}
+        .noun=${"roles"}
+        .options=${roleOptions.map((role) => ({ value: role.id, label: role.label }))}
+        .value=${roleId}
+        .placeholder=${"Choose a role…"}
+        .disabled=${creating}
+        .focusRef=${host.focusRef ?? null}
+        @pick=${handleRole}
+      ></civ-picker>
       ${roleId
-        ? html`<select
-            class="field-control__office"
-            aria-label="Division"
-            ?disabled=${creating}
-            @change=${handleDivision}
-          >
-            ${divisionOptions.map(
-              ({ ocdid, isNew }) =>
-                html`<option
-                  value=${ocdid}
-                  .selected=${ocdid === divisionOcdid}
-                >
-                  ${divisionName(ocdid)}${isNew ? " (New)" : ""}
-                </option>`,
-            )}
-          </select>`
+        ? html`<civ-picker
+            .name=${"Division"}
+            .noun=${"divisions"}
+            .options=${divisionOptions.map(({ ocdid, isNew }) => ({
+              value: ocdid,
+              label: `${divisionName(ocdid)}${isNew ? " (New)" : ""}`,
+            }))}
+            .value=${divisionOcdid}
+            .placeholder=${divisionName(atLarge)}
+            .disabled=${creating}
+            @pick=${handleDivision}
+          ></civ-picker>`
         : ""}
       ${creating
         ? html`<span class="office-picker__status">Adding…</span>`

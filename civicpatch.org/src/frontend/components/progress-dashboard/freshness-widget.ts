@@ -3,15 +3,15 @@ import './freshness-widget.css';
 import { html } from 'lit-html';
 import { computeStatusSegments, STATUS_LABELS } from './status-segments.js';
 import { dateStringToFriendly } from '../../utils/date-utils.js';
-import { stateNameForCode } from '../ocdid-utils.js';
+import { stateLabelForCode } from '../ocdid-utils.js';
 import { pane } from "../panel/pane.js";
 
-interface Tier {
+export interface Tier {
   known: number;
   status_counts: Record<string, number>;
 }
 
-interface DashboardState {
+export interface DashboardState {
   civicpatch: {
     cutoff: string | null;
     municipalities: Tier;
@@ -63,7 +63,7 @@ export function renderFreshnessWidget({ stats, state }: FreshnessWidgetProps) {
   if (!stateStats) return html``;
 
   const { cutoff, municipalities, counties } = stateStats.civicpatch;
-  const stateLabel = stateNameForCode(state) || state.toUpperCase();
+  const stateLabel = stateLabelForCode(state);
 
   return html`
     ${pane(

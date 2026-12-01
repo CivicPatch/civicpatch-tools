@@ -13,12 +13,13 @@ describe('parseMunicipalitiesParams', () => {
       sortKey: 'name',
       sortDir: 'asc',
       page: 1,
+      perPage: 25,
     });
   });
 
   it('parses every param when present', () => {
     expect(
-      parseMunicipalitiesParams('?q=seattle&status=gap&needs_review=true&sort=officials&dir=desc&page=3'),
+      parseMunicipalitiesParams('?q=seattle&status=gap&needs_review=true&sort=officials&dir=desc&page=3&per_page=50'),
     ).toEqual({
       q: 'seattle',
       status: 'gap',
@@ -26,6 +27,7 @@ describe('parseMunicipalitiesParams', () => {
       sortKey: 'officials',
       sortDir: 'desc',
       page: 3,
+      perPage: 50,
     });
   });
 
@@ -43,6 +45,10 @@ describe('parseMunicipalitiesParams', () => {
     expect(parseMunicipalitiesParams('?page=-5').page).toBe(1);
   });
 
+  it('falls back to 25 per page for a size the pager does not offer', () => {
+    expect(parseMunicipalitiesParams('?per_page=7').perPage).toBe(25);
+  });
+
   it('treats any dir value other than desc as asc', () => {
     expect(parseMunicipalitiesParams('?dir=bogus').sortDir).toBe('asc');
   });
@@ -58,6 +64,7 @@ describe('buildMunicipalitiesSearch', () => {
         sortKey: 'name',
         sortDir: 'asc',
         page: 1,
+        perPage: 25,
       }),
     ).toBe('');
   });
@@ -71,6 +78,7 @@ describe('buildMunicipalitiesSearch', () => {
         sortKey: 'name',
         sortDir: 'asc',
         page: 1,
+        perPage: 25,
       }),
     ).toBe('?status=gap');
   });
@@ -83,6 +91,7 @@ describe('buildMunicipalitiesSearch', () => {
       sortKey: 'officials' as const,
       sortDir: 'desc' as const,
       page: 3,
+      perPage: 100,
     };
     expect(parseMunicipalitiesParams(buildMunicipalitiesSearch(params))).toEqual(params);
   });

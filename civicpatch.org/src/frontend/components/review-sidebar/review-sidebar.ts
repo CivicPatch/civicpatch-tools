@@ -1,11 +1,11 @@
 import "./review-sidebar.css";
-import "../people-by-source/people-by-source.js";
+import "../roster-turnover/roster-turnover.js";
 import { html } from "lit-html";
 import { component, useEffect } from "haunted";
 import { isChecked, type IssueChecks } from "../review/issue-checks.js";
 import { type Issue } from "../fields/field-model.js";
 import { checkedCount } from "./sidebar-model.js";
-import { hasPriorScrape, type SourceRow } from "../people-by-source/source-model.js";
+import { hasPriorScrape, type TurnoverRow } from "../roster-turnover/turnover-model.js";
 
 // The card's checklist, as a drawer rather than a column in the info row. A tick
 // is personal progress in this browser — never a team signal — which is why the
@@ -21,12 +21,12 @@ const TOGGLE_ISSUE_EVENT = "toggle-issue";
 type ReviewSidebarHost = HTMLElement & {
   issues: Issue[];
   checks: IssueChecks;
-  peopleBySource: SourceRow[];
+  turnover: TurnoverRow[];
   open: boolean;
 };
 
 function ReviewSidebar(host: ReviewSidebarHost) {
-  const { issues = [], checks = {}, peopleBySource = [], open } = host;
+  const { issues = [], checks = {}, turnover = [], open } = host;
 
   const handleClose = () =>
     host.dispatchEvent(new CustomEvent(CLOSE_EVENT, { bubbles: true, composed: true }));
@@ -107,10 +107,10 @@ function ReviewSidebar(host: ReviewSidebarHost) {
         ${checklistSection()}
         <section class="review-sidebar__section">
           <h5 class="review-sidebar__section-title">Since last scrape</h5>
-          ${hasPriorScrape(peopleBySource)
+          ${hasPriorScrape(turnover)
             ? ""
             : html`<p class="review-sidebar__note">No previous scrape to compare against.</p>`}
-          <civ-people-by-source .rows=${peopleBySource}></civ-people-by-source>
+          <civ-roster-turnover .rows=${turnover}></civ-roster-turnover>
         </section>
       </div>
     </aside>

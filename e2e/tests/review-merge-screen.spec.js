@@ -9,6 +9,8 @@ import { actionsFor, openEditorFor, editorFor, openOverview, rowFor } from "./he
 test("merge is a screen in one modal, not a second dialog", async ({
   authenticatedPage: page,
 }) => {
+  // Tall and wide enough for the mux layout, whose rules once hid every dialog footer.
+  await page.setViewportSize({ width: 1500, height: 900 });
   await page.goto(`/review/session?changeset_id=${RECONCILE_CHANGESET_ID}`);
   await openEditorFor(page, "Tom Treasurer");
 
@@ -22,7 +24,7 @@ test("merge is a screen in one modal, not a second dialog", async ({
     })
     .click();
 
-  await expect(page.locator("merge-picker")).toBeVisible();
+  await expect(page.locator(".merge-confirm")).toBeVisible();
   // The whole point: one dialog, never two stacked.
   await expect(page.locator("dialog[open]")).toHaveCount(1);
   // The footer is merge's while merging: its own actions, and none of the person
@@ -30,13 +32,13 @@ test("merge is a screen in one modal, not a second dialog", async ({
   // merge drew its actions inline — they moved into the footer so they cannot
   // scroll out of reach.
   const foot = page.locator(".review-modal__foot");
-  await expect(foot).toContainText("Merge into");
+  await expect(foot.getByRole("button", { name: /Merge into/ })).toBeVisible();
   await expect(foot).not.toContainText("Revert this person");
   await expect(foot).not.toContainText("Done");
 
   // Back returns to the person the merge started from — the modal never closed.
-  await page.locator(".merge-picker__back").click();
-  await expect(page.locator("merge-picker")).toHaveCount(0);
+  await page.locator(".merge-confirm__back").click();
+  await expect(page.locator(".merge-confirm")).toHaveCount(0);
   await expect(page.locator("dialog[open]")).toHaveCount(1);
   await expect(page.locator(".review-modal__head")).toContainText(
     "Tom Treasurer",
@@ -55,10 +57,10 @@ test("the merge screen shows a photo as an image, not its url", async ({
     .first()
     .click();
 
-  const picker = page.locator("merge-picker");
-  await expect(picker).toBeVisible();
-  await expect(picker.locator("person-image").first()).toBeVisible();
-  await expect(picker).not.toContainText("https://nh.gov/maria.jpg");
+  const confirm = page.locator(".merge-confirm");
+  await expect(confirm).toBeVisible();
+  await expect(confirm.locator("person-image").first()).toBeVisible();
+  await expect(confirm).not.toContainText("https://nh.gov/maria.jpg");
 });
 
 test("a person merged away across organizations says who absorbed them, not that they left", async ({

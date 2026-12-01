@@ -21,10 +21,3 @@ export function paginate<T>(items: T[], page: number, pageSize: number): PageRes
     totalPages,
   };
 }
-
-// At PAGE_SIZE=100, even the largest tracked state (MI, ~1,773 municipalities)
-// is only ~18 pages — small enough to render every page number directly, no
-// windowing/ellipsis needed.
-export function pageNumbers(totalPages: number): number[] {
-  return Array.from({ length: totalPages }, (_, i) => i + 1);
-}

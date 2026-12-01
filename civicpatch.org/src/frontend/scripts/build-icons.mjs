@@ -7,16 +7,15 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import subsetFont from "subset-font";
-
-import { BRANDS, REGULAR, SOLID } from "../icons.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FA = join(HERE, "../node_modules/@fortawesome/fontawesome-free");
 const OUT = join(HERE, "../generated/fontawesome");
+export const ICON_LIST = join(HERE, "../icons.js");
 
-const FACES = [
+const facesOf = ({ SOLID, REGULAR, BRANDS }) => [
   { style: "solid", names: SOLID, font: "fa-solid-900", css: "solid.min.css", glyphs: "fontawesome.min.css" },
   { style: "regular", names: REGULAR, font: "fa-regular-400", css: "regular.min.css", glyphs: "fontawesome.min.css" },
   { style: "brands", names: BRANDS, font: "fa-brands-400", css: "brands.min.css", glyphs: "brands.min.css" },
@@ -77,7 +76,9 @@ async function buildFace(face) {
   return styleRules(await readCss(face.css), face.font) + glyphRules(face.names, table);
 }
 
-async function main() {
+export async function buildIcons() {
+  // A fresh URL each call: Node caches modules, and a running dev server rebuilds after edits.
+  const icons = await import(`${pathToFileURL(ICON_LIST).href}?t=${Date.now()}`);
   await mkdir(OUT, { recursive: true });
   console.log("Subsetting Font Awesome:");
 
@@ -85,11 +86,13 @@ async function main() {
   // the whole free glyph table; the rules are wanted, the table is replaced per face.
   const core = (await readCss("fontawesome.min.css")).replace(GLYPH_RULE, "");
   const faces = [];
-  for (const face of FACES) {
+  for (const face of facesOf(icons)) {
     faces.push(await buildFace(face));
   }
 
   await writeFile(join(OUT, "icons.css"), [core, ...faces].join("\n"));
 }
 
-await main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await buildIcons();
+}

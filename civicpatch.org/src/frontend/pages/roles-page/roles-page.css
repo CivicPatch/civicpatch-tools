@@ -1,0 +1,21 @@
+@layer components {
+/* Compact controls, as the demo's `.input` */
+.roles-page {
+  --control-pad-y: 0.15rem;
+  --control-pad-x: 0.45rem;
+}
+
+.roles-page input,
+.roles-page select {
+  font-size: var(--font-size-sm);
+}
+
+.roles-page__body {
+  padding: 0 0.85rem 0.85rem;
+}
+
+.roles-page__filter {
+  width: calc(100% - 1.7rem);
+  margin: 0 0.85rem;
+}
+}

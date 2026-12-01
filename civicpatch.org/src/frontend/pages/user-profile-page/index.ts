@@ -31,7 +31,7 @@ function UserProfilePage({ target_user_id, username }: UserProfilePageProps) {
   const profilePath = `/~${username}`;
 
   return html`
-    <main class="user-profile-page page-content">
+    <main class="user-profile-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("user", userSection(username), profilePath)}
         <div class="secbody">

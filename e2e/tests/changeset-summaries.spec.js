@@ -2,53 +2,72 @@
  * User story: a maintainer looks for where to intervene
  *
  * Given scrapes and imports have been running across states
- * When I open the changesets page, I see what is waiting on a reviewer per state
- * And a calendar cell says what ran that day
+ * When I open the changesets calendar, I see this month's days with what ran on each
+ * And a day opens under its week into the changesets it counts, kept in the URL
+ * And a state in the rail narrows the month to that state
+ * And "waiting by state" lists what waits on a reviewer, oldest first
  *
- * The read path is NOT stubbed: the rollup and calendar endpoints answer from the seeded
+ * The read path is NOT stubbed: the rollup, month and day endpoints answer from the seeded
  * database, so this catches the backend changing their shape.
- *
- * This spec also covered per-state sections (their locality buckets) and starting a state's
- * scrape. The redesign (619b609f3, c43325999) removed the sections and moved the scrape
- * trigger to the pipelines page, admins only; those tests went with the sections, and the
- * scrape ones now live in `pipelines-scrape.spec.js`.
  */
 
 import { test, expect } from "../fixtures/index.js";
 
 const PAGE = "/activity/calendar";
 
-test("the page lists a row per state, and sorting reorders them", async ({
-  authenticatedPage: page,
-}) => {
+const openableDay = (page) => page.locator("button.cs-day").first();
+
+test("a day with changesets opens into the list it counts", async ({ authenticatedPage: page }) => {
   await page.goto(PAGE);
+  const day = openableDay(page);
+  await expect(day).toBeVisible();
 
-  const rows = page.locator(".cs-row");
-  await expect(rows.first()).toBeVisible();
-  // The state rows only: the elections panel below reuses `.cs-row` for its own list. This
-  // read every `.cs-row__state` until the elections section arrived and made the list unsorted.
-  const states = page.locator(".secbody > div > .cs-row > .cs-row__state");
-  const byQueue = await states.allTextContents();
+  await day.click();
+  await expect(day).toHaveAttribute("aria-expanded", "true");
+  const detail = page.locator("civ-calendar-day");
+  await expect(detail.locator("tbody tr").first()).toBeVisible();
+  await expect(page).toHaveURL(/[?&]day=\d{4}-\d{2}-\d{2}/);
 
-  await page.getByRole("button", { name: "State" }).click();
-  const byName = await states.allTextContents();
-
-  // Sorted by name is the seeded states in alphabetical order, whatever they are.
-  expect(byName).toEqual([...byName].sort());
-  expect(byName.length).toBe(byQueue.length);
+  await detail.getByRole("button", { name: "close" }).click();
+  await expect(detail).toHaveCount(0);
+  await expect(page).not.toHaveURL(/day=/);
 });
 
-test("a calendar cell says what ran that day", async ({
-  authenticatedPage: page,
-}) => {
+test("an open day survives a reload", async ({ authenticatedPage: page }) => {
   await page.goto(PAGE);
-  await expect(page.locator(".cs-row").first()).toBeVisible();
+  await openableDay(page).click();
+  await expect(page.locator("civ-calendar-day tbody tr").first()).toBeVisible();
 
-  // The popover is CSS-driven on hover, so its content is in the DOM either way — what matters
-  // is that a day with runs names them rather than only colouring a band.
-  const populated = page
-    .locator(".cs-cal__cell:not(.cs-cal__cell--idle)")
-    .first();
-  await expect(populated).toHaveCount(1);
-  await expect(populated.locator(".cs-pop__head")).toContainText("—");
+  await page.reload();
+  await expect(page.locator("civ-calendar-day tbody tr").first()).toBeVisible();
+});
+
+// The month's total, from the grid pane's title ("all states, 11 changesets").
+const monthTotal = async (page) =>
+  Number((await page.locator(".pane__title-right").first().textContent()).match(/(\d+) changesets/)[1]);
+
+test("a state in the rail narrows the month to it", async ({ authenticatedPage: page }) => {
+  await page.goto(PAGE);
+  await expect(openableDay(page)).toBeVisible();
+  const everyState = await monthTotal(page);
+  await page.locator(".secnav").getByRole("link", { name: "New Jersey" }).click();
+
+  await expect(page).toHaveURL(/state=nj/);
+  await expect(page.locator(".pane__title-right").first()).toContainText("New Jersey");
+  await expect(page.locator(".secnav").getByRole("link", { name: "New Jersey" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  // Other states ran this month too, so New Jersey alone is fewer.
+  expect(await monthTotal(page)).toBeLessThan(everyState);
+});
+
+test("waiting by state puts the oldest wait first", async ({ authenticatedPage: page }) => {
+  await page.goto(PAGE);
+  const rows = page.locator(".cs-waiting tbody tr");
+  await expect(rows.first()).toBeVisible();
+
+  const oldest = await rows.locator("td:nth-child(3)").allTextContents();
+  const days = oldest.map((text) => Number.parseInt(text, 10) || 0);
+  expect(days).toEqual([...days].sort((a, b) => b - a));
 });

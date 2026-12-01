@@ -219,6 +219,7 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
                         .isAdmin=${isAdmin}
                         .isSignedIn=${isSignedIn}
                         .canViewScrapePages=${!!permissions.can_view_scrape_pages}
+                        .canViewProfiles=${!!permissions.can_manage_roles}
                         .jurisdictionOcdid=${jurisdictionOcdid}
                       ></civ-timeline-entry>`,
                     )}

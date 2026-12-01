@@ -38,6 +38,7 @@ export type ReviewModeValue = typeof ReviewMode[keyof typeof ReviewMode];
 
 // The data for the entry currently displayed in the review card.
 import { type ReviewSource } from "../../schemas/review-card.js";
+import type { PersonClaim } from "../../components/person-editor/field-provenance.js";
 
 export type CurrentEntry = {
   changeset_id: string;
@@ -45,6 +46,7 @@ export type CurrentEntry = {
   pr: { url: string | null; status: string | null; reviewState: string | null; number?: number | null };
   mode: ReviewModeValue;
   pr_people: { existing: any[]; proposed: any[] };
+  claims: Record<string, PersonClaim[]>;
   overriddenSourceValues?: Record<string, Record<string, unknown>>;
   review_data: any;
   source_content_urls: ReviewSource[];

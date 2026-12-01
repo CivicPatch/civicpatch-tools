@@ -1,563 +1,182 @@
 @layer components {
-/* Changeset activity across every state. One row per state: what is waiting on a reviewer, a
-   strip of what ran each day, and what came of it. */
+/* Changeset activity across every state: a month grid of what ran, and what is waiting per state. */
 
-/* Shared by the rows and the scale above them, so the scale cannot drift out of alignment.
-   Width/centering comes from the shared .page-content rail on the page. */
-.cs-page {
-  --cs-state-w: 3rem;
-  --cs-figure-w: 5.5rem;
-  --cs-gap: 1rem;
+/* Outcome words, in the review tally's text-safe colours */
+.cs-outcome--published {
+  color: var(--badge-added);
 }
 
-/* Ledger — the totals, so a reader knows the scale before reading any row. */
-
-.cs-ledger {
-  display: flex;
-  gap: 1.75rem;
+.cs-outcome--to_review {
+  color: var(--badge-changed);
 }
 
-.cs-ledger__figure {
-  display: flex;
-  flex-direction: column;
+.cs-outcome--dismissed {
+  color: var(--badge-cleared);
 }
 
-.cs-ledger__n {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-lg);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.cs-ledger__label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: lowercase;
-}
-
-/* Sort chips */
-
-.cs-chips {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.cs-chips__label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: lowercase;
-  margin-right: 0.25rem;
-}
-
-.cs-chips__chip {
-  width: auto;
-  margin: 0;
-  padding: 0.15rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-size: var(--font-size-xs);
-  font-family: inherit;
-  color: var(--text-default);
-  cursor: pointer;
-}
-
-.cs-chips__chip--active {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* Running: what is in flight right now. Unwindowed, like the queue it sits above — a run
-   started before the window is still running. */
-
-.cs-running {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  padding-bottom: 0.5rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border);
+.cs-note {
+  margin: 0.4rem 0;
   font-size: var(--font-size-sm);
-}
-
-.cs-running__n {
-  font-weight: 600;
-}
-
-.cs-running__where {
   color: var(--text-muted);
 }
 
-/* Compare: pick which states the ledger, the rows and the sections answer for. */
-
-.cs-compare {
-  flex-wrap: wrap;
-  row-gap: 0.3rem;
-}
-
-/* Italic because these two are actions, not toggles — they carry no pressed state. */
-.cs-compare__action {
-  font-style: italic;
-}
-
-.cs-compare__action:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.cs-compare .cs-chips__chip[aria-pressed="true"] {
-  border-color: var(--text-default);
-  border-width: 2px;
-  font-weight: 600;
-}
-
-/* The chips already say which states are picked, so the note only says how many. */
-.cs-compare__note {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
+.cs-number {
+  text-align: right;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Rows */
-
-.cs-row {
-  display: flex;
-  align-items: center;
-  gap: var(--cs-gap);
-  padding: 0.5rem 0.2rem;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.cs-row:last-child {
-  border-bottom: none;
-}
-
-.cs-row__state {
-  flex: 0 0 var(--cs-state-w);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  text-transform: lowercase;
-}
-
-/* Fixed widths so the figures line up into columns a reader can scan down. */
-.cs-figure {
-  flex: 0 0 var(--cs-figure-w);
-  display: flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  font-size: var(--font-size-sm);
-}
-
-.cs-figure__n {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.cs-figure__label {
-  color: var(--text-muted);
-  font-size: var(--font-size-xs);
-}
-
-/* Red is the whole signal: a queue with something past a week in it. */
-.cs-figure--alert .cs-figure__n {
-  color: var(--error);
-}
-
-.cs-figure--quiet .cs-figure__n {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
-/* Calendar — one column per day, banded by what became of that day's runs. */
-
-.cs-cal {
-  flex: 1 1 auto;
-  display: flex;
-  gap: 2px;
-  /* Cells carry their own height (renderDay computes it from that day's volume, sqrt-scaled
-     against the state's busiest day in the window) rather than stretching to fill — a day of
-     1 and a day of 50 used to render as the same solid bar. */
-  align-items: flex-end;
-  height: 1.9rem;
-}
-
-.cs-cal__cell {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  border-radius: var(--radius-sm);
-  min-width: 3px;
-  /* A <button>, so the base layer paints it as a primary control — background, border and
-     primary-inverse text. All three are wrong here, and the last one is what the popover
-     inherits. */
-  background: none;
-  border: none;
-  color: var(--text-default);
-  padding: 0;
-  margin: 0;
-  cursor: default;
-  position: relative;
-}
-
-/* Grey means one thing only: nothing ran. Every outcome of a run that happened gets a hue. */
-/* A colour, not `opacity`: opacity applies to the whole subtree, so it faded the popover
-   rendered inside the cell along with the cell itself. */
-.cs-cal__cell--idle {
-  background: var(--border);
-}
-
-/* Square between segments, rounded only on the outer edges of the stacked bar — a day with
-   all three outcomes shouldn't show two rounded seams in the middle of one bar. `renderDay`
-   always emits segments in a fixed order (dismissed, review, published) followed by the
-   popover span, so the first child is always the top edge and the *second-to-last* child
-   (skipping the trailing popover) is always the bottom edge — true regardless of how many
-   segments a given day actually has. */
-.cs-cal__seg--published,
-.cs-cal__seg--review,
-.cs-cal__seg--dismissed {
-  border-radius: 0;
-}
-
-.cs-cal__cell > span:first-child {
-  border-top-left-radius: var(--radius-sm);
-  border-top-right-radius: var(--radius-sm);
-}
-
-.cs-cal__cell > span:nth-last-child(2) {
-  border-bottom-left-radius: var(--radius-sm);
-  border-bottom-right-radius: var(--radius-sm);
-}
-
-.cs-cal__seg--published {
-  background: var(--diff-added);
-}
-
-.cs-cal__seg--review {
-  background: var(--accent-fill);
-}
-
-.cs-cal__seg--dismissed {
-  background: var(--diff-removed);
-}
-
-/* Scale — a date every 7 columns, so a band can be placed in time without counting cells.
-   Mirrors the row's leading and trailing widths rather than floating above them. */
-
-.cs-scale {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--cs-gap);
-  padding: 0 0.2rem;
-}
-
-/* state + gap + the one leading figure. The scale row's own gap covers the last one. */
-.cs-scale__lead {
-  flex: 0 0 calc(var(--cs-state-w) + var(--cs-figure-w) + var(--cs-gap));
-}
-
-.cs-scale__tail {
-  flex: 0 0 calc(var(--cs-figure-w) * 3 + var(--cs-gap) * 2);
-}
-
-/* Group headings: `outstanding` names a stock, `last 30 days` names the flows. Quiet, because
-   they label the columns rather than competing with them. */
-.cs-scale__lead,
-.cs-scale__tail {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: lowercase;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.cs-scale__track {
-  flex: 1 1 auto;
-  display: flex;
-  gap: 2px;
-}
-
-/* Each mark spans the week it labels, so the label sits at that week's first column and never
-   overflows the cell the way a per-day label would. */
-.cs-scale__mark {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-  border-left: 1px solid var(--border);
-  padding-left: 0.25rem;
-  line-height: 1.4;
-  min-width: 0;
-  overflow: hidden;
-}
-
-/* Day popover — the counts a cell's bands encode, in words. No fetch: the calendar response
-   already carries them. Shown on hover and on focus, so it is reachable by keyboard. */
-
-.cs-cal {
-  position: relative;
-}
-
-.cs-pop {
-  position: absolute;
-  bottom: calc(100% + 0.35rem);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  display: none;
-  width: max-content;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text-default);
-  font-size: var(--font-size-xs);
-  line-height: 1.5;
-  text-align: left;
-  pointer-events: none;
-}
-
-.cs-cal__cell:hover .cs-pop,
-.cs-cal__cell:focus-visible .cs-pop {
-  display: block;
-}
-
-.cs-pop__head {
-  font-weight: 600;
-  margin-bottom: 0.2rem;
-}
-
-.cs-pop__line {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  white-space: nowrap;
-}
-
-.cs-pop__swatch {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: var(--radius-sm);
-  flex: 0 0 auto;
-}
-
-.cs-pop__n {
-  font-weight: 600;
-}
-
-.cs-pop__quiet {
-  color: var(--text-muted);
-}
-
-/* Legend */
-
+/* Legend and live runs */
 .cs-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
-  align-items: center;
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
+  gap: 0.25rem 1rem;
+  margin: 0.4rem 0;
+  font-size: var(--font-size-sm);
 }
 
-.cs-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+.cs-legend .cs-note {
+  margin: 0;
 }
 
-.cs-legend__swatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: var(--radius-sm);
-  display: inline-block;
-}
-
-.cs-empty {
+.cs-running {
+  margin: 0 0 0.5rem;
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
-.cs-pop__kinds {
-  display: block;
-  margin-top: 0.35rem;
-  padding-top: 0.35rem;
-  border-top: 1px solid var(--border);
+.cs-running__n {
+  font-family: var(--font-mono);
+  color: var(--text);
 }
 
-/* Narrow screens
-   ─────────────────────────────────────────────────────────────────────────────
-   Each row is built wide: a state, a figure, thirty day cells and three more
-   figures on one line. Below 720px the calendar takes its own full-width line and
-   the figures wrap under the state — at which point the scale no longer sits above
-   anything, so it and its group headings go. */
+/* Month grid: seven columns, Monday first; an open day's detail spans its week's row */
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
 
-@media (max-width: 720px) {
-  .cs-scale {
+.cs-grid__weekday {
+  padding: 0 0.3rem 0.2rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.cs-grid__detail {
+  grid-column: 1 / -1;
+}
+
+.cs-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 4.5rem;
+  margin: 0;
+  padding: 0.3rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  text-align: left;
+}
+
+button.cs-day {
+  background: color-mix(in srgb, var(--action) var(--cs-shade), var(--surface));
+  cursor: pointer;
+}
+
+button.cs-day:hover {
+  border-color: var(--text-muted);
+}
+
+.cs-day--outside {
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.cs-day--today .cs-day__date {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cs-day--open {
+  border-color: var(--text);
+}
+
+.cs-day__date {
+  font-family: var(--font-mono);
+}
+
+.cs-day__election {
+  white-space: nowrap;
+}
+
+.cs-day__counts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cs-day__counts .cs-outcome {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-day__n {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An open day's changesets */
+.cs-detail__table {
+  width: 100%;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.cs-detail__time {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Waiting by state */
+.cs-waiting {
+  width: auto;
+  min-width: 24rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.cs-waiting__count--stale {
+  color: var(--badge-cleared);
+}
+
+.cs-waiting__row--on td {
+  background: var(--diff-tint);
+}
+
+/* Phone: the numbers carry the day; each cell's label still says it in full */
+@media (max-width: 640px) {
+  .cs-day {
+    min-height: 3.5rem;
+    padding: 0.2rem;
+  }
+
+  .cs-day__label {
     display: none;
   }
 
-  .cs-row {
-    flex-wrap: wrap;
-    row-gap: 0.4rem;
+  .cs-waiting {
+    min-width: 0;
+    width: 100%;
   }
-
-  .cs-row__state {
-    flex: 0 0 100%;
-  }
-
-  .cs-cal {
-    order: 1;
-    flex: 0 0 100%;
-  }
-}
-
-/* All-states budget, above the sort chips. */
-
-.cs-budget {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-  font-size: var(--font-size-sm);
-}
-
-.cs-budget__label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-transform: lowercase;
-}
-
-.cs-budget__fig {
-  font-family: var(--font-mono);
-}
-
-.cs-budget__fig--quiet {
-  color: var(--text-muted);
-}
-
-.cs-budget__edit {
-  width: auto;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  font-size: var(--font-size-sm);
-  font-family: inherit;
-  color: var(--text-muted);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* ── Lifecycle ── */
-
-.cs-flow__row {
-  display: grid;
-  grid-template-columns: 6rem 1fr 3rem;
-  gap: 0.6rem;
-  align-items: center;
-  padding: 0.15rem 0;
-}
-
-.cs-flow__label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-}
-
-.cs-flow__bar {
-  height: 6px;
-  background: var(--surface-stripe);
-  border: 1px solid var(--border-subtle);
-}
-
-.cs-flow__fill {
-  display: block;
-  height: 100%;
-}
-
-.cs-flow__fill--ok {
-  background: var(--success);
-}
-
-.cs-flow__fill--open {
-  background: var(--warning);
-}
-
-.cs-flow__fill--bad {
-  background: var(--error);
-}
-
-.cs-flow__n {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  text-align: right;
-}
-
-/* Elections — a hand-maintained list of upcoming election dates, grouped by state like the
-   rows above, but a row of chips rather than a day-per-cell strip: dates here are sparse and
-   spread over months, not one value per day in a fixed window. */
-
-.cs-elections {
-  margin-top: 1.25rem;
-}
-
-.cs-echips {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* <button>, not a plain chip span — no click handler yet, but this is the natural place to
-   hang a later action (open/edit this entry), and a button costs nothing now while a span
-   would need to change tag later anyway. Hover follows the same convention every other
-   row-level control on this page already uses. */
-.cs-echip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: none;
-  font-size: var(--font-size-sm);
-  font-family: inherit;
-  color: var(--text-default);
-  cursor: pointer;
-}
-
-.cs-echip:hover {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border-color: var(--accent);
-}
-
-.cs-echip__date {
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-.cs-echip__title {
-  color: var(--text-muted);
-}
-
-.cs-echip--alert {
-  border-color: var(--error);
-}
-
-.cs-echip--alert .cs-echip__date {
-  color: var(--error);
-}
-
-.cs-echip--alert:hover {
-  background: color-mix(in srgb, var(--error) 8%, transparent);
 }
 }

@@ -2,7 +2,7 @@ import { test as base } from "@playwright/test";
 import { seedE2eFixtures, teardownE2eFixtures } from "./db.js";
 import { createTestSession, injectSessionCookies, cleanupTestSession } from "./auth.js";
 
-const TEST_USER = {
+export const TEST_USER = {
   provider: "github",
   provider_user_id: "test-user-e2e",
   email: "e2e@civicpatch.org",
@@ -12,7 +12,7 @@ const TEST_USER = {
 
 // Separate identity used by tests that need write access to role config
 // (maintainers+). Seeded by db.js's ELEVATED_USERS: a session with no user row is signed out.
-const MAINTAINER_USER = {
+export const MAINTAINER_USER = {
   provider: "github",
   provider_user_id: "test-maintainer-e2e",
   email: "e2e-maintainer@civicpatch.org",
@@ -20,12 +20,22 @@ const MAINTAINER_USER = {
 };
 
 // Admin-only pages (/issues) need a third identity, seeded beside the maintainer.
-const ADMIN_USER = {
+export const ADMIN_USER = {
   provider: "github",
   provider_user_id: "test-admin-e2e",
   email: "e2e-admin@civicpatch.org",
   role: "admins",
 };
+
+// Pre-set the state selector so the review queue filters to the seeded state without URL
+// params. Only if absent: a test that changes it through the navbar must keep its choice.
+export async function presetDefaultState(page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem("app:default-state") === null) {
+      localStorage.setItem("app:default-state", JSON.stringify({ __value: "nj", __expiresAt: null }));
+    }
+  });
+}
 
 export const test = base.extend({
   // Seeds DB fixtures once per test and tears down after
@@ -49,15 +59,7 @@ export const test = base.extend({
     );
     await injectSessionCookies(context, token, csrfNonce, baseUrl);
 
-    // Pre-set the state selector in localStorage so the review queue
-    // filters to the seeded state without requiring URL params.
-    // Only set if absent — tests that mutate app:default-state via the
-    // navbar selector must not be clobbered on subsequent navigations.
-    await page.addInitScript(() => {
-      if (localStorage.getItem("app:default-state") === null) {
-        localStorage.setItem("app:default-state", JSON.stringify({ __value: "nj", __expiresAt: null }));
-      }
-    });
+    await presetDefaultState(page);
 
     // Expose csrfNonce so tests can include it in POST request headers
     page.csrfNonce = csrfNonce;
@@ -77,11 +79,7 @@ export const test = base.extend({
       MAINTAINER_USER.role,
     );
     await injectSessionCookies(context, token, csrfNonce, baseUrl);
-    await page.addInitScript(() => {
-      if (localStorage.getItem("app:default-state") === null) {
-        localStorage.setItem("app:default-state", JSON.stringify({ __value: "nj", __expiresAt: null }));
-      }
-    });
+    await presetDefaultState(page);
     page.csrfNonce = csrfNonce;
     await use(page);
     await cleanupTestSession(MAINTAINER_USER.provider, MAINTAINER_USER.provider_user_id);
@@ -97,11 +95,7 @@ export const test = base.extend({
       ADMIN_USER.role,
     );
     await injectSessionCookies(context, token, csrfNonce, baseUrl);
-    await page.addInitScript(() => {
-      if (localStorage.getItem("app:default-state") === null) {
-        localStorage.setItem("app:default-state", JSON.stringify({ __value: "nj", __expiresAt: null }));
-      }
-    });
+    await presetDefaultState(page);
     page.csrfNonce = csrfNonce;
     await use(page);
     await cleanupTestSession(ADMIN_USER.provider, ADMIN_USER.provider_user_id);

@@ -44,7 +44,7 @@ test.describe("Municipalities page", () => {
   });
 
   test("status pill filters to an empty state, and Clear filters resets it", async ({ page }) => {
-    await page.locator(".municipalities-controls__pill", { hasText: "Up to date" }).click();
+    await page.getByRole("group", { name: "Status" }).getByRole("button", { name: /Up to date/ }).click();
 
     await expect(page.locator(".municipalities-table__empty")).toBeVisible();
     await expect(page).toHaveURL(/[?&]status=fresh(&|$)/);
@@ -63,10 +63,38 @@ test.describe("Municipalities page", () => {
     await expect(nameCells.first()).toContainText("E2E Test City");
     await expect(nameCells.last()).toContainText("E2E Test City 3");
 
-    await page.locator(".municipalities-table__sort-btn", { hasText: "Municipality" }).click();
+    const nameHeader = page.locator(".municipalities-table th", { hasText: "Municipality" });
+    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
+    await nameHeader.locator(".municipalities-table__sort-btn").click();
 
     await expect(nameCells.first()).toContainText("E2E Test City 3");
     await expect(page).toHaveURL(/[?&]dir=desc(&|$)/);
+    // Screen readers hear the order; only the sorted column carries it.
+    await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+    await expect(page.locator(".municipalities-table th[aria-sort]")).toHaveCount(1);
+  });
+
+  test("per page is a segmented choice kept in the URL", async ({ page }) => {
+    const perPage = page.getByRole("group", { name: "Per page" });
+    await expect(perPage.getByRole("button", { name: "25" })).toHaveAttribute("aria-pressed", "true");
+
+    await perPage.getByRole("button", { name: "50" }).click();
+
+    await expect(page).toHaveURL(/[?&]per_page=50(&|$)/);
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Per page" }).getByRole("button", { name: "50" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("the rail lists the states with their share scraped", async ({ page }) => {
+    const newJersey = page.locator(".secnav").getByRole("link", { name: /New Jersey/ });
+    await expect(newJersey).toHaveAttribute("href", "/nj/municipalities");
+    await expect(newJersey.locator(".secnav__count")).toHaveText(/^\d+%$/);
+    // The picked state shares the page link's URL, so only the page link is the current page.
+    await expect(newJersey).toHaveAttribute("aria-current", "true");
+    await expect(page.locator('.secnav [aria-current="page"]')).toHaveCount(1);
   });
 
   test("clicking a row's empty space opens its jurisdiction", async ({ page }) => {

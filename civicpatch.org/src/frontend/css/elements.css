@@ -47,11 +47,12 @@ th {
 }
 
 /* A row that opens something (utils/row-link.ts): clickable anywhere, marked by tint alone. */
-tr.row-link {
+.row-link {
   cursor: pointer;
 }
 
-tr.row-link:hover td {
+tr.row-link:hover td,
+div.row-link:hover {
   background-color: color-mix(in srgb, var(--accent) 6%, var(--bg));
 }
 

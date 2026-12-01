@@ -79,36 +79,8 @@
   overflow-x: auto;
 }
 
-/* Which pipeline the table shows: the page's own text-link idiom, the chosen one in full text. */
-/* One boxed group of segments, as the demo's `.seg`: a rule between segments, the pressed one
-   in the link colour with an inset ring. */
 .pipelines-page__switch {
-  display: inline-flex;
   margin-bottom: 0.75rem;
-  border: 1px solid var(--border);
-}
-
-.pipelines-page__switch-btn {
-  width: auto;
-  margin: 0;
-  padding: 1px 0.65rem;
-  border: 0;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.857rem;
-  font-family: inherit;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.pipelines-page__switch-btn:first-child {
-  border-left: 0;
-}
-
-.pipelines-page__switch-btn[aria-pressed="true"] {
-  background: var(--bg);
-  color: var(--action);
-  box-shadow: inset 0 0 0 1px var(--action);
 }
 
 .pipelines-page__row {
@@ -143,6 +115,10 @@
   background: var(--bg);
   font-weight: 600;
   text-transform: lowercase;
+}
+
+.pipelines-page__row.row-link:hover .pipelines-page__row-state {
+  background: inherit;
 }
 
 .pipelines-page__row-fig {
@@ -240,5 +216,20 @@
 .cs-settings-form__error {
   margin: 0;
   color: var(--diff-removed);
+}
+
+.cs-settings-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pipelines-page__list > .inline-detail {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
+
+/* The pinned state cell keeps the row's tint while its settings are open. */
+.pipelines-page__row.inline-detail-owner .pipelines-page__row-state {
+  background: inherit;
 }
 }

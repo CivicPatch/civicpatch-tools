@@ -54,8 +54,8 @@ function NavShortcuts({ sections }) {
   `;
 
   return html`
-    <button class="nav-shortcuts-hint" @click=${() => setOpen(true)} aria-label="Keyboard shortcuts">
-      <span class="nav-shortcuts-hint-key">[?]</span> shortcuts
+    <button class="nav-shortcuts-hint" @click=${() => setOpen(true)} aria-label="Jump to a page">
+      <kbd class="nav-shortcuts-hint-key">?</kbd><span class="nav-shortcuts-hint-menu">menu</span>
     </button>
     <civ-modal
       .title=${"Jump to a page"}

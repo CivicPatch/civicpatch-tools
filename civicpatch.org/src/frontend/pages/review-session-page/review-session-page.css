@@ -78,45 +78,44 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    gap: 3px;
     max-width: 24rem;
   }
   .review-session__dot {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 0;
     padding: 0;
-    border: none;
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
     min-width: unset;
     min-height: unset;
     cursor: pointer;
-    transition:
-      opacity 0.15s,
-      transform 0.1s;
   }
   .review-session__dot:not(:disabled):hover {
-    opacity: 0.75;
-    transform: scale(1.2);
+    border-color: var(--text-default);
   }
   .review-session__dot--current {
     background: var(--action);
+    border-color: var(--action);
   }
   .review-session__dot--resolved {
     background: var(--success);
+    border-color: var(--success);
   }
   .review-session__dot--failed {
     background: var(--diff-removed);
+    border-color: var(--diff-removed);
   }
   .review-session__dot--saved {
-    background: transparent;
-    box-shadow: inset 0 0 0 2px var(--success);
+    background: color-mix(in srgb, var(--success) 40%, var(--surface));
+    border-color: var(--success);
   }
   .review-session__dot--deferred {
-    background: var(--border);
+    background: repeating-linear-gradient(45deg, var(--warning) 0 2px, var(--surface) 2px 4px);
+    border-color: var(--warning);
   }
   .review-session__dot--future {
-    background: var(--border);
-    opacity: 0.25;
     cursor: default;
   }
   .review-session__progress {
@@ -146,25 +145,29 @@
     --control-bg: transparent;
     --control-border: var(--border);
   }
-  .review-session__error {
-    font-size: var(--font-size-md);
-    color: var(--diff-removed);
-  }
 
-  /* Confirmation of a save. Shaped like `__baseline-banner` below rather than as a new idiom,
-     and persistent on purpose: it was a bottom-fixed toast that timed out after ten seconds,
-     which is a time limit on reading (WCAG 2.2.1) and the spot most likely to be off screen at
-     high zoom. It is rendered from `saved && !dirty`, so the next keystroke removes it. */
-  .review-session__saved {
+  /* The session's banners, as the demo's notice and notice--bad. The save one is persistent on
+     purpose: a timed toast is a time limit on reading (WCAG 2.2.1); the next keystroke removes it. */
+  .review-session__saved,
+  .review-session__status-banner,
+  .review-session__baseline-banner,
+  .review-session__duplicate-banner,
+  .review-session__error {
     max-width: var(--page-width);
     width: 100%;
     margin-inline: auto;
-    padding: 0.55rem 0.7rem;
+    padding: 0.4rem 0.7rem;
     font-size: var(--font-size-sm);
     color: var(--text-default);
-    background: color-mix(in srgb, var(--diff-added) 14%, var(--surface));
-    border: 1px solid var(--diff-added);
+    background: color-mix(in srgb, var(--warning) 9%, var(--surface));
+    border: var(--border-width) solid var(--warning);
     border-radius: var(--radius);
+  }
+  .review-session__status-banner--dismissed,
+  .review-session__duplicate-banner,
+  .review-session__error {
+    background: color-mix(in srgb, var(--diff-removed) 6%, var(--surface));
+    border-color: var(--diff-removed);
   }
   .review-session__info-row {
     display: flex;
@@ -250,46 +253,5 @@
     .review-session__header .btn {
       font-size: var(--font-size-base);
     }
-  }
-  .review-session__status-banner {
-    text-align: center;
-    padding: 0.5rem 1rem;
-    font-weight: 400;
-    font-size: var(--font-size-sm);
-    text-transform: lowercase;
-  }
-  .review-session__status-banner--published {
-    background: var(--diff-added);
-    color: var(--bg);
-  }
-  .review-session__status-banner--dismissed {
-    background: var(--diff-removed);
-    color: var(--bg);
-  }
-  .review-session__blockers ul {
-    margin: 0.3rem 0 0;
-    padding-left: 1.1rem;
-  }
-  .review-session__baseline-banner {
-    max-width: var(--page-width);
-    width: 100%;
-    margin-inline: auto;
-    padding: 0.55rem 0.7rem;
-    font-size: var(--font-size-sm);
-    color: var(--text-default);
-    background: color-mix(in srgb, var(--warning) 14%, var(--surface));
-    border: 1px solid var(--warning);
-    border-radius: var(--radius);
-  }
-  .review-session__duplicate-banner,
-  .review-session__blockers {
-    max-width: var(--page-width);
-    width: 100%;
-    margin-inline: auto;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--diff-removed);
-    border-radius: var(--radius);
-    background: var(--diff-removed-bg);
-    font-size: var(--font-size-sm);
   }
 }

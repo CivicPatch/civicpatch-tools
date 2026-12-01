@@ -1,14 +1,10 @@
 {% extends "layouts/base.html" %} {% block scripts %}
 <script type="module" src="{{ vite_asset('assets/index.js') }}"></script>
 {% endblock %} {% block styles %}{% for href in vite_css('assets/index.js')
-%}<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %} {% block
+%}<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %} {% block header %}{% if not missing_env %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endif %}{% endblock %}
+{% block
 content %} {% if not missing_env %}
 
-{% if user.authenticated %}
-<civ-navbar user='{{ user | tojson }}'></civ-navbar>
-{% else %}
-{% include "partials/navbar-logged-out.html" %}
-{% endif %}
 
 <div
   class="page-content"

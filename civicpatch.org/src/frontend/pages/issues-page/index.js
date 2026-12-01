@@ -1,41 +1,58 @@
 import "../../components/action-btn/action-btn.css";
 import { html } from "lit-html";
-import { component, useState } from "haunted";
+import { component, useState, useEffect } from "haunted";
+import { keyed } from "lit-html/directives/keyed.js";
+import { fetchIssueCounts } from "../../api.js";
 import { useLocalStorage, PERSIST_FOREVER } from "../../hooks/use-local-storage.js";
 import { STORAGE_KEYS } from "../../utils/storage-keys.js";
 import { PIPELINE_RUN_ISSUES, CHANGESET_ISSUES } from "./issue-sections.ts";
-import "./issues-section.ts";
+import { PAGE, TAGS, sectionParam, readParam, setParams } from "./issues-section.ts";
 import "./config-editor.js";
 import "./issues-page.css";
 import { useAuth } from "../../hooks/useAuth.js";
-import { SectionNav, adminSection } from "../../components/section-nav/index.ts";
+import {
+  SectionNav,
+  adminSection,
+  RailFilterGroup,
+  RailFilterButton,
+} from "../../components/section-nav/index.ts";
+import { KNOWN_ISSUE_TYPES } from "../../schemas/issue-types.js";
 import "../../components/select-state/select-state.js";
 
+// Issues span every state, so no fallback to the navbar's stored state: empty means all states.
 const STATE_QUERY_KEY = "state";
-
-function getStateFromUrl() {
-  const val = new URLSearchParams(window.location.search).get(STATE_QUERY_KEY);
-  return val ? val.toLowerCase() : "";
-}
-
-// Issues span every state — filtering to "your" state isn't a sensible default the
-// way it is for review or bulk-review, so this doesn't fall back to the navbar's
-// stored default. Its own filter, own URL param, starting at "all states" (empty).
-function setStateInUrl(code) {
-  const params = new URLSearchParams(window.location.search);
-  if (code) params.set(STATE_QUERY_KEY, code);
-  else params.delete(STATE_QUERY_KEY);
-  const qs = params.toString();
-  window.history.replaceState({}, "", `${window.location.pathname}${qs ? "?" + qs : ""}`);
-}
 
 function IssuesPage() {
   const { permissions } = useAuth();
-  const [stateCode, setStateCode] = useState(getStateFromUrl());
+  const [stateCode, setStateCode] = useState(readParam(STATE_QUERY_KEY).toLowerCase());
   const handleStateChange = (e) => {
     const code = (e.detail.state || "").toLowerCase();
     setStateCode(code);
-    setStateInUrl(code);
+    setParams({ [STATE_QUERY_KEY]: code || null });
+  };
+
+  const [tags, setTags] = useState(() =>
+    readParam(sectionParam(PIPELINE_RUN_ISSUES, TAGS)).split(",").filter(Boolean),
+  );
+  const [counts, setCounts] = useState({});
+  useEffect(() => {
+    fetchIssueCounts(stateCode, PIPELINE_RUN_ISSUES).then((r) => setCounts(r.data || {})).catch(() => {});
+  }, [stateCode]);
+  const toggleTag = (value) => {
+    const next = tags.includes(value) ? tags.filter((t) => t !== value) : [...tags, value];
+    setTags(next);
+    setParams({
+      [sectionParam(PIPELINE_RUN_ISSUES, PAGE)]: "1",
+      [sectionParam(PIPELINE_RUN_ISSUES, TAGS)]: next.length ? next.join(",") : null,
+    });
+  };
+  const [archived, setArchived] = useState(false);
+  const showArchived = (next) => {
+    setArchived(next);
+    setParams({
+      [sectionParam(PIPELINE_RUN_ISSUES, PAGE)]: "1",
+      [sectionParam(CHANGESET_ISSUES, PAGE)]: "1",
+    });
   };
 
   // One key, held here: two sections writing one localStorage entry would clobber each other.
@@ -53,27 +70,50 @@ function IssuesPage() {
       </div>
 
       <div class="sectioned">
-      ${SectionNav("admin", adminSection(permissions), "/issues")}
+      <div class="sectioned__rail">
+        ${SectionNav("admin", adminSection(permissions), "/issues")}
+        <div class="rail-filters">
+          ${RailFilterGroup("view", [
+            RailFilterButton({ label: "active", pressed: !archived, onToggle: () => showArchived(false) }),
+            RailFilterButton({ label: "archived", pressed: archived, onToggle: () => showArchived(true) }),
+          ])}
+          ${RailFilterGroup(
+            "type",
+            KNOWN_ISSUE_TYPES.map(({ value, label }) =>
+              RailFilterButton({
+                label,
+                count: counts[value],
+                pressed: tags.includes(value),
+                onToggle: () => toggleTag(value),
+              }),
+            ),
+          )}
+          ${RailFilterGroup(
+            "state",
+            html`<civ-select-state .selected=${stateCode} @state-change=${handleStateChange}></civ-select-state>`,
+          )}
+        </div>
+      </div>
       <div class="secbody">
 
-      <div class="issues-page__state-filter">
-        <label>State</label>
-        <civ-select-state .selected=${stateCode} @state-change=${handleStateChange}></civ-select-state>
-      </div>
-
-      <issues-section
+      <!-- Keyed: a new filter starts each section afresh, on page 1 with nothing selected. -->
+      ${keyed(`${archived}|${tags.join(",")}`, html`<issues-section
         .kind=${PIPELINE_RUN_ISSUES}
         .stateCode=${stateCode}
         .open=${openSections[PIPELINE_RUN_ISSUES] !== false}
+        .archived=${archived}
+        .tags=${tags}
         @section-toggle=${() => toggle(PIPELINE_RUN_ISSUES)}
-      ></issues-section>
+      ></issues-section>`)}
 
-      <issues-section
+      ${keyed(String(archived), html`<issues-section
         .kind=${CHANGESET_ISSUES}
         .stateCode=${stateCode}
         .open=${openSections[CHANGESET_ISSUES] !== false}
+        .archived=${archived}
+        .tags=${[]}
         @section-toggle=${() => toggle(CHANGESET_ISSUES)}
-      ></issues-section>
+      ></issues-section>`)}
       </div>
       </div>
     </main>

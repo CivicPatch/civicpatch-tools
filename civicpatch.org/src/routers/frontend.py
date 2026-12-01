@@ -75,7 +75,6 @@ def build_permissions(identity: Optional[Identity]) -> dict:
         # Create/edit/delete an organization (routers/api/organizations.py) — a structural
         # change to how a jurisdiction's bodies are divided, unlike creating a post within one.
         "can_manage_organizations": has_at_least(role, UserRole.MAINTAINERS),
-        "can_delete_directory_person": has_at_least(role, UserRole.CONTRIBUTORS),
         "can_reject_scrape": has_at_least(role, UserRole.CONTRIBUTORS),
         "can_cancel_pipeline_run": has_at_least(role, UserRole.ADMINS),
         # Same boundary as cancelling, but a separate key: reading why a run is stuck and

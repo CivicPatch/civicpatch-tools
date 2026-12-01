@@ -3,7 +3,7 @@
 // when each kept its own copy they drifted: one tinted a dropped official green
 // while the other got it right.
 
-export interface SourceRow {
+export interface TurnoverRow {
   name: string;
   in_research: boolean;
   in_data: boolean;
@@ -11,7 +11,7 @@ export interface SourceRow {
 
 // The baseline is the jurisdiction's published people, so nobody on it means
 // nothing was published before this scrape.
-export function hasPriorScrape(rows: SourceRow[]): boolean {
+export function hasPriorScrape(rows: TurnoverRow[]): boolean {
   return rows.some((row) => row.in_research);
 }
 
@@ -25,8 +25,8 @@ export function hasPriorScrape(rows: SourceRow[]): boolean {
 //
 // Green is direction, not approval: an extra official is still an issue someone
 // has to decide about.
-export function sourceRowClass(row: SourceRow): string {
-  if (row.in_research && !row.in_data) return "people-by-source__row--dropped";
-  if (!row.in_research && row.in_data) return "people-by-source__row--added";
+export function turnoverRowClass(row: TurnoverRow): string {
+  if (row.in_research && !row.in_data) return "roster-turnover__row--dropped";
+  if (!row.in_research && row.in_data) return "roster-turnover__row--added";
   return "";
 }

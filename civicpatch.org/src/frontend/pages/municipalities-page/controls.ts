@@ -4,6 +4,7 @@ import {
   STATUS_ORDER,
   STATUS_LABELS,
 } from "../../components/progress-dashboard/status-segments.js";
+import { renderSegmented } from "../../components/segmented/segmented.js";
 import { STATUS_FILTER_ALL } from "./municipalities-filter.js";
 
 export interface ControlsProps {
@@ -18,6 +19,9 @@ export interface ControlsProps {
   sectionLabel: string;
 }
 
+const optionLabel = (label: string, count: number | undefined) =>
+  html`${label} <span class="municipalities-controls__count">${count ?? 0}</span>`;
+
 export function renderControls({
   query,
   onQueryChange,
@@ -29,8 +33,13 @@ export function renderControls({
   needsReviewCount,
   sectionLabel,
 }: ControlsProps) {
-  const pillClass = (active: boolean) =>
-    `municipalities-controls__pill${active ? " municipalities-controls__pill--active" : ""}`;
+  const statusOptions = [
+    { value: STATUS_FILTER_ALL, label: optionLabel("All", statusPillCounts.all) },
+    ...STATUS_ORDER.map((key) => ({
+      value: key,
+      label: optionLabel(STATUS_LABELS[key], statusPillCounts[key]),
+    })),
+  ];
 
   return html`
     <div class="municipalities-controls">
@@ -38,55 +47,21 @@ export function renderControls({
         type="search"
         class="municipalities-controls__search"
         placeholder="Search ${sectionLabel}…"
+        aria-label="Search ${sectionLabel}"
         .value=${query}
         @input=${(e: Event) =>
           onQueryChange((e.target as HTMLInputElement).value)}
       />
-
-      <div class="municipalities-controls__row">
-        <div class="municipalities-controls__pills">
-          <button
-            type="button"
-            class=${pillClass(status === STATUS_FILTER_ALL)}
-            @click=${() => onStatusChange(STATUS_FILTER_ALL)}
-          >
-            All
-            <span class="municipalities-controls__pill-count"
-              >${statusPillCounts.all ?? 0}</span
-            >
-          </button>
-          ${STATUS_ORDER.map(
-            (key) => html`
-              <button
-                type="button"
-                class=${pillClass(status === key)}
-                @click=${() => onStatusChange(key)}
-              >
-                <span
-                  class="municipalities-controls__pill-dot"
-                  style="background:var(--status-${key})"
-                ></span>
-                ${STATUS_LABELS[key]}
-                <span class="municipalities-controls__pill-count"
-                  >${statusPillCounts[key] ?? 0}</span
-                >
-              </button>
-            `,
-          )}
-        </div>
-
-        <label class="municipalities-controls__checkbox">
-          <input
-            type="checkbox"
-            .checked=${needsReviewOnly}
-            @change=${onNeedsReviewToggle}
-          />
-          Needs review
-          <span class="municipalities-controls__pill-count"
-            >${needsReviewCount}</span
-          >
-        </label>
-      </div>
+      ${renderSegmented<string>("Status", statusOptions, status, onStatusChange)}
+      <label class="municipalities-controls__checkbox">
+        <input
+          type="checkbox"
+          .checked=${needsReviewOnly}
+          @change=${onNeedsReviewToggle}
+        />
+        Needs review
+        <span class="municipalities-controls__count">${needsReviewCount}</span>
+      </label>
     </div>
   `;
 }

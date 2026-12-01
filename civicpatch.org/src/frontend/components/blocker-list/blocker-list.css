@@ -1,0 +1,17 @@
+@layer components {
+  .blocker-list {
+    max-width: var(--page-width);
+    width: 100%;
+    margin-inline: auto;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--diff-removed);
+    border-radius: var(--radius);
+    background: var(--diff-removed-bg);
+    font-size: var(--font-size-sm);
+  }
+
+  .blocker-list ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+  }
+}

@@ -46,7 +46,7 @@ review-sidebar-trigger {
     max-width: calc(100vw - 3rem);
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: var(--surface);
     border-left: 1px solid var(--border);
     transition: translate 180ms ease;
 }
@@ -59,7 +59,7 @@ review-sidebar-trigger {
     position: fixed;
     inset: 0;
     z-index: 119;
-    background: rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--text) 30%, transparent);
     transition: opacity 180ms ease;
 }
 
@@ -85,8 +85,7 @@ review-sidebar-trigger {
     gap: 0.5rem;
     margin: 0;
     font-size: var(--font-size-xs);
-    font-weight: 400;
-    text-transform: lowercase;
+    font-weight: 600;
     color: var(--text-muted);
 }
 
@@ -101,8 +100,7 @@ review-sidebar-trigger {
 .review-sidebar__section-title {
     margin: 0 0 0.5rem;
     font-size: var(--font-size-xs);
-    font-weight: 400;
-    text-transform: lowercase;
+    font-weight: 600;
     color: var(--text-muted);
 }
 

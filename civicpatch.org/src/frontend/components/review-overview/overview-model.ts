@@ -1,5 +1,6 @@
 import { buildSourceUrlMap } from "../../utils/source-color-utils.js";
 import {
+  cardKey,
   DEPARTING,
   personOf,
   PersonStatus,
@@ -161,11 +162,13 @@ export interface Run {
   cards: PersonCard[];
 }
 
-export function runsOf(cards: PersonCard[]): Run[] {
+// The open card ends its run, so its editor can follow it rather than the whole strip.
+export function runsOf(cards: PersonCard[], openCardKey: string | null): Run[] {
   return cards.reduce<Run[]>((runs, card) => {
     const folded = card.status === PersonStatus.UNCHANGED;
     const last = runs[runs.length - 1];
-    if (folded && last?.folded) last.cards.push(card);
+    const lastEndsOpen = last && cardKey(last.cards[last.cards.length - 1]) === openCardKey;
+    if (folded && last?.folded && !lastEndsOpen) last.cards.push(card);
     else runs.push({ folded, cards: [card] });
     return runs;
   }, []);

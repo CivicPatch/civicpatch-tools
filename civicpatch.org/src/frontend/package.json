@@ -20,9 +20,9 @@
   },
   "scripts": {
     "icons": "node scripts/build-icons.mjs",
-    "start": "npm run icons && vite",
-    "build": "npm run icons && vite build",
-    "test": "npm run icons && vitest run",
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   }
 }

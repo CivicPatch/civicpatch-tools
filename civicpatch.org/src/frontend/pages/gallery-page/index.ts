@@ -86,7 +86,7 @@ function renderPagination() {
         totalPages: 5,
         onPrevious: () => setPage(Math.max(1, page - 1)),
         onNext: () => setPage(Math.min(5, page + 1)),
-        perPage: 20,
+        perPage: 25,
         onPerPageChange: () => {},
       })}
     `,

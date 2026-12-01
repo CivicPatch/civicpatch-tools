@@ -2,22 +2,6 @@
 .admin-page {
   margin-inline: auto;
 }
-.admin-page__title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.5rem;
-  margin: 0.5rem 0 1rem;
-}
-.admin-page__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0.5rem 0 1rem;
-}
-.admin-page__header .admin-page__title {
-  margin: 0;
-}
 .admin-page__status {
   font-size: 0.9rem;
   color: var(--text-muted);
@@ -25,6 +9,14 @@
 }
 .admin-page__error {
   color: var(--diff-removed);
+}
+.admin-page__footnote {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+.confirm-role-modal__question {
+  margin: 0 0 0.85rem;
 }
 .admin-table-scroll {
   border: 1px solid var(--border);
@@ -63,12 +55,16 @@
 .admin-users-table td:nth-child(4) {
   white-space: nowrap;
 }
-.admin-users-table th {
-  background: var(--surface-2);
-  font-weight: 400;
-  font-size: 0.8rem;
-  text-transform: lowercase;
-  color: var(--text-muted);
+/* The role control stays on one line; its column is sized to it */
+.admin-users-table th:nth-child(5) {
+  width: 17rem;
+}
+.admin-users-table .segmented {
+  flex-wrap: nowrap;
+}
+/* Your own row, as the demo's `.is-self` */
+.admin-users-table__row--self td {
+  background: var(--self-tint);
 }
 .admin-users-table__self-tag {
   display: inline-block;
@@ -88,11 +84,6 @@
 .admin-users-table__actions .btn {
   margin: 0;
 }
-.admin-users-table__roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
 .admin-users-table__row-status {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -103,52 +94,6 @@
 }
 .admin-users-table__row-status--saved {
   color: var(--diff-added);
-}
-role-chip {
-  display: inline-block;
-}
-.role-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  margin: 0;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-  white-space: nowrap;
-}
-.role-chip--contributors { --role-bg: var(--role-contributors-bg); --role-text: var(--role-contributors-text); --role-border: var(--role-contributors-border); }
-.role-chip--maintainers  { --role-bg: var(--role-maintainers-bg); --role-text: var(--role-maintainers-text); --role-border: var(--role-maintainers-border); }
-.role-chip--admins       { --role-bg: var(--role-admins-bg); --role-text: var(--role-admins-text); --role-border: var(--role-admins-border); }
-.role-chip--unassigned {
-  background: transparent;
-  color: var(--role-text);
-  border: 1px solid var(--role-border);
-  opacity: 0.7;
-}
-.role-chip--unassigned:hover:not(:disabled) {
-  opacity: 1;
-}
-.role-chip--assigned {
-  background: var(--role-bg);
-  color: var(--role-text);
-  border: 1px solid transparent;
-}
-.role-chip--assigned:hover:not(:disabled) {
-  opacity: 0.85;
-}
-.role-chip:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-.role-chip__glyph {
-  font-size: 0.9em;
 }
 .confirm-role-modal__blurb {
   margin: 0 0 0.85rem;

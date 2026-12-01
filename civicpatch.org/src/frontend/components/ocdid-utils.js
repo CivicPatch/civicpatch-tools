@@ -70,5 +70,9 @@ const STATE_NAMES = {
 export const stateNameForCode = (state_code) =>
   STATE_NAMES[state_code?.toLowerCase()] ?? "";
 
+// The state's name, or its code when the name is not known.
+export const stateLabelForCode = (state_code) =>
+  stateNameForCode(state_code) || state_code.toUpperCase();
+
 export const jurisdictionOcdidToPath = jurisdiction_ocdid =>
   jurisdictionSegments(jurisdiction_ocdid) ? encodeURI(jurisdiction_ocdid) : "";

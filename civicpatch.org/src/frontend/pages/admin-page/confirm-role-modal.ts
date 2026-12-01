@@ -19,6 +19,12 @@ function roleLabel(role: string): string {
   return getRoleMeta(role)?.label ?? "Default";
 }
 
+// "Make maintainer", as the demo's confirm; default reads as the role being taken away.
+const question = (ctx: ConfirmRoleContext) =>
+  getRoleMeta(ctx.toRole)
+    ? html`Make <b>${ctx.userLabel}</b> a ${roleLabel(ctx.toRole).toLowerCase()}?`
+    : html`Take <b>${ctx.userLabel}</b>'s ${roleLabel(ctx.fromRole).toLowerCase()} role away?`;
+
 function ConfirmRoleModal(host: ConfirmRoleModalHost) {
   const ctx = host.context;
   if (!ctx) return html``;
@@ -32,11 +38,8 @@ function ConfirmRoleModal(host: ConfirmRoleModalHost) {
   const focusRole = isPromote ? ctx.toRole : ctx.fromRole;
   const focusMeta = getRoleMeta(focusRole);
 
-  const title = isPromote
-    ? `Promote ${ctx.userLabel} to ${roleLabel(ctx.toRole)}?`
-    : `Demote ${ctx.userLabel} from ${roleLabel(ctx.fromRole)} to ${roleLabel(ctx.toRole)}?`;
-
-  const confirmLabel = isPromote ? "Promote" : "Demote";
+  const title = `Change ${ctx.userLabel}'s role`;
+  const confirmLabel = `Make ${roleLabel(ctx.toRole).toLowerCase()}`;
   const confirmClass = isPromote ? "btn btn-sm" : "btn btn-sm destructive";
 
   const blurb = focusMeta?.blurb ?? "";
@@ -44,6 +47,7 @@ function ConfirmRoleModal(host: ConfirmRoleModalHost) {
   const powers = focusMeta?.powers ?? [];
 
   const content = html`
+    <p class="confirm-role-modal__question">${question(ctx)}</p>
     ${blurb ? html`<p class="confirm-role-modal__blurb">${blurb}</p>` : null}
     ${powers.length
       ? html`

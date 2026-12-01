@@ -20,6 +20,8 @@ const debounce = (func, delay) => {
 // filter an already-loaded list rather than hitting an API can pass 0.
 export const DEFAULT_MIN_QUERY_LENGTH = 2;
 
+let autocompleteCount = 0;
+
 // --- Component Definition ---
 function AutocompleteSelect({
   disabled,
@@ -41,6 +43,17 @@ function AutocompleteSelect({
   const [isListOpen, setIsListOpen] = useState(false);
   const [inputElement, setInputElement] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const anchor = useMemo(() => `--autocomplete-${++autocompleteCount}`, []);
+  const [dropdown, setDropdown] = useState(null);
+  const isShown = isListOpen && options.length > 0;
+
+  // A manual popover puts the list in the top layer, so no scrolling pane clips it, while
+  // the open state stays this component's own. Showing one never moves focus.
+  useEffect(() => {
+    if (!dropdown || dropdown.matches(":popover-open") === isShown) return;
+    if (isShown) dropdown.showPopover();
+    else dropdown.hidePopover();
+  }, [dropdown, isShown]);
 
   useEffect(() => {
     if (!inputValue) {
@@ -191,7 +204,7 @@ function AutocompleteSelect({
     <label class="visually-hidden">${label}</label>
     <small class="autocomplete-selected">${selectedItem ? `Selected: ${selectedItem.label}` : ''}</small>
     <div class="autocomplete-wrapper" @focusout=${handleFocusOut}>
-      <fieldset class="grid" role="group">
+      <fieldset class="grid" role="group" style=${`anchor-name: ${anchor}`}>
         <input 
           class="autocomplete-input" 
           type="text" 
@@ -219,8 +232,13 @@ function AutocompleteSelect({
         </button>`}
       </fieldset>
       
-      ${isListOpen && options.length > 0 ? html`
-        <div class="autocomplete-dropdown">
+      <div
+        class="autocomplete-dropdown"
+        popover="manual"
+        style=${`position-anchor: ${anchor}`}
+        ${ref(setDropdown)}
+      >
+        ${isShown ? html`
           <ul 
             role="listbox" 
             aria-label=${label}
@@ -264,8 +282,8 @@ function AutocompleteSelect({
               </div>
             </div>
           ` : ''}
-        </div>
-      ` : ''}
+        ` : ''}
+      </div>
     </div>
   `;
 }

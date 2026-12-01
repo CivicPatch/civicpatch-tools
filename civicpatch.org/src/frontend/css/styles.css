@@ -76,8 +76,6 @@ thead th {
   text-align: left;
   font-size: var(--font-size-xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-muted);
   padding: 0.3rem 0.5rem 0.4rem;
   border-bottom: 1px solid var(--border);
@@ -143,6 +141,36 @@ dialog[open].modal--wide {
 
 dialog[open].modal--wide > article {
   height: 100%;
+}
+
+/* The demo's work popup (components.css `.work-pop`): wider than a confirm, as tall as its content. */
+dialog[open].modal--work {
+  width: min(70rem, calc(100vw - 2rem));
+  max-width: min(70rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 4rem);
+}
+
+dialog[open].modal--work > article {
+  max-height: calc(100dvh - 4rem);
+}
+
+dialog[open].modal--work > article > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.modal__cancel {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 dialog[open]:focus-visible {

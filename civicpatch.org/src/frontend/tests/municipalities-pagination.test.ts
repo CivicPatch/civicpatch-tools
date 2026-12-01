@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { paginate, pageNumbers } from '../pages/municipalities-page/pagination.js';
+import { paginate } from '../pages/municipalities-page/pagination.js';
 
 const ITEMS = Array.from({ length: 45 }, (_, i) => i + 1);
 
@@ -45,12 +45,5 @@ describe('paginate', () => {
     expect(result.end).toBe(0);
     expect(result.total).toBe(0);
     expect(result.totalPages).toBe(1);
-  });
-});
-
-describe('pageNumbers', () => {
-  it('returns 1..totalPages in order', () => {
-    expect(pageNumbers(1)).toEqual([1]);
-    expect(pageNumbers(5)).toEqual([1, 2, 3, 4, 5]);
   });
 });

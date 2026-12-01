@@ -2,7 +2,6 @@
 {% block scripts %}<script type="module" src="{{ vite_asset('assets/bulk-review.js') }}"></script>{% endblock %}
 {% block styles %}{% for href in vite_css('assets/bulk-review.js') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %} {% block title %}Bulk review{% endblock %} 
 {% block content %}
-<civ-navbar user='{{ user | tojson }}'></civ-navbar>
 
 <bulk-review-page></bulk-review-page>
 {% endblock %}

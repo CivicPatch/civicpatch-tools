@@ -58,3 +58,48 @@ test("a failed load keeps the controls", async ({ maintainerPage: page }) => {
   await expect(page.getByText("HTTP 500")).toBeVisible();
   await expect(page.getByLabel("Level")).toHaveValue("local");
 });
+
+test("several aliases open in place, and the rail filter narrows the roles", async ({
+  maintainerPage: page,
+}) => {
+  const mayor = { id: "mayor", label: "Mayor", is_unique: true, aliases: ["Mayor", "First Selectman"] };
+  await page.route(ROLES_ENDPOINT, (route) =>
+    route.fulfill({ json: { data: { roles: [ROLE, mayor] } } }),
+  );
+  await page.goto("/roles");
+
+  await page.getByText("2 aliases").click();
+  await expect(page.getByText("First Selectman")).toBeVisible();
+
+  await page.getByLabel("Filter roles").fill("may");
+  await expect(page.getByRole("cell", { name: "Member", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: "Mayor", exact: true })).toBeVisible();
+});
+
+test("unmatched labels read as a table of label, where and reach", async ({ maintainerPage: page }) => {
+  await page.route(ROLES_ENDPOINT, (route) => route.fulfill({ json: { data: { roles: [ROLE] } } }));
+  await page.route("**/api/v1/memberships/unmatched*", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          meta_unmatched_text: [
+            {
+              text: "Alderperson",
+              occurrences: 12,
+              jurisdictions: 4,
+              examples: ["ocd-division/country:us/state:nj/place:hoboken"],
+              example_label: "Alderperson, Ward 2",
+            },
+          ],
+        },
+        total_pages: 1,
+      },
+    }),
+  );
+  await page.goto("/roles");
+
+  const row = page.getByRole("row", { name: /Alderperson/ });
+  await expect(row.getByRole("cell").nth(1)).toHaveText("hoboken");
+  await expect(row.getByRole("cell").nth(2)).toHaveText("4 jurisdictions, 12 uses");
+  await expect(page.getByRole("group", { name: "Per page" })).toHaveCount(1);
+});

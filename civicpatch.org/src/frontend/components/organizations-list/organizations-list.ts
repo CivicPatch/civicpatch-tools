@@ -2,8 +2,11 @@ import "./organizations-list.css";
 import "./organization-edit.js";
 import "./organization-add.js";
 import "../posts-list/post-form.js";
+import "../picker/picker.js";
+import { type PickDetail } from "../picker/picker.js";
 import "../action-btn/action-btn.css";
 import "../badge/badge.js";
+import { DANGER_VARIANT } from "../confirm-modal/confirm-modal.js";
 import { html, type TemplateResult } from "lit-html";
 import { component, useState } from "haunted";
 import {
@@ -58,21 +61,37 @@ const renderMoveTo = (
   intoPostId: string,
   actions: PostActions,
 ) => html`
-  <label>
-    Move ${holders} to:
-    <select
-      .value=${intoPostId}
-      @change=${(e: Event) => actions.onPickInto((e.target as HTMLSelectElement).value)}
-    >
-      <option value="">Pick a post</option>
-      ${targets.map(
-        (target) => html`<option value=${target.id}>
-          ${organizationName(organizations, target.organization_id)}, ${target.label}
-        </option>`,
-      )}
-    </select>
-  </label>
+  <span>Move ${holders} to:</span>
+  <civ-picker
+    .name=${"Post"}
+    .noun=${"posts"}
+    .options=${targets.map((target) => ({
+      value: target.id,
+      label: `${organizationName(organizations, target.organization_id)}, ${target.label}`,
+    }))}
+    .value=${intoPostId}
+    .placeholder=${"Pick a post"}
+    @pick=${(e: CustomEvent<PickDetail>) => actions.onPickInto(e.detail.value)}
+  ></civ-picker>
   <button class="civ-action-btn" ?disabled=${!intoPostId} @click=${actions.onConfirm}>Delete</button>
+`;
+
+// stopPropagation: the list's own `@cancel` closes whatever form is open.
+const renderDeleteEmptyConfirm = (post: OrganizationPost, actions: PostActions) => html`
+  <civ-confirm-modal
+    .title=${`Delete ${post.label}?`}
+    .message=${"Nobody holds this post. Deleting it cannot be undone from here."}
+    .confirmLabel=${"Delete"}
+    .variant=${DANGER_VARIANT}
+    @confirm=${(e: Event) => {
+      e.stopPropagation();
+      actions.onConfirm();
+    }}
+    @cancel=${(e: Event) => {
+      e.stopPropagation();
+      actions.onCancel();
+    }}
+  ></civ-confirm-modal>
 `;
 
 const renderDeleteConfirm = (
@@ -82,11 +101,9 @@ const renderDeleteConfirm = (
   intoPostId: string,
   actions: PostActions,
 ) => {
+  if (!post.holder_names.length) return renderDeleteEmptyConfirm(post, actions);
   const holders = post.holder_names.join(", ");
-  const body = !post.holder_names.length
-    ? html`<span>Delete this post?</span>
-        <button class="civ-action-btn" @click=${actions.onConfirm}>Delete</button>`
-    : targets.length
+  const body = targets.length
       ? renderMoveTo(holders, targets, organizations, intoPostId, actions)
       : html`<span>
           Held by ${holders}. To delete it, first add a ${post.label} post for the same division

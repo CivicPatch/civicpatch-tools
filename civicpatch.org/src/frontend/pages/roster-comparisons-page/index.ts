@@ -8,6 +8,7 @@ import { formatDateTime } from "../../utils/date-utils.js";
 import { percent } from "../roster-comparison-page/labels.js";
 import { pane } from "../../components/panel/pane.js";
 import { openRowLink } from "../../utils/row-link.js";
+import { authorDisplayMode } from "../home-page/recent-activity.js";
 import { outcomeBar } from "../roster-comparison-page/summary.js";
 import { OUTCOMES, type RosterComparisonListItem, type RosterComparisonListPage } from "../roster-comparison-page/types.js";
 import "../../components/panel/panel.css";
@@ -16,20 +17,26 @@ import "../roster-comparison-page/roster-comparison-page.css";
 const PER_PAGE = 20;
 const PAGE_PATH = "/roster-comparisons";
 
-function runRow(run: RosterComparisonListItem) {
+function runRow(run: RosterComparisonListItem, canViewProfiles: boolean) {
   const outcomes = run.rates.outcomes;
   const people = OUTCOMES.reduce((sum, outcome) => sum + outcomes[outcome], 0);
   return html`<tr class="row-link" @click=${openRowLink}>
     <td>${run.state.toUpperCase()}</td>
     <td><a href=${run.page_url} data-row-link>${formatDateTime(run.started_at)}</a></td>
-    <td><a href=${`/~${run.started_by}`}>${run.started_by}</a></td>
+    <td>${authorDisplayMode(false, canViewProfiles) === "link"
+      ? html`<a href=${`/~${run.started_by}`}>${run.started_by}</a>`
+      : run.started_by}</td>
     <td class="rc-number">${run.jurisdictions_named}</td>
     <td>${outcomeBar(outcomes, run.state.toUpperCase(), true)}</td>
     <td class="rc-number">${percent(outcomes.matched, people)}</td>
   </tr>`;
 }
 
-function runsTable(page: RosterComparisonListPage, onPage: (page: number) => void) {
+function runsTable(
+  page: RosterComparisonListPage,
+  onPage: (page: number) => void,
+  canViewProfiles: boolean,
+) {
   if (!page.data.length) {
     return html`<p class="rc-note">No comparisons yet. An agent starts one by uploading a roster; see "Connect an app" on Settings → API keys.</p>`;
   }
@@ -45,7 +52,7 @@ function runsTable(page: RosterComparisonListPage, onPage: (page: number) => voi
             <th class="rc-number">Matched</th>
           </tr>
         </thead>
-        <tbody>${page.data.map(runRow)}</tbody>
+        <tbody>${page.data.map((run) => runRow(run, canViewProfiles))}</tbody>
       </table>
     </div>
     ${Pagination({
@@ -79,7 +86,9 @@ function RosterComparisonsPage() {
           html`<b>runs</b><span class="pane__title-right">newest first</span>`,
           null,
           html`${error ? html`<p class="rc-error">${error}</p>` : null}
-          ${page ? runsTable(page, load) : html`<p class="rc-note">Loading…</p>`}`,
+          ${page
+            ? runsTable(page, load, !!permissions?.can_manage_roles)
+            : html`<p class="rc-note">Loading…</p>`}`,
         )}
       </div>
     </div>

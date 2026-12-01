@@ -76,7 +76,8 @@ test.describe("Review header layout", () => {
   test("the header stays pinned while scrolling a card", async ({
     authenticatedPage: page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 400 });
+    // Short enough that the seeded card scrolls past the header's own offset.
+    await page.setViewportSize({ width: 1280, height: 300 });
     await openFirstCard(page);
 
     const before = await page.locator(".review-session__header").boundingBox();

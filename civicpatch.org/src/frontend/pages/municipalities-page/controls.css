@@ -1,66 +1,29 @@
 @layer components {
-/* ── Layout ───────────────────────────────────────────────────────────────── */
-
+/* One wrapping row, as the demo's `.place-controls`: search, status, needs review */
 .municipalities-controls {
+  --control-pad-y: 0.15rem;
+  --control-pad-x: 0.45rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .municipalities-controls__search {
-  width: 100%;
-  max-width: 24rem;
-  /* controls.css gives every input a bottom margin for stacked form fields — this bar
-     already spaces its rows with the parent's own `gap`, so it doubles up unreset. */
+  font-size: var(--font-size-sm);
+  width: 16rem;
+  max-width: 100%;
+  /* controls.css gives every input a bottom margin for stacked form fields; this row has its own gap. */
   margin-bottom: 0;
 }
 
-/* ── Filters row (status pills + needs-review) ───────────────────────────── */
-
-.municipalities-controls__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+.municipalities-controls__count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.municipalities-controls__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.municipalities-controls__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-default);
-  font-size: var(--font-size-sm);
-}
-
-.municipalities-controls__pill--active {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.municipalities-controls__pill-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-
-.municipalities-controls__pill-count {
-  font-weight: 600;
-}
-
-/* ── Needs-review checkbox ────────────────────────────────────────────────── */
-
+/* Needs-review checkbox */
 .municipalities-controls__checkbox {
   display: inline-flex;
   align-items: center;

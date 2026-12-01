@@ -117,3 +117,19 @@ test.describe("Roster comparison page", () => {
     await expect(page).toHaveURL("/");
   });
 });
+
+// The /~{username} page is admin-only, so only an admin gets the name as a link.
+test.describe("Roster comparisons list", () => {
+  const startedBy = (page) => page.locator(".rc-table--runs tbody tr").first().locator("td").nth(2);
+
+  test("a maintainer sees who started a run as plain text", async ({ maintainerPage: page }) => {
+    await page.goto("/roster-comparisons");
+    await expect(startedBy(page)).not.toBeEmpty();
+    await expect(startedBy(page).locator("a")).toHaveCount(0);
+  });
+
+  test("an admin gets it as a link to their profile", async ({ adminPage: page }) => {
+    await page.goto("/roster-comparisons");
+    await expect(startedBy(page).locator("a")).toHaveAttribute("href", /^\/~/);
+  });
+});

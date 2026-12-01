@@ -37,7 +37,7 @@ type BulkReviewListHost = HTMLElement & {
   perPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onPerPageChange: (e: Event) => void;
+  onPerPageChange: (perPage: number) => void;
 };
 
 function BulkReviewList(host: BulkReviewListHost) {

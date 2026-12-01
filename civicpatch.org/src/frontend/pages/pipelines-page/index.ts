@@ -12,8 +12,8 @@ import {
   startStatePass,
 } from "../../api.js";
 import "../../components/confirm-modal/confirm-modal.ts";
-import "./pipeline-settings-modal.ts";
-import "./global-budget-modal.ts";
+import { pipelineSettingsTitle } from "./pipeline-settings-form.js";
+import "./global-budget-form.ts";
 import "./active-runs/index.js";
 import { PIPELINE_KINDS, PIPELINE_LABELS, PipelineKind } from "../../schemas/pipeline-kinds.js";
 import {
@@ -30,9 +30,12 @@ import {
   type PipelinePanel,
 } from "./pipeline-settings.js";
 import { useAuth } from "../../hooks/useAuth.js";
+import { renderSegmented } from "../../components/segmented/segmented.js";
 import { SectionNav, adminSection } from "../../components/section-nav/index.js";
+import { PER_PAGE_OPTIONS } from "../../components/pagination/index.js";
+import { INLINE_DETAIL_OWNER, INLINE_DETAIL_SCROLLER, renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
+import { openRowLink } from "../../utils/row-link.js";
 
-const RUNS_PER_PAGE_CHOICES = [10, 25, 50];
 const RUNS_POLL_MS = 5000;
 
 function getIntParam(key: string, fallback: number, allowed: number[] | null = null): number {
@@ -95,19 +98,10 @@ function passAverages(panel: PipelinePanel, fleet: GlobalPanel): PassAverages {
 }
 
 function renderPipelineSwitch(current: PipelineKind, onPick: (kind: PipelineKind) => void) {
-  return html`
-    <div class="pipelines-page__switch" role="group" aria-label="Pipeline">
-      ${PIPELINE_KINDS.map(
-        (kind) => html`<button
-          class="pipelines-page__switch-btn"
-          aria-pressed=${kind === current}
-          @click=${() => onPick(kind)}
-        >
-          ${PIPELINE_LABELS[kind]}
-        </button>`,
-      )}
-    </div>
-  `;
+  const options = PIPELINE_KINDS.map((kind) => ({ value: kind, label: PIPELINE_LABELS[kind] }));
+  return html`<div class="pipelines-page__switch">
+    ${renderSegmented("Pipeline", options, current, onPick)}
+  </div>`;
 }
 
 function renderFigure(value: string, label: TemplateResult | string) {
@@ -119,7 +113,7 @@ function renderFigure(value: string, label: TemplateResult | string) {
   `;
 }
 
-function renderLedger(panel: GlobalPanel, canEdit: boolean, onEdit: () => void) {
+function renderLedger(panel: GlobalPanel, canEdit: boolean, editing: boolean, onEdit: () => void) {
   const cap = panel.monthly_cap_usd === null ? "no cap" : `of ${formatUsd(panel.monthly_cap_usd)}`;
   const cost = panel.cost_per_run_this_month_usd;
   const seconds = panel.seconds_per_run_this_month;
@@ -129,7 +123,7 @@ function renderLedger(panel: GlobalPanel, canEdit: boolean, onEdit: () => void) 
         formatUsd(panel.spent_this_month_usd),
         html`this month, ${cap}
         ${canEdit
-          ? html`<button class="pipelines-page__edit" @click=${onEdit}>edit</button>`
+          ? html`<button class="pipelines-page__edit" aria-expanded=${editing ? "true" : "false"} @click=${onEdit}>edit</button>`
           : nothing}`,
       )}
       ${cost !== null ? renderFigure(formatUsd(cost), "avg per run") : nothing}
@@ -179,6 +173,7 @@ function renderHead(fleet: GlobalPanel | null) {
 function renderRow(
   panel: PipelinePanel,
   fleet: GlobalPanel | null,
+  editing: boolean,
   onEdit: (state: string) => void,
   onScrapeClick: (state: string) => void,
   starting: string | null,
@@ -188,7 +183,7 @@ function renderRow(
   const anchor = describeAnchor(panel);
   const nextPass = fleet ? describeNextPass(panel.candidates_due, passAverages(panel, fleet)) : null;
   return html`
-    <div class="pipelines-page__row">
+    <div class="pipelines-page__row row-link ${editing ? INLINE_DETAIL_OWNER : ""}" @click=${openRowLink}>
       <span class="pipelines-page__row-state">${panel.state}</span>
       <span class="pipelines-page__row-fig pipelines-page__row-fig--cadence">
         ${describeCadence(panel)}${anchor ? html`, ${anchor}` : nothing}
@@ -222,7 +217,7 @@ function renderRow(
       <span class="pipelines-page__row-fig pipelines-page__row-fig--total">
         ${nextPass?.total}
       </span>
-      <button class="pipelines-page__edit" @click=${() => onEdit(panel.state)}>edit</button>
+      <button class="pipelines-page__edit" data-row-link aria-expanded=${editing ? "true" : "false"} @click=${() => onEdit(panel.state)}>edit</button>
       <span class="pipelines-page__scrape">
         <button
           class="btn btn-sm pipelines-page__scrape-btn"
@@ -254,7 +249,7 @@ function PipelinesPage() {
   const [runs, setRuns] = useState<any[]>([]);
   const [runsPage, setRunsPage] = useState(getIntParam("runs_page", 1));
   const [runsPerPage, setRunsPerPage] = useState(
-    getIntParam("runs_per_page", 25, RUNS_PER_PAGE_CHOICES),
+    getIntParam("runs_per_page", PER_PAGE_OPTIONS[0], PER_PAGE_OPTIONS),
   );
   const [runsTotalPages, setRunsTotalPages] = useState(1);
   const [runsLoaded, setRunsLoaded] = useState(false);
@@ -284,7 +279,7 @@ function PipelinesPage() {
     const onPopState = () => {
       setPipeline(getPipelineFromUrl());
       setRunsPage(getIntParam("runs_page", 1));
-      setRunsPerPage(getIntParam("runs_per_page", 25, RUNS_PER_PAGE_CHOICES));
+      setRunsPerPage(getIntParam("runs_per_page", PER_PAGE_OPTIONS[0], PER_PAGE_OPTIONS));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -307,14 +302,27 @@ function PipelinesPage() {
     return () => clearInterval(timer);
   }, [runsStateCode, runsPage, runsPerPage]);
 
-  const handleRunsPerPageChange = (e: Event) => {
-    const n = parseInt((e.target as HTMLSelectElement).value, 10);
+  const handleRunsPerPageChange = (n: number) => {
     setRunsParamsInUrl(1, n);
     setRunsPerPage(n);
     setRunsPage(1);
   };
 
-  const editingPanel = panels?.find((p) => p.state === editingState) ?? null;
+  const toggleEditingState = (state: string) => setEditingState(editingState === state ? null : state);
+
+  const renderSettings = (panel: PipelinePanel) =>
+    renderInlineDetail(
+      pipelineSettingsTitle(panel),
+      "cancel",
+      () => setEditingState(null),
+      html`<civ-pipeline-settings-form
+        .panel=${panel}
+        @settings-saved=${() => {
+          setEditingState(null);
+          load();
+        }}
+      ></civ-pipeline-settings-form>`,
+    );
 
   // Confirmed, not fired on click: a batch spends real money and cannot be recalled.
   const confirmScrape = () => {
@@ -338,31 +346,39 @@ function PipelinesPage() {
           <h1 class="page-head__title">Pipelines</h1>
           ${budget
             ? html`<div class="page-head__end">
-                ${renderLedger(budget, !!permissions.can_write_global_config, () =>
-                  setEditingBudget(true),
+                ${renderLedger(budget, !!permissions.can_write_global_config, editingBudget, () =>
+                  setEditingBudget(!editingBudget),
                 )}
               </div>`
             : nothing}
         </div>
 
       ${editingBudget && budget
-        ? html`<civ-global-budget-modal
-            .panel=${budget}
-            @settings-saved=${() => {
-              setEditingBudget(false);
-              loadBudget();
-            }}
-            @cancel=${() => setEditingBudget(false)}
-          ></civ-global-budget-modal>`
+        ? renderInlineDetail(
+            "Scrape budget",
+            "cancel",
+            () => setEditingBudget(false),
+            html`<civ-global-budget-form
+              .panel=${budget}
+              @settings-saved=${() => {
+                setEditingBudget(false);
+                loadBudget();
+              }}
+            ></civ-global-budget-form>`,
+          )
         : nothing}
 
       ${renderPipelineSwitch(pipeline, pickPipeline)}
       ${panels
-        ? html`<div class="pipelines-page__list">
+        ? html`<div class="pipelines-page__list ${INLINE_DETAIL_SCROLLER}">
             ${renderHead(budget)}
-            ${panels.map((panel) =>
-              renderRow(panel, budget, setEditingState, setConfirmingState, starting, scrapeErrors[panel.state] || null),
-            )}
+            ${panels.map((panel) => {
+              const editing = editingState === panel.state;
+              return html`
+                ${renderRow(panel, budget, editing, toggleEditingState, setConfirmingState, starting, scrapeErrors[panel.state] || null)}
+                ${editing ? renderSettings(panel) : nothing}
+              `;
+            })}
           </div>`
         : html`<p class="pipelines-page__empty">Loading…</p>`}
 
@@ -382,17 +398,6 @@ function PipelinesPage() {
             .onCancel=${(pipelineRunId: string) =>
               setRuns((prev) => prev.filter((j) => j.pipeline_run_id !== pipelineRunId))}
           ></pipeline-runs-list>`}
-
-      ${editingPanel
-        ? html`<civ-pipeline-settings-modal
-            .panel=${editingPanel}
-            @settings-saved=${() => {
-              setEditingState(null);
-              load();
-            }}
-            @cancel=${() => setEditingState(null)}
-          ></civ-pipeline-settings-modal>`
-        : nothing}
 
       ${confirmingState
         ? html`<civ-confirm-modal

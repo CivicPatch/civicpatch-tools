@@ -8,6 +8,8 @@ Isolation: sentinel state 'zy', its own state code so the rollup's per-state gro
 claimed without another suite's fixtures leaking into the row.
 """
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 import pytest_asyncio
 
@@ -17,8 +19,11 @@ from database.changeset_summaries import (
     BUCKET_REVIEW,
     get_state_bucket,
     get_state_calendar,
+    get_state_calendar_between,
+    get_state_day,
     get_state_rollup,
 )
+from core.calendar_range import day_range
 from database.database import get_pool
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES
 from shared.utils.statuses import ActivityType, DismissalReason
@@ -380,3 +385,48 @@ async def test_an_unknown_bucket_returns_nothing_rather_than_everything():
 
     page = await get_state_bucket(_STATE, "not-a-bucket", limit=10)
     assert (page.total, page.rows) == (0, [])
+
+
+def _days_ago(days: int):
+    return (datetime.now(UTC) - timedelta(days=days)).date()
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_range_counts_only_the_days_inside_it():
+    await _changeset(published=True, days_ago=3)
+    await _changeset(published=True, days_ago=10)
+    span = day_range(_days_ago(3))
+
+    days = [d for d in await get_state_calendar_between(span) if d.state == _STATE]
+    assert [(d.day, d.published) for d in days] == [(_days_ago(3), 1)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_day_lists_what_its_cell_counts():
+    """The list behind a cell has to agree with it: a superseded changeset is in neither."""
+    await _changeset(published=True, days_ago=3)
+    await _changeset(reason=DismissalReason.ERRORED, days_ago=3)
+    await _changeset(days_ago=3)
+    await _changeset(reason=DismissalReason.SUPERSEDED, days_ago=3)
+    span = day_range(_days_ago(3))
+
+    cell = next(d for d in await get_state_calendar_between(span) if d.state == _STATE)
+    page = await get_state_day(span, _STATE, 50, 0)
+    outcomes = sorted(row.outcome.value for row in page.rows)
+    assert outcomes == ["dismissed", "published", "to_review"]
+    assert page.total == cell.published + cell.dismissed + cell.to_review
+    assert next(r for r in page.rows if r.outcome.value == "dismissed").dismissed_reason == (
+        DismissalReason.ERRORED
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_day_narrows_to_one_state():
+    await _changeset(published=True, days_ago=3)
+    span = day_range(_days_ago(3))
+
+    assert (await get_state_day(span, "zz-none", 50, 0)).total == 0
+    assert (await get_state_day(span, _STATE, 50, 0)).total == 1

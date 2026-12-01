@@ -1,5 +1,6 @@
 import { STATUS_ORDER } from '../../components/progress-dashboard/status-segments.js';
 import { STATUS_FILTER_ALL, SortDir, SortKey } from './municipalities-filter.js';
+import { PER_PAGE_OPTIONS } from '../../components/pagination/index.js';
 
 export interface MunicipalitiesUrlParams {
   q: string;
@@ -8,6 +9,7 @@ export interface MunicipalitiesUrlParams {
   sortKey: SortKey;
   sortDir: SortDir;
   page: number;
+  perPage: number;
 }
 
 const DEFAULTS: MunicipalitiesUrlParams = {
@@ -17,6 +19,7 @@ const DEFAULTS: MunicipalitiesUrlParams = {
   sortKey: 'name',
   sortDir: 'asc',
   page: 1,
+  perPage: PER_PAGE_OPTIONS[0],
 };
 
 const VALID_STATUSES = new Set<string>([STATUS_FILTER_ALL, ...STATUS_ORDER]);
@@ -27,6 +30,7 @@ export function parseMunicipalitiesParams(search: string): MunicipalitiesUrlPara
   const status = params.get('status');
   const sortKey = params.get('sort');
   const page = parseInt(params.get('page') ?? '', 10);
+  const perPage = parseInt(params.get('per_page') ?? '', 10);
 
   return {
     q: params.get('q') ?? DEFAULTS.q,
@@ -35,6 +39,7 @@ export function parseMunicipalitiesParams(search: string): MunicipalitiesUrlPara
     sortKey: sortKey && VALID_SORT_KEYS.has(sortKey) ? (sortKey as SortKey) : DEFAULTS.sortKey,
     sortDir: params.get('dir') === 'desc' ? 'desc' : DEFAULTS.sortDir,
     page: Number.isFinite(page) && page > 0 ? page : DEFAULTS.page,
+    perPage: PER_PAGE_OPTIONS.includes(perPage) ? perPage : DEFAULTS.perPage,
   };
 }
 
@@ -46,6 +51,7 @@ export function buildMunicipalitiesSearch(params: MunicipalitiesUrlParams): stri
   if (params.sortKey !== DEFAULTS.sortKey) usp.set('sort', params.sortKey);
   if (params.sortDir !== DEFAULTS.sortDir) usp.set('dir', params.sortDir);
   if (params.page !== DEFAULTS.page) usp.set('page', String(params.page));
+  if (params.perPage !== DEFAULTS.perPage) usp.set('per_page', String(params.perPage));
   const serialized = usp.toString();
   return serialized ? `?${serialized}` : '';
 }

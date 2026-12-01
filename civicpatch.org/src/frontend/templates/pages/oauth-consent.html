@@ -3,7 +3,6 @@
 {% block scripts %}<script type="module" src="{{ vite_asset('assets/login.ts') }}"></script>{% endblock %}
 {% block styles %}{% for href in vite_css('assets/login.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %}
 {% block content %}
-<civ-navbar user='{{ user | tojson }}'></civ-navbar>
 
 <section class="login-page">
   <h1>Connect an app</h1>

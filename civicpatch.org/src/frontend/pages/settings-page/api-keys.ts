@@ -3,6 +3,8 @@ import { component, useState, useEffect } from "haunted";
 import { fetchApiKeys, createApiKey, revokeApiKey } from "../../api.js";
 import "../../components/action-btn/action-btn.css";
 import "./connected-apps.js";
+import { renderSegmented } from "../../components/segmented/segmented.js";
+import { renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
 import { agentSetups, type AgentSetup, type SetupField } from "./api-key-commands.js";
 import {
   AGENT_SCOPE,
@@ -28,12 +30,15 @@ type CreatedKey = {
 
 const COPIED_FOR_MS = 1500;
 
+// The create response has no id; the stored suffix is the key's last four characters.
+const KEY_SUFFIX_LENGTH = 4;
+
 function renderCreateForm(
   label: string,
   scope: ApiKeyScope,
   creating: boolean,
   onLabel: (e: Event) => void,
-  onScope: (e: Event) => void,
+  onScope: (scope: ApiKeyScope) => void,
   onSubmit: (e: Event) => void,
 ) {
   return html`
@@ -49,17 +54,15 @@ function renderCreateForm(
           @input=${onLabel}
         />
       </label>
-      <label class="api-keys__form-field">
+      <div class="api-keys__form-field">
         Access
-        <select @change=${onScope}>
-          ${[AGENT_SCOPE, FULL_SCOPE].map(
-            (option) =>
-              html`<option value=${option} .selected=${option === scope}>
-                ${SCOPE_LABELS[option]}
-              </option>`,
-          )}
-        </select>
-      </label>
+        ${renderSegmented(
+          "Access",
+          [AGENT_SCOPE, FULL_SCOPE].map((option) => ({ value: option, label: SCOPE_LABELS[option] })),
+          scope,
+          onScope,
+        )}
+      </div>
       <button
         type="submit"
         class="api-keys__create"
@@ -164,8 +167,6 @@ function ApiKeys() {
 
   const handleLabel = (e: Event) =>
     setLabel((e.target as HTMLInputElement).value);
-  const handleScope = (e: Event) =>
-    setScope((e.target as HTMLSelectElement).value as ApiKeyScope);
 
   const handleCreate = async (e: Event) => {
     e.preventDefault();
@@ -200,6 +201,25 @@ function ApiKeys() {
   const agentKey = created?.scope === AGENT_SCOPE ? created.api_key : null;
   const activeKeys = keys.filter((key) => !key.revoked_at);
   const revokedKeys = keys.filter((key) => key.revoked_at);
+  const createdRow = created
+    ? activeKeys.find((key) => key.suffix === created.api_key.slice(-KEY_SUFFIX_LENGTH)) ?? null
+    : null;
+  const createdDetail = created
+    ? renderInlineDetail(
+        "New key: copy it now",
+        "close",
+        () => setCreated(null),
+        html`
+          <div class="api-keys__created">
+            <p>It is stored hashed and cannot be shown again.</p>
+            <code class="api-keys__secret">${created.api_key}</code>
+            ${created.scope === AGENT_SCOPE
+              ? html`<p>Connect an app with it below.</p>`
+              : null}
+          </div>
+        `,
+      )
+    : null;
 
   return html`
     <section class="api-keys">
@@ -210,26 +230,19 @@ function ApiKeys() {
       </p>
 
       ${error ? html`<p class="api-keys__error">${error}</p>` : null}
-      ${created
-        ? html`
-            <div class="api-keys__created">
-              <p>
-                Copy this now — it is stored hashed and cannot be shown again.
-              </p>
-              <code class="api-keys__secret">${created.api_key}</code>
-              ${created.scope === AGENT_SCOPE
-                ? html`<p>Connect an app with it below.</p>`
-                : null}
-            </div>
-          `
-        : null}
-      ${renderActiveKeys(activeKeys, revokingId, handleRevoke)}
+      ${createdRow ? null : createdDetail}
+      ${renderActiveKeys(
+        activeKeys,
+        revokingId,
+        handleRevoke,
+        createdRow && createdDetail ? { key_id: createdRow.id, detail: createdDetail } : null,
+      )}
       ${renderCreateForm(
         label,
         scope,
         creating,
         handleLabel,
-        handleScope,
+        setScope,
         handleCreate,
       )}
     </section>
