@@ -271,7 +271,7 @@ function renderWas(props: EditorFieldProps) {
 }
 
 // To the right of the field: just the lock, plus the accept/reject values in a popover —
-// <civ-claims-popover> owns that interaction (open/fade state, its own hooks), not this
+// <civ-claims-popover> owns that interaction (its open state), not this
 // file, which has none of its own.
 function renderAssertionSummary(
   claimSummary: FieldAssertionSummary | null,

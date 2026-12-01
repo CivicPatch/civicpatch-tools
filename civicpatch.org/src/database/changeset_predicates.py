@@ -210,8 +210,8 @@ OFF_COOLDOWN = (
 )
 
 
+# Neither published nor dismissed yet.
+TO_REVIEW = "changesets.published_at IS NULL AND changesets.dismissed_at IS NULL"
+
 # A review pass's open `roster_edit` (9f). Qualified: callers join `claims`, which has a `kind`.
-OPEN_REVIEW_EDIT = (
-    f"changesets.kind = '{ChangesetKind.ROSTER_EDIT.value}' "
-    "AND changesets.published_at IS NULL AND changesets.dismissed_at IS NULL"
-)
+OPEN_REVIEW_EDIT = f"changesets.kind = '{ChangesetKind.ROSTER_EDIT.value}' AND {TO_REVIEW}"

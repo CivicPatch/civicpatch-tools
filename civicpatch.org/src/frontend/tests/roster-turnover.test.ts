@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   hasPriorScrape,
-  sourceRowClass,
-  type SourceRow,
-} from "../components/people-by-source/source-model.js";
+  turnoverRowClass,
+  type TurnoverRow,
+} from "../components/roster-turnover/turnover-model.js";
 
-const row = (over: Partial<SourceRow> = {}): SourceRow => ({
+const row = (over: Partial<TurnoverRow> = {}): TurnoverRow => ({
   name: "Sean VanGordon",
   in_research: true,
   in_data: true,
@@ -23,23 +23,23 @@ describe("hasPriorScrape", () => {
   });
 });
 
-describe("sourceRowClass", () => {
+describe("turnoverRowClass", () => {
   // The same two conditions build_review_summary calls ABSENT_PERSON and
   // NEW_PERSON, so the tint has to agree with the checklist beside it.
   it("tints a name the baseline had and this scrape lost as dropped", () => {
-    expect(sourceRowClass(row({ in_research: true, in_data: false })))
-      .toBe("people-by-source__row--dropped");
+    expect(turnoverRowClass(row({ in_research: true, in_data: false })))
+      .toBe("roster-turnover__row--dropped");
   });
 
   it("tints a name only this scrape has as added", () => {
-    expect(sourceRowClass(row({ in_research: false, in_data: true })))
-      .toBe("people-by-source__row--added");
+    expect(turnoverRowClass(row({ in_research: false, in_data: true })))
+      .toBe("roster-turnover__row--added");
   });
 
   // Only rows needing a decision are tinted — agreeing on both sides gets
   // nothing, and so does appearing on neither.
   it("leaves agreeing rows untinted", () => {
-    expect(sourceRowClass(row({ in_research: true, in_data: true }))).toBe("");
-    expect(sourceRowClass(row({ in_research: false, in_data: false }))).toBe("");
+    expect(turnoverRowClass(row({ in_research: true, in_data: true }))).toBe("");
+    expect(turnoverRowClass(row({ in_research: false, in_data: false }))).toBe("");
   });
 });

@@ -231,8 +231,7 @@ test.describe("User activity page rollback", () => {
     await page.clock.fastForward(30_000);
     await expect(toast).toBeVisible();
 
-    // A failed rollback keeps the confirm open, and its modal makes the page behind it inert.
-    await page.locator("confirm-rollback-modal").getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator("confirm-rollback-modal")).toHaveCount(0);
     await toast.getByRole("button", { name: "Dismiss" }).click();
     await expect(page.locator(".status-toast")).toHaveCount(0);
   });

@@ -54,7 +54,6 @@ def test_permissions_unauthenticated():
     assert p["can_scrape"] is False
     assert p["can_view_reviews_page"] is False
     assert p["can_view_issues_page"] is False
-    assert p["can_delete_directory_person"] is False
     assert p["can_reject_scrape"] is False
 
 
@@ -65,7 +64,6 @@ def test_permissions_default_role():
     assert p["can_scrape"] is False
     assert p["can_view_reviews_page"] is True
     assert p["can_view_issues_page"] is False
-    assert p["can_delete_directory_person"] is False
     assert p["can_reject_scrape"] is False  # contributor+ only
 
 
@@ -76,7 +74,6 @@ def test_permissions_contributor_role():
     assert p["can_scrape"] is False
     assert p["can_view_reviews_page"] is True
     assert p["can_view_issues_page"] is False
-    assert p["can_delete_directory_person"] is True
     assert p["can_reject_scrape"] is True  # introduced at Contributor
 
 
@@ -93,7 +90,6 @@ def test_permissions_maintainer_role():
     assert p["can_view_reviews_page"] is True
     assert p["can_view_issues_page"] is False  # Admin-only
     assert p["can_view_gallery_page"] is False  # Admin-only
-    assert p["can_delete_directory_person"] is True
     assert p["can_reject_scrape"] is True
 
 
@@ -109,7 +105,6 @@ def test_permissions_admin_role():
     assert p["can_batch_scrape"] is True
     assert p["can_view_issues_page"] is True
     assert p["can_view_gallery_page"] is True
-    assert p["can_delete_directory_person"] is True
     assert p["can_reject_scrape"] is True
     assert p["can_manage_roles"] is True
 

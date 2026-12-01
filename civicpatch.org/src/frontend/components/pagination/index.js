@@ -1,7 +1,8 @@
 import "./pagination.css";
 import { html } from 'lit-html';
+import { renderSegmented } from "../segmented/segmented.ts";
 
-const PER_PAGE_OPTIONS = [10, 25, 50];
+export const PER_PAGE_OPTIONS = [25, 50, 100];
 
 // The per-page selector is opt-in: pass `onPerPageChange` to get it, omit it when the caller
 // renders its own control.
@@ -19,15 +20,12 @@ export const Pagination = ({ page, totalPages, onPrevious, onNext, perPage = nul
         ?disabled=${page >= totalPages}
         @click=${onNext}
       >Next <i class="fa-solid fa-arrow-right"></i></button>
-      ${onPerPageChange ? html`
-        <div class="civ-pagination__per-page">
-          <label>Per page
-            <select @change=${onPerPageChange}>
-              ${PER_PAGE_OPTIONS.map(n => html`<option value=${n} ?selected=${n === perPage}>${n}</option>`)}
-            </select>
-          </label>
-        </div>
-      ` : null}
+      ${onPerPageChange ? renderSegmented(
+        "Per page",
+        PER_PAGE_OPTIONS.map((n) => ({ value: n, label: String(n) })),
+        perPage,
+        onPerPageChange,
+      ) : null}
     </div>
   `;
 };

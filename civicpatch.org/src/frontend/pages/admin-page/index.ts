@@ -10,10 +10,9 @@ import {
   getRoleMeta,
   roleRank,
   type RoleKey,
-  type RoleMeta,
 } from "./roles-meta.js";
 import type { ConfirmRoleContext } from "./confirm-role-modal.js";
-import "./role-chip.js";
+import { renderSegmented } from "../../components/segmented/segmented.js";
 import "../../components/status-toast/status-toast.js";
 import "../../components/status-toast/status-toast.css";
 import "./confirm-role-modal.js";
@@ -21,7 +20,6 @@ import "./admin-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { openRowLink } from "../../utils/row-link.js";
 
-const SELF_LOCK_TOOLTIP = "To change your own role, use `mise run grant_role`.";
 
 type AdminUser = {
   id: string;
@@ -33,23 +31,13 @@ type AdminUser = {
   last_login_at: string | null;
 };
 
-// Only the chip matching the user's exact current role is filled.
-// Users at `default` have no chips filled.
-function isChipFilled(userRole: string, chipKey: RoleKey): boolean {
-  return userRole === chipKey;
+// Picking the role someone already has takes it away, back to default.
+function computeTargetRole(picked: RoleKey, currentRole: string): string {
+  return picked === currentRole ? DEFAULT_ROLE : picked;
 }
 
-// Click a chip → compute the user's new role.
-//   - Click outlined → set role to that chip's level (promote or demote)
-//   - Click filled (i.e. the user's current level) → revoke fully back to default
-function computeTargetRole(chipKey: RoleKey, wasAssigned: boolean): string {
-  return wasAssigned ? DEFAULT_ROLE : chipKey;
-}
-
-function isHighPower(role: string): boolean {
-  const meta = getRoleMeta(role);
-  return meta?.power === "high";
-}
+const roleOptions = (locked: boolean) =>
+  ROLES_META.map((meta) => ({ value: meta.key, label: meta.label, disabled: locked }));
 
 function changedMessage(
   user: AdminUser,
@@ -107,27 +95,13 @@ function AdminPage() {
     }
   };
 
-  const handleChipClick = (user: AdminUser, ev: CustomEvent) => {
-    const { role: chipKey, assigned } = ev.detail as {
-      role: RoleKey;
-      assigned: boolean;
-    };
-    const fromRole = user.role;
-    const toRole = computeTargetRole(chipKey, assigned);
-    if (fromRole === toRole) return;
-
-    const isHigh = isHighPower(fromRole) || isHighPower(toRole);
-    if (isHigh) {
-      setPendingConfirm({
-        userId: user.id,
-        userLabel: user.email ?? user.username ?? "user",
-        fromRole,
-        toRole,
-      });
-    } else {
-      void commitRole(user, fromRole, toRole);
-    }
-  };
+  const handleRolePick = (user: AdminUser, picked: RoleKey) =>
+    setPendingConfirm({
+      userId: user.id,
+      userLabel: user.email ?? user.username ?? "user",
+      fromRole: user.role,
+      toRole: computeTargetRole(picked, user.role),
+    });
 
   const handleConfirmCancel = () => setPendingConfirm(null);
 
@@ -140,9 +114,9 @@ function AdminPage() {
   };
 
   return html`
-    <main class="admin-page page-content">
-      <div class="admin-page__header">
-        <h1 class="admin-page__title">Users</h1>
+    <main class="admin-page page-content" data-layout="mux">
+      <div class="page-head">
+        <h1 class="page-head__title">Users</h1>
       </div>
       <div class="sectioned">
       ${SectionNav("admin", adminSection(permissions), "/admin/users")}
@@ -172,15 +146,16 @@ function AdminPage() {
                     const isSelf =
                       currentUserId !== null && user.id === currentUserId;
                     return html`
-                      <tr class="row-link" @click=${openRowLink}>
+                      <tr
+                        class="row-link${isSelf ? " admin-users-table__row--self" : ""}"
+                        @click=${openRowLink}
+                      >
                         <td>
                           ${user.username
                             ? html`<a href="/~${user.username}" data-row-link>${user.username}</a>`
                             : "—"}
                           ${isSelf
-                            ? html`<span class="admin-users-table__self-tag"
-                                >you</span
-                              >`
+                            ? html`<span class="admin-users-table__self-tag">you</span>`
                             : null}
                         </td>
                         <td>${user.email ?? "—"}</td>
@@ -191,24 +166,12 @@ function AdminPage() {
                             : "—"}
                         </td>
                         <td>
-                          <div class="admin-users-table__roles">
-                            ${ROLES_META.map((meta: RoleMeta) => {
-                              const assigned = isChipFilled(
-                                user.role,
-                                meta.key,
-                              );
-                              return html`
-                                <role-chip
-                                  .role=${meta.key}
-                                  .assigned=${assigned}
-                                  .disabled=${isSelf}
-                                  .disabledTooltip=${SELF_LOCK_TOOLTIP}
-                                  @role-chip-click=${(e: CustomEvent) =>
-                                    handleChipClick(user, e)}
-                                ></role-chip>
-                              `;
-                            })}
-                          </div>
+                          ${renderSegmented<RoleKey>(
+                            `Role of ${user.username ?? user.email ?? "user"}`,
+                            roleOptions(isSelf),
+                            getRoleMeta(user.role)?.key,
+                            (picked) => handleRolePick(user, picked),
+                          )}
                         </td>
                       </tr>
                     `;
@@ -216,6 +179,10 @@ function AdminPage() {
                 </tbody>
               </table>
             </div>
+            <p class="admin-page__footnote">
+              One role each. Picking the role someone has takes it away, back to default. To
+              change your own role, use <code>mise run grant_role</code>.
+            </p>
           `
         : null}
       ${toast

@@ -991,8 +991,15 @@ const summariesRequest = async (path) => {
 export const fetchStateRollup = async (windowDays) =>
   summariesRequest(`/rollup?window_days=${windowDays}`);
 
-export const fetchStateCalendar = async (windowDays) =>
-  summariesRequest(`/calendar?window_days=${windowDays}`);
+export const fetchStateCalendarMonth = async (month) =>
+  summariesRequest(`/calendar?month=${month}`);
+
+// `state` null is every state.
+export const fetchStateDay = async (day, state, limit, offset) => {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (state !== null) params.set("state", state);
+  return summariesRequest(`/days/${day}?${params}`);
+};
 
 export const fetchElections = async () => {
   const res = await fetch(`/api/v1/elections`, {

@@ -35,7 +35,7 @@
     overflow: hidden;
   }
 
-  /* The demo's frame fills the window: no page margins, the bar runs edge to edge. */
+  /* The demo's frame fills the window: no page margins. */
   body:has([data-layout="mux"]) main.container-fluid {
     flex: 1;
     min-height: 0;
@@ -43,10 +43,6 @@
     flex-direction: column;
     padding: 0;
     gap: 0;
-  }
-
-  body:has([data-layout="mux"]) civ-navbar nav {
-    max-width: none;
   }
 
   [data-layout="mux"] > :not(.sectioned, .page-head) {
@@ -72,9 +68,20 @@
     gap: 0;
   }
 
-  [data-layout="mux"] .secnav__item {
+  [data-layout="mux"] .secnav__item,
+  [data-layout="mux"] .rail-filters__item {
     border-radius: 0;
     padding: 0.15rem 0.85rem;
+  }
+
+  [data-layout="mux"] .sectioned__rail {
+    position: static;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  [data-layout="mux"] .rail-filters__group civ-select-state {
+    padding: 0 0.85rem;
   }
 
   body:has([data-layout="mux"]) main.container-fluid > * {
@@ -82,10 +89,6 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-  }
-
-  body:has([data-layout="mux"]) main.container-fluid > civ-navbar {
-    flex: none;
   }
 
   [data-layout="mux"] {
@@ -103,14 +106,16 @@
     grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr);
   }
 
+  /* Stretched to the window's foot, so its border is too; the rail keeps its own height. */
   [data-layout="mux"] .secbody {
+    align-self: stretch;
     min-height: 0;
     overflow-y: auto;
     border-left: 1px solid var(--pane-line);
     padding: 0.5rem 0.7rem;
   }
 
-  body:has([data-layout="mux"]) footer {
+  body:has([data-layout="mux"]) .about-footer {
     display: none;
   }
 }
@@ -206,7 +211,16 @@
   box-shadow: inset 0 0 0 var(--focus-ring-width) var(--accent-text);
 }
 
+/* A long name truncates so its count stays on the line, as the demo's `.ch`. */
+.secnav__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .secnav__count {
+  flex: none;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -220,6 +234,69 @@
   border: 1px solid var(--action);
   color: var(--action);
   line-height: 1.4;
+}
+
+/* ── Rail: the section links, then any filters for the page ── */
+
+.sectioned__rail {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+
+.sectioned__rail .secnav {
+  position: static;
+}
+
+.rail-filters__label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0.75rem 0.85rem 0.2rem;
+}
+
+.rail-filters__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-filters__item:hover {
+  color: var(--text);
+}
+
+.rail-filters__item[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rail-filters__count {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.rail-filters__group civ-select-state select {
+  margin: 0;
+}
+
+.rail-filters__group civ-select-state {
+  display: block;
+  padding: 0 0.65rem;
 }
 
 @media (max-width: 820px) {
@@ -267,6 +344,32 @@
     border-left: none;
     border-bottom-color: var(--accent);
   }
+
+  /* The filters drop to wrapped rows under the tab row, each led by its group name. */
+  .sectioned__rail {
+    position: static;
+    gap: 0.5rem;
+  }
+
+  .rail-filters__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .rail-filters__label {
+    padding: 0;
+  }
+
+  .rail-filters__item {
+    width: auto;
+    padding: 0.1rem 0.4rem;
+  }
+
+  .rail-filters__group civ-select-state {
+    padding: 0;
+  }
 }
 
 /* ── Body background ─────────────────────────────────────────────────────── */
@@ -283,6 +386,7 @@ body {
 
 civ-navbar {
   display: block;
+  flex: none;
   /* customElements.define() flips :not(:defined) off synchronously, but haunted's
      first paint lands a tick later — this holds the space through that gap, not
      just before the element is defined. */
@@ -297,23 +401,15 @@ nav.nav--logged-out {
 }
 
 /* The signed-in nav (rendered by navbar.js inside civ-navbar) and the static signed-out
-   nav (templates/partials/navbar-logged-out.html, no JS involved) must share this — it's
-   what keeps the nav row the same width/alignment as the rest of the page in both cases. */
+   nav (templates/partials/navbar-logged-out.html, no JS involved) share this; both sit
+   outside main (layouts/base.html), so the bar runs edge to edge like the demo's. */
 civ-navbar nav,
 nav.nav--logged-out {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.85rem;
-  padding: 0.875rem 0;
-  /* width:100% is load-bearing here, not decorative — nav is a direct flex item of
-     main.container-fluid's column layout, and auto cross-axis margins on a flex item
-     defeat align-items: stretch (the item shrinks to content, then the margins center
-     that shrunk box). Forcing 100% first restores the plain "centered container" behavior
-     the max-width + margin-inline: auto pattern is supposed to give it. */
-  width: 100%;
-  max-width: var(--page-width);
-  margin-inline: auto;
+  padding: 0.875rem 1rem;
   user-select: none;
 }
 

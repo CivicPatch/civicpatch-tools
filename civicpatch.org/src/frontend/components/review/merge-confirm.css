@@ -1,0 +1,124 @@
+@layer components {
+/* Frame */
+.merge-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.85rem 1.1rem 1.1rem;
+}
+
+.merge-confirm__back {
+    align-self: flex-start;
+    width: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.merge-confirm__back:hover {
+    color: var(--text-default);
+}
+
+.merge-confirm__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+
+.merge-confirm__lede,
+.merge-confirm__after {
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+.merge-confirm__after,
+.merge-confirm__none,
+.merge-confirm__note {
+    color: var(--text-muted);
+}
+
+.merge-confirm__in-key {
+    color: var(--diff-added);
+}
+
+/* Preview: survivor + absorbed → result; scrolls sideways rather than squeezing six columns */
+.merge-confirm__scroll {
+    overflow-x: auto;
+}
+
+.merge-confirm__grid {
+    width: 100%;
+    min-width: 36rem;
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: var(--font-size-sm);
+}
+
+.merge-confirm__grid th,
+.merge-confirm__grid td {
+    padding: 0.25rem 0.4rem;
+    border-bottom: var(--border-width) solid var(--border-subtle);
+    background: none;
+    color: var(--text-default);
+    font-size: var(--font-size-sm);
+    font-weight: normal;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.merge-confirm__grid th:first-child {
+    width: 6rem;
+}
+
+.merge-confirm__label {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.merge-confirm__grid .merge-confirm__op {
+    width: 1.25rem;
+    padding: 0;
+    border-bottom: 0;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.merge-confirm__grid .merge-confirm__result {
+    background: color-mix(in srgb, var(--action) 7%, var(--surface));
+}
+
+.merge-confirm__who {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.merge-confirm__who > span {
+    display: flex;
+    flex-direction: column;
+}
+
+.merge-confirm__value--in {
+    display: flex;
+    color: var(--diff-added);
+}
+
+.merge-confirm__value--in::before {
+    flex: none;
+    content: "+ ";
+    font-family: var(--font-mono);
+    white-space: pre;
+}
+}

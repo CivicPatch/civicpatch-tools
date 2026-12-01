@@ -6,6 +6,10 @@ import { ref } from "lit-html/directives/ref.js";
 // whose body scrolls, for a list or a long form.
 export const MODAL_SIZE_WIDE = "wide";
 
+// `modalProps.kind`. Work: a short task started from a button (the demo's workPopup), sized to
+// its content, closed by a "cancel" link in its header; a footer only when the caller has actions.
+export const MODAL_KIND_WORK = "work";
+
 // Opened via showModal(), not the `open` attribute: the attribute form is not
 // modal — no ::backdrop, no focus trap, no Escape, and nothing "outside" to click.
 function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
@@ -60,12 +64,14 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
     }
   };
 
+  const isWork = modalProps.kind === MODAL_KIND_WORK;
+
   return html`
     <!-- autofocus: opening focuses the dialog, not the body, which drew a keyboard focus ring
          on every mouse-opened modal. Tab still reaches the body and its ring. -->
     <dialog
       autofocus
-      class=${modalProps.size === MODAL_SIZE_WIDE ? "modal--wide" : ""}
+      class=${isWork ? "modal--work" : modalProps.size === MODAL_SIZE_WIDE ? "modal--wide" : ""}
       aria-label=${modalProps.ariaLabel || title || "Modal"}
       @click=${backdropClick}
       @cancel=${onCancel}
@@ -76,6 +82,9 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
           ? html`
               <header>
                 <h2>${title}</h2>
+                ${isWork
+                  ? html`<button type="button" class="modal__cancel" @click=${handleClose}>cancel</button>`
+                  : null}
               </header>
             `
           : null}
@@ -86,6 +95,8 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
 
         ${footer
           ? html` <footer>${footer}</footer> `
+          : isWork
+          ? null
           : html`
               <footer>
                 <button @click=${handleClose} class="btn btn-sm secondary">Close</button>

@@ -1,7 +1,9 @@
 import { defineConfig } from "vite";
+import { iconSubset } from "./scripts/icons-vite-plugin.mjs";
 
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/frontend/build/" : "/",
+  plugins: [iconSubset()],
   build: {
     outDir: "build",
     emptyOutDir: true,

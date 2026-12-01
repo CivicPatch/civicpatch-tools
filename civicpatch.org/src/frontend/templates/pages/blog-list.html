@@ -3,12 +3,8 @@
 {% block scripts %}<script type="module" src="{{ vite_asset('assets/index.js') }}"></script>{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('frontend', path='/css/blog.css') }}">{% for href in vite_css('assets/index.js') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %}
 {% block main_class %}container-fluid--blog{% endblock %}
+{% block header %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endblock %}
 {% block content %}
-{% if user.authenticated %}
-<civ-navbar user='{{ user | tojson }}'></civ-navbar>
-{% else %}
-{% include "partials/navbar-logged-out.html" %}
-{% endif %}
 <div class="blog-list page-content">
     <nav class="blog-breadcrumb" aria-label="Breadcrumb">
         <ol>

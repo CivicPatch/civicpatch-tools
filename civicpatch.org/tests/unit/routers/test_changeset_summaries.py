@@ -6,6 +6,7 @@ checking here is the HTTP contract — who may call it, what the query-string bo
 that an unknown bucket is refused rather than answered with an empty page.
 """
 
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -14,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from lib.auth import get_optional_user
 from routers.api import changeset_summaries as summaries_router
-from schemas.changeset_summaries import BucketPage, BucketRow
+from schemas.changeset_summaries import BucketPage, BucketRow, DayPage
 from schemas.common import Identity, UserRole
 
 
@@ -114,5 +115,58 @@ def test_the_bucket_page_size_is_capped(client):
     """A state holds thousands of jurisdictions; the modal must never load a bucket whole."""
     _as(client, UserRole.DEFAULT)
     response = client.get("/summaries/buckets/wa/review?limit=5000")
+
+    assert response.status_code == 422
+
+
+@pytest.mark.unit
+def test_a_month_and_a_window_together_are_refused(client):
+    """Two ranges at once has no one answer, so neither is picked silently."""
+    _as(client, UserRole.DEFAULT)
+    response = client.get("/summaries/calendar?month=2026-11&window_days=30")
+
+    assert response.status_code == 422
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("month", ["2026-13", "2026-1", "november"])
+def test_a_month_must_be_year_dash_month(client, month):
+    _as(client, UserRole.DEFAULT)
+    response = client.get(f"/summaries/calendar?month={month}")
+
+    assert response.status_code == 422
+
+
+@pytest.mark.unit
+def test_a_month_reaches_the_query_as_its_utc_range(client):
+    _as(client, UserRole.DEFAULT)
+    query = AsyncMock(return_value=[])
+    with patch.object(summaries_router.db, "get_state_calendar_between", new=query):
+        response = client.get("/summaries/calendar?month=2026-12")
+
+    assert response.status_code == 200
+    span = query.await_args.args[0]
+    assert (span.start, span.end) == (
+        datetime(2026, 12, 1, tzinfo=UTC),
+        datetime(2027, 1, 1, tzinfo=UTC),
+    )
+
+
+@pytest.mark.unit
+def test_a_day_reaches_the_query_with_its_state_and_paging(client):
+    _as(client, UserRole.DEFAULT)
+    query = AsyncMock(return_value=DayPage(total=0, rows=[]))
+    with patch.object(summaries_router.db, "get_state_day", new=query):
+        response = client.get("/summaries/days/2026-11-03?state=wa&limit=25&offset=50")
+
+    assert response.status_code == 200
+    span, state, limit, offset = query.await_args.args
+    assert (span.start, state, limit, offset) == (datetime(2026, 11, 3, tzinfo=UTC), "wa", 25, 50)
+
+
+@pytest.mark.unit
+def test_a_day_page_size_is_capped(client):
+    _as(client, UserRole.DEFAULT)
+    response = client.get("/summaries/days/2026-11-03?limit=5000")
 
     assert response.status_code == 422

@@ -1,8 +1,13 @@
 @layer components {
-.municipalities-page__cutoff {
+/* The cutoff under the controls and the range above the pager, as the demo's faint notes */
+.municipalities-page__cutoff,
+.municipalities-page__range {
   font-size: var(--font-size-sm);
   color: var(--text-muted);
-  white-space: nowrap;
-  margin: 0;
+  margin: 0 0 0.5rem;
+}
+
+.municipalities-page__range {
+  margin: 0.5rem 0 0;
 }
 }

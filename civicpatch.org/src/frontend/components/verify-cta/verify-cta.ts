@@ -4,6 +4,7 @@ import { component, useState } from "haunted";
 import { landingUrl, sessionUrl } from "../../pages/review-routes.js";
 import { sessionCountsFor } from "../../pages/review-page/session-counts.js";
 import { createReviewSession, navigateToEntry } from "../../api.js";
+import { renderSegmented } from "../segmented/segmented.js";
 
 interface VerifyCtaProps {
   toReviewCount?: number;
@@ -47,17 +48,15 @@ function VerifyCta({
   const lengthPicker = !hasActiveSession
     ? html`
         <span class="verify-cta__lengths">
-          ${sessionCountsFor(toReviewCount).map(
-            (n) => html`
-              <button
-                type="button"
-                class="verify-cta__length ${n === sessionLength ? "verify-cta__length--active" : ""}"
-                ?disabled=${n > toReviewCount}
-                @click=${() => setSessionLength(n)}
-              >
-                ${n}
-              </button>
-            `,
+          ${renderSegmented<number>(
+            "Session length",
+            sessionCountsFor(toReviewCount).map((n) => ({
+              value: n,
+              label: String(n),
+              disabled: n > toReviewCount,
+            })),
+            sessionLength,
+            setSessionLength,
           )}
         </span>
       `

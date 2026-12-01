@@ -7,8 +7,11 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./visual",
   timeout: 60_000,
-  fullyParallel: false,
-  workers: 1,
+  // Seeded once for the run, so tests can run side by side (visual/fixtures.js).
+  globalSetup: "./visual/global-setup.js",
+  globalTeardown: "./visual/global-teardown.js",
+  fullyParallel: true,
+  workers: 4,
   retries: 0,
   reporter: "list",
   // Its own directory, not the behaviour suite's test-results/ — that one is

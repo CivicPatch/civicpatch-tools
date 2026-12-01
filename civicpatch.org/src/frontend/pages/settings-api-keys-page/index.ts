@@ -22,14 +22,15 @@ function SettingsApiKeysPage({ user }: { user: string }) {
   const canHoldKeys = canManageApiKeys(userData);
 
   return html`
-    <main class="settings-page page-content">
-      <div class="page-head">
-        <h1 class="page-head__title">Settings</h1>
-      </div>
-
+    <main class="settings-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("settings", settingsSection(userData.permissions ?? {}), "/settings/api-keys")}
-        <div class="secbody">${canHoldKeys ? html`<api-keys></api-keys>` : null}</div>
+        <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">Settings</h1>
+          </div>
+          ${canHoldKeys ? html`<api-keys></api-keys>` : null}
+        </div>
       </div>
     </main>
   `;

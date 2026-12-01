@@ -43,6 +43,28 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* A section heading inside a pane's body, as the demo's `.sec`: faint, with a count on the right. */
+.pane__section {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0.4rem;
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+
+.pane__section:first-child {
+    margin-top: 0.75rem;
+}
+
+.pane__section-right {
+    margin-left: auto;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
 /* A pane's actions, in a row under its title bar. */
 .pane__toolbar {
     display: flex;

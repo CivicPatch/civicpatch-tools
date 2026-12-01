@@ -1,24 +1,26 @@
-import "../../components/basic/modal.js";
 import { component, useState } from "haunted";
 import { html } from "lit-html";
 
 import { saveCadence, saveCaps } from "../../api.js";
 import { inputValue } from "../../components/fields/field-controls.js";
-import { stateNameForCode } from "../../components/ocdid-utils.js";
+import { stateLabelForCode } from "../../components/ocdid-utils.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 import { PIPELINE_LABELS } from "../../schemas/pipeline-kinds.js";
 import { estimateMonthlyCost, formatUsd, type PipelinePanel } from "./pipeline-settings.js";
 
 export const SAVED_EVENT = "settings-saved";
-export const CANCEL_EVENT = "cancel";
 
 type Host = HTMLElement & { panel: PipelinePanel };
+
+export function pipelineSettingsTitle(panel: PipelinePanel): string {
+  return `${stateLabelForCode(panel.state)}: ${PIPELINE_LABELS[panel.kind]}`;
+}
 
 // Blank means the default (run cap) or no cap (monthly); "0" means spend nothing. The two must not collapse into each other.
 const toDecimal = (raw: string): string | null => (raw.trim() === "" ? null : raw.trim());
 const toInt = (raw: string): number | null => (raw.trim() === "" ? null : Number(raw));
 
-function PipelineSettingsModal(host: Host) {
+function PipelineSettingsForm(host: Host) {
   const panel = host.panel;
   const [cadenceDays, setCadenceDays] = useState(String(panel.cadence_days ?? ""));
   const [anchor, setAnchor] = useState(panel.cadence_anchor ?? "");
@@ -26,8 +28,6 @@ function PipelineSettingsModal(host: Host) {
   const [monthlyCap, setMonthlyCap] = useState(panel.monthly_cap_usd ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleCancel = () => hostDispatch(host, CANCEL_EVENT);
 
   const handleSave = async () => {
     setSaving(true);
@@ -49,7 +49,7 @@ function PipelineSettingsModal(host: Host) {
     toDecimal(monthlyCap),
   );
 
-  const fields = html`
+  return html`
     <div class="cs-settings-form">
       <label class="cs-settings-form__field">
         <span class="cs-settings-form__label">Cadence</span>
@@ -119,27 +119,16 @@ function PipelineSettingsModal(host: Host) {
           </p>`
         : ""}
       ${error ? html`<p class="cs-settings-form__error">${error}</p>` : ""}
+      <div class="cs-settings-form__actions">
+        <button class="btn btn-sm" ?disabled=${saving} @click=${handleSave}>
+          ${saving ? "Saving…" : "Save"}
+        </button>
+      </div>
     </div>
-  `;
-
-  const footer = html`
-    <button class="btn btn-sm secondary" @click=${handleCancel}>Cancel</button>
-    <button class="btn btn-sm" ?disabled=${saving} @click=${handleSave}>
-      ${saving ? "Saving…" : "Save"}
-    </button>
-  `;
-
-  return html`
-    <civ-modal
-      .title=${`${stateNameForCode(panel.state) || panel.state.toUpperCase()}: ${PIPELINE_LABELS[panel.kind]}`}
-      .content=${fields}
-      .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleCancel }}
-    ></civ-modal>
   `;
 }
 
 customElements.define(
-  "civ-pipeline-settings-modal",
-  component(PipelineSettingsModal as any, { useShadowDOM: false }),
+  "civ-pipeline-settings-form",
+  component(PipelineSettingsForm as any, { useShadowDOM: false }),
 );

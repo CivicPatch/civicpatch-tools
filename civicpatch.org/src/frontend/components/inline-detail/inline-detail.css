@@ -1,0 +1,48 @@
+@layer components {
+/* Owner row: the row too, so a grid row's gaps take the tint. */
+.inline-detail-owner,
+.inline-detail-owner > * {
+    background: color-mix(in srgb, var(--action) 14%, var(--surface));
+}
+
+/* Detail */
+.inline-detail {
+    padding: 0.5rem 0.75rem 0.65rem;
+    margin-bottom: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-top: 0;
+}
+
+.inline-detail__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+/* A wide table would stretch a form's lines past reading length. */
+.inline-detail > :not(.inline-detail__head) {
+    max-width: 56rem;
+}
+
+/* Inside a sideways-scrolling list, a detail stays pinned to the visible width. */
+.inline-detail-scroller {
+    container-type: inline-size;
+}
+
+.inline-detail-scroller .inline-detail {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: 100cqi;
+}
+
+/* A table cell holding a detail gives it the full width, with no padding of its own. */
+td:has(> .inline-detail) {
+    padding: 0;
+}
+}

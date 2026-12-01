@@ -5,7 +5,7 @@ import "../people/person-card-grid.css";
 import "./review-overview.css";
 import { type PersonEditorProps } from "../person-editor/person-editor.js";
 import { type Post, type RoleOption } from "../posts-list/posts-model.js";
-import { renderRoleGroup } from "../people/person-card-grid.js";
+import { renderEditorItem, renderRoleGroup } from "../people/person-card-grid.js";
 import {
   cardKey,
   personOf,
@@ -76,23 +76,28 @@ function renderTally(cards: PersonCard[]) {
   `;
 }
 
-// No editor slots interleaved here — `renderRoleGroup` (person-card-grid.ts) owns where the
-// group breaks for the open card; this only owns how a given subset of cards renders inside
-// whichever box it lands in — runs of folded strips and full diff cards, same as always.
+const editorAfter = (card: PersonCard, props: ReviewOverviewProps) =>
+  cardKey(card) === props.openCardKey
+    ? renderEditorItem(renderInlineEditor(card, props))
+    : nothing;
+
+// Runs of folded strips and full diff cards; `runsOf` ends a run at the open card, so its editor
+// follows the run.
 function renderCardRuns(
   cards: PersonCard[],
   props: ReviewOverviewProps,
   sources: SourceMap,
 ) {
-  return runsOf(cards).map((run) =>
-    run.folded
+  return runsOf(cards, props.openCardKey).map((run) => {
+    const rendered = run.folded
       ? html`<li class="review-overview__strip">
           <ul class="review-overview__run">
             ${run.cards.map((card) => html`<li>${renderFold(card, props)}</li>`)}
           </ul>
         </li>`
-      : run.cards.map((card) => renderDiffCard(card, props, sources)),
-  );
+      : run.cards.map((card) => renderDiffCard(card, props, sources));
+    return html`${rendered}${editorAfter(run.cards[run.cards.length - 1], props)}`;
+  });
 }
 
 function renderSection(
@@ -101,14 +106,8 @@ function renderSection(
   props: ReviewOverviewProps,
   sources: SourceMap,
 ) {
-  return renderRoleGroup(
-    heading,
-    entries,
-    (entry: CardInOrganization) => cardKey(entry.card),
-    (subset: CardInOrganization[]) =>
-      renderCardRuns(subset.map((entry) => entry.card), props, sources),
-    props.openCardKey,
-    (entry: CardInOrganization) => renderInlineEditor(entry.card, props),
+  return renderRoleGroup(heading, entries, (subset: CardInOrganization[]) =>
+    renderCardRuns(subset.map((entry) => entry.card), props, sources),
   );
 }
 
@@ -133,29 +132,19 @@ function renderDepartingChips(cards: PersonCard[], props: ReviewOverviewProps) {
  * the end: they used to sit with the departing, where "not found" read as a verdict on a person
  * who had just arrived.
  *
- * A plain list of cards, so `renderRoleGroup` serves it — unlike departing, which collapses
- * past the second into chips and needs its own shape. */
+ * A plain list of cards, so `renderRoleGroup` serves it; departing has its own shape. */
 function renderUnplacedSection(
   cards: PersonCard[],
   props: ReviewOverviewProps,
   sources: SourceMap,
 ) {
-  return renderRoleGroup(
-    UNPLACED_SECTION_LABEL,
-    cards,
-    (card: PersonCard) => cardKey(card),
-    (subset: PersonCard[]) =>
-      subset.map((card) => renderDiffCard(card, props, sources)),
-    props.openCardKey,
-    (card: PersonCard) => renderInlineEditor(card, props),
+  return renderRoleGroup(UNPLACED_SECTION_LABEL, cards, (subset: PersonCard[]) =>
+    subset.map((card) => html`${renderDiffCard(card, props, sources)}${editorAfter(card, props)}`),
   );
 }
 
-// Shaped like `renderRoleGroup`'s split, but by hand: departing has its own hybrid layout
-// (full cards, then collapsed chips) that doesn't fit the plain "list of cards" shape
-// `renderRoleGroup` expects. Only `shown` has real positions worth preserving around the open
-// card — a chip in `rest` has no row of its own to protect, so opening one just adds the
-// editor after everything instead.
+// Its own shape, full cards then chips, so not `renderRoleGroup`. A chip has no row, so its
+// editor follows the chips.
 function renderDepartingSection(
   cards: PersonCard[],
   props: ReviewOverviewProps,
@@ -164,49 +153,18 @@ function renderDepartingSection(
   if (!cards.length) return nothing;
   const shown = cards.slice(0, DEPARTING_SHOWN);
   const rest = cards.slice(DEPARTING_SHOWN);
-  const head = html`<h3 class="rgrouphead">
-    ${DEPARTING_SECTION_LABEL} <span class="sub">${cards.length}</span>
-  </h3>`;
-  const openIndex = props.openCardKey
-    ? shown.findIndex((card) => cardKey(card) === props.openCardKey)
-    : -1;
-
-  if (openIndex === -1) {
-    const openInRest = cards.find(
-      (card) => cardKey(card) === props.openCardKey && rest.includes(card),
-    );
-    return html`
-      <section class="rgroup" style="--group-cards: ${shown.length}">
-        ${head}
-        <ul class="rgrid" aria-label="${shown.length} people">
-          ${shown.map((card) => renderDiffCard(card, props, sources))}
-        </ul>
-        ${rest.length ? renderDepartingChips(rest, props) : nothing}
-      </section>
-      ${openInRest ? renderInlineEditor(openInRest, props) : nothing}
-    `;
-  }
-
-  const upToOpen = shown.slice(0, openIndex + 1);
-  const after = shown.slice(openIndex + 1);
+  const openInRest = rest.find((card) => cardKey(card) === props.openCardKey);
   return html`
-    <section class="rgroup" style="--group-cards: ${shown.length}">
-      ${head}
-      <ul class="rgrid" aria-label="${upToOpen.length} people">
-        ${upToOpen.map((card) => renderDiffCard(card, props, sources))}
+    <section class="rgroup">
+      <h3 class="rgrouphead">
+        ${DEPARTING_SECTION_LABEL} <span class="sub">${cards.length}</span>
+      </h3>
+      <ul class="rgrid" aria-label="${shown.length} people">
+        ${shown.map((card) => html`${renderDiffCard(card, props, sources)}${editorAfter(card, props)}`)}
       </ul>
+      ${rest.length ? renderDepartingChips(rest, props) : nothing}
+      ${openInRest ? renderInlineEditor(openInRest, props) : nothing}
     </section>
-    ${renderInlineEditor(shown[openIndex], props)}
-    ${after.length || rest.length
-      ? html`
-          <section class="rgroup" style="--group-cards: ${shown.length}">
-            <ul class="rgrid" aria-label="${after.length} people">
-              ${after.map((card) => renderDiffCard(card, props, sources))}
-            </ul>
-            ${rest.length ? renderDepartingChips(rest, props) : nothing}
-          </section>
-        `
-      : nothing}
   `;
 }
 

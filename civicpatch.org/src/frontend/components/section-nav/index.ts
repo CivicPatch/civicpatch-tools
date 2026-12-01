@@ -3,37 +3,89 @@ import { html, type TemplateResult } from "lit-html";
 export type SectionNavItem = {
   label: string;
   href: string;
-  count?: number;
+  count?: number | string;
 };
 
+// The rail's own pages are the current page; a filter group's pick is only the current item,
+// so a screen reader hears one current page when a filter link shares the page's URL.
+export const CURRENT_PAGE = "page";
+export const CURRENT_ITEM = "true";
+type AriaCurrent = typeof CURRENT_PAGE | typeof CURRENT_ITEM;
+
 // Real links, not client-side tabs: the views are separate URLs and stay bookmarkable.
+// `groups` are more link groups under the pages, built with SectionNavGroup.
 export function SectionNav(
   label: string,
   items: SectionNavItem[],
   currentPath: string,
+  ...groups: TemplateResult[]
 ): TemplateResult {
   const current = items.find((item) => item.href === currentPath);
   return html`
     <nav class="secnav" aria-label="${label}">
       <div class="secnav__bar">${current?.label ?? label}</div>
-      <div class="secnav__group">pages</div>
-      ${items.map(
-        (item) => html`<a
-          class="secnav__item ${item.href === currentPath ? "secnav__item--on" : ""}"
-          href=${item.href}
-          aria-current=${item.href === currentPath ? "page" : "false"}
-          >${item.label}${item.count != null
-            ? html`<span class="secnav__count">${item.count}</span>`
-            : ""}</a
-        >`,
-      )}
+      ${SectionNavGroup("pages", items, currentPath, CURRENT_PAGE)}${groups}
     </nav>
   `;
 }
 
+export function SectionNavGroup(
+  label: string,
+  items: SectionNavItem[],
+  currentPath: string,
+  current: AriaCurrent,
+): TemplateResult {
+  return html`
+    <div class="secnav__group">${label}</div>
+      ${items.map(
+        (item) => html`<a
+          class="secnav__item ${item.href === currentPath ? "secnav__item--on" : ""}"
+          href=${item.href}
+          aria-current=${item.href === currentPath ? current : "false"}
+          ><span class="secnav__label">${item.label}</span>${item.count != null
+            ? html`<span class="secnav__count">${item.count}</span>`
+            : ""}</a
+        >`,
+      )}
+  `;
+}
+
+export type RailFilter = {
+  label: string;
+  count?: number;
+  pressed: boolean;
+  onToggle: () => void;
+};
+
+// Filters under the rail's links: buttons, not links, because they change this page's view in place.
+// No role="group": the base group rule (controls.css) lays it out as a row and drops the focus ring.
+export function RailFilterGroup(label: string, body: TemplateResult | TemplateResult[]): TemplateResult {
+  return html`
+    <div class="rail-filters__group">
+      <div class="rail-filters__label">${label}</div>
+      ${body}
+    </div>
+  `;
+}
+
+export function RailFilterButton(filter: RailFilter): TemplateResult {
+  return html`<button
+    type="button"
+    class="rail-filters__item"
+    aria-pressed=${filter.pressed ? "true" : "false"}
+    @click=${filter.onToggle}
+  >
+    <span>${filter.label}</span>${filter.count
+      ? html`<span class="rail-filters__count">${filter.count}</span>`
+      : ""}
+  </button>`;
+}
+
+export const CALENDAR_PATH = "/activity/calendar";
+
 export const ACTIVITY_SECTION: SectionNavItem[] = [
   { label: "all activity", href: "/activity/all-activity" },
-  { label: "calendar", href: "/activity/calendar" },
+  { label: "calendar", href: CALENDAR_PATH },
 ];
 
 // useAuth() is plain JS with no return type, so TS infers its `permissions` as the

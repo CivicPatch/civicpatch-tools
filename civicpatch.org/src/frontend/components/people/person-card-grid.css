@@ -4,61 +4,15 @@
    every one of these. 1a's cards were bumped off that scale for readability; 1b is a
    deliberately denser, different design point the mock itself sizes small on purpose. */
 
+  /* One group per line, full width, as the demo's rows. */
   .rgroup-list {
-    --card-min: 17.5rem;
-    --card-gap: 0.286rem;
     --group-gap: 0.286rem;
-    --group-max-cards: 3;
-    /* container-type makes cqw below resolve against this element's own rendered width, not
-     the viewport — so --card-w tracks the list's actual size, staying correct however it's
-     constrained (page width, a narrower panel, etc). */
-    container-type: inline-size;
-    /* Exactly --group-max-cards card-widths fill the list's own width, so that many packable
-     groups fit a row by construction — no separate max-width cap needed. Below --card-min
-     the fraction can't shrink further, so flex-wrap/auto-fill naturally drop to 2 cards
-     per row, then 1, as the viewport narrows. */
-    --card-w: max(
-      calc(
-        (100cqw - (var(--group-max-cards) - 1) * var(--group-gap)) /
-          var(--group-max-cards)
-      ),
-      var(--card-min)
-    );
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--group-gap);
+    flex-direction: column;
   }
 
-  /* Fixed card width, fixed gap — every card the same size everywhere, whether it's alone in
-   a one-person group or one of five in a row. A group's own width is derived from that
-   fixed size (cards-worth of card+gap, minus the trailing gap), capped at --group-max-cards
-   cards' worth — at that width the group already fills the row (--card-w is exactly 1/3 of
-   it), so nothing else can pack beside it; it ends up owning the row without needing a
-   separate "full width" rule. */
-  .rgroup {
-    flex: 0 1
-      calc(
-        min(var(--group-cards, 1), var(--group-max-cards)) *
-          (var(--card-w) + var(--card-gap)) - var(--card-gap)
-      );
-    min-width: min(var(--card-w), 100%);
-    max-width: 100%;
-  }
-
-  /* A group never resizes for its own open editor — widening `.rgroup` itself (an earlier
-   version of this rule) changed how many groups fit per `.rgroup-list` line, so `flex-wrap`
-   would bump the *next* group down a row even though nothing about its own size changed.
-   Groups have to stay a fixed size, full stop, the same reason cards do.
-   So the editor isn't nested in its own group's `.rgrid` at all — it's a sibling of `.rgroup`
-   in `.rgroup-list` instead (see person-card-grid.ts / review-overview.ts), immediately after
-   whichever group holds the open card. `flex: 1 0 100%` is `.rgroup-list`'s own equivalent of
-   a grid item's `grid-column: 1/-1`: the one thing forces a new flex line the way the other
-   forces a new grid row, so the editor still gets the room person-editor-inline.css assumed
-   `grid-column: 1/-1` alone gave it — full row width, not one group's few card-widths — without
-   the group itself moving from wherever it already was. */
-  .rgroup-list > .person-editor-inline {
-    flex: 1 0 100%;
+  .rgroup-list > .rgroup:not(:first-child) {
+    margin-top: var(--group-gap);
   }
 
   .rgrouphead {
@@ -88,6 +42,7 @@
 
   .rgrid > li {
     list-style: none;
+    margin: 0;
   }
 
   .rperson {
@@ -142,11 +97,6 @@
   .rperson.rperson--open {
     background: var(--editing-tint);
     border-bottom-color: transparent;
-  }
-
-  /* The editor follows the list that ends with the open row; no gap between them. */
-  .rgrid:has(> .rperson--open:last-child) {
-    margin-bottom: 0;
   }
 
   .rperson a {

@@ -12,6 +12,7 @@ import type { QueueRow } from "./bulk-review-list.js";
 import type { PublishResult } from "../import-page/import-types.js";
 import { SectionNav, manageSection } from "../../components/section-nav/index.js";
 import "../../components/select-state/select-state.js";
+import { PER_PAGE_OPTIONS } from "../../components/pagination/index.js";
 import { useSummary } from "../../hooks/useSummary.js";
 
 function getIntParam(key: string, fallback: number, allowed: number[] | null = null): number {
@@ -67,13 +68,13 @@ function BulkReviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(getIntParam("pr_page", 1));
-  const [perPage, setPerPage] = useState(getIntParam("pr_per_page", 10, [10, 25, 50]));
+  const [perPage, setPerPage] = useState(getIntParam("pr_per_page", PER_PAGE_OPTIONS[0], PER_PAGE_OPTIONS));
   const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
     const onPopState = () => {
       setPage(getIntParam("pr_page", 1));
-      setPerPage(getIntParam("pr_per_page", 10, [10, 25, 50]));
+      setPerPage(getIntParam("pr_per_page", PER_PAGE_OPTIONS[0], PER_PAGE_OPTIONS));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -126,8 +127,7 @@ function BulkReviewPage() {
     setSelected([]);
   };
 
-  const handlePerPageChange = (e: Event) => {
-    const newPerPage = parseInt((e.target as HTMLSelectElement).value, 10);
+  const handlePerPageChange = (newPerPage: number) => {
     setPrParamsInUrl(1, newPerPage);
     setPerPage(newPerPage);
     setPage(1);

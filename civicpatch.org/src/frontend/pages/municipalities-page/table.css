@@ -11,12 +11,9 @@
   border-collapse: collapse;
 }
 
+/* The demo's `.gt`: no header fill, tight rows; the header type is the site's (styles.css). */
 .municipalities-table th {
-  background: var(--surface-2);
-  text-align: left;
-  padding: 0.6rem 0.8rem;
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
+  padding: 0 0.5rem 0.2rem;
 }
 
 .municipalities-table__sort-btn {
@@ -41,12 +38,11 @@
 }
 
 .municipalities-table__sort-btn--active {
-  color: var(--text-default);
-  font-weight: 600;
+  color: var(--action);
 }
 
 .municipalities-table td {
-  padding: 0.6rem 0.8rem;
+  padding: 0.2rem 0.5rem;
   white-space: nowrap;
 }
 
@@ -69,26 +65,32 @@
   }
 }
 
-.municipalities-table__needs-review-badge {
-  display: inline-block;
+/* Needs review: a plain chip by the name and a tinted row, as the demo's `.is-diff` */
+.municipalities-table__row--needs-review td {
+  background: var(--diff-tint);
+}
+
+.municipalities-table__row .chip {
   margin-left: 0.4rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
 }
 
 .municipalities-table__officials {
   width: 6rem;
   text-align: right;
+}
+
+td.municipalities-table__officials {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .municipalities-table__officials .municipalities-table__sort-btn {
   justify-content: flex-end;
+}
+
+/* A missing count or date, as the demo's faint "none" and "never". */
+.municipalities-table__none {
+  color: var(--text-muted);
 }
 
 /* ── Empty state ──────────────────────────────────────────────────────────── */

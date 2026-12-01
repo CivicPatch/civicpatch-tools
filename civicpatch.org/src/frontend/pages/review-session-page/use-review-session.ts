@@ -3,6 +3,7 @@ import {
   fetchActiveReviewSession,
   navigateToEntry,
   fetchReview,
+  fetchPeopleClaims,
   endReviewSession,
   fetchReviewCard,
   fetchReviewStats,
@@ -28,7 +29,7 @@ export function useReviewSession(
   const [state, dispatch] = useReducer(reduceReview, initialPageState(stateCode));
 
   const effects: Effects = {
-    api: { fetchActiveReviewSession, navigateToEntry, fetchReview, endReviewSession, fetchReviewCard, saveReviewData },
+    api: { fetchActiveReviewSession, navigateToEntry, fetchReview, fetchPeopleClaims, endReviewSession, fetchReviewCard, saveReviewData },
     dispatch,
     navigate: deps.navigate ?? ((url) => { window.location.href = url; }),
     setRequestIdParam: (changesetId) => updateParams({ [CHANGESET_ID_PARAM]: changesetId }),

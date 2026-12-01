@@ -20,6 +20,7 @@ function fakeApi(overrides: Partial<ReviewApi> = {}): ReviewApi {
     fetchActiveReviewSession: vi.fn(async () => ({ data: null })),
     navigateToEntry: vi.fn(async () => ({ data: null })),
     fetchReview: vi.fn(async () => ({ data: { issues: [] } })),
+    fetchPeopleClaims: vi.fn(async () => ({ data: {} })),
     endReviewSession: vi.fn(async () => ({ data: null })),
     fetchReviewCard: vi.fn(async () => ({ data: null })),
     saveReviewData: vi.fn(async () => ({ status: "saved" })),
@@ -419,5 +420,19 @@ describe("buildEntry", () => {
 
     const pending = await buildEntry(cardData(), api);
     expect(pending.is_read_only).toBe(false);
+  });
+
+  it("carries the place's claims so the editor can show its locks", async () => {
+    const claims = { "person-1": [{ field: "name" }] };
+    const api = fakeApi({ fetchPeopleClaims: vi.fn(async () => ({ data: claims })) });
+    const entry = await buildEntry(cardData(), api);
+    expect(api.fetchPeopleClaims).toHaveBeenCalledWith("ocd-x");
+    expect(entry.claims).toEqual(claims);
+  });
+
+  it("opens the card without locks when claims fail to load", async () => {
+    const api = fakeApi({ fetchPeopleClaims: vi.fn(async () => { throw new Error("HTTP 500"); }) });
+    const entry = await buildEntry(cardData(), api);
+    expect(entry.claims).toEqual({});
   });
 });

@@ -34,6 +34,7 @@ export type ReviewApi = {
   fetchActiveReviewSession: (stateCode: string) => Promise<any>;
   navigateToEntry: (sessionId: string, entryNumber: number) => Promise<any>;
   fetchReview: (changesetId: string) => Promise<any>;
+  fetchPeopleClaims: (jurisdictionOcdid: string) => Promise<any>;
   endReviewSession: (sessionId: string) => Promise<any>;
   fetchReviewCard: (changesetId: string) => Promise<any>;
   saveReviewData: (
@@ -62,13 +63,17 @@ export async function buildEntry(
   data: any,
   api: ReviewApi,
 ): Promise<CurrentEntry> {
-  const review = await api.fetchReview(data.changeset_id).catch(() => null);
+  const [review, claims] = await Promise.all([
+    api.fetchReview(data.changeset_id).catch(() => null),
+    api.fetchPeopleClaims(data.jurisdiction.ocdid).catch(() => null),
+  ]);
   return {
     changeset_id: data.changeset_id,
     jurisdiction: data.jurisdiction,
     pr: data.pr,
     mode: data.mode ?? ReviewMode.RECONCILE,
     pr_people: { existing: data.existing, proposed: data.proposed },
+    claims: claims?.data ?? {},
     // Keyed by person id, then field: what the source said where an claim changed it.
     overriddenSourceValues: data.overridden_source_values ?? {},
     // What the scrape would change about who holds what. A proposed person has no

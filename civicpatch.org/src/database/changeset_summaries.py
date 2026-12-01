@@ -7,14 +7,18 @@ same way in both: off `changesets.dismissed_reason`, the changeset's own state.
 
 import logging
 
-from database.changeset_predicates import AVAILABLE_FOR_REVIEW, PUBLISHED
+from database.changeset_predicates import AVAILABLE_FOR_REVIEW, PUBLISHED, TO_REVIEW
 from database.database import get_pool
 from database.jurisdictions import ROSTER_CHANGE_TYPES
 from psycopg.rows import dict_row
+from core.calendar_range import TimeRange
 from schemas.changeset_summaries import (
     BucketPage,
     BucketRow,
     CalendarDay,
+    ChangesetOutcome,
+    DayChangeset,
+    DayPage,
     StateRollup,
 )
 from shared.utils.statuses import (
@@ -195,13 +199,11 @@ async def get_state_rollup(
 # Counted by kind as well as by outcome: `sheet_import` is most of what runs, so a day read as
 # "12 published" without saying a scraper produced none of them would mislead. Hand edits are excluded
 # entirely — see COLLECTED.
-STATE_CALENDAR_SQL = f"""
+_CALENDAR_SELECT = f"""
 SELECT j.state,
-       date_trunc('day', changesets.created_at)::date        AS day,
+       date_trunc('day', changesets.created_at AT TIME ZONE 'UTC')::date AS day,
        count(*) FILTER (WHERE {PUBLISHED})::int     AS published,
-       count(*) FILTER (
-           WHERE changesets.published_at IS NULL AND changesets.dismissed_at IS NULL
-       )::int                                       AS to_review,
+       count(*) FILTER (WHERE {TO_REVIEW})::int     AS to_review,
        count(*) FILTER (WHERE {DISMISSED})::int        AS dismissed,
        count(*) FILTER (
            WHERE changesets.kind = '{ChangesetKind.SCRAPE.value}'
@@ -211,10 +213,49 @@ SELECT j.state,
        )::int                                       AS imports
 FROM changesets
 JOIN jurisdictions j USING (jurisdiction_ocdid)
+"""
+
+_CALENDAR_GROUP = """
+GROUP BY j.state, date_trunc('day', changesets.created_at AT TIME ZONE 'UTC')
+ORDER BY j.state, day;
+"""
+
+STATE_CALENDAR_SQL = f"""{_CALENDAR_SELECT}
 WHERE changesets.created_at >= now() - %(window)s::interval
   AND {COLLECTED}
-GROUP BY j.state, date_trunc('day', changesets.created_at)
-ORDER BY j.state, day;
+{_CALENDAR_GROUP}"""
+
+# One month, for the month grid. Half-open UTC bounds, see core/calendar_range.py.
+STATE_CALENDAR_RANGE_SQL = f"""{_CALENDAR_SELECT}
+WHERE changesets.created_at >= %(start)s AND changesets.created_at < %(end)s
+  AND {COLLECTED}
+{_CALENDAR_GROUP}"""
+
+# One day's changesets, the ones its calendar cell counts: the same three outcomes by the same
+# predicates, so the list and the cell agree. A superseded or expired changeset is in neither.
+STATE_DAY_SQL = f"""
+WITH rows AS (
+    SELECT changesets.id::text AS changeset_id,
+           changesets.created_at,
+           changesets.jurisdiction_ocdid,
+           j.data->>'name' AS name,
+           changesets.kind,
+           changesets.dismissed_reason,
+           CASE WHEN {PUBLISHED} THEN '{ChangesetOutcome.PUBLISHED.value}'
+                WHEN {TO_REVIEW} THEN '{ChangesetOutcome.TO_REVIEW.value}'
+                ELSE '{ChangesetOutcome.DISMISSED.value}' END AS outcome
+    FROM changesets
+    JOIN jurisdictions j USING (jurisdiction_ocdid)
+    WHERE changesets.created_at >= %(start)s AND changesets.created_at < %(end)s
+      AND {COLLECTED}
+      AND (%(state)s::text IS NULL OR j.state = %(state)s)
+      AND ({PUBLISHED} OR ({TO_REVIEW}) OR {DISMISSED})
+)
+SELECT changeset_id, created_at, jurisdiction_ocdid, name, kind, dismissed_reason, outcome,
+       count(*) OVER ()::int AS total
+FROM rows
+ORDER BY created_at, name
+LIMIT %(limit)s OFFSET %(offset)s;
 """
 
 # The localities behind one bucket, paged.
@@ -269,6 +310,47 @@ async def get_state_calendar(
             {"window": f"{window_days} days", "collection_kinds": [k.value for k in COLLECTION_KINDS]},
         )
         return [CalendarDay(**row) for row in await cur.fetchall()]
+
+
+async def get_state_calendar_between(span: TimeRange) -> list[CalendarDay]:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        await cur.execute(
+            STATE_CALENDAR_RANGE_SQL,
+            {
+                "start": span.start,
+                "end": span.end,
+                "collection_kinds": [k.value for k in COLLECTION_KINDS],
+            },
+        )
+        return [CalendarDay(**row) for row in await cur.fetchall()]
+
+
+async def get_state_day(
+    span: TimeRange,
+    state: str | None,
+    limit: int,
+    offset: int,
+) -> DayPage:
+    """`state` None is every state. `total` rides on each row, as in `get_state_bucket`."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        await cur.execute(
+            STATE_DAY_SQL,
+            {
+                "start": span.start,
+                "end": span.end,
+                "state": state,
+                "limit": limit,
+                "offset": offset,
+                "collection_kinds": [k.value for k in COLLECTION_KINDS],
+            },
+        )
+        rows = await cur.fetchall()
+    return DayPage(
+        total=rows[0]["total"] if rows else 0,
+        rows=[DayChangeset(**{k: v for k, v in row.items() if k != "total"}) for row in rows],
+    )
 
 
 # The failed-run bucket cannot be a fourth branch of STATE_BUCKET_SQL: that reads `changesets`,

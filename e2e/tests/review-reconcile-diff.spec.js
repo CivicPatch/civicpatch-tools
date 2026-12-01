@@ -17,7 +17,7 @@
  */
 
 import { test, expect } from "../fixtures/index.js";
-import { RECONCILE_CHANGESET_ID } from "../fixtures/db.js";
+import { RECONCILE_CHANGESET_ID, RECONCILE_JURISDICTION_OCDID } from "../fixtures/db.js";
 import {
   actionsFor,
   editorFor,
@@ -74,19 +74,17 @@ test.describe("Review reconcile diff (populated)", () => {
     // selected option is the post the derivation chose, and it says that post does not exist
     // yet.
     const post = fieldIn(maria, "Post");
-    // An office is picked as a role *and* a division, so the field carries two selects. This
+    // An office is picked as a role *and* a division, so the field carries two pickers. This
     // asserted a single option reading "Council Member — new post"; the picker says the role
     // plainly and marks the division "(New)" where no post pairs the two yet, which is the
     // same claim about the same combination.
     // The label is the role's own, from the place's law else the config, which names it "Member".
-    await expect(post.getByLabel("Role", { exact: true }).locator("option:checked")).toHaveText(
-      "Member",
-    );
+    await expect(post.getByRole("button", { name: /^Role:/ })).toHaveText("Member");
     // And it says the post does not exist yet. At-large is the division select's first option
     // and its default, and until 2026-09-24 it was the only one carrying no "(New)" — so the
     // commonest way to mint a post was the one that said nothing about minting it. This
     // asserted only /At-Large/, which is what let that through. Was the plan's §20.
-    await expect(post.getByLabel("Division").locator("option:checked")).toHaveText(
+    await expect(post.getByRole("button", { name: /^Division:/ })).toHaveText(
       /At-Large \(New\)/,
     );
 
@@ -126,18 +124,15 @@ test.describe("Review reconcile diff (populated)", () => {
     // because the line above had just set the division to At-Large and a <select> fires no
     // change event for the value it already shows.
     await openCard(page, "Maria González");
-    const role = fieldIn(editorFor(page, "Maria González"), "Post").getByLabel(
-      "Role",
-      { exact: true },
-    );
-    const values = await role.locator("option").evaluateAll((options) =>
-      options.map((option) => ({ value: option.value, text: option.textContent ?? "" })),
-    );
-    const unheld = values.find(
-      (option) => option.value && !/Council Member/.test(option.text),
-    );
+    const post = fieldIn(editorFor(page, "Maria González"), "Post");
+    await post.getByRole("button", { name: /^Role:/ }).click();
+    // Not the current pick: picking it again is no change, as with a select.
+    const unheld = post
+      .getByRole("option", { selected: false })
+      .filter({ hasNotText: "Council Member" })
+      .first();
 
-    await role.selectOption(unheld.value);
+    await unheld.click();
 
     await expect(page.locator(".review-session__save-btn")).toBeVisible();
   });
@@ -250,7 +245,7 @@ test.describe("Review reconcile diff (populated)", () => {
 
     // Bob survives, because his is the id the database already has — the commit
     // is worded in his direction even though the scrape's values win by default.
-    // The commit button lives in the dialog footer now, not inside merge-picker —
+    // The commit button lives in the dialog footer now, not inside the merge confirm:
     // inline actions scrolled out of reach on a long field list.
     await page
       .locator(".review-modal__foot button", {
@@ -271,5 +266,41 @@ test.describe("Review reconcile diff (populated)", () => {
     await expect(
       fieldIn(linked, "Other names").locator("input").first(),
     ).toHaveValue("Bob Clerk");
+  });
+
+  // Stubbed: no spec seeds claims. Keyed by the published ids the real people endpoint returns.
+  test("a published claim shows its lock in review", async ({
+    authenticatedPage: page,
+  }) => {
+    await page.route("**/api/v1/people/claims?*", async (route) => {
+      const published = await page.request.get(
+        `/api/v1/people?jurisdiction_ocdid=${RECONCILE_JURISDICTION_OCDID}`,
+      );
+      const { data: people } = await published.json();
+      const claims = Object.fromEntries(
+        people.map((person) => [
+          person.id,
+          [
+            {
+              field_path: "name",
+              kind: "accept",
+              value: person.name,
+              created_at: "2026-01-01T00:00:00Z",
+              created_by_name: "E2E Reviewer",
+            },
+          ],
+        ]),
+      );
+      await route.fulfill({ json: { data: claims } });
+    });
+    await openCard(page, "Maria González");
+
+    const maria = editorFor(page, "Maria González");
+    await maria.locator(".person-editor__expander").click();
+    const toggle = fieldIn(maria, "Name").locator(".person-editor__claims-toggle");
+    await toggle.click();
+    await expect(fieldIn(maria, "Name").locator(".person-editor__claims-list")).toContainText(
+      "accepted Maria González",
+    );
   });
 });

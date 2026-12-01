@@ -4,6 +4,7 @@ import "./jurisdiction-page.css";
 import "../../components/status-toast/status-toast.js";
 import "../../components/status-toast/status-toast.css";
 import { useToast } from "../../hooks/use-toast.js";
+import { renderBlockerList } from "../../components/blocker-list/blocker-list.js";
 import { editJurisdictionRoster, generatePersonId } from "../../api.js";
 import { fetchPeopleClaims } from "../../api.js";
 import { usePeopleState } from "../../components/edit-people/hooks/use-people-state.js";
@@ -263,6 +264,7 @@ function RosterEditor({
                 ${publishLabel(blockers.length, publishStage)}
               </button>
           </div>
+          ${dirty ? renderBlockerList(blockers, "publishing") : nothing}
           ${publishError
             ? html`<p style="color: var(--diff-removed);">${publishError}</p>`
             : nothing}`,

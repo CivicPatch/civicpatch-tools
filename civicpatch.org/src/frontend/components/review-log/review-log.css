@@ -1,33 +1,36 @@
 @layer components {
-/* ── Publish Log ── */
-
+/* Frame */
 civ-review-log {
     position: fixed;
-    bottom: 1.5rem;
-    left: 1.5rem;
+    right: 0.75rem;
+    bottom: 2.25rem;
     z-index: 100;
 }
 
 .review-log {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    min-width: 280px;
-    overflow: hidden;
+    width: 14rem;
+    padding: 0.4rem 0.5rem;
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+    font-size: var(--font-size-sm);
 }
 
+/* Header */
 .review-log__header {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.5rem 0.75rem 0.4rem;
-    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.2rem;
 }
 
 .review-log__title {
+    font-weight: 600;
+}
+
+.review-log__count {
+    flex: 1;
+    font-family: var(--font-mono);
     font-size: var(--font-size-xs);
-    font-weight: 400;
-    text-transform: lowercase;
     color: var(--text-muted);
 }
 
@@ -42,13 +45,14 @@ civ-review-log {
 }
 
 .review-log__toggle:hover {
-    color: var(--control-text);
+    color: var(--text-default);
 }
 
+/* Rows */
 .review-log__list {
     list-style: none;
     margin: 0;
-    padding: 0.4rem 0;
+    padding: 0;
     max-height: 40vh;
     overflow-y: auto;
 }
@@ -57,41 +61,30 @@ civ-review-log {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.3rem 0.75rem;
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
+    padding: 0.1rem 0;
+}
+
+.review-log__status {
+    flex: none;
+    width: 1em;
+    color: var(--text-muted);
 }
 
 .review-log__name {
     flex: 1;
-    color: var(--text);
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.review-log__status {
-    width: 1.2em;
-    text-align: center;
+.review-log__word {
     color: var(--text-muted);
-}
-
-.review-log__spinner {
-    display: inline-block;
-    width: 0.75em;
-    height: 0.75em;
-    border: 1px solid var(--border);
-    border-top-color: var(--action);
-    border-radius: 50%;
-    animation: review-log-spin 0.7s linear infinite;
-}
-
-@keyframes review-log-spin {
-    to { transform: rotate(360deg); }
+    font-size: var(--font-size-xs);
 }
 
 .review-log__item--done .review-log__status {
-    color: var(--diff-added);
+    color: var(--success);
 }
 
 .review-log__item--error .review-log__status {

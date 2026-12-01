@@ -3,9 +3,8 @@
 .civ-pagination {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 0.7rem;
-    margin-top: 0.7rem;
+    margin-top: 0.5rem;
 }
 
 .pane__title + .civ-pagination {
@@ -44,25 +43,5 @@
     font-variant-numeric: tabular-nums;
     font-size: var(--font-size-sm);
     color: var(--text-muted);
-}
-
-.civ-pagination__per-page {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
-}
-
-.civ-pagination__per-page select {
-    --control-pad-y: 0.1em;
-    width: auto;
-    margin: 0;
-    padding-inline: 0.5em 1.6em;
-    background-position: center right 0.4em;
-    background-size: 0.8em auto;
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
 }
 }

@@ -6,7 +6,9 @@ is a separate, Maintainer-gated action.
 """
 
 import logging
+from datetime import date
 
+from core.calendar_range import MONTH_PATTERN, day_range, month_range
 from database import changeset_summaries as db
 from fastapi import APIRouter, Depends, HTTPException, Query
 from lib.auth import require_route_access
@@ -43,11 +45,26 @@ def get_router() -> APIRouter:
 
     @router.get("/calendar")
     async def get_state_calendar_endpoint(
-        window_days: int = Query(
-            db.DEFAULT_WINDOW_DAYS, ge=MIN_WINDOW_DAYS, le=MAX_WINDOW_DAYS
-        ),
+        window_days: int | None = Query(None, ge=MIN_WINDOW_DAYS, le=MAX_WINDOW_DAYS),
+        month: str | None = Query(None, pattern=MONTH_PATTERN),
     ):
-        return {"data": await db.get_state_calendar(window_days)}
+        """The last `window_days` (30 when neither is given), or one `month` as `YYYY-MM`."""
+        if month is not None and window_days is not None:
+            raise HTTPException(status_code=422, detail="Pass month or window_days, not both")
+        if month is not None:
+            return {"data": await db.get_state_calendar_between(month_range(month))}
+        window = db.DEFAULT_WINDOW_DAYS if window_days is None else window_days
+        return {"data": await db.get_state_calendar(window)}
+
+    @router.get("/days/{day}")
+    async def get_state_day_endpoint(
+        day: date,
+        state: str | None = None,
+        limit: int = Query(50, ge=1, le=MAX_BUCKET_PAGE),
+        offset: int = Query(0, ge=0),
+    ):
+        """The changesets one calendar day counts, oldest first; every state unless `state`."""
+        return {"data": await db.get_state_day(day_range(day), state, limit, offset)}
 
     @router.get("/buckets/{state}/{bucket}")
     async def get_state_bucket_endpoint(

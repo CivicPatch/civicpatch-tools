@@ -3,7 +3,6 @@ import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { fetchRoles } from "../../api.js";
 import { useAuth } from "../../hooks/useAuth.js";
-import "../../components/basic/modal.js";
 
 const ALL_LEVELS = "";
 const LEVEL_OPTIONS = [
@@ -12,15 +11,17 @@ const LEVEL_OPTIONS = [
   { value: "counties", label: "Counties" },
 ];
 
-function aliasLabel(aliases) {
-  if (!aliases?.length) return "—";
+// More than one alias opens in place, as the demo's `.role-aliases`.
+function aliasCell(aliases) {
+  if (!aliases?.length) return "none";
   if (aliases.length === 1) return aliases[0];
-  return `${aliases.length} aliases`;
+  return html`<details class="config-editor__aliases">
+    <summary>${aliases.length} aliases</summary>
+    ${aliases.map((alias) => html`<div>${alias}</div>`)}
+  </details>`;
 }
 
 function TermTable({ terms }) {
-  const [aliasModal, setAliasModal] = useState(null);
-
   return html`
     <div class="config-editor__table-wrapper">
     <table class="config-editor__table">
@@ -40,38 +41,14 @@ function TermTable({ terms }) {
               (t) => html`
                 <tr>
                   <td>${t.label}</td>
-                  <td>${t.is_unique ? "Yes" : "No"}</td>
-                  <td
-                    class=${t.aliases?.length > 1
-                      ? "config-editor__alias-clickable"
-                      : ""}
-                    @click=${() => t.aliases?.length > 1 && setAliasModal(t)}
-                  >
-                    ${aliasLabel(t.aliases)}
-                  </td>
+                  <td>${t.is_unique ? "yes" : "no"}</td>
+                  <td>${aliasCell(t.aliases)}</td>
                 </tr>
               `,
             )}
       </tbody>
     </table>
     </div>
-    ${aliasModal
-      ? html`
-          <civ-modal
-            .title=${"Aliases: " + aliasModal.label}
-            .content=${html`<ul>
-              ${aliasModal.aliases.map((a) => html`<li>${a}</li>`)}
-            </ul>`}
-            .footer=${html`<button
-              class="btn btn-sm secondary"
-              @click=${() => setAliasModal(null)}
-            >
-              Close
-            </button>`}
-            .modalProps=${{ open: true, onClose: () => setAliasModal(null) }}
-          ></civ-modal>
-        `
-      : null}
   `;
 }
 
@@ -80,12 +57,11 @@ customElements.define(
   component(TermTable, { useShadowDOM: false }),
 );
 
-function ConfigEditor() {
+function ConfigEditor({ filter, anchor }) {
   const { permissions } = useAuth();
 
   const [terms, setTerms] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [filter, setFilter] = useState("");
   const [level, setLevel] = useState(ALL_LEVELS);
   const [stateCode, setStateCode] = useState("");
 
@@ -108,6 +84,10 @@ function ConfigEditor() {
   const loading = terms === null && !loadError;
 
   const rolesSection = html`
+    <h2 class="pane__section" id=${anchor}>
+      Roles
+      ${terms !== null ? html`<span class="pane__section-right">${terms.length}</span>` : null}
+    </h2>
     <div class="config-editor__section-body">
       <div class="config-editor__layer">
         <label>
@@ -140,24 +120,6 @@ function ConfigEditor() {
       ${loading ? html`<div>Loading…</div>` : null}
       ${terms !== null
         ? html`
-            <div class="config-editor__filter">
-              <i
-                class="fa-solid fa-magnifying-glass config-editor__filter-icon"
-              ></i>
-              <input
-                type="text"
-                class="config-editor__filter-input"
-                placeholder="Filter…"
-                .value=${filter}
-                @input=${(e) => setFilter(e.target.value)}
-              />
-            </div>
-            <div class="config-editor__subsection-header">
-              <p class="config-editor__subsection-label">
-                Roles
-                <span class="config-editor__role-count">${terms.length}</span>
-              </p>
-            </div>
             <civ-term-table .terms=${filtered}></civ-term-table>
           `
         : null}

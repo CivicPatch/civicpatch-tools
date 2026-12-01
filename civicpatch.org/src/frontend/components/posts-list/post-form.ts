@@ -14,6 +14,9 @@ import {
 import type { AddableDivision, RoleOption } from "./posts-model.js";
 import { isDivisionValue } from "../../utils/division-utils.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
+import { renderSegmented } from "../segmented/segmented.js";
+import "../picker/picker.js";
+import { type PickDetail } from "../picker/picker.js";
 
 type PostFormHost = HTMLElement & {
   jurisdictionOcdid?: string;
@@ -52,9 +55,7 @@ function PostForm(host: PostFormHost) {
   const [error, setError] = useState<string | null>(null);
 
   const handleCancel = () => hostDispatch(host, CANCEL_EVENT);
-  const handleRole = (e: Event) => setRoleId(inputValue(e));
-  const handleDivisionKind = (e: Event) =>
-    setDivisionKind(inputValue(e) as AddableDivision);
+  const handleRole = (e: CustomEvent<PickDetail>) => setRoleId(e.detail.value);
   // Whitespace stripped as typed: a division value is a single token, and pasting
   // "Ward 3" should land as "3" rather than failing validation for a reason the field
   // never showed.
@@ -113,27 +114,29 @@ function PostForm(host: PostFormHost) {
 
   const fields = html`
     <div class="post-edit">
-      <label class="post-edit__field">
+      <div class="post-edit__field">
         <span class="post-edit__label">Role</span>
-        <select @change=${handleRole}>
-          <option value=${NO_ROLE} .selected=${roleId === NO_ROLE}>Choose a role…</option>
-          ${roles.map(
-            (role) => html`<option value=${role.id} .selected=${role.id === roleId}>
-              ${role.label}
-            </option>`,
-          )}
-        </select>
-      </label>
-      <label class="post-edit__field">
+        <civ-picker
+          .name=${"Role"}
+          .noun=${"roles"}
+          .options=${roles.map((role) => ({ value: role.id, label: role.label }))}
+          .value=${roleId}
+          .placeholder=${"Choose a role…"}
+          @pick=${handleRole}
+        ></civ-picker>
+      </div>
+      <div class="post-edit__field">
         <span class="post-edit__label">Division</span>
         <span class="post-edit__division">
-          <select @change=${handleDivisionKind}>
-          ${ADDABLE_DIVISIONS.map(
-            (option) => html`<option value=${option} .selected=${option === divisionKind}>
-              ${option === AT_LARGE_DIVISION ? divisionName("") : option.replace(/_/g, " ")}
-            </option>`,
+          ${renderSegmented<AddableDivision>(
+            "Division",
+            ADDABLE_DIVISIONS.map((option) => ({
+              value: option,
+              label: option === AT_LARGE_DIVISION ? divisionName("") : option.replace(/_/g, " "),
+            })),
+            divisionKind,
+            setDivisionKind,
           )}
-          </select>
           ${needsValue
             ? html`<input
                 type="text"
@@ -145,7 +148,7 @@ function PostForm(host: PostFormHost) {
               />`
             : ""}
         </span>
-      </label>
+      </div>
       ${needsValue && divisionValue && !validValue
         ? html`<p class="post-edit__hint post-edit__hint--error">
             A ward or district is numbered, named for a direction (North, Southeast), or a

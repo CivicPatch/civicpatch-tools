@@ -27,20 +27,9 @@
     --tint-strength: 12%;
     --tint-shade: 0%;
   }
-  /* .rgroup-list (person-card-grid.css) carries the packing mechanism itself, shared with the
-     jurisdiction page; these are just review-overview's own (slightly airier) values in place
-     of that file's denser jurisdiction-page defaults. */
+  /* Airier than the jurisdiction page's groups (person-card-grid.css). */
   .review-overview .rgroup-list {
-    --card-min: 18rem;
-    --card-gap: 0.6rem;
     --group-gap: 1rem;
-  }
-
-  /* A full row each: its inner .rgroup-list is an inline-size container, which lends the section
-     no width of its own, so as a bare flex item it shrank to its heading. */
-  .review-overview__organization {
-    flex: 1 1 100%;
-    min-width: 0;
   }
 
   .review-overview__empty {
@@ -264,11 +253,6 @@
     color: var(--text-default);
     text-decoration-style: solid;
   }
-  /* Same fixed track formula `.rgrid` uses (person-card-grid.css) — a folded chip and a full
-     `.rperson` diff card are two different renderers for the same-sized card, not two
-     different card sizes. A `minmax(..., 1fr)` track here (an earlier version of this rule)
-     stretched chips to fill whatever their own group happened to be, so a lone card in a
-     small group and a packed group of eight rendered at visibly different widths. */
   /* Unchanged people run on as plain names, several per line, as the demo has them. */
   .review-overview__strip {
     grid-column: 1 / -1;

@@ -1,5 +1,4 @@
-// Merging two people into one. Pure — no DOM, no state. The picker renders a
-// plan and toggles choices on it; nothing here knows that a picker exists.
+// Merging two people into one. Pure: no DOM, no state.
 //
 // Only the policy lives here. The plumbing is `usePeopleState.mergePeople`: the absorbed
 // row leaves `currentPeople` and the merge is sent as `same_as`.
@@ -30,8 +29,8 @@ export interface MergeFieldPlan {
   survivorValue: unknown;
   candidateValue: unknown;
   same: boolean;
-  choices: MergeChoiceKey[]; // which buttons this field offers
-  choice: MergeChoiceKey; // the pre-pressed default
+  choices: MergeChoiceKey[]; // which choices this field allows
+  choice: MergeChoiceKey; // the one the merge applies
 }
 
 export interface MergePlan {
@@ -180,23 +179,6 @@ export function planMerge(survivor: PersonCard, candidate: PersonCard): MergePla
   };
 }
 
-// Ignores a choice the field does not offer. Without this, `both` on a date
-// reaches the office-name join and produces "2023-01-03 - 2023-01-01".
-export function setChoice(
-  plan: MergePlan,
-  fieldKey: string,
-  choice: MergeChoiceKey,
-): MergePlan {
-  return {
-    ...plan,
-    fields: plan.fields.map((entry) =>
-      entry.field.key === fieldKey && entry.choices.includes(choice)
-        ? { ...entry, choice }
-        : entry,
-    ),
-  };
-}
-
 // ── Apply ────────────────────────────────────────────────────────────────────
 
 function writeValue(record: any, key: string, value: unknown): void {
@@ -230,11 +212,40 @@ function foldAliases(merged: any, survivorName: unknown, candidateName: unknown)
   merged.other_names = aliases.filter((alias) => alias && alias !== primary);
 }
 
-// Two records combined with nothing overridden — the reviewer asserting the pair
-// is one human and accepting the defaults. This is what the retired "link to
-// person" did; merge is this call with a plan the reviewer has edited.
+// The reviewer asserting the pair is one human: there are no per-field choices.
 export function mergeCards(survivor: PersonCard, candidate: PersonCard): PresentRecord {
   return applyMergePlan(planMerge(survivor, candidate), survivor, candidate);
+}
+
+export interface MergePreviewRow {
+  field: FieldSpec;
+  survivorValue: unknown;
+  candidateValue: unknown;
+  mergedValue: unknown;
+}
+
+// What the confirm shows: each field any of the three records fills.
+export function mergePreview(
+  survivor: PersonCard,
+  candidate: PersonCard,
+  merged: PresentRecord,
+): MergePreviewRow[] {
+  return FIELD_SCHEMA.map((field) => ({
+    field,
+    survivorValue: readValue(liveRecord(survivor), field),
+    candidateValue: readValue(liveRecord(candidate), field),
+    mergedValue: readValue(merged as DiffRecord, field),
+  })).filter((row) => ![row.survivorValue, row.candidateValue, row.mergedValue].every(isEmpty));
+}
+
+// The merged value's items the survivor did not have: what the confirm marks "+".
+export function cameFromCandidate(row: MergePreviewRow): string[] {
+  if (isMulti(row.field)) {
+    const had = new Set(asList(row.survivorValue));
+    return asList(row.mergedValue).filter((value) => !had.has(value));
+  }
+  const merged = String(row.mergedValue ?? "").trim();
+  return merged && merged !== String(row.survivorValue ?? "").trim() ? [merged] : [];
 }
 
 // The merged person: the survivor's id, the plan's values. The absorbed record is

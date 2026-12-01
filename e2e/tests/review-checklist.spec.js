@@ -198,7 +198,7 @@ test.describe("Issue checklist", () => {
 
     // Both are on screen at once — no switching, nothing hidden.
     await expect(items(page)).toHaveCount(4);
-    await expect(page.locator(".people-by-source")).toBeVisible();
+    await expect(page.locator(".roster-turnover")).toBeVisible();
     await expect(page.locator(".review-sidebar__section-title")).toContainText(
       "Since last scrape",
     );
@@ -207,9 +207,9 @@ test.describe("Issue checklist", () => {
     // official and reads as added, Dave the dropped one and reads as dropped.
     // Alice is on both sides and gets nothing.
     const rowFor = (name) =>
-      page.locator(".people-by-source tbody tr").filter({ hasText: name });
-    await expect(rowFor("Carol Extra")).toHaveClass(/people-by-source__row--added/);
-    await expect(rowFor("Dave Absent")).toHaveClass(/people-by-source__row--dropped/);
+      page.locator(".roster-turnover tbody tr").filter({ hasText: name });
+    await expect(rowFor("Carol Extra")).toHaveClass(/roster-turnover__row--added/);
+    await expect(rowFor("Dave Absent")).toHaveClass(/roster-turnover__row--dropped/);
     await expect(rowFor("Alice Mayor")).toHaveClass(/^$/);
   });
 
@@ -221,10 +221,10 @@ test.describe("Issue checklist", () => {
     await openDrawer(page);
 
     await expect(page.locator(".review-sidebar__note")).toHaveCount(0);
-    await expect(page.locator(".people-by-source thead")).toContainText(
+    await expect(page.locator(".roster-turnover thead")).toContainText(
       "Last scrape",
     );
-    await expect(page.locator(".people-by-source thead")).toContainText(
+    await expect(page.locator(".roster-turnover thead")).toContainText(
       "This scrape",
     );
   });

@@ -212,58 +212,25 @@ function renderGroupHead(roleLabel: string, count: number) {
   `;
 }
 
-// A card's own row never moves or resizes for an editor opening — a group can't widen either
-// (person-card-grid.css's own comment on why: it'd change how many groups fit a `.rgroup-list`
-// line, bumping *other* groups down a row even though nothing about their own size changed).
-// So the group containing the open card splits in three, right around it: everything up to and
-// including the open card renders exactly as it always would have (same box, same heading, same
-// positions); the editor follows as a `.rgroup-list`-level sibling (`flex: 1 0 100%` there is
-// what gives it a full line without touching any card's size); whatever comes after in the same
-// group starts fresh in a second, headingless box of its own on the row after that. Nothing
-// before the open card is touched at all — only what comes after it moves.
-//
-// `renderCards` renders whichever subset of `items` it's given in whatever internal shape a
-// caller needs (a plain map for the jurisdiction grid; runs of folded strips and diff cards for
-// review) — this function only owns where the group breaks, not how a card renders.
+// `renderCards` renders the group's people in whatever shape a caller needs (a plain map for the
+// jurisdiction grid; runs of folded strips and diff cards for review), each open editor included.
 export function renderRoleGroup<T>(
   roleLabel: string,
   items: T[],
-  keyOf: (item: T) => string,
   renderCards: (items: T[]) => unknown,
-  openCardKey: string | null | undefined,
-  renderEditor: ((item: T) => unknown) | null | undefined,
 ): unknown {
   if (!items.length) return nothing;
-  const openIndex =
-    renderEditor && openCardKey
-      ? items.findIndex((item) => keyOf(item) === openCardKey)
-      : -1;
-  if (openIndex === -1) {
-    return html`
-      <section class="rgroup" style="--group-cards: ${items.length}">
-        ${renderGroupHead(roleLabel, items.length)}
-        <ul class="rgrid" aria-label="${items.length} people">${renderCards(items)}</ul>
-      </section>
-    `;
-  }
-  const upToOpen = items.slice(0, openIndex + 1);
-  const after = items.slice(openIndex + 1);
-  // Both halves keep the whole group's width: a narrower first half fits beside the group
-  // before it and jumps up a line.
   return html`
-    <section class="rgroup" style="--group-cards: ${items.length}">
+    <section class="rgroup">
       ${renderGroupHead(roleLabel, items.length)}
-      <ul class="rgrid" aria-label="${upToOpen.length} people">${renderCards(upToOpen)}</ul>
+      <ul class="rgrid" aria-label="${items.length} people">${renderCards(items)}</ul>
     </section>
-    ${renderEditor!(items[openIndex])}
-    ${after.length
-      ? html`
-          <section class="rgroup" style="--group-cards: ${items.length}">
-            <ul class="rgrid" aria-label="${after.length} people">${renderCards(after)}</ul>
-          </section>
-        `
-      : nothing}
   `;
+}
+
+// The open person's editor, as the list item right after their row.
+export function renderEditorItem(editor: unknown) {
+  return html`<li class="rgrid__editor">${editor}</li>`;
 }
 
 export function renderPersonCardGrid(
@@ -293,11 +260,13 @@ export function renderPersonCardGrid(
       renderRoleGroup(
         group.roleLabel,
         group.people,
-        ({ card }) => cardKey(card),
         (people) =>
-          people.map(({ card }) => renderPerson(card, sources, options)),
-        openCardKey,
-        renderEditor && ((item) => renderEditor(item.card)),
+          people.map(
+            ({ card }) => html`${renderPerson(card, sources, options)}${renderEditor &&
+              cardKey(card) === openCardKey
+                ? renderEditorItem(renderEditor(card))
+                : nothing}`,
+          ),
       ),
     )}
   </div>`;

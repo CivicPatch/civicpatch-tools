@@ -13,8 +13,6 @@ export type SectionConfig = {
   empty: string;
   /** URL param prefix, so the two sections can be paged independently in one link. */
   urlPrefix: string;
-  /** Only the pipeline side has more than one type to filter by. */
-  typeFilters: boolean;
   /** What dismissing actually does, said out loud in the confirm. */
   consequence: string;
   columns: string[];
@@ -27,7 +25,6 @@ export const SECTIONS: Record<string, SectionConfig> = {
     archivedTitle: "Archived pipeline issues",
     empty: "No pipeline issues.",
     urlPrefix: "pipeline",
-    typeFilters: true,
     consequence:
       "Their jurisdictions go back into the scrape queue, so this also means “re-scrape these”.",
     columns: ["Type", "Detail"],
@@ -45,7 +42,6 @@ export const SECTIONS: Record<string, SectionConfig> = {
     archivedTitle: "Archived reports",
     empty: "Nothing reported.",
     urlPrefix: "reported",
-    typeFilters: false,
     consequence: "Their changesets go back into the review queue.",
     columns: ["Report"],
     cells: (issue) => html`

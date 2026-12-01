@@ -70,12 +70,6 @@ api-keys {
   margin: 0 0 1rem;
 }
 
-.api-keys__created {
-  border-left: 3px solid var(--diff-added);
-  padding: 0.5rem 0.75rem;
-  margin: 0 0 1rem;
-}
-
 .api-keys__created p {
   margin: 0 0 0.5rem;
 }

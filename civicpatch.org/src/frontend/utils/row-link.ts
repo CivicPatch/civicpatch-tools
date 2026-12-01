@@ -2,6 +2,7 @@
 const CONTROL_TAGS = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA", "LABEL", "SUMMARY"]);
 
 // Templates write the attribute literally: lit-html cannot bind an attribute name.
+// It marks the row's link (opened) or its toggle button (clicked).
 const ROW_LINK_ATTRIBUTE = "data-row-link";
 
 export function clickLandsOnControl(tagsFromTargetToRow: string[]): boolean {
@@ -21,9 +22,9 @@ export function openRowLink(event: MouseEvent): void {
   const row = event.currentTarget as Element;
   if (clickLandsOnControl(tagsUpTo(event.target as Element, row))) return;
   if (window.getSelection()?.toString()) return;
-  const link = row.querySelector<HTMLAnchorElement>(`a[${ROW_LINK_ATTRIBUTE}]`);
+  const link = row.querySelector<HTMLElement>(`[${ROW_LINK_ATTRIBUTE}]`);
   if (!link) return;
-  if (event.ctrlKey || event.metaKey) {
+  if (link instanceof HTMLAnchorElement && (event.ctrlKey || event.metaKey)) {
     window.open(link.href, "_blank", "noopener");
     return;
   }

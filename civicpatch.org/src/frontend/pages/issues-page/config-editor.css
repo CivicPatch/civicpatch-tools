@@ -13,7 +13,6 @@
 .config-editor__table th {
     font-size: var(--font-size-xs);
     font-weight: 400;
-    text-transform: lowercase;
     color: var(--text-muted);
     padding: 0.4rem 0.5rem;
     border-bottom: 1px solid var(--border);
@@ -32,22 +31,17 @@
 .config-editor__table tbody tr:hover {
     background: transparent;
 }
-.config-editor__alias-clickable {
-    cursor: pointer;
-    text-decoration: underline dotted;
+/* Aliases open in place under their count; no accordion chevron or spacing */
+details.config-editor__aliases {
+    margin: 0;
 }
-.config-editor__subsection-label {
-    font-size: 0.7rem;
-    font-weight: 400;
-    text-transform: lowercase;
-    color: var(--text-muted);
-    margin: 0.5rem 0 0;
+details.config-editor__aliases > summary,
+details.config-editor__aliases[open] > summary {
+    margin: 0;
+    line-height: inherit;
 }
-.config-editor__subsection-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
+details.config-editor__aliases > summary::after {
+    display: none;
 }
 .config-editor__empty {
     color: var(--text-muted);
@@ -110,16 +104,6 @@ summary.config-editor__section-title:hover {
     font-size: var(--font-size-sm);
     font-weight: 400;
 }
-.config-editor__role-count {
-    font-size: 0.7rem;
-    font-weight: 600;
-    font-family: var(--font-mono);
-    background: var(--surface-2);
-    color: var(--text-muted);
-    border-radius: var(--radius-sm);
-    padding: 0.1em 0.55em;
-    margin-left: auto;
-}
 .config-editor__chevron {
     font-size: 0.65rem;
     color: var(--text-muted);
@@ -132,8 +116,7 @@ details.config-editor__section[open] > summary .config-editor__chevron {
 .config-editor__section-body {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.85rem;
+    gap: 0.5rem;
 }
 .config-editor__section button {
     font-weight: 400;
@@ -141,51 +124,31 @@ details.config-editor__section[open] > summary .config-editor__chevron {
 summary.config-editor__section-title + .config-editor__section-body {
     padding-top: 0.85rem;
 }
-/* Level and state */
+/* Level and state, inline on one row as the demo's `.role-filters` */
 .config-editor__layer {
     display: flex;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
 }
 
 .config-editor__layer label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
     font-size: var(--font-size-sm);
+}
+
+.config-editor__layer select,
+.config-editor__layer input {
+    width: auto;
+    margin: 0;
 }
 
 .config-editor__layer input {
-    width: 4rem;
-}
-
-.config-editor__filter {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 0.3rem 0.6rem;
-}
-.config-editor__filter-icon {
-    color: var(--text-muted);
-    font-size: 0.72rem;
-    flex-shrink: 0;
-}
-input.config-editor__filter-input {
-    border: none;
-    background: none;
-    outline: none;
-    box-shadow: none;
-    font-size: var(--font-size-sm);
-    color: var(--control-text);
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    height: auto;
-    min-height: unset;
-    font-family: inherit;
+    width: 3.5rem;
+    font-family: var(--font-mono);
 }
 .config-editor__readonly {
     color: var(--text-muted);

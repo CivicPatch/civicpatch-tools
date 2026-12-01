@@ -5,6 +5,7 @@
  * When I pick a pipeline and press a state's "Run now"
  * Then nothing starts until I confirm, because a batch spends money and cannot be recalled
  * And confirming posts that state to that pipeline's batch endpoint
+ * And a click anywhere on a state's row toggles its settings, as its edit button does
  * But anyone below admin is sent away from the page
  *
  * Moved here from `changeset-summaries.spec.js` when the trigger moved pages. Starting a scrape
@@ -74,4 +75,20 @@ test("a chosen pipeline's Run now starts that pipeline's pass", async ({ adminPa
 
   await expect.poll(() => posted.body).not.toBeNull();
   expect(posted.body.state).toBe(state);
+});
+
+test("a click anywhere on a state's row toggles its settings", async ({ adminPage: page }) => {
+  await page.goto(PAGE);
+  const { row } = await firstRow(page);
+  const edit = row.getByRole("button", { name: "edit" });
+
+  const form = page.locator("civ-pipeline-settings-form");
+
+  await row.locator(".pipelines-page__row-state").click();
+  await expect(edit).toHaveAttribute("aria-expanded", "true");
+  await expect(form).toBeVisible();
+
+  await row.locator(".pipelines-page__row-state").click();
+  await expect(edit).toHaveAttribute("aria-expanded", "false");
+  await expect(form).toHaveCount(0);
 });

@@ -3,15 +3,8 @@ import { html, nothing } from "lit-html";
 import { component, useState, useEffect, useCallback } from "haunted";
 import { ref } from "lit-html/directives/ref.js";
 import "../basic/modal.js";
-import "./merge-picker.js";
-import {
-  applyMergePlan,
-  chooseSurvivor,
-  planMerge,
-  setChoice,
-  type MergeChoiceKey,
-  type MergePlan,
-} from "./merge-model.js";
+import { renderMergeConfirm } from "./merge-confirm.js";
+import { chooseSurvivor, mergeCards } from "./merge-model.js";
 import "./review-modal.css";
 import "../person-editor/person-editor.css";
 import {
@@ -62,13 +55,9 @@ function ReviewModal(props: ReviewModalProps) {
     onMerge,
   } = props;
   const [personId, setPersonId] = useState<string | null>(null);
-  const [mergePlan, setMergePlan] = useState<MergePlan | null>(null);
   const open = openPersonId !== null;
   const index = cards.findIndex((c) => c.personId === (personId ?? openPersonId));
   const card = cards[index];
-  useEffect(() => {
-    setMergePlan(null);
-  }, [mergePartner?.personId]);
   const goTo = (nextId: string) => {
     if (!cards.some((c) => c.personId === nextId)) return;
     setPersonId(nextId);
@@ -174,30 +163,23 @@ function ReviewModal(props: ReviewModalProps) {
     : survivor.personId === card.personId
       ? mergePartner!
       : card;
-  const plan =
-    survivor && absorbed ? (mergePlan ?? planMerge(survivor, absorbed)) : null;
-  const chooseMerge = (fieldKey: string, choice: MergeChoiceKey) => {
-    if (plan) setMergePlan(setChoice(plan, fieldKey, choice));
-  };
+  const merged = survivor && absorbed ? mergeCards(survivor, absorbed) : null;
   const commitMerge = () => {
-    if (!plan || !survivor || !absorbed || !onMerge) return;
-    onMerge(
-      survivor.personId,
-      absorbed.personId,
-      applyMergePlan(plan, survivor, absorbed) as Record<string, unknown>,
-    );
+    if (!merged || !survivor || !absorbed || !onMerge) return;
+    onMerge(survivor.personId, absorbed.personId, merged as Record<string, unknown>);
   };
   const survivorName = survivor ? (personOf(survivor)?.name ?? "this record") : "";
-  const body = merging
-    ? html`<merge-picker
-        .anchor=${card}
-        .survivor=${survivor}
-        .absorbed=${absorbed}
-        .plan=${plan}
-        .onChoose=${chooseMerge}
-        .onBack=${onMergeBack}
-      ></merge-picker>`
-    : content;
+  const body =
+    survivor && absorbed && merged
+      ? renderMergeConfirm({
+          anchor: card,
+          survivor,
+          absorbed,
+          merged,
+          posts,
+          onBack: onMergeBack!,
+        })
+      : content;
   const mergeFooter = html`
     <div class="review-modal__foot">
       <span>

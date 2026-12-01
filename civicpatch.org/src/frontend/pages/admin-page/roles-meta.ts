@@ -1,12 +1,9 @@
 // Presentation metadata for the role chips in the admin roster.
 // `key` matches schemas/common.py:Role values. Adding a new role is appending here.
 
-export type RolePower = "low" | "high";
-
 export type RoleMeta = {
   key: "contributors" | "maintainers" | "admins";
   label: string;
-  power: RolePower;
   blurb: string;
   powers: string[];
 };
@@ -18,7 +15,6 @@ export const ROLES_META: ReadonlyArray<RoleMeta> = [
   {
     key: "contributors",
     label: "Contributor",
-    power: "low",
     blurb: "Can submit data edits via PRs and manage directory people.",
     powers: [
       "Edit jurisdiction details via PRs",
@@ -28,7 +24,6 @@ export const ROLES_META: ReadonlyArray<RoleMeta> = [
   {
     key: "maintainers",
     label: "Maintainer",
-    power: "high",
     blurb: "Can trigger the pipeline and edit role configs.",
     powers: [
       "Trigger pipeline runs (single and batch)",
@@ -39,7 +34,6 @@ export const ROLES_META: ReadonlyArray<RoleMeta> = [
   {
     key: "admins",
     label: "Admin",
-    power: "high",
     blurb: "Can manage users, moderate issues, and edit global config.",
     powers: [
       "Manage other users' trust levels",

@@ -13,6 +13,7 @@ import {
   visibleFields,
 } from "../components/review-overview/overview-model.js";
 import {
+  cardKey,
   PersonStatus,
   type PersonStatusKey,
   type PersonCard,
@@ -131,7 +132,7 @@ describe("runsOf — folding without losing seat order", () => {
       at(PersonStatus.UNCHANGED, "b"),
       at(PersonStatus.UNCHANGED, "c"),
       at(PersonStatus.ADDED, "d"),
-    ]);
+    ], null);
     expect(runs.map((run) => [run.folded, run.cards.map((c) => c.personId)])).toEqual([
       [false, ["a"]],
       [true, ["b", "c"]],
@@ -143,7 +144,7 @@ describe("runsOf — folding without losing seat order", () => {
       at(PersonStatus.UNCHANGED, "a"),
       at(PersonStatus.CHANGED, "b"),
       at(PersonStatus.UNCHANGED, "c"),
-    ]);
+    ], null);
     expect(runs).toHaveLength(3);
     expect(runs.flatMap((run) => run.cards.map((c) => c.personId))).toEqual([
       "a",
@@ -151,12 +152,23 @@ describe("runsOf — folding without losing seat order", () => {
       "c",
     ]);
   });
+  it("ends a folded run at the open person, so their editor follows them", () => {
+    const runs = runsOf(
+      [
+        at(PersonStatus.UNCHANGED, "a"),
+        at(PersonStatus.UNCHANGED, "b"),
+        at(PersonStatus.UNCHANGED, "c"),
+      ],
+      cardKey(at(PersonStatus.UNCHANGED, "b")),
+    );
+    expect(runs.map((run) => run.cards.map((c) => c.personId))).toEqual([["a", "b"], ["c"]]);
+  });
   it("folds only `unchanged` — a departure is a decision and keeps its card", () => {
     const runs = runsOf([
       at(PersonStatus.REMOVED, "a"),
       at(PersonStatus.DELETED, "b"),
       at(PersonStatus.RESTORED, "c"),
-    ]);
+    ], null);
     expect(runs.every((run) => !run.folded)).toBe(true);
   });
 });

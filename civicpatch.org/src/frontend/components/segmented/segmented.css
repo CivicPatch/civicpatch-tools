@@ -1,0 +1,42 @@
+@layer components {
+  /* The demo's `.seg` (components.css): one ruled box, options split by rules. */
+  /* Sized to its options: the base `[role="group"]` rule (controls.css) stretches a group full width. */
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    margin-bottom: 0;
+    border: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .segmented__option {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 1px 0.65rem;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    font-size: 0.857rem;
+    font-family: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .segmented__option:first-child {
+    border-left: 0;
+  }
+
+  .segmented__option[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--action);
+    box-shadow: inset 0 0 0 1px var(--action);
+  }
+
+  .segmented__option:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

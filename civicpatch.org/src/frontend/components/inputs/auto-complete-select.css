@@ -67,18 +67,30 @@
 }
 
 .autocomplete-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: 400px;
+  padding: 0;
   background: var(--surface);
+  color: var(--text-default);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  margin-top: 0.25rem;
-  max-height: 400px;
-  z-index: 99;
+}
+
+.autocomplete-dropdown:popover-open {
   display: flex;
   flex-direction: column;
+}
+
+/* Under the input, at least as wide as it, where the browser can anchor; centred where not. */
+@supports (position-area: bottom) {
+  .autocomplete-dropdown {
+    inset: auto;
+    margin: 0.25rem 0 0;
+    min-width: anchor-size(width);
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
+  }
 }
 
 .autocomplete-options {

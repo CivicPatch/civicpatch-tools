@@ -156,13 +156,14 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
       showError(`Rollback failed: ${message}`);
+      setConfirmOpen(false);
     } finally {
       setSubmitting(false);
     }
   };
 
   return html`
-    <main class="user-profile-page page-content">
+    <main class="user-profile-page page-content" data-layout="mux">
       <div class="sectioned">
         ${SectionNav("user", userSection(username), `/~${username}/activity`)}
         <div class="secbody">

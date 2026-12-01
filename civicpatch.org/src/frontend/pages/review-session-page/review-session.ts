@@ -5,6 +5,7 @@ import "../../components/review/review-modal.js";
 import "../../components/review-sidebar/review-sidebar.js";
 import { checkedCount } from "../../components/review-sidebar/sidebar-model.js";
 import { focusOnMount } from "../../utils/focus-on-mount.js";
+import { renderBlockerList } from "../../components/blocker-list/blocker-list.js";
 import "../../components/source-content/source-content-debug-modal.js";
 import { type Progress } from "./review-session-controls.js";
 import "./review-session-controls.js";
@@ -67,7 +68,7 @@ type CurrentEntry = {
   };
   mode: ReviewModeValue;
   pr_people: { existing: any[]; proposed: any[] };
-  claims?: Record<string, PersonClaim[]>;
+  claims: Record<string, PersonClaim[]>;
   overriddenSourceValues?: Record<string, Record<string, unknown>>;
   review_data: any;
   source_content_urls: ReviewSource[];
@@ -326,22 +327,7 @@ function ReviewSession(host: ReviewSessionHost) {
         </div>
       </div>
       ${error ? html`<p class="review-session__error">${error}</p>` : ""}
-      ${!is_read_only && blockers.length
-        ? html`<div class="review-session__blockers">
-            <strong
-              >${blockers.length} to fix before approving</strong
-            >
-            <ul>
-              ${blockers.map(
-                (blocker) =>
-                  html`<li>
-                    ${blocker.name}, ${blocker.fieldLabel}:
-                    ${blocker.message}
-                  </li>`,
-              )}
-            </ul>
-          </div>`
-        : nothing}
+      ${is_read_only ? nothing : renderBlockerList(blockers, "approving")}
       ${savedChangesetId === changesetId && !dirty
         ? html`<p class="review-session__saved" role="status" aria-live="polite">
             ${SAVED_MESSAGE}
@@ -430,7 +416,7 @@ function ReviewSession(host: ReviewSessionHost) {
       <review-sidebar
         .issues=${allIssues}
         .checks=${issueChecks}
-        .peopleBySource=${review_data?.people_by_source ?? []}
+        .turnover=${review_data?.people_by_source ?? []}
         .open=${checklistOpen}
         @close=${() => setChecklistOpen(false)}
         @toggle-issue=${(e: CustomEvent) => handleToggleIssue(e.detail.issue)}
