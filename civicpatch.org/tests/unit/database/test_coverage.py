@@ -30,11 +30,11 @@ def _make_pool(cursor):
 async def test_get_municipality_rows_classifies_status_per_row():
     collected_at = datetime.datetime(2026, 4, 1, tzinfo=datetime.timezone.utc)
     rows = [
-        # (jurisdiction_ocdid, name, officials_count, collected_at, has_url, is_fresh)
-        ("zz-fresh", "Fresh City", 5, collected_at, True, True),
-        ("zz-stale", "Stale City", 3, collected_at, True, False),
-        ("zz-gap", "Gap City", 0, None, True, False),
-        ("zz-untracked", "Untracked City", 0, None, False, False),
+        # (jurisdiction_ocdid, name, officials_count, collected_at, has_url, is_fresh, counties)
+        ("zz-fresh", "Fresh City", 5, collected_at, True, True, []),
+        ("zz-stale", "Stale City", 3, collected_at, True, False, []),
+        ("zz-gap", "Gap City", 0, None, True, False, []),
+        ("zz-untracked", "Untracked City", 0, None, False, False, []),
     ]
     cur = _make_cursor(rows)
     with patch("database.coverage.get_pool", AsyncMock(return_value=_make_pool(cur))):
@@ -47,6 +47,7 @@ async def test_get_municipality_rows_classifies_status_per_row():
             "status": "fresh",
             "officials_count": 5,
             "last_collected_at": collected_at.isoformat(),
+            "counties": [],
         },
         {
             "jurisdiction_ocdid": "zz-stale",
@@ -54,6 +55,7 @@ async def test_get_municipality_rows_classifies_status_per_row():
             "status": "stale",
             "officials_count": 3,
             "last_collected_at": collected_at.isoformat(),
+            "counties": [],
         },
         {
             "jurisdiction_ocdid": "zz-gap",
@@ -61,6 +63,7 @@ async def test_get_municipality_rows_classifies_status_per_row():
             "status": "gap",
             "officials_count": 0,
             "last_collected_at": None,
+            "counties": [],
         },
         {
             "jurisdiction_ocdid": "zz-untracked",
@@ -68,6 +71,7 @@ async def test_get_municipality_rows_classifies_status_per_row():
             "status": "untracked",
             "officials_count": 0,
             "last_collected_at": None,
+            "counties": [],
         },
     ]
 

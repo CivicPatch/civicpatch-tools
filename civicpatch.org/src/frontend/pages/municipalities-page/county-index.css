@@ -1,0 +1,70 @@
+@layer components {
+  /* Counties flow down four columns, each kept whole, headed as the home page's regions */
+
+  .county-index {
+    columns: 4 13rem;
+    column-gap: 2rem;
+  }
+
+  .county-index__group {
+    break-inside: avoid;
+    margin-bottom: 1.4rem;
+  }
+
+  .county-index__county {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.4rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--text-muted);
+    text-transform: lowercase;
+  }
+
+  .county-index__county a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .county-index__county a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  /* One per line, but only as wide as the name, so the link ends where its text does. */
+  .county-index__locality {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    line-height: 1.8;
+    text-transform: lowercase;
+  }
+
+  /* Status by colour: most places have no data yet, so those are plain text until hovered */
+
+  .county-index__locality--fresh,
+  .county-index__key-fresh {
+    color: var(--link);
+  }
+
+  .county-index__locality--stale,
+  .county-index__key-stale {
+    color: var(--warning);
+  }
+
+  .county-index__locality--gap,
+  .county-index__locality--untracked {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .county-index__locality--gap:hover,
+  .county-index__locality--untracked:hover {
+    text-decoration: underline;
+  }
+}

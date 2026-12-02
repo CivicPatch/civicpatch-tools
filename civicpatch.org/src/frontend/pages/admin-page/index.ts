@@ -3,7 +3,7 @@ import { component, useState, useEffect } from "haunted";
 import { fetchAdminUsers, setUserRole } from "../../api.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/use-toast.js";
-import { SectionNav, adminSection } from "../../components/section-nav/index.js";
+import { PageLinks, adminSection } from "../../components/section-nav/index.js";
 import {
   DEFAULT_ROLE,
   ROLES_META,
@@ -115,11 +115,11 @@ function AdminPage() {
 
   return html`
     <main class="admin-page page-content" data-layout="mux">
+      ${PageLinks("admin", adminSection(permissions), "/admin/users")}
       <div class="page-head">
         <h1 class="page-head__title">Users</h1>
       </div>
       <div class="sectioned">
-      ${SectionNav("admin", adminSection(permissions), "/admin/users")}
       <div class="secbody">
       ${loading ? html`<p class="admin-page__status">Loading…</p>` : null}
       ${loadError

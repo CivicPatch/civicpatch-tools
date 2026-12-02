@@ -21,6 +21,7 @@ import {
   renderChangeRow,
   type RosterChange,
 } from "../../../components/roster-change/index.js";
+import { countOf } from "../jurisdiction-lede.js";
 
 // Re-exported: `timeline.ts` and the activity page type their entries from here, and a roster
 // change is part of that shape.
@@ -182,7 +183,7 @@ function renderCost(entry: TimelineEntry) {
 function renderPageCounts(entry: TimelineEntry) {
   if (!entry.pages_total) return nothing;
   const unchanged = entry.pages_cached ? `, ${entry.pages_cached} unchanged` : "";
-  return html`<span class="tl-quiet">${entry.pages_total} pages${unchanged}</span>`;
+  return html`<span class="tl-quiet">${countOf(entry.pages_total, "page", "pages")}${unchanged}</span>`;
 }
 
 function renderSummaryChanges(entry: TimelineEntry) {
@@ -306,7 +307,7 @@ function CivTimelineEntry({
           </span>
         </span>
         <span class="tl-entry__changes">${renderSummaryChanges(entry)}</span>
-        ${renderPageCounts(entry)} ${renderCost(entry)}
+        ${isSignedIn ? html`${renderPageCounts(entry)} ${renderCost(entry)}` : nothing}
         ${entry.resolved_by
           ? html`<span class="tl-entry__by"
               >by

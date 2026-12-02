@@ -129,6 +129,7 @@ async def test_a_run_reads_back_in_its_parts(user_id):
     run = await get_roster_comparison_run(run_id)
     assert run is not None
     assert (run.state, run.started_by_user_id, run.jurisdictions_not_named) == ("zz", user_id, 12)
+    assert run.started_by == "roster-comparison-tests"
     assert run.corrections == ["212 names reordered"]
     assert run.rates.outcomes.matched == 3
 

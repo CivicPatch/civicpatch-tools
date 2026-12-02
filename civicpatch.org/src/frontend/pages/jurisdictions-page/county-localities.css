@@ -1,0 +1,12 @@
+@layer components {
+  /* A county's localities, in columns under the roster */
+
+  .county-localities {
+    margin-top: 2rem;
+  }
+
+  .county-localities__list {
+    columns: 4 12rem;
+    column-gap: 2rem;
+  }
+}

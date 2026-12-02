@@ -11,8 +11,9 @@
  */
 
 import { test, expect } from "../fixtures/index.js";
+import { TEST_JURISDICTION_OCDID } from "../fixtures/db.js";
 
-const JURISDICTION_PAGE = "/nj/local/place_e2e_test";
+const JURISDICTION_PAGE = `/${TEST_JURISDICTION_OCDID}`;
 const ORGANIZATIONS_ENDPOINT = "**/api/v1/organizations/**";
 const POST_ENDPOINT = "**/api/v1/posts/**";
 

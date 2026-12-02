@@ -7,6 +7,7 @@ import "../../components/panel/panel.css";
 import { pane } from "../../components/panel/pane.ts";
 import { useAuth } from "../../hooks/useAuth.js";
 import {
+  PageLinks,
   SectionNav,
   SectionNavGroup,
   CURRENT_ITEM,
@@ -26,13 +27,9 @@ function RolesPage() {
   const globalSummary = useSummary(true, "");
   return html`
     <main class="roles-page page-content" data-layout="mux">
+      ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), "/roles")}
       <div class="sectioned">
         <div class="sectioned__rail">
-          ${SectionNav(
-            "manage",
-            manageSection(permissions, globalSummary?.open_prs),
-            "/roles",
-          )}
           <div class="rail-filters">
             ${RailFilterGroup(
               "filter",
@@ -46,17 +43,18 @@ function RolesPage() {
               />`,
             )}
           </div>
-          <nav class="secnav" aria-label="jump">
-            ${SectionNavGroup(
-              "jump",
+          ${SectionNav(
+            "on this page",
+            SectionNavGroup(
+              "on this page",
               [
-                { label: "Roles", href: `#${ROLES_ANCHOR}` },
-                { label: "Unmatched", href: `#${UNMATCHED_ANCHOR}` },
+                { label: "roles", href: `#${ROLES_ANCHOR}` },
+                { label: "unmatched", href: `#${UNMATCHED_ANCHOR}` },
               ],
               "",
               CURRENT_ITEM,
-            )}
-          </nav>
+            ),
+          )}
         </div>
         <div class="secbody">
           ${pane(

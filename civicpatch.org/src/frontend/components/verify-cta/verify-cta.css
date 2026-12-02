@@ -1,31 +1,23 @@
 @layer components {
-/* A real button, sized and colored to match this widget's own idiom (row hover fill,
-   chip border/muted text) rather than the generic global button reset. */
+/* Filled in the accent, as the /review page's own start button. */
 .verify-cta {
-  display: block;
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  text-align: center;
+  width: auto;
+  margin: 0;
 }
 
-.verify-cta:hover:not(:disabled) {
-  border-color: var(--action);
-  color: var(--action);
-  background: var(--surface-2);
+.verify-cta:not(:disabled) {
+  --control-bg: var(--accent);
+  --control-border: var(--accent-border);
+  --control-text: var(--accent-text);
+}
+
+.verify-cta:not(:disabled):hover {
+  --control-bg: var(--accent-border);
+  --control-border: var(--accent-border);
 }
 
 .verify-cta:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.verify-cta__lengths {
-  display: block;
-  margin-bottom: 0.5rem;
 }
 }

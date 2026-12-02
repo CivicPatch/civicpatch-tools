@@ -7,7 +7,7 @@ import {
   LEADERBOARD_PERIOD_ALL_TIME,
 } from "../../components/leaderboard/index.js";
 import { formatDateTime } from "../../utils/date-utils.js";
-import { SectionNav, overviewSection } from "../../components/section-nav/index.js";
+import { PageLinks, overviewSection } from "../../components/section-nav/index.js";
 import { sessionCountsFor } from "./session-counts.js";
 import { pane } from "../../components/panel/pane.js";
 
@@ -34,13 +34,13 @@ function ReviewLanding({
   const available = stats.available_count ?? 0;
   const canStart = resumable || (stateCode && available > 0);
   return html`
-    <main class="review-page review-page--narrow" data-layout="mux">
-      <div class="page-head">
-        <h1 class="page-head__title">Overview</h1>
-      </div>
+    <main class="review-page page-content" data-layout="mux">
+      ${PageLinks("overview", overviewSection(), "/review")}
       <div class="sectioned">
-        ${SectionNav("overview", overviewSection(), "/review")}
         <div class="secbody">
+          <div class="page-head">
+            <h1 class="page-head__title">Overview</h1>
+          </div>
           <div class="review-page__layout">
             <div class="review-page__main">
               ${pane(
@@ -73,7 +73,6 @@ function ReviewLanding({
                 ${!stateCode
                   ? html`
                       <div class="review-page__ready-empty">
-                        <i class="fa-solid fa-location-dot"></i>
                         <span class="review-page__ready-empty-title"
                           >${availableStates.length
                             ? "Pick a state above to begin"
@@ -159,42 +158,51 @@ function ReviewLanding({
               )}
             </div>
             <div class="review-page__sidebar">
-              <div class="pane review-page__streak-card">
-                <civ-streak-graph
+              ${pane(
+                html`<b>streak</b>`,
+                null,
+                html`<civ-streak-graph
                   .dailyCounts=${stats.daily_counts ?? []}
                   .streak=${stats.streak}
                   .currentDate=${stats.current_date ?? null}
-                ></civ-streak-graph>
-              </div>
-              <stat-cards
-                class="review-page__stat-cards"
-                .stats=${[
-                  {
-                    key: "today",
-                    label: "Today",
-                    value: stats.today_resolved,
-                    sub: "reviews",
-                  },
-                  {
-                    key: "all_time",
-                    label: "All time",
-                    value: stats.all_time_resolved,
-                    sub: "reviews",
-                  },
-                  {
-                    key: "best_streak",
-                    label: "Best streak",
-                    value: stats.best_streak ?? 0,
-                    sub: "days",
-                  },
-                  {
-                    key: "avg_time",
-                    label: "Avg time",
-                    value: formatDuration(stats.avg_seconds_per_review),
-                    sub: "per review (30d)",
-                  },
-                ]}
-              ></stat-cards>
+                ></civ-streak-graph>`,
+                undefined,
+                undefined,
+                "review-page__streak-card",
+              )}
+              ${pane(
+                html`<b>your numbers</b>`,
+                null,
+                html`<stat-cards
+                  class="review-page__stat-cards"
+                  .stats=${[
+                    {
+                      key: "today",
+                      label: "Today",
+                      value: stats.today_resolved,
+                      sub: "reviews",
+                    },
+                    {
+                      key: "all_time",
+                      label: "All time",
+                      value: stats.all_time_resolved,
+                      sub: "reviews",
+                    },
+                    {
+                      key: "best_streak",
+                      label: "Best streak",
+                      value: stats.best_streak ?? 0,
+                      sub: "days",
+                    },
+                    {
+                      key: "avg_time",
+                      label: "Avg time",
+                      value: formatDuration(stats.avg_seconds_per_review),
+                      sub: "per review (30d)",
+                    },
+                  ]}
+                ></stat-cards>`,
+              )}
               <div class="pane review-page__leaderboard-card">
                 <civ-leaderboard
                   title="This week"

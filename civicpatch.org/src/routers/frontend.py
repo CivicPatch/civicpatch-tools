@@ -10,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from database.jurisdictions import get_jurisdiction
 from services.government_form import jurisdiction_details_fields
 from database.users import get_user_by_username
-from shared.utils.id_utils import OCDID_PREFIX, folder_to_jurisdiction_ocdid
+from shared.utils.id_utils import OCDID_PREFIX
 
 from schemas.common import Identity, UserRole, has_at_least
 from lib.auth import get_optional_person
@@ -21,16 +21,11 @@ _is_production = os.getenv("APP_ENVIRONMENT", "").lower() == "production"
 
 
 
+# A jurisdiction page's URL is its ocdid, and nothing else.
 def _path_to_jurisdiction_ocdid(path: str) -> str:
-    """A jurisdiction page's URL is its ocdid. The old `{state}/local/{place}` folder form still
-    resolves, so links published before the switch keep working.
-
-    Checked by prefix rather than by letting the folder parser fail: it reads segments 0 and 2
-    and only rejects `len < 3`, so relying on it to reject is relying on luck.
-    """
-    if path.startswith(f"{OCDID_PREFIX}/"):
-        return path
-    return folder_to_jurisdiction_ocdid(path)
+    if not path.startswith(f"{OCDID_PREFIX}/"):
+        raise ValueError(f"not an ocdid path: {path}")
+    return path
 
 def _build_user_dict(identity: Optional[Identity]) -> dict:
     if not identity:
@@ -333,20 +328,16 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
             {"request": request, "user": user, "post": post},
         )
 
-    @router.get("/{state}/municipalities", response_class=HTMLResponse, include_in_schema=False)
+    # Every level of one state. A single path segment, so only a state we hold a record for.
+    @router.get("/{state}", response_class=HTMLResponse, include_in_schema=False)
     async def municipalities_page(
         request: Request, state: str, user: dict = Depends(get_page_user)
     ):
+        if not await get_jurisdiction(f"{OCDID_PREFIX}/country:us/state:{state}/government"):
+            raise HTTPException(status_code=404, detail="State not found")
         return templates.TemplateResponse(
             "pages/municipalities.html",
-            {"request": request, "user": user, "state": state, "level": "local"},
-        )
-
-    @router.get("/{state}/counties", response_class=HTMLResponse, include_in_schema=False)
-    async def counties_page(request: Request, state: str, user: dict = Depends(get_page_user)):
-        return templates.TemplateResponse(
-            "pages/municipalities.html",
-            {"request": request, "user": user, "state": state, "level": "counties"},
+            {"request": request, "user": user, "state": state},
         )
 
     @router.get("/{path:path}/activity", response_class=HTMLResponse, include_in_schema=False)
@@ -355,11 +346,8 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
         path: str,
         identity: Optional[Identity] = Depends(get_optional_person),
     ):
-        # Registered ahead of the /{path:path} catch-all, and this one is not optional.
-        # `folder_to_jurisdiction_ocdid` only checks `len < 3` — it reads segments 0 and 2 and
-        # ignores the rest — so "wa/local/place_seattle/activity" parses happily there and would
-        # render the jurisdiction page instead of 404ing. Ordering is the only thing between
-        # this route and a silently wrong page.
+        # Registered ahead of the /{path:path} catch-all, which would otherwise take
+        # ".../government/activity" as a jurisdiction path.
         try:
             jurisdiction_ocdid = _path_to_jurisdiction_ocdid(path)
         except ValueError:

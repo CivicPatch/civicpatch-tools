@@ -537,7 +537,7 @@ export const fetchRecentPublications = async (limit = 10) => {
 };
 
 export const fetchLocalStatus = async (state) => {
-  const res = await fetch(`/api/v1/coverage/${state}/local`, {
+  const res = await fetch(`/api/v1/coverage/${state}/local/status`, {
     credentials: "include",
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -554,7 +554,7 @@ export const fetchStateCoverageSummary = async (state) => {
 
 export const fetchMunicipalityList = async (state, level = "local") => {
   const res = await fetch(
-    `/api/v1/coverage/${state}/municipalities?level=${level}`,
+    `/api/v1/coverage/${state}/${level}`,
     { credentials: "include" },
   );
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -648,7 +648,7 @@ export const fetchJurisdictionsGeojson = async (lat, lng, zoom) => {
 };
 
 export const fetchReviewStats = async (stateCode) => {
-  const params = new URLSearchParams({ state_code: stateCode });
+  const params = new URLSearchParams(stateCode ? { state_code: stateCode } : {});
   const res = await fetch(`/api/v1/review-sessions/stats?${params}`, {
     credentials: "include",
   });

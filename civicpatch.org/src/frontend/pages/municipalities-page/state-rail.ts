@@ -1,4 +1,4 @@
-import type { DashboardState } from "../../components/progress-dashboard/freshness-widget.js";
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 import type { SectionNavItem } from "../../components/section-nav/index.js";
 import { stateLabelForCode } from "../../components/ocdid-utils.js";
 

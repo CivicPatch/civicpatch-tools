@@ -3,44 +3,10 @@
 <html lang="en">
     <head>
         <script>
-            // Theme before first paint. Must mirror useLocalStorage's read (the
-            // {__value, __expiresAt} envelope) and navbar.js's THEMES/DEFAULT_PALETTE —
-            // taking the raw stored string as-is, or using a stale/unknown palette id,
-            // matches no tokens.css block and paints unstyled until the navbar hydrates,
-            // which is the one thing this script exists to prevent. On pages where the
-            // navbar never upgrades (unauthorized), it never corrects.
-            (function () {
-                var PALETTE_MODE = {
-                    "one-light": "light",
-                    "nord-light": "light",
-                    "nord-dark": "dark",
-                    terminal: "dark",
-                };
-                var DEFAULT_PALETTE = { light: "one-light", dark: "nord-dark" };
-                var stored = localStorage.getItem("app:theme");
-                var palette = "";
-                if (stored) {
-                    try {
-                        var parsed = JSON.parse(stored);
-                        palette =
-                            parsed && typeof parsed === "object"
-                                ? parsed.__value
-                                : parsed;
-                    } catch (e) {
-                        palette = stored; // written before the envelope existed
-                    }
-                }
-                var mode = PALETTE_MODE[palette];
-                if (!mode) {
-                    mode = window.matchMedia("(prefers-color-scheme: dark)")
-                        .matches
-                        ? "dark"
-                        : "light";
-                    palette = DEFAULT_PALETTE[mode];
-                }
-                document.documentElement.dataset.theme = mode;
-                document.documentElement.dataset.palette = palette;
-            })();
+            // Before first paint, so the page never flashes the wrong mode; tokens.css keys on data-theme.
+            document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}civicpatch{% endblock %}</title>

@@ -63,11 +63,11 @@
 }
 
 .coverage-by-state__segment--fresh {
-  background: var(--status-fresh);
+  background: var(--status-fresh-fill);
 }
 
 .coverage-by-state__segment--stale {
-  background: var(--status-stale);
+  background: var(--status-stale-fill);
 }
 
 .coverage-by-state__count {
@@ -96,10 +96,10 @@
 }
 
 .coverage-by-state__swatch--fresh {
-  background: var(--status-fresh);
+  background: var(--status-fresh-fill);
 }
 
 .coverage-by-state__swatch--stale {
-  background: var(--status-stale);
+  background: var(--status-stale-fill);
 }
 }

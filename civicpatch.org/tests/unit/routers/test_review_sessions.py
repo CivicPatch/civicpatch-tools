@@ -68,6 +68,17 @@ def test_get_review_stats_does_not_consult_cache(client):
 
 
 @pytest.mark.unit
+def test_get_review_stats_without_a_state_asks_for_none(client):
+    with patch(
+        "database.review_session_stats.get_review_stats", new_callable=AsyncMock, return_value={}
+    ) as get_stats_mock:
+        response = client.get("/review-sessions/stats")
+
+    assert response.status_code == 200
+    get_stats_mock.assert_awaited_once_with(MOCK_IDENTITY.user_id, None)
+
+
+@pytest.mark.unit
 def test_get_available_review_states_merges_counts_and_names(client):
     counts = [
         {"state_code": "ca", "available_count": 12},

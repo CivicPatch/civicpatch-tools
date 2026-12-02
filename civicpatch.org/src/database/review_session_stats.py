@@ -83,7 +83,7 @@ async def get_available_review_counts(user_id: str) -> list[dict[str, Any]]:
 
 async def get_review_stats(
     user_id: str,
-    state_code: str,
+    state_code: str | None,
 ) -> dict[str, Any]:
     pool = await get_pool()
     async with pool.connection() as conn:
@@ -134,37 +134,43 @@ async def get_review_stats(
             )
             streak_row = await cur.fetchone()
 
-            await cur.execute(
-                f"""
-                SELECT COUNT(*) AS available_count
-                FROM changesets
-                WHERE {AVAILABLE_FOR_REVIEW}
-                  AND changesets.jurisdiction_ocdid LIKE %s
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM review_session_entries rse
-                      JOIN review_sessions rs ON rs.id = rse.review_session_id
-                      WHERE rse.jurisdiction_ocdid = changesets.jurisdiction_ocdid
-                        AND rse.status = 'claimed'
-                        AND rs.user_id != %s
-                  )
-                """,
-                (f"%state:{state_code}%", user_id),
-            )
-            available = await cur.fetchone()
+            # The per-state counts need a state; a reviewer's own numbers do not.
+            available_count = None
+            claimed_count = None
+            if state_code:
+                await cur.execute(
+                    f"""
+                    SELECT COUNT(*) AS available_count
+                    FROM changesets
+                    WHERE {AVAILABLE_FOR_REVIEW}
+                      AND changesets.jurisdiction_ocdid LIKE %s
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM review_session_entries rse
+                          JOIN review_sessions rs ON rs.id = rse.review_session_id
+                          WHERE rse.jurisdiction_ocdid = changesets.jurisdiction_ocdid
+                            AND rse.status = 'claimed'
+                            AND rs.user_id != %s
+                      )
+                    """,
+                    (f"%state:{state_code}%", user_id),
+                )
+                available = await cur.fetchone()
 
-            await cur.execute(
-                """
-                SELECT COUNT(*) AS claimed_count
-                FROM review_session_entries rse
-                JOIN review_sessions rs ON rs.id = rse.review_session_id
-                WHERE rs.user_id = %s
-                  AND rs.state_code = %s
-                  AND rse.status NOT IN ('resolved')
-                """,
-                (user_id, state_code),
-            )
-            claimed = await cur.fetchone()
+                await cur.execute(
+                    """
+                    SELECT COUNT(*) AS claimed_count
+                    FROM review_session_entries rse
+                    JOIN review_sessions rs ON rs.id = rse.review_session_id
+                    WHERE rs.user_id = %s
+                      AND rs.state_code = %s
+                      AND rse.status NOT IN ('resolved')
+                    """,
+                    (user_id, state_code),
+                )
+                claimed = await cur.fetchone()
+                available_count = available.available_count  # type: ignore[union-attr]
+                claimed_count = claimed.claimed_count  # type: ignore[union-attr]
 
             await cur.execute(
                 """
@@ -241,8 +247,8 @@ async def get_review_stats(
         "today_resolved": stats.today_resolved,  # type: ignore[union-attr]
         "streak": streak_row.length if streak_row else 0,  # type: ignore[union-attr]
         "all_time_resolved": stats.all_time_resolved,  # type: ignore[union-attr]
-        "available_count": available.available_count,  # type: ignore[union-attr]
-        "claimed_count": claimed.claimed_count,  # type: ignore[union-attr]
+        "available_count": available_count,
+        "claimed_count": claimed_count,
         "daily_counts": [{"date": row.date, "count": row.count} for row in daily_rows],  # type: ignore[union-attr]
         "current_date": stats.current_date.isoformat(),  # type: ignore[union-attr]
         "best_streak": best_streak_row.best_streak,  # type: ignore[union-attr]

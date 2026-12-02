@@ -107,10 +107,10 @@
   border: 1px solid var(--border);
 }
 
-.map-legend__swatch--fresh { background: var(--status-fresh); }
-.map-legend__swatch--stale { background: var(--status-stale); }
+.map-legend__swatch--fresh { background: var(--status-fresh-fill); }
+.map-legend__swatch--stale { background: var(--status-stale-fill); }
 .map-legend__swatch--gap { background: var(--status-gap); }
-.map-legend__swatch--untracked { background: var(--status-untracked); }
+.map-legend__swatch--untracked { background: var(--status-untracked-fill); }
 
 .map-legend__note {
   color: var(--text-muted);

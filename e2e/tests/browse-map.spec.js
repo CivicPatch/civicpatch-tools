@@ -4,8 +4,8 @@
  * Given the seeded NJ map fixtures
  * When I land on the home page
  * Then the map renders
- * And selecting NJ fetches local status and shows the reset button
- * And clicking reset clears the state selector and hides the reset button
+ * And picking NJ in the coverage sidebar fetches local status, shows its summary and the reset button
+ * And clicking reset clears the pick, brings the hero back and hides the reset button
  * And the national view actually renders the coverage fill layer
  *
  * The paint expressions themselves are unit-tested (applyLocalStatus, etc.),
@@ -15,6 +15,8 @@
  */
 
 import { test, expect } from "../fixtures/index.js";
+
+const pickNewJersey = (page) => page.locator(".coverage-by-state").getByText("New Jersey", { exact: true }).first().click();
 
 test.describe("Browse map", () => {
   test.beforeEach(async ({ authenticatedPage: page }) => {
@@ -44,20 +46,24 @@ test.describe("Browse map", () => {
     await page.unrouteAll({ behavior: "ignoreErrors" });
   });
 
-  test("home page renders the map and state selector", async ({ authenticatedPage: page }) => {
+  test("home page renders the map, the hero and the coverage sidebar", async ({ authenticatedPage: page }) => {
     await expect(page.locator(".map-container")).toBeVisible();
-    await expect(page.locator("civ-select-state select")).toBeVisible();
+    await expect(page.locator(".public-home__hero")).toBeVisible();
+    await expect(page.locator(".coverage-by-state")).toBeVisible();
     await expect(page.locator(".map-reset-btn")).toHaveCount(0);
   });
 
-  test("selecting a state fetches local status and reveals the reset button", async ({ authenticatedPage: page }) => {
-    const responsePromise = page.waitForResponse(/\/api\/v1\/coverage\/nj\/local/);
-    await page.locator("civ-select-state select").selectOption("nj");
+  test("picking a state fetches local status, shows its summary and the reset button", async ({ authenticatedPage: page }) => {
+    const responsePromise = page.waitForResponse(/\/api\/v1\/coverage\/nj\/local\/status/);
+    await pickNewJersey(page);
     const res = await responsePromise;
     expect(res.status()).toBe(200);
 
     await expect(page.locator(".map-reset-btn")).toBeVisible();
-    await expect(page.locator("civ-select-state select")).toHaveValue("nj");
+    const summary = page.locator(".state-summary");
+    await expect(summary.getByRole("heading", { level: 1 })).toHaveText("new jersey");
+    await expect(summary.getByRole("link", { name: "open the new jersey page" })).toHaveAttribute("href", "/nj");
+    await expect(summary.getByRole("button", { name: /^review new jersey \(\d+\)$/ })).toBeVisible();
   });
 
   test("national view adds the states fill layer and applies coverage feature-state", async ({ authenticatedPage: page }) => {
@@ -87,18 +93,19 @@ test.describe("Browse map", () => {
     expect(result.withCoverageCount).toBeGreaterThan(0);
   });
 
-  test("reset clears the state selector and hides itself", async ({ authenticatedPage: page }) => {
+  test("reset clears the pick, brings the hero back and hides itself", async ({ authenticatedPage: page }) => {
     // The button appears when the drill level leaves `national`, which the state effect only
     // does once the style is ready — so wait for the fetch that selection kicks off, as the
     // sibling test above does. Asserting straight after `selectOption` races the map's load.
-    const selected = page.waitForResponse(/\/api\/v1\/coverage\/nj\/local/);
-    await page.locator("civ-select-state select").selectOption("nj");
+    const selected = page.waitForResponse(/\/api\/v1\/coverage\/nj\/local\/status/);
+    await pickNewJersey(page);
     await selected;
     await expect(page.locator(".map-reset-btn")).toBeVisible();
 
     await page.locator(".map-reset-btn").click();
 
-    await expect(page.locator("civ-select-state select")).toHaveValue("");
+    await expect(page.locator(".state-summary")).toHaveCount(0);
+    await expect(page.locator(".public-home__hero")).toBeVisible();
     await expect(page.locator(".map-reset-btn")).toHaveCount(0);
   });
 });

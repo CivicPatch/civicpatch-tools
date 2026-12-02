@@ -1,0 +1,133 @@
+@layer components {
+  /* Head: the title, the legend on the right */
+
+  .state-regions__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .state-regions__head h2 {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  .state-regions__legend {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+  }
+
+  /* Regions: four columns, two on phones */
+
+  .state-regions__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+
+  .state-regions__region h3 {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .state-regions__region ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .state-regions__state {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    line-height: 1.8;
+    text-transform: lowercase;
+  }
+
+  .state-regions__state a {
+    white-space: nowrap;
+  }
+
+  .state-regions__state--untracked {
+    color: var(--text-muted);
+  }
+
+  /* The percent opens the numbers */
+
+  .state-regions__share {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--text);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  .state-regions__share:hover {
+    --control-bg: transparent;
+    --control-text: var(--accent);
+  }
+
+  .state-regions__numbers {
+    min-width: 13rem;
+    margin: 0.25rem 0 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    text-transform: none;
+    position-area: bottom span-left;
+    position-try-fallbacks: bottom span-right, top span-left, top span-right;
+  }
+
+  .state-regions__numbers b {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-sans);
+    color: var(--accent);
+  }
+
+  .state-regions__numbers dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .state-regions__numbers dt {
+    color: var(--text-muted);
+  }
+
+  .state-regions__numbers dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  @media (max-width: 760px) {
+    .state-regions__head {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .state-regions__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.25rem;
+    }
+  }
+}

@@ -12,44 +12,7 @@
     margin-bottom: 0;
   }
 
-  /* ── Masthead ──────────────────────────────────────────────────────────────── */
-
-  .home-hero {
-    /* No top padding: the navbar + main's row gap already separate this from the nav.
-       A top pad here just stacks on those and over-pads. */
-    padding-block: 0 1.2rem;
-    max-width: 46rem;
-  }
-
-  .home-hero::before {
-    display: block;
-    font-family: var(--font-display);
-    font-size: var(--font-size-xs);
-    text-transform: lowercase;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 0.3rem;
-  }
-
-  .home-hero h1 {
-    color: var(--text-default);
-    font-family: var(--font-display);
-    font-size: var(--font-size-3xl);
-    font-weight: 500;
-    line-height: 1.15;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.01em;
-  }
-
-  .home-hero p {
-    color: var(--text-muted);
-    font-size: var(--font-size-base);
-    line-height: 1.5;
-    max-width: 44ch;
-    margin: 0;
-  }
-
-  /* ── Grid: finder left, map (signed in) or recent activity (signed out) right ────────── */
+  /* ── Grid (signed in): coverage left; the hero or a state's summary, then the map, centre ── */
 
   .home-page__grid {
     display: grid;
@@ -58,8 +21,6 @@
     align-items: start;
   }
 
-  /* Signed in, as the demo's home: search and coverage on the left, the map and the rest stacked
-   on the right. */
   /* The demo's multiplexer widths: rail, centre, and the activity stack on the right. */
   .home-page__grid--3col {
     grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr) clamp(340px, 24vw, 520px);
@@ -87,107 +48,6 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-  }
-
-  /* ── Find representatives ─────────────────────────────────────────────────── */
-
-  .home-page__finder {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .home-page__finder input,
-  .home-page__finder select {
-    --control-pad-y: 0.3rem;
-    font-size: var(--font-size-md);
-  }
-
-  .home-page__finder .home-page__browse-link {
-    height: 2.25rem;
-    font-size: var(--font-size-sm);
-  }
-
-  .home-page__finder-search,
-  .home-page__finder-browse {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .home-page__example-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  /* The example places are plain links, as the demo's search chips: link colour, underlined,
-   no box. */
-  .home-page__example {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--action);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  /* Searching and picking a state are alternatives, not steps — a plain rule between
-   them says that; two stacked cards would read as a sequence. */
-  .home-page__finder-divider {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
-  }
-
-  .home-page__finder-divider::before,
-  .home-page__finder-divider::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid var(--border);
-  }
-
-  /* ── Browse municipalities link ───────────────────────────────────────────── */
-
-  /* Always rendered, enabled or not, so picking a state never shifts anything below it. */
-  .home-page__browse-link {
-    /* A fixed height, not padding alone — so enabled and disabled render pixel-identical
-       regardless of label length or whether the icon font has painted yet. */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.75rem;
-    align-self: stretch;
-    text-align: center;
-    /* Same box regardless of label length ("Browse" vs "Browse 42 municipalities") —
-       clip instead of wrapping into a taller box than the disabled sibling. (Not
-       text-overflow: ellipsis — unreliable once the container itself is the flex box.) */
-    white-space: nowrap;
-    overflow: hidden;
-    padding: 0 1.3rem;
-    border-radius: var(--radius-sm);
-    /* --accent-fill (the app's blue), not --action (a near-black text color) — this is a
-       primary call-to-action, same fix as the hover tints elsewhere on this page.
-       --accent-fill rather than --accent: the latter is tuned for link-text contrast on
-       dark, which is too bright/loud as a solid button fill. */
-    background: var(--accent-fill);
-    color: var(--accent-text);
-    font-weight: 500;
-    font-size: var(--font-size-md);
-  }
-
-  .home-page__browse-link:not(.home-page__browse-link--disabled):hover {
-    background: var(--accent-border);
-  }
-
-  .home-page__browse-link--disabled {
-    background: var(--surface-2);
-    color: var(--text-muted);
-    cursor: not-allowed;
   }
 
   /* ── Below grid ────────────────────────────────────────────────────────────── */
@@ -221,108 +81,28 @@
     }
   }
 
-  /* The state selector is the primary choice on this page, so it fills its column
-   rather than sizing to the longest state name. The custom element is inline by
-   default — without `display: block` the width below has nothing to fill. */
-  civ-select-state {
-    display: block;
-  }
-
-  civ-select-state select {
-    width: 100%;
-    /* controls.css gives every select a bottom margin for stacked form fields — this
-       picker already sits in the finder's own `gap`, so it doubles up unreset. */
-    margin-bottom: 0;
-  }
-
-  /* ── About footer ────────────────────────────────────────────────────────────*/
+  /* ── Footer: one line, the tagline left and links right, on a rule in the accent ── */
 
   .about-footer {
-    background: var(--surface-2);
-    border-top: 2px solid var(--border-strong);
-    padding: 3rem 2rem;
     margin-top: auto;
-    margin-inline: 0;
+    padding: 0 1rem 2.5rem;
   }
 
   .about-footer__inner {
     max-width: var(--page-width);
     margin-inline: auto;
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .about-footer__tagline {
-    color: var(--text-muted);
-    font-size: var(--font-size-md);
-    margin: 0;
-  }
-
-  .about-footer__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-  }
-
-  .about-footer__block h3 {
-    color: var(--text-muted);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
-    text-transform: lowercase;
-    margin-bottom: 0.5rem;
+    color: var(--text-muted);
   }
 
-  .about-footer__block ul {
+  .about-footer__inner p {
     margin: 0;
-    padding-left: 0;
-    list-style: none;
-    font-size: var(--font-size-md);
   }
-
-  .about-footer__block li {
-    margin-bottom: 0.3rem;
-  }
-
-  @media (max-width: 768px) {
-    .about-footer__grid {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .about-footer {
-      padding-left: 2rem;
-      padding-right: 2rem;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .about-footer {
-      padding: 2rem 2rem;
-    }
-  }
-
-  @media (min-width: 1536px) {
-    .about-footer {
-      padding: 2rem 4rem;
-    }
-  }
-
-/* Start reviewing: the waiting count, then the session lengths and the button */
-.home-page__review-note {
-  margin: 0 0 0.4rem;
-  font-size: var(--font-size-sm);
-}
-
-.home-page__review civ-verify-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.home-page__review .verify-cta {
-  width: auto;
-}
 }

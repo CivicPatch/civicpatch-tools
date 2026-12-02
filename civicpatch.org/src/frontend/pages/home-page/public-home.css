@@ -1,0 +1,122 @@
+@layer components {
+  /* Hero: title and line on the left, the search on the right, a rule under both */
+
+  .public-home__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: end;
+    padding: 1.5rem 0 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .public-home__hero h1 {
+    margin: 0 0 0.75rem;
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .public-home__hero p {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--text-secondary);
+  }
+
+  .public-home__search-label {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  .public-home__search input {
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .public-home__try {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+  }
+
+  /* The examples fill the search, so they are buttons that read as links. */
+  .public-home__example {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .public-home__example:hover {
+    --control-bg: transparent;
+    --control-text: var(--link);
+  }
+
+  /* Body: the states across the full width, then the other sections in a row under them */
+
+  .public-home__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 2rem 0 3rem;
+  }
+
+  .public-home__side {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* The publications pane lines up with the plain sections beside it. */
+  .public-home__side .pane {
+    margin: 0;
+    padding: 0;
+  }
+
+  .public-home__side .pane__title {
+    padding-top: 0;
+    line-height: 1.15;
+  }
+
+  .public-home__side .pane__title b {
+    font-weight: 600;
+    line-height: inherit;
+  }
+
+  .public-home__links h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  .public-home__links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .public-home__hero,
+    .public-home__body,
+    .public-home__side {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .public-home__hero h1 {
+      font-size: var(--font-size-xl);
+    }
+  }
+}

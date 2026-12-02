@@ -25,6 +25,7 @@ import {
 import { useAuth } from "../../hooks/useAuth.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
 import {
+  PageLinks,
   SectionNav,
   SectionNavGroup,
   CURRENT_ITEM,
@@ -218,11 +219,10 @@ function PipelinesPage() {
 
   return html`
     <main class="pipelines-page page-content" data-layout="mux">
+      ${PageLinks("admin", adminSection(permissions), "/pipelines")}
       <div class="sectioned">
       ${SectionNav(
         "admin",
-        adminSection(permissions),
-        "/pipelines",
         SectionNavGroup(
           "states",
           (panels ?? []).map((panel) => ({

@@ -7,7 +7,7 @@ import type * as maplibregl from 'maplibre-gl';
 import { loadMapEngine, type MapEngine } from './map-engine.js';
 import { fetchStateCoverageSummary } from '../../api.js';
 import { getNeedsReviewCount } from '../../utils/coverage-utils.js';
-import { useTheme } from '../../hooks/use-theme.js';
+import { currentThemeMode } from '../../utils/theme.js';
 import {
   DrillLevel,
   NATIONAL_SOURCE_ID,
@@ -24,7 +24,6 @@ import {
   applyStateCoverage,
   featureBounds,
   whenStyleReady,
-  applyMapTheme,
 } from './map-base.js';
 
 interface BrowseMapProps {
@@ -42,7 +41,6 @@ function BrowseMap(this: HTMLElement, {
   coverageSummary = {},
   height = '30rem',
 }: BrowseMapProps) {
-  const [theme] = useTheme();
   const containerRef = useRef<HTMLElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const engineRef = useRef<MapEngine | null>(null);
@@ -226,7 +224,7 @@ function BrowseMap(this: HTMLElement, {
     loadMapEngine().then((engine) => {
       if (disposed) return;
       engineRef.current = engine;
-      map = createMap(engine, el, theme.mode);
+      map = createMap(engine, el, currentThemeMode());
       map.addControl(new engine.NavigationControl(), 'bottom-right');
       map.on('load', () => map?.resize());
       map.on('click', handleClick);
@@ -248,12 +246,6 @@ function BrowseMap(this: HTMLElement, {
     };
   }, []);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    whenStyleReady(map, () => applyMapTheme(map, theme.mode));
-  }, [theme.palette]);
-
   // Load national source when no state selected
   useEffect(() => {
     const map = mapRef.current;
@@ -267,9 +259,11 @@ function BrowseMap(this: HTMLElement, {
     const load = () => {
       loadNationalSource(map);
       addAllLayers(map);
+      map.on('sourcedata', onSourceData);
+      // A state picked while the style loaded has already drilled in; this load must not undo it.
+      if (stateRef.current) return;
       setLevelBoth('national');
       applyLevelVisibility(map, 'national');
-      map.on('sourcedata', onSourceData);
     };
     whenStyleReady(map, load);
     return () => map.off('sourcedata', onSourceData);

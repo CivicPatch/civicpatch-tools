@@ -7,10 +7,10 @@ import { useAuth } from "../../hooks/useAuth.js";
 import { usePeople } from "../../hooks/usePeople.js";
 import { useOrganizations } from "../../hooks/use-organizations.js";
 import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
-import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
+import { jurisdictionOcdidToPath, jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { activityUrl } from "./activity/activity-routes.js";
 import {
-  SectionNav,
+  PageLinks,
   jurisdictionSection,
 } from "../../components/section-nav/index.js";
 import { pipelineRunStatusChannel } from "../../schemas/pubsub-channels.js";
@@ -27,12 +27,20 @@ import {
   fetchRosterSourceUrls,
   openJurisdictionPullRequest,
   setGovernmentForm,
+  fetchMunicipalityList,
 } from "../../api.js";
 import { renderJurisdictionHeader } from "./jurisdiction-header.js";
 import { buildPersonCards } from "../../components/people/person-cards.js";
 import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
 import { rosterLede } from "./jurisdiction-lede.js";
 import { PeopleRail } from "./people-rail.js";
+import { renderVisitorPlace } from "./visitor-place.js";
+import { renderCountyLocalities } from "./county-localities.js";
+import { isCountyOcdid, localitiesInCounty } from "./county-localities-model.js";
+import type { Locality } from "../municipalities-page/county-index-model.js";
+// The home page's own stylesheets: signed out, a place reads like the home.
+import "../home-page/public-home.css";
+import "../home-page/state-regions.css";
 import type { RosterSourceUrls } from "./scrape-modal/roster-source-urls.ts";
 import "./roster-editor.js";
 import {
@@ -115,7 +123,7 @@ function JurisdictionPage({
 }: JurisdictionPageProps) {
   // Public page — nothing waits on permissions; each action gates itself and
   // appears once they land.
-  const { user, permissions } = useAuth();
+  const { user, permissions, loading: authLoading } = useAuth();
   const isSignedIn = !!user?.authenticated;
   const { people, isLoading: peopleLoading, refetch: refetchPeople } = usePeople(jurisdiction_ocdid);
   const [rosterSourceUrls, setRosterSourceUrls] = useState<RosterSourceUrls[]>([]);
@@ -134,6 +142,16 @@ function JurisdictionPage({
   const { organizations, reload: reloadOrganizations } = useOrganizations(jurisdiction_ocdid);
   const roles = useJurisdictionRoles(jurisdiction_ocdid);
   const [scrapeError, setScrapeError] = useState<string | null>(null);
+  const isCounty = isCountyOcdid(jurisdiction_ocdid ?? "");
+  const [stateLocalities, setStateLocalities] = useState<Locality[] | null>(null);
+
+  // Only a county's page lists places, so only it loads the state's list.
+  useEffect(() => {
+    if (!isCounty) return;
+    fetchMunicipalityList(jurisdictionOcdidToState(jurisdiction_ocdid), "local")
+      .then((body: any) => setStateLocalities(body.data ?? []))
+      .catch(() => setStateLocalities([]));
+  }, [jurisdiction_ocdid]);
 
   useEffect(() => {
     if (!jurisdiction_ocdid) return;
@@ -236,24 +254,52 @@ function JurisdictionPage({
     .filter((group) => group.cards.length)
     .map((group) => group.organization.name);
 
+  const peopleRail = PeopleRail(publishedGroups, roles);
+  const lede =
+    peopleLoading || !jurisdictionData?.data?.name
+      ? nothing
+      : rosterLede(jurisdictionData.data.name, peopleIn(publishedGroups), peopledOrganizationNames);
+
+  const countyLocalities =
+    isCounty && stateLocalities !== null
+      ? renderCountyLocalities(localitiesInCounty(stateLocalities, jurisdiction_ocdid))
+      : nothing;
+
+  // Nothing until sign-in is known, so a maintainer never sees the visitor page first.
+  if (authLoading) return nothing;
+  if (!user) {
+    return html`<main class="jurisdiction-page page-content">
+      ${renderVisitorPlace({
+        ocdid: jurisdiction_ocdid,
+        name: jurisdictionData?.data?.name ?? "",
+        lede,
+        groups: publishedGroups,
+        roles,
+        website: jurisdictionData?.data?.url || null,
+        population: jurisdictionData?.data?.population ?? null,
+        governmentForm: jurisdictionData?.government_form?.name ?? null,
+        activityHref,
+        countyLocalities,
+      })}
+    </main>`;
+  }
   return html`
     <main class="jurisdiction-page page-content" data-layout="mux">
+      ${PageLinks(
+        "jurisdiction",
+        jurisdictionSection(
+          jurisdictionOcdidToPath(jurisdiction_ocdid),
+          activityHref,
+        ),
+        `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
+      )}
       <div class="sectioned">
-        <div class="sectioned__rail">
-          ${SectionNav(
-            "jurisdiction",
-            jurisdictionSection(
-              jurisdictionOcdidToPath(jurisdiction_ocdid),
-              activityHref,
-            ),
-            `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
-          )}
-          ${PeopleRail(publishedGroups, roles)}
-        </div>
+        ${peopleRail === nothing ? nothing : html`<div class="sectioned__rail">${peopleRail}</div>`}
         <div class="secbody">
           ${renderJurisdictionHeader({
             name: jurisdictionData?.data?.name,
             ocdid: jurisdiction_ocdid,
+            lede,
             isScraped: people?.length > 0,
             hasUrl: !!jurisdictionData?.data?.url,
             publishedAt: publishedAtDate,
@@ -265,15 +311,6 @@ function JurisdictionPage({
             canManageOrganizations: !!permissions.can_manage_organizations,
             onManageOrganizationsClick: () => setManageOrgsOpen(true),
           })}
-          ${peopleLoading || !jurisdictionData?.data?.name
-            ? nothing
-            : html`<p class="jurisdiction-page__lede">
-                ${rosterLede(
-                  jurisdictionData.data.name,
-                  peopleIn(publishedGroups),
-                  peopledOrganizationNames,
-                )}
-              </p>`}
           ${renderDataFlag(jurisdictionData?.data)}
           ${scrapeError
             ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
@@ -308,6 +345,7 @@ function JurisdictionPage({
               ></civ-roster-editor>
             </div>
           </div>
+          ${countyLocalities}
         </div>
       </div>
 

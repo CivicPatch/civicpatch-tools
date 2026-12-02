@@ -28,7 +28,8 @@ const MUX_PAGES = [
   { name: "roster-comparison", path: `/roster-comparisons/${ROSTER_COMPARISON_RUN_ID}`, admin: true },
   { name: "roster-comparisons", path: "/roster-comparisons", admin: true },
   { name: "jurisdiction-activity", path: `/${TEST_JURISDICTION_OCDID}/activity` },
-  { name: "municipalities", path: "/nj/municipalities" },
+  // No pane: the county index is the page.
+  { name: "localities", path: "/nj", noPanes: true },
   { name: "activity", path: "/activity/all-activity" },
   { name: "changesets", path: "/activity/calendar", admin: true },
   { name: "imports", path: "/imports", admin: true },
@@ -95,17 +96,17 @@ for (const entry of MUX_PAGES) {
   });
 }
 
-// Every page with a rail: in a tall window its body still reaches the foot, and the rail keeps
-// its links together rather than spreading them down that height.
+// Every sectioned page: in a tall window its body still reaches the foot, and a rail, where the
+// page has one, keeps its items together rather than spreading them down that height.
 const RAIL_PAGES = [
-  { name: "settings", path: "/settings" },
-  { name: "settings api keys", path: "/settings/api-keys" },
-  { name: "admin users", path: "/admin/users" },
-  { name: "user profile", path: "/~e2e-maintainer" },
-  { name: "user activity", path: "/~e2e-maintainer/activity" },
-  { name: "issues", path: "/issues" },
-  { name: "changesets", path: "/activity/calendar" },
-  { name: "roles", path: "/roles" },
+  { name: "settings", path: "/settings", rail: false },
+  { name: "settings api keys", path: "/settings/api-keys", rail: false },
+  { name: "admin users", path: "/admin/users", rail: false },
+  { name: "user profile", path: "/~e2e-maintainer", rail: false },
+  { name: "user activity", path: "/~e2e-maintainer/activity", rail: false },
+  { name: "issues", path: "/issues", rail: true },
+  { name: "changesets", path: "/activity/calendar", rail: true },
+  { name: "roles", path: "/roles", rail: true },
 ];
 
 for (const entry of RAIL_PAGES) {
@@ -115,7 +116,8 @@ for (const entry of RAIL_PAGES) {
     const body = page.locator(".secbody");
     await expect(body).toBeVisible();
     expect(Math.round((await body.boundingBox()).y + (await body.boundingBox()).height)).toBe(1600);
-    const items = page.locator(".secnav__item");
+    if (!entry.rail) return;
+    const items = page.locator(".secnav__item, .rail-filters__item");
     const first = await items.nth(0).boundingBox();
     const second = await items.nth(1).boundingBox();
     expect(second.y - (first.y + first.height)).toBeLessThan(8);

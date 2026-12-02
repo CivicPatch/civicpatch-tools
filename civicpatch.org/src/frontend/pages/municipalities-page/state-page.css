@@ -1,0 +1,51 @@
+@layer components {
+  /* The index, and beside it the other states when there is no rail to hold them */
+
+  .state-page__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding: 2rem 0 3rem;
+  }
+
+  .state-page__body:has(> .state-page__side) {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+
+  .state-page__side h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  .state-page__states {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.8;
+    text-transform: lowercase;
+  }
+
+  .state-page__current {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Signed in, the body sits in the multiplexer's main pane */
+
+  .secbody > .public-home {
+    padding: 0 1.25rem;
+  }
+
+  /* On a phone the other states come first, not after hundreds of localities. */
+  @media (max-width: 760px) {
+    .state-page__body:has(> .state-page__side) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .state-page__side {
+      order: -1;
+    }
+  }
+}

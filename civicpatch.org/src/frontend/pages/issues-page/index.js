@@ -11,7 +11,7 @@ import "./config-editor.js";
 import "./issues-page.css";
 import { useAuth } from "../../hooks/useAuth.js";
 import {
-  SectionNav,
+  PageLinks,
   adminSection,
   RailFilterGroup,
   RailFilterButton,
@@ -65,13 +65,13 @@ function IssuesPage() {
 
   return html`
     <main class="issues-page page-content" data-layout="mux">
+      ${PageLinks("admin", adminSection(permissions), "/issues")}
       <div class="page-head">
         <h1 class="page-head__title">Issues</h1>
       </div>
 
       <div class="sectioned">
       <div class="sectioned__rail">
-        ${SectionNav("admin", adminSection(permissions), "/issues")}
         <div class="rail-filters">
           ${RailFilterGroup("view", [
             RailFilterButton({ label: "active", pressed: !archived, onToggle: () => showArchived(false) }),

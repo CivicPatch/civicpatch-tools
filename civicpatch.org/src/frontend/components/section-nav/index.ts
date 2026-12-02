@@ -13,20 +13,27 @@ export const CURRENT_ITEM = "true";
 type AriaCurrent = typeof CURRENT_PAGE | typeof CURRENT_ITEM;
 
 // Real links, not client-side tabs: the views are separate URLs and stay bookmarkable.
-// `groups` are more link groups under the pages, built with SectionNavGroup.
-export function SectionNav(
-  label: string,
-  items: SectionNavItem[],
-  currentPath: string,
-  ...groups: TemplateResult[]
-): TemplateResult {
-  const current = items.find((item) => item.href === currentPath);
+// The other pages under the same header menu, as a row at the top of the page body.
+export function PageLinks(label: string, items: SectionNavItem[], currentPath: string): TemplateResult {
   return html`
-    <nav class="secnav" aria-label="${label}">
-      <div class="secnav__bar">${current?.label ?? label}</div>
-      ${SectionNavGroup("pages", items, currentPath, CURRENT_PAGE)}${groups}
+    <nav class="page-links" aria-label="${label}">
+      ${items.map(
+        (item) => html`<a
+          class="page-links__item ${item.href === currentPath ? "page-links__item--on" : ""}"
+          href=${item.href}
+          aria-current=${item.href === currentPath ? CURRENT_PAGE : "false"}
+          >${item.label}${item.count != null
+            ? html` <span class="page-links__count">${item.count}</span>`
+            : ""}</a
+        >`,
+      )}
     </nav>
   `;
+}
+
+// The sidebar: only the page's own groups, built with SectionNavGroup.
+export function SectionNav(label: string, ...groups: TemplateResult[]): TemplateResult {
+  return html`<nav class="secnav" aria-label="${label}">${groups}</nav>`;
 }
 
 export function SectionNavGroup(
@@ -115,9 +122,9 @@ export function manageSection(permissions: object, openPrCount?: number): Sectio
 }
 
 export function settingsSection(permissions: object): SectionNavItem[] {
-  const items: SectionNavItem[] = [{ label: "Settings", href: "/settings" }];
+  const items: SectionNavItem[] = [{ label: "settings", href: "/settings" }];
   if (perm(permissions, "can_write_config")) {
-    items.push({ label: "API keys", href: "/settings/api-keys" });
+    items.push({ label: "api keys", href: "/settings/api-keys" });
   }
   return items;
 }
@@ -125,15 +132,15 @@ export function settingsSection(permissions: object): SectionNavItem[] {
 // `activityCount` null until the user's changesets have loaded.
 export function userSection(username: string, activityCount: number | null): SectionNavItem[] {
   return [
-    { label: "Profile", href: `/~${username}` },
-    { label: "Activity", href: `/~${username}/activity`, count: activityCount ?? undefined },
+    { label: "profile", href: `/~${username}` },
+    { label: "activity", href: `/~${username}/activity`, count: activityCount ?? undefined },
   ];
 }
 
 export function jurisdictionSection(jurisdictionPath: string, activityHref: string): SectionNavItem[] {
   return [
-    { label: "Details", href: `/${jurisdictionPath}` },
-    { label: "Activity", href: activityHref },
+    { label: "details", href: `/${jurisdictionPath}` },
+    { label: "activity", href: activityHref },
   ];
 }
 

@@ -28,7 +28,7 @@ import "../../components/panel/panel.css";
 import "./import-page.css";
 import { useAuth } from "../../hooks/useAuth.js";
 import {
-  SectionNav,
+  PageLinks,
   manageSection,
 } from "../../components/section-nav/index.js";
 import { useSummary } from "../../hooks/useSummary.js";
@@ -340,12 +340,8 @@ function ImportPage() {
 
   return html`
     <main class="import-page page-content" data-layout="mux">
+      ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), "/imports")}
       <div class="sectioned">
-        ${SectionNav(
-          "manage",
-          manageSection(permissions, globalSummary?.open_prs),
-          "/imports",
-        )}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Sheet import</h1>

@@ -24,9 +24,10 @@ DOCUMENTED_ROUTES = {
     ("GET", "/api/v1/data/dashboard"),
     ("GET", "/api/v1/leaderboard"),
     ("GET", "/api/v1/coverage"),
-    ("GET", "/api/v1/coverage/{state}/local"),
+    ("GET", "/api/v1/coverage/{state}/local/status"),
     ("GET", "/api/v1/coverage/{state}/summary"),
-    ("GET", "/api/v1/coverage/{state}/municipalities"),
+    ("GET", "/api/v1/coverage/{state}/local"),
+    ("GET", "/api/v1/coverage/{state}/counties"),
     ("GET", "/api/v1/blog/posts"),
     ("GET", "/api/v1/elections"),
     # Maintainers only, but documented: agents discover them here and through MCP.

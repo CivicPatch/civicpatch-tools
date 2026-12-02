@@ -17,17 +17,18 @@
     width: auto;
     margin: 0;
     background: none;
-    border: 1px solid var(--border);
+    border: 1px solid var(--accent);
     border-radius: var(--radius);
-    color: var(--text-muted);
+    font-family: var(--font-mono);
+    color: var(--accent);
     box-shadow: none;
     cursor: pointer;
 }
 
 .civ-pagination__btn:hover:not([disabled]) {
-    color: var(--text);
-    border-color: var(--text-muted);
-    background: none;
+    color: var(--accent-text);
+    border-color: var(--accent);
+    background: var(--accent);
 }
 
 .civ-pagination__btn[disabled] {

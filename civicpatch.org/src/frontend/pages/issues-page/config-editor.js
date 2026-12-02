@@ -3,6 +3,7 @@ import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { fetchRoles } from "../../api.js";
 import { useAuth } from "../../hooks/useAuth.js";
+import "../../components/select-state/select-state.js";
 
 const ALL_LEVELS = "";
 const LEVEL_OPTIONS = [
@@ -103,16 +104,15 @@ function ConfigEditor({ filter, anchor }) {
             )}
           </select>
         </label>
-        <label>
-          State
-          <input
-            type="text"
-            maxlength="2"
-            ?disabled=${level === ALL_LEVELS}
-            .value=${stateCode}
-            @change=${(e) => setStateCode(e.target.value.trim().toLowerCase())}
-          />
-        </label>
+        ${level === ALL_LEVELS
+          ? null
+          : html`<label>
+              State
+              <civ-select-state
+                .selected=${stateCode}
+                @state-change=${(e) => setStateCode((e.detail.state || "").toLowerCase())}
+              ></civ-select-state>
+            </label>`}
       </div>
       ${loadError
         ? html`<p class="config-editor__error">${loadError}</p>`

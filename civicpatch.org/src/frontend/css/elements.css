@@ -72,9 +72,9 @@ a {
 }
 
 :where(a:not([role="button"])) {
-  --control-text: var(--action);
+  --control-text: var(--link);
   --control-bg: transparent;
-  --link-underline: var(--action);
+  --link-underline: var(--link);
   background-color: var(--control-bg);
   color: var(--control-text);
   text-decoration: var(--link-decoration);

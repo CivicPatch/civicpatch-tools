@@ -1,5 +1,5 @@
 @layer components {
-/* Horizontal scroll on narrow viewports — same pattern as municipalities-page/table.css. */
+/* Horizontal scroll on narrow viewports. */
 .config-editor__table-wrapper {
     overflow-x: auto;
 }

@@ -30,8 +30,8 @@ function ReviewPage() {
   const resumable = activeSession != null;
 
   useEffect(() => {
-    if (!stateCode) return;
     fetchReviewStats(stateCode).then((res) => setStats(res.data)).catch(() => {});
+    if (!stateCode) return;
     fetchActiveReviewSession(stateCode).then((res) => setActiveSession(res.data)).catch(() => {});
   }, [stateCode]);
 

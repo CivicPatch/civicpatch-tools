@@ -14,8 +14,8 @@
 
 .page-head__title {
   font-size: var(--font-size-xl);
-  font-weight: 500;
-  letter-spacing: -0.006em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.22;
   max-width: 30ch;
   margin: 0;
@@ -56,11 +56,16 @@
   }
 
   [data-layout="mux"] .page-head__title {
-    font-size: 1.15rem;
+    font-size: 1.4rem;
   }
 
   [data-layout="mux"] .sectioned {
     border-top: 1px solid var(--pane-line);
+  }
+
+  /* The page links above already draw this rule. */
+  [data-layout="mux"] .page-links + .sectioned {
+    border-top: 0;
   }
 
   [data-layout="mux"] .secnav {
@@ -115,6 +120,11 @@
     padding: 0.5rem 0.7rem;
   }
 
+  /* No rail beside it, so nothing to divide it from. */
+  [data-layout="mux"] .sectioned > .secbody:only-child {
+    border-left: 0;
+  }
+
   body:has([data-layout="mux"]) .about-footer {
     display: none;
   }
@@ -138,7 +148,7 @@
 
 .pane .page-head__title,
 .secbody > .page-head .page-head__title {
-  font-size: 1.15rem;
+  font-size: 1.4rem;
 }
 
 .page-head__desc {
@@ -167,11 +177,12 @@ civ-navbar {
   min-height: 34px;
 }
 
-/* The header bar is the palette's accent. */
+/* A plain header: page background, a subtle rule under it. */
 civ-navbar nav,
 nav.nav--logged-out {
   background: var(--header-bg);
   color: var(--header-ink);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 /* The signed-in nav (rendered by navbar.js inside civ-navbar) and the static signed-out

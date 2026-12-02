@@ -122,6 +122,21 @@ async def get_maps_coverage() -> dict:
     return result
 
 
+# A place's counties with their current names, sorted by name. Its parents come from the boundary
+# overlay; `%%` because the query that splices this in also takes parameters.
+_COUNTIES = """
+            COALESCE(
+                (SELECT json_agg(
+                            json_build_object('jurisdiction_ocdid', county.jurisdiction_ocdid,
+                                              'name', county.data->>'name')
+                            ORDER BY county.data->>'name')
+                   FROM unnest(j.meta_parent_ocdids) AS parent(ocdid)
+                   JOIN jurisdictions county ON county.jurisdiction_ocdid = parent.ocdid
+                  WHERE parent.ocdid LIKE '%%/county:%%'),
+                '[]'::json)                                                     AS counties
+"""
+
+
 async def get_municipality_rows_for_state(state: str, level: str = "local") -> list[dict]:
     """Name, map status, officials count, and last-verified date for every jurisdiction at
     `level` ('local' or 'counties') in `state` — feeds the municipalities/counties list page.
@@ -140,7 +155,8 @@ async def get_municipality_rows_for_state(state: str, level: str = "local") -> l
             {LAST_COLLECTED_AT},
             NULLIF(j.data->>'url', '') IS NOT NULL                              AS has_url,
             ({LAST_COLLECTED_AT} IS NOT NULL
-             AND {LAST_COLLECTED_AT} >= {FRESH_SINCE_SQL})                      AS is_fresh
+             AND {LAST_COLLECTED_AT} >= {FRESH_SINCE_SQL})                      AS is_fresh,
+            {_COUNTIES}
         FROM jurisdictions j
         {LAST_COLLECTED_JOIN}
         LEFT JOIN (
@@ -167,8 +183,9 @@ async def get_municipality_rows_for_state(state: str, level: str = "local") -> l
             ),
             "officials_count": officials_count,
             "last_collected_at": collected_at.isoformat() if collected_at else None,
+            "counties": counties,
         }
-        for jurisdiction_ocdid, name, officials_count, collected_at, has_url, is_fresh in rows
+        for jurisdiction_ocdid, name, officials_count, collected_at, has_url, is_fresh, counties in rows
     ]
 
 

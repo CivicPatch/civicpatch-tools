@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { afterLoginPath } from "../components/email-login/after-login-path.js";
+import { afterLoginPath, loginUrl } from "../components/email-login/after-login-path.js";
 
 const ORIGIN = "https://civicpatch.org";
 
@@ -31,5 +31,13 @@ describe("afterLoginPath", () => {
 
   it("never hands javascript: to the browser", () => {
     expect(afterLoginPath(`?next=${encodeURIComponent("javascript:alert(1)")}`, ORIGIN)).toBe("/");
+  });
+});
+
+describe("loginUrl", () => {
+  it("comes back to the page it was sent from", () => {
+    const url = new URL(loginUrl("/ocd-jurisdiction/country:us/state:or/county:marion/government"), "https://civicpatch.org");
+    expect(url.pathname).toBe("/login");
+    expect(afterLoginPath(url.search, url.origin)).toBe("/ocd-jurisdiction/country:us/state:or/county:marion/government");
   });
 });

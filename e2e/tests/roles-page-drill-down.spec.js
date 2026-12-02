@@ -35,13 +35,11 @@ test("a chosen level and state are asked for, and the select keeps showing the l
   await expect(level).toHaveValue("counties");
   await expect(level).toBeFocused();
 
-  const state = page.getByLabel("State");
-  await state.fill("vt");
-  await state.press("Tab");
+  await page.getByLabel("State").selectOption("nj");
 
   await expect
     .poll(() => requests.at(-1))
-    .toContain("/api/v1/roles?level=counties&state=vt");
+    .toContain("/api/v1/roles?level=counties&state=nj");
   await expect(level).toHaveValue("counties");
 });
 

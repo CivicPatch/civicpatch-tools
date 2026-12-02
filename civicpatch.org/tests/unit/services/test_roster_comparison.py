@@ -30,7 +30,7 @@ _STOWE = "ocd-jurisdiction/country:us/state:vt/place:stowe/government"
 
 def _run() -> RosterComparisonRun:
     return RosterComparisonRun(
-        id=_RUN_ID, state="vt", level="local", left_out_rows=[], started_by_user_id="u", started_at="2026-10-22T00:00:00+00:00",
+        id=_RUN_ID, state="vt", level="local", left_out_rows=[], started_by_user_id="u", started_by="maintainer", started_at="2026-10-22T00:00:00+00:00",
         source_columns={}, corrections=[], rates=ComparisonRates(), jurisdictions_not_named=0,
     )
 

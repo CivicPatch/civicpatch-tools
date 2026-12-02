@@ -113,6 +113,7 @@ export interface RosterComparisonRun {
   state: string;
   level: string;
   started_by_user_id: string;
+  started_by: string;
   started_at: string;
   source_columns: Record<string, string[]>;
   corrections: string[];

@@ -1,24 +1,15 @@
 {% extends "layouts/base.html" %} {% block scripts %}
 <script type="module" src="{{ vite_asset('assets/index.js') }}"></script>
 {% endblock %} {% block styles %}{% for href in vite_css('assets/index.js')
-%}<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %} {% block header %}{% if not missing_env %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endif %}{% endblock %}
+%}
+<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %} {% block header %}{% if not missing_env %}{% if
+user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include
+"partials/navbar-logged-out.html" %}{% endif %}{% endif %}{% endblock %}
 {% block
 content %} {% if not missing_env %}
 
 
-<div
-  class="page-content"
-  style="display: flex; flex-direction: column; gap: 1rem"
->
-  {% if not user.authenticated %}
-  <hgroup class="home-hero">
-    <h1>Find your local representatives</h1>
-    <p>
-      Find contact information for local government officials across the U.S.
-    </p>
-  </hgroup>
-  {% endif %}
-
+<div class="page-content" style="display: flex; flex-direction: column; gap: 1rem">
   <home-page></home-page>
 
   <!--<civ-leaderboard></civ-leaderboard>-->
@@ -42,60 +33,5 @@ content %} {% if not missing_env %}
 </article>
 {% endif %} {% endblock %} {% block footer %}
 <footer class="about-footer">
-  <div class="about-footer__inner">
-    <p class="about-footer__tagline">
-      CivicPatch — contact information for local government officials across the
-      U.S.
-    </p>
-    <div class="about-footer__grid">
-      <div class="about-footer__block">
-        <h3>Where is the data stored?</h3>
-        <ul>
-          <li>
-            <a href="https://github.com/civicpatch/open-data"
-              >civicpatch/open-data</a
-            >
-          </li>
-          <li>
-            <a href="https://github.com/openstates/people">openstates/people</a>
-          </li>
-        </ul>
-      </div>
-      <div class="about-footer__block">
-        <h3>Ways to contribute</h3>
-        <ul>
-          <li>
-            <a href="https://github.com/civicpatch/civicpatch-tools/issues"
-              >Report issues or suggest features</a
-            >
-          </li>
-          <li>
-            <a href="https://ko-fi.com/civicpatch">Support us on Ko-fi</a>
-          </li>
-        </ul>
-      </div>
-      <div class="about-footer__block">
-        <h3>Get in touch</h3>
-        <ul>
-          <li>
-            Project Maintainer:
-            <a href="mailto:michelle@civicpatch.org">michelle@civicpatch.org</a>
-          </li>
-        </ul>
-      </div>
-      <div class="about-footer__block">
-        <h3>Explore</h3>
-        <ul>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/blog/ai-policy">AI Policy</a></li>
-          <li>
-            <a href="https://github.com/orgs/CivicPatch/projects/3"
-              >Project board</a
-            >
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
 </footer>
 {% endblock %}

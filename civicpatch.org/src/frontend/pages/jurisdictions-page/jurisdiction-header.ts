@@ -1,11 +1,11 @@
-// Breadcrumb, name, scrape status, and the page's actions.
+// Breadcrumb, name and summary, then the scrape status and the page's actions: the home's hero.
 //
 // Pure render — every piece of state arrives as a prop, and the one action the
 // header owns (re-scrape) is a callback the page supplies.
 
 import { html, nothing } from "lit-html";
 import { dateStringToFriendly } from "../../utils/date-utils.js";
-import { jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
+import { jurisdictionOcdidToState, stateLabelForCode } from "../../components/ocdid-utils.js";
 import { IN_PROGRESS_ANCHOR } from "./activity/activity-routes.js";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
 import { statusChip } from "../../components/status-chip/status-chip.js";
@@ -40,6 +40,7 @@ function statusOf(hasUrl: boolean, isScraped: boolean, publishedAt?: string | nu
 export interface JurisdictionHeaderProps {
   name: string;
   ocdid: string;
+  lede: string | typeof nothing;
   isScraped: boolean;
   hasUrl: boolean;
   publishedAt?: string | null;
@@ -65,7 +66,7 @@ function renderBreadcrumb(name: string, ocdid: string) {
   if (!state) return nothing;
   return html`
     <nav class="jurisdiction-page__breadcrumb" aria-label="Breadcrumb">
-      <a href="${municipalitiesUrl(state)}">${state.toUpperCase()} municipalities</a>
+      <a href="${municipalitiesUrl(state)}">${stateLabelForCode(state)}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">${name}</span>
     </nav>
@@ -76,6 +77,7 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
   const {
     name,
     ocdid,
+    lede,
     isScraped,
     hasUrl,
     publishedAt,
@@ -90,14 +92,17 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
 
   const status = statusOf(hasUrl, isScraped, publishedAt);
 
-  return html`
-    ${renderBreadcrumb(name, ocdid)}
+  return html`<div class="jurisdiction-page__hero">
+    <div>
+      ${renderBreadcrumb(name, ocdid)}
+      <h1 class="jurisdiction-page__h1">${name}</h1>
+      ${lede === nothing ? nothing : html`<p class="jurisdiction-page__lede">${lede}</p>`}
+    </div>
 
-    <div class="jurisdiction-page__title-row">
-      <div class="jurisdiction-page__heading">
-        <h1 class="jurisdiction-page__h1">${name}</h1>
+    <div class="jurisdiction-page__hero-side">
+      <p class="jurisdiction-page__status">
         ${statusChip(status.key)}${publishedAt
-          ? html`<span class="jurisdiction-page__status-date">, ${dateStringToFriendly(publishedAt)}</span>`
+          ? html`<span class="jurisdiction-page__status-date">published ${dateStringToFriendly(publishedAt)}</span>`
           : nothing}
         ${isRunInProgress
           ? html`<a
@@ -108,7 +113,7 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
               Scrape running <i class="fa-solid fa-arrow-right"></i>
             </a>`
           : nothing}
-      </div>
+      </p>
 
       <div class="jurisdiction-page__actions">
         ${canManageOrganizations
@@ -138,7 +143,5 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
           : nothing}
       </div>
     </div>
-
-    <hr class="jurisdiction-page__hairline" />
-  `;
+  </div>`;
 }

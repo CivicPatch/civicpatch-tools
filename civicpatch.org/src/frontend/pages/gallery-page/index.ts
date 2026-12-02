@@ -12,7 +12,7 @@ import "../../components/confirm-modal/confirm-modal.ts";
 import "../../components/status-toast/status-toast.js";
 import "../../components/status-toast/status-toast.css";
 import { Pagination } from "../../components/pagination/index.js";
-import { SectionNav, adminSection } from "../../components/section-nav/index.js";
+import { PageLinks, SectionNav, adminSection, SectionNavGroup, CURRENT_ITEM } from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/use-toast.js";
 import { renderPersonCardGrid } from "../../components/people/person-card-grid.js";
@@ -25,20 +25,9 @@ import type { RoleOption } from "../../components/posts-list/posts-model.js";
 // Diff-chip classes are page-scoped to activity-page — imported here, not copied, so this
 // section can never show something the real page does not.
 import "../activity-page/activity-page.css";
-import { pane } from "../../components/panel/pane.js";
-
-function renderSection(title: string, content: unknown) {
-  return html`
-    ${pane(
-      html`<b>${title}</b>`,
-      null,
-      html`<div class="gallery-page__stage">${content}</div>`,
-      undefined,
-      undefined,
-      "gallery-page__section",
-    )}
-  `;
-}
+import { renderSection } from "./gallery-section.js";
+import { renderButtons, renderFormFields, renderSegmentedSection, renderStatusWords } from "./gallery-controls.js";
+import { renderActivityRows, renderStatCards, renderStreakGraph } from "./gallery-lists.js";
 
 function renderPanel() {
   return renderSection(
@@ -59,17 +48,29 @@ function renderSectionNav() {
   return renderSection(
     "SectionNav",
     html`
+      ${PageLinks(
+        "example",
+        [
+          { label: "first page", href: "#a" },
+          { label: "second page", href: "#b" },
+        ],
+        "#a",
+      )}
       <div class="sectioned gallery-page__sectioned-demo">
         ${SectionNav(
           "example",
-          [
-            { label: "first tab", href: "#a" },
-            { label: "second tab", href: "#b" },
-          ],
-          "#a",
+          SectionNavGroup(
+            "on this page",
+            [
+              { label: "first section", href: "#a" },
+              { label: "second section", href: "#b" },
+            ],
+            "",
+            CURRENT_ITEM,
+          ),
         )}
         <div class="secbody">
-          <p>The section body sits beside the rail.</p>
+          <p>The page's own tools sit in the rail; its sibling pages sit above both.</p>
         </div>
       </div>
     `,
@@ -196,12 +197,12 @@ function renderPersonCards() {
   );
 }
 
-// Families as the wire demo's components page groups them; the demo has nine, and this page
-// has sections for these five only.
 const FAMILIES = [
   { id: "panel", label: "panel" },
   { id: "navigation", label: "navigation" },
+  { id: "controls", label: "buttons and fields" },
   { id: "badges", label: "tags and badges" },
+  { id: "lists", label: "lists and stats" },
   { id: "modals", label: "modals and toast" },
   { id: "cards", label: "person card" },
 ] as const;
@@ -216,17 +217,19 @@ function GalleryPage() {
   const sections: Record<FamilyId, unknown> = {
     panel: renderPanel(),
     navigation: [renderSectionNav(), renderPagination()],
-    badges: [renderStatusBadges(), renderDiffChips()],
+    controls: [renderButtons(), renderFormFields(), renderSegmentedSection()],
+    badges: [renderStatusBadges(), renderStatusWords(), renderDiffChips()],
+    lists: [renderActivityRows(), renderStatCards(), renderStreakGraph()],
     modals: [renderStatusToast(), renderConfirmModal()],
     cards: renderPersonCards(),
   };
   return html`
     <main class="gallery-page page-content" data-layout="mux">
+      ${PageLinks("admin", adminSection(permissions), "/gallery")}
       <div class="page-head">
         <h1 class="page-head__title">Components</h1>
       </div>
       <div class="sectioned">
-      ${SectionNav("admin", adminSection(permissions), "/gallery")}
       <div class="secbody gallery-page__body">
         <nav class="gallery-page__families" aria-label="component families">
           ${FAMILIES.map(

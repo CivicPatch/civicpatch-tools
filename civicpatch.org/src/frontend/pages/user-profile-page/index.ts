@@ -11,7 +11,7 @@ import {
   userLabel,
 } from "./shared.js";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
-import { SectionNav, userSection } from "../../components/section-nav/index.js";
+import { PageLinks, userSection } from "../../components/section-nav/index.js";
 import "../../components/panel/panel.css";
 import "./user-profile-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
@@ -44,8 +44,8 @@ function UserProfilePage({ target_user_id, username }: UserProfilePageProps) {
 
   return html`
     <main class="user-profile-page page-content" data-layout="mux">
+      ${PageLinks("user", userSection(username, changesets?.length ?? null), profilePath)}
       <div class="sectioned">
-        ${SectionNav("user", userSection(username, changesets?.length ?? null), profilePath)}
         <div class="secbody">
           <div class="user-profile-page__header">
             <h1 class="user-profile-page__title">${label}</h1>

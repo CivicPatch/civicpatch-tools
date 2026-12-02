@@ -550,6 +550,22 @@ async def test_available_count_excludes_jurisdiction_claimed_by_another_user(tes
 
 @pytest.mark.asyncio
 @pytest.mark.integration
+async def test_stats_without_a_state_count_the_reviewers_own_work(test_user):
+    """The landing page loads before a state is picked; a reviewer's own numbers must not wait for one."""
+    from database.review_session_stats import get_review_stats
+
+    session_id = await _create_session(test_user)
+    await _insert_entry(session_id, entry_number=1, status="resolved")
+
+    stats = await get_review_stats(str(test_user), None)
+
+    assert stats["all_time_resolved"] == 1
+    assert stats["available_count"] is None
+    assert stats["claimed_count"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
 async def test_recent_activity_lists_this_users_own_activity_newest_first(test_user):
     """The review landing page's "recent activity" widget reads straight off
     activity, scoped to the current user — never another reviewer's rows, and
