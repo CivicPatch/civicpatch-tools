@@ -15,15 +15,9 @@
 
 import { test, expect } from "./fixtures.js";
 import { SCALE_CHANGESET_ID, READ_ONLY_CHANGESET_ID, ROSTER_COMPARISON_RUN_ID } from "../fixtures/db.js";
-import { paletteEntry } from "../fixtures/palettes.js";
 
-// Every palette the app ships, each with its mode, at a desktop and a phone width.
-const PALETTES = [
-  { palette: "one-light", mode: "light" },
-  { palette: "nord-light", mode: "light" },
-  { palette: "nord-dark", mode: "dark" },
-  { palette: "terminal", mode: "dark" },
-];
+// Both modes, at a desktop and a phone width.
+const MODES = ["light", "dark"];
 const WIDTHS = [
   { label: "1440", width: 1440, height: 900 },
   { label: "390", width: 390, height: 844 },
@@ -70,16 +64,25 @@ const PAGES = [
   },
   { name: "settings", path: "/settings" },
   { name: "roles", path: "/roles", role: "maintainer" },
-  { name: "municipalities", path: "/nj/municipalities" },
-  // The jurisdiction detail page is the catch-all route, reached by folder form.
+  { name: "localities", path: "/nj" },
+  // The jurisdiction detail page is the catch-all route, reached by its ocdid.
   // It is the largest surface the baseline was missing, and the only place
   // edit-people renders.
   {
     name: "jurisdiction",
-    path: "/nj/local/place_e2e_test",
+    path: "/ocd-jurisdiction/country:us/state:nj/place:e2e_test/government",
     role: "maintainer",
   },
   { name: "blog-list", path: "/blog" },
+  // Signed out: the home's frame, with no multiplexer and nothing to edit.
+  { name: "visitor-home", path: "/", role: "visitor" },
+  { name: "visitor-localities", path: "/nj", role: "visitor" },
+  { name: "visitor-place", path: "/ocd-jurisdiction/country:us/state:nj/place:e2e_test/government", role: "visitor" },
+  {
+    name: "visitor-place-activity",
+    path: "/ocd-jurisdiction/country:us/state:nj/place:e2e_test/government/activity",
+    role: "visitor",
+  },
   // Opened into its people, so the outcome chips and warnings are on screen too.
   {
     name: "roster-comparison",
@@ -187,20 +190,14 @@ async function settle(page) {
 }
 
 // Playwright reads the fixtures a test needs from the literal destructuring in
-// its callback, so the three roles are spelled out rather than looked up.
-async function capture(page, { name, path, palette, mode, width, open }) {
+// its callback, so the roles are spelled out rather than looked up; a visitor has no session.
+async function capture(page, { name, path, mode, width, open }) {
   await page.setViewportSize({ width: width.width, height: width.height });
-  await page.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
-    ["app:theme", paletteEntry(palette)],
-  );
+  await page.emulateMedia({ colorScheme: mode });
   await page.goto(path);
 
   // The inline script in base.html applies the theme before first paint, so
   // this is both the theme gate and the "document is up" gate.
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.palette))
-    .toBe(palette);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
     .toBe(mode);
@@ -211,7 +208,7 @@ async function capture(page, { name, path, palette, mode, width, open }) {
     await settle(page);
   }
 
-  await expect(page).toHaveScreenshot(`${name}-${palette}-${width.label}.png`, {
+  await expect(page).toHaveScreenshot(`${name}-${mode}-${width.label}.png`, {
     fullPage: true,
     animations: "disabled",
     caret: "hide",
@@ -222,24 +219,30 @@ async function capture(page, { name, path, palette, mode, width, open }) {
 const forRole = (role) =>
   PAGES.filter((p) => (p.role ?? "contributor") === role);
 
-for (const { palette, mode } of PALETTES) {
+for (const mode of MODES) {
   for (const width of WIDTHS) {
-    test.describe(`visual: ${palette} ${width.label}`, () => {
+    test.describe(`visual: ${mode} ${width.label}`, () => {
       for (const entry of forRole("contributor")) {
         test(entry.name, async ({ authenticatedPage: page }) => {
-          await capture(page, { ...entry, palette, mode, width });
+          await capture(page, { ...entry, mode, width });
         });
       }
 
       for (const entry of forRole("maintainer")) {
         test(entry.name, async ({ maintainerPage: page }) => {
-          await capture(page, { ...entry, palette, mode, width });
+          await capture(page, { ...entry, mode, width });
         });
       }
 
       for (const entry of forRole("admin")) {
         test(entry.name, async ({ adminPage: page }) => {
-          await capture(page, { ...entry, palette, mode, width });
+          await capture(page, { ...entry, mode, width });
+        });
+      }
+
+      for (const entry of forRole("visitor")) {
+        test(entry.name, async ({ page }) => {
+          await capture(page, { ...entry, mode, width });
         });
       }
     });

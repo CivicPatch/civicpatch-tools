@@ -1,7 +1,7 @@
 <nav class="nav--logged-out">
   <a href="/" class="nav-brand">
-    CivicPatch
-    <span class="nav-beta-badge">BETA</span>
+    civicpatch
+    <span class="nav-beta-badge">beta</span>
   </a>
   <div class="nav-links">
     <a
@@ -9,10 +9,7 @@
       class="nav-link{% if request.url.path.startswith('/blog') %} nav-link--active{% endif %}"
       >blog</a
     >
-  </div>
-  <div class="nav-controls">
-    <a class="login-link" href="/login"
-      ><i class="fa-solid fa-envelope"></i> sign in</a
-    >
+    <a class="nav-link" href="https://github.com/civicpatch/open-data">open data</a>
+    <a class="login-link" href="/login">sign in</a>
   </div>
 </nav>

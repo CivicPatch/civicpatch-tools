@@ -12,6 +12,7 @@ import "./bulk-review-list.js";
 import type { QueueRow } from "./bulk-review-list.js";
 import type { PublishResult } from "../import-page/import-types.js";
 import {
+  PageLinks,
   SectionNav,
   SectionNavGroup,
   CURRENT_ITEM,
@@ -162,13 +163,9 @@ function BulkReviewPage() {
 
   return html`
     <main class="bulk-review page-content" data-layout="mux">
+      ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), PAGE_PATH)}
       <div class="sectioned">
-        ${SectionNav(
-          "manage",
-          manageSection(permissions, globalSummary?.open_prs),
-          PAGE_PATH,
-          stateRail(waiting, stateCode),
-        )}
+        ${SectionNav("manage", stateRail(waiting, stateCode))}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Bulk review</h1>

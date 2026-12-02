@@ -211,11 +211,15 @@ const NJ_RUN_FAILED_ID = "00000000-0000-0000-dddd-000000000002";
 const TX_RUN_FAILED_ID = "00000000-0000-0000-dddd-000000000003";
 // The finished run behind the shapes card's parks board page.
 const SHAPES_PAGES_RUN_ID = "00000000-0000-0000-eeee-000000000019";
+// The finished scrape behind the test city's prior collection, with one page read: the page
+// count its activity shows maintainers and hides from visitors.
+const TEST_PRIOR_RUN_ID = "00000000-0000-0000-dddd-000000000004";
 const SEEDED_RUN_IDS = [
   NJ_RUN_IN_FLIGHT_ID,
   NJ_RUN_FAILED_ID,
   TX_RUN_FAILED_ID,
   SHAPES_PAGES_RUN_ID,
+  TEST_PRIOR_RUN_ID,
 ];
 
 // Issue-markers fixture — reconcile mode (a prior collection), no existing people so
@@ -279,6 +283,39 @@ export const MAP_FIXTURES = {
   untracked:
     "ocd-jurisdiction/country:us/state:nj/place:e2e_map_untracked/government",
 };
+
+// Two NJ counties for the localities page, and which seeded places sit in them: one in each,
+// one in both (listed under both), and the rest in none (listed under "no county").
+export const COUNTY_FIXTURES = {
+  east: "ocd-jurisdiction/country:us/state:nj/county:e2e_east/government",
+  west: "ocd-jurisdiction/country:us/state:nj/county:e2e_west/government",
+};
+const COUNTY_NAMES = {
+  [COUNTY_FIXTURES.east]: "E2E East County",
+  [COUNTY_FIXTURES.west]: "E2E West County",
+};
+const COUNTY_PARENTS = [
+  [TEST_JURISDICTION_OCDID, [COUNTY_FIXTURES.east]],
+  [MAP_FIXTURES.fresh, [COUNTY_FIXTURES.east, COUNTY_FIXTURES.west]],
+  [MAP_FIXTURES.stale, [COUNTY_FIXTURES.west]],
+];
+
+async function seedCounties(client) {
+  for (const [ocdid, name] of Object.entries(COUNTY_NAMES)) {
+    await client.query(
+      `INSERT INTO jurisdictions (jurisdiction_ocdid, state, level, status, data)
+       VALUES ($1, 'nj', 'counties', 'active', $2)
+       ON CONFLICT (jurisdiction_ocdid) DO UPDATE SET data = EXCLUDED.data`,
+      [ocdid, JSON.stringify({ name })],
+    );
+  }
+  for (const [ocdid, parents] of COUNTY_PARENTS) {
+    await client.query(
+      `UPDATE jurisdictions SET meta_parent_ocdids = $2 WHERE jurisdiction_ocdid = $1`,
+      [ocdid, parents],
+    );
+  }
+}
 
 function makeClient() {
   return new Client({
@@ -728,6 +765,23 @@ export async function seedE2eFixtures() {
       [TEST_JURISDICTION_OCDID],
     );
     await seedPriorCollection(client, TEST_JURISDICTION_OCDID);
+    await client.query(
+      `INSERT INTO pipeline_runs (id, kind, jurisdiction_ocdid, status, progress, changeset_id, finished_at)
+       VALUES ($1, 'people_collector', $2, 'SUCCESS', 100, $3, NOW() - INTERVAL '30 days')
+       ON CONFLICT (id) DO NOTHING`,
+      [TEST_PRIOR_RUN_ID, TEST_JURISDICTION_OCDID, priorCollectionId(TEST_JURISDICTION_OCDID)],
+    );
+    await client.query(
+      `INSERT INTO source_pages (source_url, jurisdiction_ocdid, pipeline_run_id, changeset_id)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (pipeline_run_id, source_url) DO NOTHING`,
+      [
+        "https://e2e-test.example.gov/council",
+        TEST_JURISDICTION_OCDID,
+        TEST_PRIOR_RUN_ID,
+        priorCollectionId(TEST_JURISDICTION_OCDID),
+      ],
+    );
 
     await seedReviewCard(client, {
       changesetId: TEST_CHANGESET_ID,
@@ -1245,6 +1299,7 @@ export async function seedE2eFixtures() {
         }),
       ],
     );
+    await seedCounties(client);
   } finally {
     await client.end();
   }
@@ -1389,6 +1444,9 @@ export async function teardownE2eFixtures() {
         `DELETE FROM jurisdictions WHERE jurisdiction_ocdid = $1`,
         [ocdid],
       );
+    }
+    for (const ocdid of Object.values(COUNTY_FIXTURES)) {
+      await client.query(`DELETE FROM jurisdictions WHERE jurisdiction_ocdid = $1`, [ocdid]);
     }
     for (const [code] of STATE_JURISDICTIONS) {
       await client.query(

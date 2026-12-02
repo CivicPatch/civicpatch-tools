@@ -185,35 +185,55 @@ def test_permissions_endpoint_admin(permissions_client):
     assert data["data"]["permissions"]["can_scrape"] is True
 
 
-# ── GET /{state}/municipalities, GET /{state}/counties ──────────────────────
+# ── GET /{state} ──────────────────────
 
 @pytest.mark.unit
-def test_municipalities_page_renders(permissions_client):
+def test_state_page_renders(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client)
-    response = client.get("/nc/municipalities")
+    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {}}) as lookup:
+        response = client.get("/nc")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
+    lookup.assert_awaited_once_with("ocd-jurisdiction/country:us/state:nc/government")
 
 
 @pytest.mark.unit
-def test_counties_page_renders(permissions_client):
+def test_a_single_segment_that_is_no_state_is_not_found(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: None
+    client = TestClient(permissions_client)
+    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value=None):
+        response = client.get("/favicon.ico")
+    assert response.status_code == 404
+
+
+# The state page lists every level, so the old per-level list paths are gone.
+@pytest.mark.unit
+def test_the_old_local_list_path_is_gone(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: None
+    client = TestClient(permissions_client)
+    response = client.get("/nc/local")
+    assert response.status_code == 404
+
+
+# The counties are headings on the localities page, so their own list page is gone.
+@pytest.mark.unit
+def test_counties_page_is_gone(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client)
     response = client.get("/nc/counties")
-    assert response.status_code == 200
-    assert "text/html" in response.headers["content-type"]
+    assert response.status_code == 404
 
 
+# A place's page is its ocdid; the old folder form no longer resolves.
 @pytest.mark.unit
-def test_catch_all_still_handles_three_segment_jurisdiction_paths(permissions_client):
+def test_a_folder_path_is_not_a_jurisdiction_page(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client)
-    # Unrelated to the routes above (neither is "{state}/local"): a well-formed
-    # 3-segment path should still reach jurisdiction_page (mocked here as "not found").
-    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value=None):
-        response = client.get("/nc/local/place_does_not_exist")
+    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {}}) as lookup:
+        response = client.get("/mi/local/county_macomb__place_macomb")
     assert response.status_code == 404
+    lookup.assert_not_awaited()
 
 
 @pytest.mark.unit
@@ -236,7 +256,7 @@ def test_the_jurisdiction_page_carries_its_government_form(permissions_client):
         patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {"name": "Macomb"}}),
         patch("routers.frontend.jurisdiction_details_fields", new_callable=AsyncMock, return_value=details),
     ):
-        response = client.get("/mi/local/county_macomb__place_macomb")
+        response = client.get("/ocd-jurisdiction/country:us/state:mi/county:macomb/place:macomb/government")
 
     assert response.status_code == 200
     assert "township_board" in response.text
@@ -273,9 +293,8 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_collected(permissio
 
 
 # ── GET /{path}/activity ──────────────────────────────────────────────────────
-# Must be registered ahead of the /{path:path} catch-all. `folder_to_jurisdiction_ocdid`
-# checks only `len < 3` and reads segments 0 and 2, so a 4-segment activity path parses
-# happily there — the catch-all would render the jurisdiction page rather than 404.
+# Must be registered ahead of the /{path:path} catch-all, which would otherwise take the
+# activity path as a jurisdiction path.
 
 @pytest.mark.unit
 def test_activity_page_takes_priority_over_catch_all(permissions_client):
@@ -286,7 +305,7 @@ def test_activity_page_takes_priority_over_catch_all(permissions_client):
         new_callable=AsyncMock,
         return_value={"data": {"name": "Carbonado"}},
     ):
-        response = client.get("/wa/local/place_carbonado/activity")
+        response = client.get("/ocd-jurisdiction/country:us/state:wa/place:carbonado/government/activity")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     # The proof it did not fall through: the catch-all renders civ-jurisdiction-page.
@@ -298,7 +317,7 @@ def test_activity_page_404s_for_a_jurisdiction_that_does_not_exist(permissions_c
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client)
     with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value=None):
-        response = client.get("/wa/local/place_nowhere/activity")
+        response = client.get("/ocd-jurisdiction/country:us/state:wa/place:nowhere/government/activity")
     assert response.status_code == 404
 
 

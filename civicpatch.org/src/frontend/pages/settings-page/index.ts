@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import { component, useState } from "haunted";
 import { setUsername } from "../../api.js";
 import { usernameError } from "../../components/username-utils.js";
-import { SectionNav, settingsSection } from "../../components/section-nav/index.js";
+import { PageLinks, settingsSection } from "../../components/section-nav/index.js";
 import "../../components/panel/panel.css";
 import { pane } from "../../components/panel/pane.js";
 import "./settings-page.css";
@@ -46,8 +46,8 @@ function SettingsPage({ user }: { user: string }) {
 
   return html`
     <main class="settings-page page-content" data-layout="mux">
+      ${PageLinks("settings", settingsSection(userData.permissions ?? {}), "/settings")}
       <div class="sectioned">
-        ${SectionNav("settings", settingsSection(userData.permissions ?? {}), "/settings")}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Settings</h1>

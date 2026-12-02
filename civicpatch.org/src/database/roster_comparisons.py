@@ -43,6 +43,7 @@ _COMPARED = """(
 # Each column aliased to the model's field, so reading the row needs no second list to keep in step.
 _RUN_COLUMNS = f"""
     id::text AS id, state, level, started_by_user_id::text AS started_by_user_id,
+    (SELECT users.username FROM users WHERE users.id = roster_comparison_runs.started_by_user_id) AS started_by,
     {_STARTED_AT} AS started_at,
     source_columns, corrections, left_out_rows, rates, jurisdictions_not_named
 """

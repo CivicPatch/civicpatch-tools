@@ -1,6 +1,8 @@
 @layer components {
+  review-landing {
+    display: contents;
+  }
   .review-page {
-    padding-block: 1rem;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -10,14 +12,9 @@
       padding-inline: 0.5rem;
     }
   }
-  .review-page--narrow {
-    width: 100%;
-    max-width: var(--page-width);
-    margin: 0 auto;
-  }
   .review-page__layout {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 520px);
     gap: 1.5rem;
     align-items: start;
   }
@@ -49,6 +46,7 @@
   }
   .review-page__stat-cards .stat-cards {
     margin-bottom: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .review-page__streak-card {
     display: flex;
@@ -56,14 +54,6 @@
     gap: 0.2em;
     position: relative;
     margin-bottom: 0;
-  }
-  /* A touch bigger than the component's own 15px default, via the same --cell/--cell-gap
-     knobs streak-graph.css reads everywhere — not a parallel set of hardcoded px rules,
-     which is what left this card with no mobile-narrow variant at all before. Fluid, same
-     as the component default, just scaled up to a 17px ceiling instead of 15px. */
-  .review-page__streak-card .streak-graph {
-    --cell: clamp(11px, 3.4vw, 17px);
-    --cell-gap: clamp(3px, 1vw, 4px);
   }
   .review-page__streak-card .streak-graph__day {
     border-radius: var(--radius-sm);
@@ -135,21 +125,8 @@
   .review-page__ready-empty {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 0.4rem;
-    padding: 1.75rem 0.5rem;
+    gap: 0.25rem;
     color: var(--text-muted);
-  }
-  .review-page__ready-empty i {
-    font-size: var(--font-size-2xl);
-    opacity: 0.4;
-    margin-bottom: 0.25rem;
-  }
-  .review-page__ready-empty-title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--text);
   }
   .review-page__setup-card {
     width: 100%;
@@ -174,8 +151,8 @@
   .review-page__goal-chip {
     --control-text: var(--contrast);
     --control-bg: transparent;
-    flex: 1;
-    padding: 0.6rem 0;
+    min-width: 3rem;
+    padding: 0.4rem 0.7rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     font-weight: 600;
@@ -196,14 +173,12 @@
     cursor: not-allowed;
   }
   .review-page__start-btn {
-    width: 100%;
-    padding: 0.85rem;
+    align-self: flex-start;
+    padding: 0.5rem 1.25rem;
     border: none;
     border-radius: var(--radius);
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 600;
     cursor: pointer;
-    letter-spacing: 0.03em;
   }
   .review-page__publish-btn {
     border: none;

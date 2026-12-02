@@ -6,7 +6,7 @@ import { fetchChangeLogs } from "../../api.js";
 import { Pagination } from "../../components/pagination/index.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
 import {
-  SectionNav,
+  PageLinks,
   ACTIVITY_SECTION,
 } from "../../components/section-nav/index.js";
 import { FIELD_SCHEMA } from "../../components/fields/field-schema.js";
@@ -203,8 +203,8 @@ function ActivityPage() {
 
   return html`
     <main class="activity-page page-content" data-layout="mux">
+      ${PageLinks("activity", ACTIVITY_SECTION, "/activity/all-activity")}
       <div class="sectioned">
-        ${SectionNav("activity", ACTIVITY_SECTION, "/activity/all-activity")}
         <div class="secbody">
           <div class="activity-page__section">
             ${pane(

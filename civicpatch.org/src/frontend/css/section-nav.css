@@ -10,23 +10,52 @@
   align-items: start;
 }
 
+/* A page with no tools of its own has no rail, so its body takes the whole width. */
+.sectioned > .secbody:only-child {
+  grid-column: 1 / -1;
+}
+
+/* ── Page links: the other pages under the same header menu, atop the body ── */
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.page-links__item {
+  color: var(--link);
+  text-transform: lowercase;
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+  white-space: nowrap;
+}
+
+.page-links__item--on {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-links__count {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 .secnav {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 0.15rem;
   position: sticky;
   top: 1rem;
-}
-
-/* The rail's own title bar, the same look as a pane's (panel.css .pane__title). */
-.secnav__bar {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-  text-transform: lowercase;
-  background: var(--bar-bg);
-  padding: 0.15rem 0.65rem 0.2rem;
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 .secnav__group {
@@ -54,22 +83,16 @@
 }
 
 .secnav__item--on {
-  color: var(--accent-text);
-  background: var(--accent);
+  color: var(--accent);
 }
 
 .secnav__item--on::before {
   content: "> ";
 }
 
-/* The one ring, inside and in the fill's ink: the accent fill would hide the usual colour. */
-.secnav__item--on:focus-visible {
-  outline-color: var(--accent-text);
-  outline-offset: calc(-1 * var(--focus-ring-width));
-}
-
 /* A long name truncates so its count stays on the line, as the demo's `.ch`. */
 .secnav__label {
+  text-transform: lowercase;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -88,8 +111,7 @@
   font-size: var(--font-size-xs);
   font-family: var(--font-mono);
   font-weight: 600;
-  border: 1px solid var(--action);
-  color: var(--action);
+  color: var(--text-muted);
   line-height: 1.4;
 }
 
@@ -137,8 +159,7 @@
 }
 
 .rail-filters__item[aria-pressed="true"] {
-  background: var(--surface-2);
-  color: var(--text);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -217,7 +238,6 @@
     white-space: nowrap;
   }
 
-  .secnav__bar,
   .secnav__group {
     display: none;
   }

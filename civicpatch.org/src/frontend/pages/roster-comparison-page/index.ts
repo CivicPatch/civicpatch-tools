@@ -9,10 +9,11 @@ import {
 } from "../../api-roster-comparisons.js";
 import { useAsyncData } from "../../hooks/use-async-data.js";
 import { pane } from "../../components/panel/pane.js";
-import { SectionNav, manageSection } from "../../components/section-nav/index.js";
+import { PageLinks, SectionNav, manageSection } from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { runsRailGroup } from "../roster-comparisons-page/runs-rail.js";
 import { formatDateTime } from "../../utils/date-utils.js";
+import { authorDisplayMode } from "../home-page/recent-activity.js";
 import { fieldList } from "./field-list.js";
 import { jurisdictionsPanel } from "./jurisdictions.js";
 import { organizationsPanel } from "./organizations.js";
@@ -146,11 +147,10 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
           : null}`;
 
   return html`<main class="page-content rc-page" data-layout="mux">
+    ${PageLinks("manage", manageSection(permissions), LIST_PATH)}
     <div class="sectioned">
     ${SectionNav(
       "manage",
-      manageSection(permissions),
-      LIST_PATH,
       // A run's page_url is absolute, so the open run is found by id.
       runsRailGroup(runs?.data ?? [], runs?.data.find((item) => item.id === runId)?.page_url ?? ""),
     )}
@@ -158,7 +158,7 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
     <div class="page-head">
       <h1 class="page-head__title">${run.state.toUpperCase()} roster comparison</h1>
     </div>
-    <p class="rc-meta">${metaLine(run, summary.jurisdictions.length)}</p>
+    <p class="rc-meta">${metaLine(run, summary.jurisdictions.length, !!permissions.can_manage_roles)}</p>
     ${notComparedLine(run.jurisdictions_not_named, notCompared, handleNotComparedToggle)}
     <div class="rc-body">
       ${jurisdictions}
@@ -175,11 +175,14 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
   </main>`;
 }
 
-function metaLine(run: RosterComparisonRun, jurisdictionCount: number): string {
-  return [
-    `Run of ${formatDateTime(run.started_at)}`,
-    `${count(jurisdictionCount, "jurisdiction")} in the uploaded data`,
-  ].join(". ") + ".";
+// Who ran it links to their profile for the same viewers the list of runs links it for.
+function metaLine(run: RosterComparisonRun, jurisdictionCount: number, canViewProfiles: boolean) {
+  const starter =
+    authorDisplayMode(false, canViewProfiles) === "link"
+      ? html`<a href=${`/~${run.started_by}`}>~${run.started_by}</a>`
+      : html`~${run.started_by}`;
+  return html`Run of ${formatDateTime(run.started_at)} by ${starter}.
+    ${count(jurisdictionCount, "jurisdiction")} in the uploaded data.`;
 }
 
 /** Closed until asked: the names load when it is opened. */

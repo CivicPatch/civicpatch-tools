@@ -6,16 +6,17 @@
 [type="submit"],
 button {
   --control-bg: transparent;
-  --control-border: var(--action);
-  --control-text: var(--action);
+  --control-border: var(--accent);
+  --control-text: var(--accent);
   padding: var(--control-pad-y)
     var(--control-pad-x);
   border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius);
   background-color: var(--control-bg);
   color: var(--control-text);
-  font-weight: var(--font-weight);
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--font-size-md);
   line-height: var(--line-height);
   text-align: center;
   text-decoration: none;
@@ -35,9 +36,9 @@ button {
   [type="submit"],
   button
 ):is(:hover, :active, :focus) {
-  --control-bg: var(--action-hover);
-  --control-border: var(--action-hover);
-  --control-text: var(--action-text);
+  --control-bg: var(--accent);
+  --control-border: var(--accent);
+  --control-text: var(--accent-text);
 }
 button[type="submit"] {
   width: 100%;
@@ -239,24 +240,24 @@ button:not(.btn-ghost):not(.profile-modal__tab):not(.secondary):not(.role-chip):
     .destructive
   ) {
   --control-bg: transparent;
-  --control-border: var(--action);
-  --control-text: var(--action);
+  --control-border: var(--accent);
+  --control-text: var(--accent);
 }
 button:not(.destructive):not(.btn-ghost):not(.role-chip):not(
     .profile-modal__tab
   ):not(.secondary):hover,
 [type="submit"]:not(.profile-modal__tab):hover,
 [type="button"]:not(.profile-modal__tab):not(.secondary):not(.btn-ghost):not(.role-chip):hover {
-  --control-bg: var(--action-hover);
-  --control-border: var(--action-hover);
-  --control-text: var(--action-text);
+  --control-bg: var(--accent);
+  --control-border: var(--accent);
+  --control-text: var(--accent-text);
 }
 button:not(.destructive):not(.btn-ghost):not(.role-chip):active,
 [type="submit"]:active,
 [type="button"]:not(.btn-ghost):not(.role-chip):active {
-  --control-bg: var(--action-hover);
-  --control-border: var(--action-hover);
-  --control-text: var(--action-text);
+  --control-bg: var(--accent);
+  --control-border: var(--accent);
+  --control-text: var(--accent-text);
 }
 button.btn-ghost,
 button.btn-ghost:hover,

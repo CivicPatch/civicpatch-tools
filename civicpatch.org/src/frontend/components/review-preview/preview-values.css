@@ -11,7 +11,7 @@
 
 /* Rows are static, so nothing overlays these — they stay real links. */
 .pc-link {
-  color: var(--text-default);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 0.1rem;
   overflow-wrap: anywhere;

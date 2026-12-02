@@ -55,9 +55,9 @@ describe("sweepExpired", () => {
   });
 
   it("leaves values written before the envelope existed", () => {
-    const storage = fakeStorage({ [STORAGE_KEYS.THEME]: '"dark"', junk: "not json" });
+    const storage = fakeStorage({ [STORAGE_KEYS.DEFAULT_STATE]: '"nj"', junk: "not json" });
     sweepExpired(storage, NOW);
-    expect(storage.keys()).toEqual([STORAGE_KEYS.THEME, "junk"]);
+    expect(storage.keys()).toEqual([STORAGE_KEYS.DEFAULT_STATE, "junk"]);
   });
 });
 

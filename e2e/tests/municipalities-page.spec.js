@@ -1,107 +1,70 @@
 /**
- * User story: browsing the full municipality list for a state — search, filter,
- * sort, and having that view state survive a reload via the URL.
+ * User story: browsing a state's localities by county, at `/{state}`.
  *
- * Client-side filter/sort/pagination/URL-param logic is unit-tested directly
- * (tests/municipalities-filter.test.ts, tests/municipalities-url-params.test.ts,
- * tests/municipalities-pagination.test.ts) — this spec verifies the real wiring:
- * the page loads with a live fetch, view state round-trips through the URL and
- * survives a reload (mirroring review-deep-link-stale.spec.js's URL-state
- * pattern), and controls actually mutate what's rendered in the table.
- *
- * Uses the shared NJ fixtures seeded by db.js (E2E Test City / City 2 / City 3 —
- * no `url`, no people, so all three classify as UNTRACKED) rather than
- * MAP_FIXTURES, whose jurisdiction row never gets a `scraped_at`, so its
- * "fresh"/"stale" names don't actually classify as fresh/stale.
+ * Grouping and search are unit-tested (tests/county-index-model.test.ts); this spec checks the real
+ * wiring: the page reads the live list, each locality sits under the counties db.js seeds for it
+ * (COUNTY_FIXTURES: one place in both, the rest of NJ under "no county"), and its links reach the
+ * records by ocdid.
  */
 
 import { test, expect } from "../fixtures/index.js";
+import { COUNTY_FIXTURES } from "../fixtures/db.js";
 
-test.describe("Municipalities page", () => {
+const group = (page, heading) =>
+  page.locator(".county-index__group", { has: page.locator(".county-index__county", { hasText: heading }) });
+
+test.describe("Localities page", () => {
   test.beforeEach(async ({ page }) => {
-    const responsePromise = page.waitForResponse(/\/api\/v1\/coverage\/nj\/municipalities/);
-    await page.goto("/nj/municipalities");
-    const res = await responsePromise;
-    expect(res.status()).toBe(200);
+    const responsePromise = page.waitForResponse(/\/api\/v1\/coverage\/nj\/local/);
+    await page.goto("/nj");
+    expect((await responsePromise).status()).toBe(200);
   });
 
-  test("renders the seeded municipality list", async ({ page }) => {
-    await expect(page.locator(".municipalities-table__row", { hasText: "E2E Test City 2" })).toBeVisible();
-    await expect(page.locator(".municipalities-table__row", { hasText: "E2E Test City 3" })).toBeVisible();
+  test("lists each locality under every county it sits in, the rest under no county", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("new jersey");
+    await expect(group(page, "E2E East County")).toContainText("E2E Test City");
+    await expect(group(page, "E2E East County")).toContainText("E2E Map Fresh");
+    await expect(group(page, "E2E West County")).toContainText("E2E Map Fresh");
+    await expect(group(page, "E2E West County")).toContainText("E2E Map Stale");
+    await expect(group(page, "no county")).toContainText("E2E Test City 2");
   });
 
-  test("search filters the table, updates the URL, and survives a reload", async ({ page }) => {
-    await page.locator(".municipalities-controls__search").fill("City 2");
-
-    const rows = page.locator(".municipalities-table__row");
-    await expect(rows).toHaveCount(1);
-    await expect(rows.first()).toContainText("E2E Test City 2");
-    await expect(page).toHaveURL(/[?&]q=City(\+|%20)2(&|$)/);
-
-    await page.reload();
-    await expect(page.locator(".municipalities-controls__search")).toHaveValue("City 2");
-    await expect(page.locator(".municipalities-table__row")).toHaveCount(1);
+  test("a county heading links to the county's record", async ({ page }) => {
+    const county = page.locator(".county-index__county").getByRole("link", { name: "E2E East County" });
+    await expect(county).toHaveAttribute("href", `/${encodeURI(COUNTY_FIXTURES.east)}`);
   });
 
-  test("status pill filters to an empty state, and Clear filters resets it", async ({ page }) => {
-    await page.getByRole("group", { name: "Status" }).getByRole("button", { name: /Up to date/ }).click();
+  test("search keeps matching localities, or a whole county when its name matches", async ({ page }) => {
+    const search = page.getByRole("searchbox", { name: "search localities or counties" });
 
-    await expect(page.locator(".municipalities-table__empty")).toBeVisible();
-    await expect(page).toHaveURL(/[?&]status=fresh(&|$)/);
+    await search.fill("City 2");
+    await expect(page.locator(".county-index__locality")).toHaveText(["E2E Test City 2"]);
 
-    await page.locator(".municipalities-table__empty button", { hasText: "Clear filters" }).click();
-
-    await expect(page.locator(".municipalities-table__empty")).toHaveCount(0);
-    await expect(page).toHaveURL(/\/nj\/municipalities$/);
+    await search.fill("west county");
+    await expect(page.locator(".county-index__group")).toHaveCount(1);
+    await expect(page.locator(".county-index__locality")).toHaveText(["E2E Map Fresh", "E2E Map Stale"]);
   });
 
-  test("sort toggles row order and updates the URL", async ({ page }) => {
-    await page.locator(".municipalities-controls__search").fill("City");
-
-    const nameCells = page.locator(".municipalities-table__row td:first-child");
-    await expect(nameCells).toHaveCount(3);
-    await expect(nameCells.first()).toContainText("E2E Test City");
-    await expect(nameCells.last()).toContainText("E2E Test City 3");
-
-    const nameHeader = page.locator(".municipalities-table th", { hasText: "Municipality" });
-    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    await nameHeader.locator(".municipalities-table__sort-btn").click();
-
-    await expect(nameCells.first()).toContainText("E2E Test City 3");
-    await expect(page).toHaveURL(/[?&]dir=desc(&|$)/);
-    // Screen readers hear the order; only the sorted column carries it.
-    await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
-    await expect(page.locator(".municipalities-table th[aria-sort]")).toHaveCount(1);
+  test("signed out, the other states sit beside the index with no multiplexer", async ({ page }) => {
+    const states = page.getByRole("complementary", { name: "other states" });
+    await expect(states.getByRole("link", { name: "Texas" })).toHaveAttribute("href", "/tx");
+    await expect(states.locator('[aria-current="page"]')).toHaveText("New Jersey");
+    await expect(page.locator('[data-layout="mux"]')).toHaveCount(0);
   });
 
-  test("per page is a segmented choice kept in the URL", async ({ page }) => {
-    const perPage = page.getByRole("group", { name: "Per page" });
-    await expect(perPage.getByRole("button", { name: "25" })).toHaveAttribute("aria-pressed", "true");
+  test("a locality opens its record", async ({ page }) => {
+    await group(page, "no county").getByRole("link", { name: "E2E Test City 2" }).click();
 
-    await perPage.getByRole("button", { name: "50" }).click();
-
-    await expect(page).toHaveURL(/[?&]per_page=50(&|$)/);
-    await page.reload();
-    await expect(page.getByRole("group", { name: "Per page" }).getByRole("button", { name: "50" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(page).toHaveURL(/\/ocd-jurisdiction\//);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("e2e test city 2");
   });
+});
 
-  test("the rail lists the states with their share scraped", async ({ page }) => {
-    const newJersey = page.locator(".secnav").getByRole("link", { name: /New Jersey/ });
-    await expect(newJersey).toHaveAttribute("href", "/nj/municipalities");
-    await expect(newJersey.locator(".secnav__count")).toHaveText(/^\d+%$/);
-    // The picked state shares the page link's URL, so only the page link is the current page.
-    await expect(newJersey).toHaveAttribute("aria-current", "true");
-    await expect(page.locator('.secnav [aria-current="page"]')).toHaveCount(1);
-  });
-
-  test("clicking a row's empty space opens its jurisdiction", async ({ page }) => {
-    const row = page.locator(".municipalities-table__row", { hasText: "E2E Test City 2" });
-    await row.locator(".municipalities-table__officials").click();
-
-    await expect(page).not.toHaveURL(/\/municipalities/);
-    await expect(page.locator(".jurisdiction-page__h1")).toHaveText("E2E Test City 2");
-  });
+test("signed in, the same index sits in the multiplexer beside the states rail", async ({ authenticatedPage: page }) => {
+  await page.goto("/nj");
+  const newJersey = page.locator(".secnav").getByRole("link", { name: /New Jersey/ });
+  await expect(newJersey).toHaveAttribute("href", "/nj");
+  await expect(newJersey.locator(".secnav__count")).toHaveText(/^\d+%$/);
+  await expect(newJersey).toHaveAttribute("aria-current", "true");
+  await expect(page.locator('[data-layout="mux"] .county-index')).toBeVisible();
 });

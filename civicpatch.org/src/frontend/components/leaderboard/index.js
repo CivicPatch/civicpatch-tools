@@ -43,7 +43,7 @@ function Leaderboard({ title, period = LEADERBOARD_PERIOD_ALL_TIME }) {
                 ? html`<a href="https://github.com/${entry.username}" target="_blank" rel="noopener noreferrer">${shortenIfUuid(entry.username)}</a>`
                 : shortenIfUuid(entry.username)}
             </span>
-            <span class="leaderboard__count">${entry.resolved_count} reviews</span>
+            <span class="leaderboard__count">${entry.resolved_count} review${entry.resolved_count === 1 ? "" : "s"}</span>
           </div>
         `)}
       </div>

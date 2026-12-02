@@ -35,7 +35,7 @@ def get_router() -> APIRouter:
 
     @router.get("/stats")
     async def get_review_stats(
-        state_code: str,
+        state_code: str | None = None,
         user: Identity = Depends(require_route_access(RouteCategory.AUTHENTICATED)),
     ):
         if not user.user_id:

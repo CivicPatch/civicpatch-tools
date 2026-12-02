@@ -39,10 +39,10 @@ interface MapColors {
 
 function readMapColors(): MapColors {
   return {
-    fresh:     cssVar('--status-fresh'),
-    stale:     cssVar('--status-stale'),
+    fresh:     cssVar('--status-fresh-fill'),
+    stale:     cssVar('--status-stale-fill'),
     gap:       cssVar('--status-gap'),
-    untracked: cssVar('--status-untracked'),
+    untracked: cssVar('--status-untracked-fill'),
     selected:  cssVar('--status-selected'),
     outline:   cssVar('--border'),
   };
@@ -140,20 +140,6 @@ export function createMap(engine: MapEngine, container: HTMLElement, mode: Theme
     zoom: 3,
   });
   return m;
-}
-
-export function applyMapTheme(map: maplibregl.Map, mode: ThemeMode): void {
-  setPaint(map, BASEMAP_LAYER_ID, BASEMAP_PAINT[mode]);
-  for (const [id, { fill, stroke }] of Object.entries(layerPaints(readMapColors()))) {
-    if (map.getLayer(id)) setPaint(map, id, fill);
-    if (map.getLayer(`${id}-stroke`)) setPaint(map, `${id}-stroke`, stroke);
-  }
-}
-
-function setPaint(map: maplibregl.Map, layerId: string, paint: Record<string, unknown>): void {
-  for (const [property, value] of Object.entries(paint)) {
-    map.setPaintProperty(layerId, property, value);
-  }
 }
 
 export function loadNationalSource(map: maplibregl.Map): void {

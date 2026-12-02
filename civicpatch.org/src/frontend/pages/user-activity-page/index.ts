@@ -22,7 +22,7 @@ import {
   changesetKindLabel,
   userLabel,
 } from "../user-profile-page/shared.js";
-import { SectionNav, userSection } from "../../components/section-nav/index.js";
+import { PageLinks, userSection } from "../../components/section-nav/index.js";
 import { Pagination } from "../../components/pagination/index.js";
 import {
   jurisdictionOcdidToFriendly,
@@ -164,12 +164,12 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
 
   return html`
     <main class="user-profile-page page-content" data-layout="mux">
+      ${PageLinks(
+        "user",
+        userSection(username, candidatesLoading ? null : candidates.length),
+        `/~${username}/activity`,
+      )}
       <div class="sectioned">
-        ${SectionNav(
-          "user",
-          userSection(username, candidatesLoading ? null : candidates.length),
-          `/~${username}/activity`,
-        )}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">${label} activity</h1>

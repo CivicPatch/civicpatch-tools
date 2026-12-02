@@ -1,8 +1,6 @@
 import { component } from "haunted";
 import { html } from "lit";
 import { STORAGE_KEYS } from "../utils/storage-keys.js";
-import { useTheme } from "../hooks/use-theme.ts";
-import { THEMES } from "../utils/theme.ts";
 import { useStorageSweep } from "../hooks/use-storage-sweep.js";
 import "./nav-shortcuts/index.js";
 import {
@@ -166,10 +164,6 @@ function Navbar(host) {
   // sweeping is navigation's business.
   useStorageSweep();
 
-  const [{ palette: resolvedPalette, mode: resolvedMode }, setTheme] = useTheme();
-  document.documentElement.dataset.theme = resolvedMode;
-  document.documentElement.dataset.palette = resolvedPalette;
-  const handleThemeChange = (e) => setTheme(e.target.value);
   const onLogoutClick = () =>
     localStorage.removeItem(STORAGE_KEYS.DEFAULT_STATE);
   const currentPath = window.location.pathname;
@@ -177,8 +171,8 @@ function Navbar(host) {
   return html`
     <nav class="${navClass}">
       <a href="/" class="nav-brand">
-        CivicPatch
-        <span class="nav-beta-badge">BETA</span>
+        civicpatch
+        <span class="nav-beta-badge">beta</span>
       </a>
       <div class="nav-links">
         ${isAuthed
@@ -191,31 +185,6 @@ function Navbar(host) {
           : html`<a class="login-link" href="/login"
               ><i class="fa-solid fa-envelope"></i> sign in</a
             >`}
-        <span class="theme-select">
-          <select
-            id="theme-picker"
-            class="theme-select__control"
-            aria-label="theme"
-            @change=${handleThemeChange}
-          >
-            ${["dark", "light"].map(
-              (mode) => html`
-                <optgroup label="${mode}">
-                  ${THEMES.filter((t) => t.mode === mode).map(
-                    (t) => html`
-                      <option
-                        value="${t.id}"
-                        ?selected=${resolvedPalette === t.id}
-                      >
-                        ${t.name}
-                      </option>
-                    `,
-                  )}
-                </optgroup>
-              `,
-            )}
-          </select>
-        </span>
         ${isAuthed
           ? html`<civ-nav-shortcuts
               .sections=${shortcutSections(userData.permissions)}

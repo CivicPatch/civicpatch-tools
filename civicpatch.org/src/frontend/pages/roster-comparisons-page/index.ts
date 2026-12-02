@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import { component, useEffect, useState } from "haunted";
 import { fetchRosterComparisons } from "../../api-roster-comparisons.js";
 import { Pagination } from "../../components/pagination/index.js";
-import { SectionNav, manageSection } from "../../components/section-nav/index.js";
+import { PageLinks, SectionNav, manageSection } from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { pane } from "../../components/panel/pane.js";
@@ -77,8 +77,9 @@ function RosterComparisonsPage() {
   }, []);
 
   return html`<main class="page-content rc-page" data-layout="mux">
+    ${PageLinks("manage", manageSection(permissions), PAGE_PATH)}
     <div class="sectioned">
-      ${SectionNav("manage", manageSection(permissions), PAGE_PATH, runsRailGroup(page?.data ?? [], ""))}
+      ${SectionNav("manage", runsRailGroup(page?.data ?? [], ""))}
       <div class="secbody">
         <div class="page-head">
           <h1 class="page-head__title">Roster comparisons</h1>

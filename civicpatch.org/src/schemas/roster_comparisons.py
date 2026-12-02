@@ -321,6 +321,7 @@ class RosterComparisonRun(RunResult):
 
     id: str
     started_by_user_id: str
+    started_by: str = Field(description="The username of the maintainer who ran it.")
     started_at: str
 
 

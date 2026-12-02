@@ -9,7 +9,7 @@ export function PeopleRail(groups: OrganizationGroup[], roles: RoleOption[]) {
   const peopled = groups.filter((group) => group.cards.length);
   if (!peopled.length) return nothing;
   return html`<section class="rail-people" aria-label="people">
-    <div class="secnav__bar">people</div>
+    <div class="secnav__group">people</div>
     ${peopled.map(
       (group) => html`<div class="rail-people__organization">
           <span class="secnav__label">${group.organization.name}</span>

@@ -74,8 +74,7 @@
   --radius: 0;
   --radius-sm: 0;
 
-  /* Pane tokens take the demo's default look (mux.css `.mx`, `.mx-bar`): no outer box, a
-     grey title bar, panes separated by a gap. */
+  /* Panes: no outer box and no title fill; a plain heading on a hairline, panes separated by a gap. */
   --header-bg: transparent;
   --header-ink: var(--text);
   --pane-line: var(--border-subtle);
@@ -84,7 +83,7 @@
   --pane-shadow: none;
   --pane-border: none;
   --pane-texture: none;
-  --bar-bg: var(--surface-2);
+  --bar-bg: transparent;
   /* Badge text, on a 12% tint of the same colour. Light palettes darken these (see below). */
   --badge-added: var(--diff-added);
   --badge-cleared: var(--diff-removed);
@@ -162,13 +161,8 @@
 }
 
 /* ── Palettes ─────────────────────────────────────────────────────────────
-   `<html data-theme>` carries the mode ("light"/"dark") — every mode-scoped selector
-   elsewhere in the app (component CSS that just wants "is this a dark background")
-   keys on that, and it stays exactly those two values no matter how many palettes exist.
-   `<html data-palette>` carries the specific theme id below; that is what every block
-   here keys on. Adding a theme means one more `[data-palette="..."]` block — nothing
-   that reads `data-theme` needs to change. See navbar.js's THEMES/DEFAULT_PALETTE for
-   the id ↔ mode ↔ display-name mapping and the picker that sets `data-palette`. */
+   `<html data-theme>` is "light" or "dark", set from the system setting before first
+   paint (layouts/base.html). One Light is the light palette, Nord Dark the dark one. */
 
 [data-theme="dark"] {
   --src-l: 0.8;
@@ -178,15 +172,11 @@
   --side-civicpatch: #9b6ff0;
 }
 
-[data-palette="one-light"] {
-  --header-bg: #2d6af1;
-  --header-ink: #ffffff;
+[data-theme="light"] {
   --badge-added: #2f6a2e;
   --badge-cleared: #b52a1a;
   --badge-changed: #7a5200;
 
-  --header-bg: var(--accent-fill);
-  --header-ink: var(--accent-text);
 
   /* Without this, native form controls (checkbox/radio) paint with the OS's light theme
      regardless of the page's own palette — harmless here since this is a light palette,
@@ -206,13 +196,14 @@
   --text-muted: #5f6068;
   --border: #888991;
   --border-strong: #383a42;
-  --accent: #2d6af1;
+  --accent: #a8442d;
+  --link: #1d4ed8;
   /* Solid-fill backgrounds (buttons, calendar segments) — kept distinct from --accent since
      some themes need a dimmer fill than their link-text accent; this theme's fill matches
      --accent exactly. */
   --accent-fill: var(--accent);
   --level-note: #a626a4;
-  --accent-border: #0e4bd3;
+  --accent-border: #86351f;
   --accent-text: #ffffff; /* text on top of accent bg */
 
   /* ── Tones ─────────────────────────────────────────────────────────────
@@ -256,6 +247,10 @@
   --warning: #986801;
   --success: #3f7f3e;
   --error: #da3020;
+  /* Softer shades for filled areas (bars, the map); text keeps the stronger ones above. */
+  --status-fresh-fill: #5a9e6f;
+  --status-stale-fill: #dcae45;
+  --status-untracked-fill: #d9776a;
 
   /* Inherited framework tokens — theme-dependent half. */
   --placeholder: #888991;
@@ -266,79 +261,9 @@
   --card-border: var(--surface);
 }
 
-[data-palette="nord-light"] {
-  --header-bg: #4d6d95;
-  --header-ink: #ffffff;
-  --badge-added: #4b6239;
-  --badge-cleared: #8f363e;
-  --badge-changed: #6b5420;
-
-  --header-bg: var(--accent-fill);
-  --header-ink: var(--accent-text);
-
-  color-scheme: light;
-  /* ── Editorial palette tokens (nord light) ──────────────────────────────
-     Nord's own editor colors, same contrast-nudging approach as one-light above. */
-  --bg: #eceff4;
-  --surface: #e5e9f0;
-  --surface-2: #e0e5ed;
-  --surface-stripe: #e6eaf1;
-  --text-default: #2e3440;
-  --text-secondary: #565b66;
-  --text-muted: #4a5468;
-  --border: #7b869c;
-  --border-strong: #2e3440;
-  --accent: #4d6d95;
-  --accent-fill: var(--accent);
-  --level-note: #885d83;
-  --accent-border: #384f6d;
-  --accent-text: #ffffff;
-
-  /* ── Tones — see one-light for the format note; shared as-is ──────────── */
-  --tone-bg: 239, 241, 245;
-  --tone-bg-deep: 220, 224, 232;
-  --tone-ink: 76, 79, 105;
-  --tone-line: 204, 208, 218;
-  --tone-line-mid: 188, 192, 204;
-  --tone-line-strong: 172, 176, 190;
-  --tone-blue: 30, 102, 245;
-  --tone-red: 210, 15, 57;
-  --tone-green: 64, 160, 43;
-  --tone-yellow: 223, 142, 29;
-  --tone-pink: 234, 118, 203;
-  --tone-mauve: 136, 57, 239;
-  --tone-sky: 4, 165, 229;
-  --tone-teal: 23, 146, 153;
-  --tone-sapphire: 32, 159, 181;
-  --tone-lavender: 114, 135, 253;
-
-  --selection-bg: color-mix(in srgb, var(--accent) 25%, transparent);
-
-  --muted-action-bg: #b4bbc8;
-  --muted-action-text: #2e3440;
-
-  --field-border: var(--border);
-
-  --info: #41707f;
-  --warning: #826727;
-  --success: #5a7446;
-  --error: #a5424b;
-
-  --placeholder: #78839a;
-  --option-selected-bg: #cfd8e3;
-  --muted-action: #626d82;
-  --muted-action-hover: #5a6478;
-  --muted-action-underline: color-mix(in srgb, var(--muted-action) 50%, transparent);
-  --card-border: var(--surface);
-}
-
-[data-palette="nord-dark"] {
-  --header-bg: #88c0d0;
-  --header-ink: #2e3440;
+[data-theme="dark"] {
   --tone-blue: 136, 192, 208;
 
-  --header-bg: var(--accent-fill);
-  --header-ink: var(--accent-text);
 
   /* This was never set anywhere, on any dark palette. Every native form control
      (checkbox, radio) was rendering with the OS's light widget theme regardless of the
@@ -358,11 +283,12 @@
   --text-muted: #aab2c4;
   --border: #6f7d98;
   --border-strong: #d8dee9;
-  --accent: #88c0d0;
+  --accent: #f0a48c;
+  --link: #88b4f0;
   --accent-fill: var(--accent);
   --level-note: #c29dbb;
-  --accent-border: #63adc2;
-  /* Reuses --bg: --accent-fill is bright enough that dark text clears 4.5:1 (7.29:1). */
+  --accent-border: #d9826a;
+  /* Reuses --bg: --accent-fill is bright enough that dark text clears 4.5:1 (7.22:1). */
   --accent-text: #242933;
 
   /* ── Tones — see one-light for the format note; shared as-is ──────────── */
@@ -396,83 +322,15 @@
   --warning: #ebcb8b;
   --success: #a3be8c;
   --error: #d88f97;
+  /* Softer shades for filled areas (bars, the map); text keeps the stronger ones above. */
+  --status-fresh-fill: #8cc49b;
+  --status-stale-fill: #e9c46f;
+  --status-untracked-fill: #e3908a;
 
   --placeholder: #8a95ab;
   --option-selected-bg: #36444f;
   --muted-action: var(--text-muted);
   --muted-action-hover: #95a0b4;
-  --muted-action-underline: color-mix(in srgb, var(--muted-action) 50%, transparent);
-  --card-border: var(--border);
-}
-
-[data-palette="terminal"] {
-  --header-bg: #8ec07c;
-  --header-ink: #0f1310;
-  --badge-cleared: #e88282;
-
-  --header-bg: var(--accent-fill);
-  --header-ink: var(--accent-text);
-
-  color-scheme: dark;
-  /* ── Editorial palette tokens (terminal) ────────────────────────────────
-     Replaces iceberg dark. A green-phosphor monochrome editor theme — its only defined
-     color is --accent, reused as --success (a terminal's "good" reads as green anyway).
-     --warning/--info/--level-note have no equivalent in the source theme (deliberately
-     monochrome); picked here as legible, terminal-adjacent amber/cyan/violet rather than
-     more shades of the same green, since two status roles the same hue defeats the point
-     of a status color. */
-  --bg: #0f1310;
-  --surface: #161b17;
-  --surface-2: #1e251f;
-  --surface-stripe: #131714;
-  --text-default: #c8d3c8;
-  --text-secondary: #858e86;
-  --text-muted: #869a8b;
-  --border: #5a6b5e;
-  --border-strong: #c8d3c8;
-  --accent: #8ec07c;
-  --accent-fill: var(--accent);
-  --level-note: #a97fd1;
-  --accent-border: #70af5a;
-  /* Reuses --bg: --accent-fill is bright enough that dark text clears 4.5:1 (8.90:1). */
-  --accent-text: #0f1310;
-
-  /* ── Tones — see one-light for the format note; shared as-is ──────────── */
-  --tone-bg: 38, 30, 25;
-  --tone-bg-deep: 27, 21, 18;
-  --tone-ink: 232, 220, 204;
-  --tone-line: 63, 49, 40;
-  --tone-line-mid: 77, 60, 48;
-  --tone-line-strong: 122, 98, 82;
-  --tone-blue: 38, 139, 210;
-  --tone-red: 220, 50, 47;
-  --tone-green: 133, 153, 0;
-  --tone-yellow: 181, 137, 0;
-  --tone-pink: 211, 54, 130;
-  --tone-mauve: 108, 113, 196;
-  --tone-sky: 42, 161, 152;
-  --tone-teal: 88, 181, 172;
-  --tone-sapphire: 70, 160, 220;
-  --tone-lavender: 150, 155, 215;
-
-  --selection-bg: color-mix(in srgb, var(--accent-fill) 25%, transparent);
-
-  --muted-action-bg: #3a463c;
-  /* --muted-action-bg is dark enough to need light text, unlike --accent-text above —
-     reuses --text-default rather than a new value. 6.41:1. */
-  --muted-action-text: var(--text-default);
-
-  --field-border: var(--text-muted);
-
-  --info: #5aa8c2;
-  --warning: #cc9c3a;
-  --success: var(--accent);
-  --error: #d75f5f;
-
-  --placeholder: #748978;
-  --option-selected-bg: #263223;
-  --muted-action: var(--text-muted);
-  --muted-action-hover: #819384;
   --muted-action-underline: color-mix(in srgb, var(--muted-action) 50%, transparent);
   --card-border: var(--border);
 }

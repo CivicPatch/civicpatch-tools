@@ -9,6 +9,7 @@ import { html, nothing } from "lit-html";
 import "./changeset-summaries.css";
 import { fetchElections, fetchStateCalendarMonth, fetchStateRollup } from "../../api.js";
 import {
+  PageLinks,
   SectionNav,
   SectionNavGroup,
   ACTIVITY_SECTION,
@@ -107,8 +108,6 @@ function CivChangesetSummaries() {
     .map((state) => ({ label: stateLabelForCode(state), href: hrefFor({ state }) }));
   const rail = SectionNav(
     "activity",
-    ACTIVITY_SECTION,
-    CALENDAR_PATH,
     SectionNavGroup("months", months, currentHref, CURRENT_ITEM),
     SectionNavGroup(
       "state",
@@ -155,6 +154,7 @@ function CivChangesetSummaries() {
 
   return html`
     <main class="cs-page page-content" data-layout="mux">
+      ${PageLinks("activity", ACTIVITY_SECTION, CALENDAR_PATH)}
       <div class="page-head">
         <h1 class="page-head__title">Changesets</h1>
       </div>

@@ -68,8 +68,8 @@ export type Stats = {
   today_resolved: number;
   streak: number;
   all_time_resolved: number;
-  available_count: number;
-  claimed_count: number;
+  available_count: number | null;
+  claimed_count: number | null;
   best_streak: number;
   avg_seconds_per_review: number | null;
   recent_activity: RecentActivityEntry[];

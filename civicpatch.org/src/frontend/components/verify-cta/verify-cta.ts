@@ -2,9 +2,8 @@ import "./verify-cta.css";
 import { html } from "lit-html";
 import { component, useState } from "haunted";
 import { landingUrl, sessionUrl } from "../../pages/review-routes.js";
-import { sessionCountsFor } from "../../pages/review-page/session-counts.js";
 import { createReviewSession, navigateToEntry } from "../../api.js";
-import { renderSegmented } from "../segmented/segmented.js";
+import { stateNameForCode } from "../ocdid-utils.js";
 
 interface VerifyCtaProps {
   toReviewCount?: number;
@@ -17,11 +16,6 @@ function VerifyCta({
   state = "",
   hasActiveSession = false,
 }: VerifyCtaProps) {
-  // Not persisted — the backend already remembers the length from this user's last
-  // session (create_or_get_review_session falls back to it when none is passed), so
-  // caching a second copy here would just be a weaker, device-scoped duplicate of
-  // that. This is only what the reader has explicitly picked in this page view.
-  const [sessionLength, setSessionLength] = useState<number | undefined>(undefined);
   const [starting, setStarting] = useState(false);
 
   // A resumable session can jump straight to it. Otherwise, start one the same
@@ -35,7 +29,8 @@ function VerifyCta({
     }
     setStarting(true);
     try {
-      const session = (await createReviewSession(state, sessionLength)).data;
+      // A full review: everything waiting in the state, no length to pick.
+      const session = (await createReviewSession(state, toReviewCount)).data;
       await navigateToEntry(session.id, session.next_entry_number);
       window.location.href = sessionUrl(state);
     } catch {
@@ -43,34 +38,15 @@ function VerifyCta({
     }
   };
 
-  // No picker at all once a session is already resumable — length was decided when
-  // that session started, so offering to change it here would change nothing.
-  const lengthPicker = !hasActiveSession
-    ? html`
-        <span class="verify-cta__lengths">
-          ${renderSegmented<number>(
-            "Session length",
-            sessionCountsFor(toReviewCount).map((n) => ({
-              value: n,
-              label: String(n),
-              disabled: n > toReviewCount,
-            })),
-            sessionLength,
-            setSessionLength,
-          )}
-        </span>
-      `
-    : "";
-
   return html`
-    ${lengthPicker}
     <button
       class="verify-cta"
       type="button"
       ?disabled=${starting || (!hasActiveSession && toReviewCount === 0)}
       @click=${handleVerifyClick}
     >
-      ${hasActiveSession ? "resume" : "review"}${state ? html` in #${state}` : ""}
+      ${hasActiveSession ? "resume" : "review"}${state ? ` ${stateNameForCode(state).toLowerCase()}` : ""}
+      (${toReviewCount})
     </button>
   `;
 }

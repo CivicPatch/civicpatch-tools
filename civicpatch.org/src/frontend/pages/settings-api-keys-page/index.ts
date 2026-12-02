@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import { component } from "haunted";
 import "../settings-page/api-keys.js";
 import { canManageApiKeys } from "../settings-page/api-key-access.js";
-import { SectionNav, settingsSection } from "../../components/section-nav/index.js";
+import { PageLinks, settingsSection } from "../../components/section-nav/index.js";
 import "../../components/panel/panel.css";
 import "../settings-page/settings-page.css";
 
@@ -23,8 +23,8 @@ function SettingsApiKeysPage({ user }: { user: string }) {
 
   return html`
     <main class="settings-page page-content" data-layout="mux">
+      ${PageLinks("settings", settingsSection(userData.permissions ?? {}), "/settings/api-keys")}
       <div class="sectioned">
-        ${SectionNav("settings", settingsSection(userData.permissions ?? {}), "/settings/api-keys")}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">API keys</h1>

@@ -6,63 +6,67 @@
   flex-direction: column;
 }
 
-/* ── Breadcrumb ───────────────────────────────────────────────────────────── */
+/* ── Hero: breadcrumb, name and summary left; status and actions right, as the home's ── */
 
-/* navbar.css styles the bare `nav` selector, so any <nav> inherits the site
-   navbar's chrome — centred by margin-inline:auto, plus a 3px rule. Undo both;
-   this page draws its own hairline under the title row. */
+.jurisdiction-page__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 2rem;
+  align-items: end;
+  padding: 0.75rem 0 1.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* navbar.css styles the bare `nav` selector (centred, a 3px rule) and elements.css spaces it
+   between; undo both for this breadcrumb. */
 .jurisdiction-page__breadcrumb {
   display: flex;
-  align-items: center;
-  /* elements.css sets nav { justify-content: space-between } */
   justify-content: flex-start;
   gap: 0.4rem;
   max-width: none;
-  margin-inline: 0;
+  margin: 0 0 0.4rem;
   padding: 0;
   border-bottom: none;
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
-  margin-bottom: 0.2rem;
-}
-
-.jurisdiction-page__breadcrumb a {
-  color: var(--text-muted);
-}
-
-.jurisdiction-page__breadcrumb a:hover {
-  color: var(--text-default);
-}
-
-/* ── Title row ────────────────────────────────────────────────────────────── */
-
-.jurisdiction-page__title-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.jurisdiction-page__heading {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  text-transform: lowercase;
 }
 
 .jurisdiction-page__h1 {
-  font-size: 1.15rem;
+  margin: 0 0 0.6rem;
+  font-size: var(--font-size-2xl);
   font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--text-default);
+  text-transform: lowercase;
+}
+
+.jurisdiction-page__hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.jurisdiction-page__status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
 }
 
 .jurisdiction-page__actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.6rem;
 }
 
 .jurisdiction-page__published {
@@ -71,10 +75,18 @@
   white-space: nowrap;
 }
 
-.jurisdiction-page__hairline {
-  border: none;
-  border-top: 1px solid var(--border-subtle);
-  margin: 0.55rem 0;
+@media (max-width: 760px) {
+  .jurisdiction-page__hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jurisdiction-page__hero-side {
+    align-items: flex-start;
+  }
+
+  .jurisdiction-page__actions {
+    justify-content: flex-start;
+  }
 }
 
 /* ── Status pill ──────────────────────────────────────────────────────────── */
@@ -202,9 +214,10 @@
 /* ── Intro ──────────────────────────────────────────────────────────────── */
 
 .jurisdiction-page__lede {
-  max-width: 70ch;
-  margin: 0 0 0.75rem;
+  max-width: 60ch;
+  margin: 0;
   line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 /* ── Roster: one heading per organization, inside the one roster pane ──── */
@@ -439,6 +452,7 @@
   height: 2.1rem;
   padding: 0 0.9rem;
   border-radius: var(--radius);
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   cursor: pointer;
   width: auto;
@@ -448,16 +462,16 @@
 }
 
 .btn-quiet {
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--accent);
   font-weight: 500;
 }
 
 .btn-quiet:hover {
-  border-color: var(--text-default);
-  color: var(--text-default);
-  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
 }
 
 /* Color comes from the shared .btn-primary (navbar.css) — this page only keeps it the

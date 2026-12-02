@@ -66,7 +66,7 @@ def test_get_local_status_returns_db_data(client):
         new_callable=AsyncMock,
         return_value=MOCK_LOCAL_STATUS,
     ):
-        response = client.get("/coverage/co/local")
+        response = client.get("/coverage/co/local/status")
 
     assert response.status_code == 200
     assert response.json() == {"data": MOCK_LOCAL_STATUS}
@@ -97,13 +97,13 @@ def test_get_state_summary_returns_coverage(client):
 
 
 @pytest.mark.unit
-def test_get_municipalities_returns_service_data(client):
+def test_get_local_list_asks_for_local(client):
     with patch(
         "services.coverage.get_municipality_list",
         new_callable=AsyncMock,
         return_value=MOCK_MUNICIPALITY_LIST,
     ) as mock_list:
-        response = client.get("/coverage/co/municipalities")
+        response = client.get("/coverage/co/local")
 
     assert response.status_code == 200
     assert response.json() == {"data": MOCK_MUNICIPALITY_LIST}
@@ -111,15 +111,13 @@ def test_get_municipalities_returns_service_data(client):
 
 
 @pytest.mark.unit
-def test_get_municipalities_passes_through_level(client):
-    # The frontend's /{state}/counties page relies on this: dropping the query param
-    # silently falls back to "local" and the counties page shows the wrong list.
+def test_get_county_list_asks_for_counties(client):
     with patch(
         "services.coverage.get_municipality_list",
         new_callable=AsyncMock,
         return_value=MOCK_MUNICIPALITY_LIST,
     ) as mock_list:
-        response = client.get("/coverage/co/municipalities?level=counties")
+        response = client.get("/coverage/co/counties")
 
     assert response.status_code == 200
     mock_list.assert_called_once_with("co", "counties")

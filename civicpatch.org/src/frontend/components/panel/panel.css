@@ -18,8 +18,8 @@
     color: var(--text-muted);
     text-transform: lowercase;
     background: var(--bar-bg);
-    padding: 0.15rem 0.65rem 0.2rem;
-    margin: 0 -0.65rem 0.5rem;
+    padding: 0.5rem 0 0.35rem;
+    margin: 0 0 0.6rem;
     border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -32,8 +32,11 @@
     color: var(--text-muted);
 }
 
+/* The title itself is a plain sans heading; counts and controls beside it stay small mono. */
 .pane__title b {
-    font-weight: 400;
+    font-family: var(--font-sans);
+    font-size: var(--font-size-md);
+    font-weight: 600;
     color: var(--text);
 }
 

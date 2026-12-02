@@ -54,17 +54,20 @@ async def clean_sentinels():
     await _wipe()
 
 
-async def _insert_jurisdiction(ocdid, *, name, url=None, collected_at=None):
+async def _insert_jurisdiction(
+    ocdid, *, name, url=None, collected_at=None, level="local", parents=()
+):
     data = json.dumps({k: v for k, v in {"name": name, "url": url}.items() if v})
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             """
             INSERT INTO jurisdictions
-                (jurisdiction_ocdid, state, level, data, updated_at, status)
-            VALUES (%s, 'zz', 'local', %s, now(), 'active')
+                (jurisdiction_ocdid, state, level, data, updated_at, status,
+                 meta_parent_ocdids)
+            VALUES (%s, 'zz', %s, %s, now(), 'active', %s)
             """,
-            (ocdid, data),
+            (ocdid, level, data, list(parents)),
         )
         await conn.commit()
 
@@ -126,6 +129,7 @@ async def test_row_shape_for_fresh_municipality():
             "status": "fresh",
             "officials_count": 3,
             "last_collected_at": _FRESH_SCRAPE.isoformat(),
+            "counties": [],
         }
     ]
 
@@ -144,6 +148,7 @@ async def test_untracked_municipality_has_no_last_collected_at():
             "status": "untracked",
             "officials_count": 0,
             "last_collected_at": None,
+            "counties": [],
         }
     ]
 
@@ -157,3 +162,24 @@ async def test_ordered_by_name():
     rows = await get_municipality_rows_for_state("zz")
 
     assert [r["name"] for r in rows] == ["Alpha Town", "Beta Town"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_counties_come_from_county_parents_sorted_by_name():
+    await _insert_jurisdiction("zz-x/county:west", name="West County", level="counties")
+    await _insert_jurisdiction("zz-x/county:east", name="East County", level="counties")
+    await _insert_jurisdiction(
+        "zz-two-counties",
+        name="Border Town",
+        parents=["zz-x/county:west", "zz-x/county:east", "zz-school-district"],
+    )
+    await _insert_jurisdiction("zz-no-county", name="Lone Town")
+
+    rows = {row["name"]: row for row in await get_municipality_rows_for_state("zz")}
+
+    assert rows["Border Town"]["counties"] == [
+        {"jurisdiction_ocdid": "zz-x/county:east", "name": "East County"},
+        {"jurisdiction_ocdid": "zz-x/county:west", "name": "West County"},
+    ]
+    assert rows["Lone Town"]["counties"] == []

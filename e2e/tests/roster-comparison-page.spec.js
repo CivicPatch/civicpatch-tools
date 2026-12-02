@@ -21,6 +21,11 @@ import { ROSTER_COMPARISON_RUN_ID } from "../fixtures/db.js";
 const PAGE = `/roster-comparisons/${ROSTER_COMPARISON_RUN_ID}`;
 
 test.describe("Roster comparison page", () => {
+  test("says who ran it", async ({ maintainerPage: page }) => {
+    await page.goto(PAGE);
+    await expect(page.locator(".rc-meta").first()).toContainText("by ~e2e-maintainer");
+  });
+
   test("shows the people bar, the field rates and the jurisdictions", async ({ maintainerPage: page }) => {
     await page.goto(PAGE);
 

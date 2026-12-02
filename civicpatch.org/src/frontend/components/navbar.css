@@ -5,7 +5,7 @@
   }
   /* Brand and links take the header ink, or they keep the page's text colours on the bar.
      Lives here, not in layout, because this layer's own colour rules would beat layout's. */
-  civ-navbar nav :is(.nav-brand, .nav-link, .nav-group__caret, .login-link, .nav-logout, .user-name, .nav-beta-badge, .theme-select, .nav-shortcuts-hint, .nav-shortcuts-hint-key),
+  civ-navbar nav :is(.nav-brand, .nav-link, .nav-group__caret, .login-link, .nav-logout, .user-name, .nav-beta-badge, .nav-shortcuts-hint, .nav-shortcuts-hint-key),
   nav.nav--logged-out :is(.nav-brand, .nav-link, .login-link, .nav-beta-badge) {
     color: var(--header-ink);
   }
@@ -13,24 +13,44 @@
   nav.nav--logged-out .nav-brand:hover {
     color: var(--header-ink);
   }
+  /* Plaintext header: the wordmark in the accent, links as mono underlined links. */
+  civ-navbar nav .nav-brand,
+  civ-navbar nav .nav-brand:hover,
+  nav.nav--logged-out .nav-brand,
+  nav.nav--logged-out .nav-brand:hover {
+    color: var(--accent);
+  }
+  civ-navbar nav :is(.nav-link, .login-link, .nav-logout, .user-name),
+  nav.nav--logged-out :is(.nav-link, .login-link) {
+    color: var(--link);
+    font-family: var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+  civ-navbar nav .nav-link--active,
+  nav.nav--logged-out .nav-link--active {
+    color: var(--text);
+    text-decoration: none;
+  }
   /* Dimmed text fails contrast on the bar, so the sign-out link is not dimmed. */
   civ-navbar nav .nav-logout,
   civ-navbar nav .nav-beta-badge,
-  civ-navbar nav .theme-select,
   nav.nav--logged-out .nav-beta-badge {
     opacity: 1;
   }
+  /* "beta" as a plain mono word beside the wordmark, not a box. */
   civ-navbar nav .nav-beta-badge,
   nav.nav--logged-out .nav-beta-badge {
-    border-color: var(--header-ink);
+    border: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--text-muted);
   }
   /* The grey fill fails contrast with the ink, and an ink tint still does. */
   civ-navbar nav .nav-link--active,
   nav.nav--logged-out .nav-link--active {
     background: transparent;
-  }
-  civ-navbar nav .theme-select__control {
-    color: var(--control-text);
   }
   /* Base flex/width layout lives in layout.css, on `civ-navbar nav, nav.nav--logged-out`,
    shared with the static logged-out nav, which never loads this stylesheet's JS path. */
@@ -53,11 +73,14 @@
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
+  /* Signed out: the wordmark on the left, the links pushed to the right. */
   nav.nav--logged-out .nav-brand {
-    font-size: 2.25rem;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    font-size: 1.4rem;
+  }
+  nav.nav--logged-out .nav-links {
+    margin-left: auto;
+    display: flex;
+    gap: 1.1rem;
   }
   .nav-brand {
     font-family: var(--font-display);
@@ -155,8 +178,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-md);
+    font-weight: 500;
     color: var(--control-text);
     background: transparent;
     border: 1px solid var(--border);
@@ -182,8 +206,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-md);
+    font-weight: 500;
     color: var(--accent-text);
     background: var(--accent-fill);
     border: 1px solid var(--accent-border);
@@ -224,30 +249,6 @@
     100% {
       background-position: -200% 0;
     }
-  }
-  .theme-select {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    opacity: 0.6;
-    transition: opacity 0.15s ease;
-  }
-  .theme-select:hover,
-  .theme-select:focus-within {
-    opacity: 1;
-  }
-  .theme-select__control {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    font-size: var(--font-size-sm);
-    padding: 0.15em 0.5em;
-    height: auto;
-    /* controls.css gives every select a bottom margin for stacked form fields —
-       wrong here, where it sits inline next to shortcuts/logout in a flex row. */
-    margin: 0;
-    cursor: pointer;
   }
   .login-link {
     font-size: var(--font-size-md);
@@ -298,14 +299,8 @@
       padding-inline: 0.75rem;
     }
     nav.nav--logged-out {
-      flex-direction: column;
-      align-items: center;
-      padding-top: 1.5rem;
-      padding-bottom: 1.5rem;
-    }
-    nav.nav--logged-out .nav-brand {
-      position: static;
-      transform: none;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
     }
     nav:not(.nav--logged-out) .nav-links {
       display: none;
