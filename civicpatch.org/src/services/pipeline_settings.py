@@ -20,7 +20,7 @@ from services.spend_budget import cap_reached_for
 from shared.utils.statuses import PipelineRunKind
 
 
-async def _candidates_due(state: str, kind: PipelineRunKind) -> int:
+async def candidates_due(state: str, kind: PipelineRunKind) -> int:
     if kind == PipelineRunKind.PEOPLE_COLLECTOR:
         return len(await get_scrape_candidates(state))
     return len(await CANDIDATES[kind](state, None, None))
@@ -45,7 +45,7 @@ async def get_pipeline_panel(state: str, kind: PipelineRunKind) -> PipelinePanel
         cap_reached=cap.value if cap else None,
         cost_per_run_this_month_usd=await get_month_to_date_cost_per_run(state, kind),
         cost_cap_hits_this_month=await count_cost_cap_hits_this_month(state, kind),
-        candidates_due=await _candidates_due(state, kind),
+        candidates_due=await candidates_due(state, kind),
     )
 
 

@@ -27,6 +27,7 @@ import routers.api.imports as api_imports_router
 import routers.api.organizations as api_organizations_router
 import routers.api.posts as api_posts_router
 import routers.api.pipeline_runs as api_pipeline_runs_router
+import routers.api.pipeline_progress as api_pipeline_progress_router
 import routers.api.review_actions as api_review_actions_router
 import routers.api.review_cards as api_review_cards_router
 import routers.api.review_sessions as api_review_sessions_router
@@ -198,6 +199,15 @@ for collector_kind in collector_runs_service.CANDIDATES:
         dependencies=[Depends(require_route_access(RouteCategory.AUTHENTICATED, service_key=ServiceKey.ACCEPTED))],
         include_in_schema=False,
     )
+
+# Ahead of the pipeline runs router so its literal paths win; undocumented like that router's.
+app.include_router(
+    api_pipeline_progress_router.get_router(),
+    prefix="/api/v1/pipeline_runs",
+    tags=["pipeline_runs"],
+    dependencies=[Depends(require_route_access(RouteCategory.AUTHENTICATED))],
+    include_in_schema=False,
+)
 
 app.include_router(
     api_pipeline_runs_router.get_router(api_key_header),
