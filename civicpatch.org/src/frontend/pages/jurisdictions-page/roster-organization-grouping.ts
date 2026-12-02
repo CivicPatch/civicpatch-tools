@@ -1,5 +1,5 @@
 import type { Organization } from "../../components/organizations-list/organizations-model.js";
-import type { PersonCard } from "../../components/people/person-cards.js";
+import { personOf, type PersonCard } from "../../components/people/person-cards.js";
 
 export interface OrganizationGroup {
   organization: Organization;
@@ -17,6 +17,19 @@ export interface OrganizationGroup {
  * clicked for them this session, falling back to the jurisdiction's first-sorted organization
  * (its default body, by construction of `list_for_jurisdiction`'s own ordering).
  */
+// Counts only posts someone holds, so a vacant post never inflates the heading.
+export function heldPostCount(group: OrganizationGroup): number {
+  const held = new Set(
+    group.cards.flatMap((card) =>
+      (personOf(card)?.memberships ?? []).map((membership) => membership.post_id),
+    ),
+  );
+  return group.organization.posts.filter((post) => held.has(post.id)).length;
+}
+
+export const peopleIn = (groups: OrganizationGroup[]): number =>
+  new Set(groups.flatMap((group) => group.cards.map((card) => card.personId))).size;
+
 export function groupCardsByOrganization(
   cards: PersonCard[],
   organizations: Organization[],

@@ -5,6 +5,8 @@ import { html, nothing } from "lit-html";
 import { useWebSocket } from "../../hooks/use-websocket.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { usePeople } from "../../hooks/usePeople.js";
+import { useOrganizations } from "../../hooks/use-organizations.js";
+import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
 import { activityUrl } from "./activity/activity-routes.js";
 import {
@@ -27,6 +29,10 @@ import {
   setGovernmentForm,
 } from "../../api.js";
 import { renderJurisdictionHeader } from "./jurisdiction-header.js";
+import { buildPersonCards } from "../../components/people/person-cards.js";
+import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
+import { rosterLede } from "./jurisdiction-lede.js";
+import { PeopleRail } from "./people-rail.js";
 import type { RosterSourceUrls } from "./scrape-modal/roster-source-urls.ts";
 import "./roster-editor.js";
 import {
@@ -44,6 +50,8 @@ interface JurisdictionPageProps {
   jurisdiction_ocdid: string;
   jurisdiction_data: string;
 }
+
+const NO_IDS = new Set<string>();
 
 // Issues nobody acts on from this page. A missing wikipedia link and a GEOID
 // suffix-fallback match are both upstream matching noise, not something a
@@ -123,8 +131,8 @@ function JurisdictionPage({
   const [publishedAtDate, setPublishedAtDate] = useState<string | null>(null);
   const [isTriggering, setIsTriggering] = useState(false);
   const [savedDetails, setSavedDetails] = useState<any>(null);
-  // Bumped when a government form saves: it may have created organizations the roster groups by.
-  const [organizationsVersion, setOrganizationsVersion] = useState(0);
+  const { organizations, reload: reloadOrganizations } = useOrganizations(jurisdiction_ocdid);
+  const roles = useJurisdictionRoles(jurisdiction_ocdid);
   const [scrapeError, setScrapeError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -202,7 +210,8 @@ function JurisdictionPage({
   const handleGovernmentFormChange = async (governmentForm: string) => {
     const result = await setGovernmentForm(jurisdiction_ocdid, governmentForm);
     setSavedDetails(result.data);
-    setOrganizationsVersion((version) => version + 1);
+    // A government form may have created organizations the roster groups by.
+    reloadOrganizations();
   };
 
   // Both sources answer it themselves now — the socket payload and the in-flight row carry
@@ -211,18 +220,36 @@ function JurisdictionPage({
   const activityHref = activityUrl(jurisdictionOcdidToPath(jurisdiction_ocdid));
 
   const canStartScrape = permissions.can_scrape;
+  // The published roster, not the editor's unpublished edits: the intro and rail describe what is live.
+  const publishedGroups = groupCardsByOrganization(
+    buildPersonCards({
+      existing: people ?? [],
+      currentPeople: people ?? [],
+      removedIds: NO_IDS,
+      restoredIds: NO_IDS,
+      issues: [],
+    }),
+    organizations,
+    new Map(),
+  );
+  const peopledOrganizationNames = publishedGroups
+    .filter((group) => group.cards.length)
+    .map((group) => group.organization.name);
 
   return html`
     <main class="jurisdiction-page page-content" data-layout="mux">
       <div class="sectioned">
-        ${SectionNav(
-          "jurisdiction",
-          jurisdictionSection(
-            jurisdictionOcdidToPath(jurisdiction_ocdid),
-            activityHref,
-          ),
-          `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
-        )}
+        <div class="sectioned__rail">
+          ${SectionNav(
+            "jurisdiction",
+            jurisdictionSection(
+              jurisdictionOcdidToPath(jurisdiction_ocdid),
+              activityHref,
+            ),
+            `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
+          )}
+          ${PeopleRail(publishedGroups, roles)}
+        </div>
         <div class="secbody">
           ${renderJurisdictionHeader({
             name: jurisdictionData?.data?.name,
@@ -238,6 +265,15 @@ function JurisdictionPage({
             canManageOrganizations: !!permissions.can_manage_organizations,
             onManageOrganizationsClick: () => setManageOrgsOpen(true),
           })}
+          ${peopleLoading || !jurisdictionData?.data?.name
+            ? nothing
+            : html`<p class="jurisdiction-page__lede">
+                ${rosterLede(
+                  jurisdictionData.data.name,
+                  peopleIn(publishedGroups),
+                  peopledOrganizationNames,
+                )}
+              </p>`}
           ${renderDataFlag(jurisdictionData?.data)}
           ${scrapeError
             ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
@@ -266,7 +302,9 @@ function JurisdictionPage({
                 .isLoading=${peopleLoading}
                 .blockedReason=${editingBlockedReason(peopleBlockers)}
                 .onPublished=${refetchPeople}
-                .organizationsVersion=${organizationsVersion}
+                .organizations=${organizations}
+                .onOrganizationsChanged=${reloadOrganizations}
+                .roles=${roles}
               ></civ-roster-editor>
             </div>
           </div>

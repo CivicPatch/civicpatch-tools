@@ -192,10 +192,6 @@
      different x-offset on every row instead of lining up down the list. */
   grid-template-columns: 7rem minmax(0, 22rem) 1.5rem;
 }
-.person-editor :is(input, select, button, a):focus-visible {
-  outline: var(--ring-width) solid var(--action);
-  outline-offset: var(--ring-offset);
-}
 .person-editor__label {
   font-size: var(--font-size-sm);
   color: var(--text-muted);
@@ -444,6 +440,7 @@ civ-claims-popover {
 
 /* In-place expansion under a clicked row (review overview, jurisdiction roster), as the list
    item after it; `display: grid` is only its own open/close animation. */
+/* Exception to the one ring: the editor takes focus on opening only so the next Tab lands inside it. */
 .person-editor-inline {
   display: grid;
   grid-template-rows: 1fr;
@@ -467,7 +464,7 @@ civ-claims-popover {
   /* Continues the open row's tint (person-card-grid.css .rperson--open); the fields start under
      the name, past the photo column, and stop at a readable width. */
   background: var(--editing-tint);
-  padding-left: calc(var(--row-photo) + 0.643rem);
+  padding-left: calc(1rem + var(--row-photo) + 0.9rem);
 }
 .person-editor-inline__inner > * {
   max-width: 760px;

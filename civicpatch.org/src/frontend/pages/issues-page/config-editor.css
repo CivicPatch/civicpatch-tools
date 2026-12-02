@@ -165,42 +165,4 @@ civ-role-table {
     font-size: var(--font-size-sm);
     margin: 0;
 }
-.config-editor__locality-autocomplete {
-    width: 100%;
-    font-weight: 400;
-    --control-pad-y: 0.25rem;
-    --control-pad-x: 0.6rem;
-    font-size: var(--font-size-sm);
-}
-.config-editor__locality-autocomplete input.autocomplete-input {
-    font-size: var(--font-size-sm);
-    min-height: unset;
-    margin-bottom: 0;
-}
-.config-editor__locality-autocomplete button.autocomplete-toggle {
-    min-height: unset;
-    min-width: 2.25rem;
-    margin-bottom: 0;
-    background-color: var(--surface);
-    color: var(--text-default);
-    border-color: var(--field-border);
-    box-shadow: none;
-}
-.config-editor__locality-autocomplete .autocomplete-option {
-    padding: 0.4rem 0.75rem;
-    font-size: var(--font-size-sm);
-    font-weight: 400;
-}
-.config-editor__locality-autocomplete .autocomplete-selected,
-.config-editor__locality-autocomplete .autocomplete-pagination-info {
-    font-size: var(--font-size-sm);
-    font-weight: 400;
-}
-.config-editor__locality-autocomplete .autocomplete-pagination {
-    padding: 0.4rem 0.75rem;
-}
-.config-editor__locality-autocomplete .autocomplete-pagination button {
-    padding: 0.2rem 0.5rem;
-    font-size: var(--font-size-sm);
-}
 }

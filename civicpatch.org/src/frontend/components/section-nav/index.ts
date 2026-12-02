@@ -122,10 +122,11 @@ export function settingsSection(permissions: object): SectionNavItem[] {
   return items;
 }
 
-export function userSection(username: string): SectionNavItem[] {
+// `activityCount` null until the user's changesets have loaded.
+export function userSection(username: string, activityCount: number | null): SectionNavItem[] {
   return [
     { label: "Profile", href: `/~${username}` },
-    { label: "Activity", href: `/~${username}/activity` },
+    { label: "Activity", href: `/~${username}/activity`, count: activityCount ?? undefined },
   ];
 }
 

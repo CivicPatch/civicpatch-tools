@@ -43,17 +43,22 @@ function postsOf(card: ReviewCard): Post[] {
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
-function ReviewCardBody(host: ReviewCardBodyHost) {
-  const card = host.card;
-  if (!card) return html``;
-
-  const cards: PersonCard[] = buildPersonCards({
+// The people a read-only card shows, as the review session builds them before any edit.
+export function personCardsOf(card: ReviewCard): PersonCard[] {
+  return buildPersonCards({
     existing: card.existing,
     currentPeople: card.proposed,
     removedIds: NOBODY_REMOVED,
     restoredIds: NOBODY_REMOVED,
     issues: card.review.issues,
   });
+}
+
+function ReviewCardBody(host: ReviewCardBodyHost) {
+  const card = host.card;
+  if (!card) return html``;
+
+  const cards = personCardsOf(card);
 
   return html`
     <review-overview

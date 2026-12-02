@@ -4,6 +4,7 @@ import { outcomeBar } from "./summary.js";
 import { fieldValues, rowRef, warningIcon, warningList } from "./values.js";
 import type { JurisdictionRates, OutcomeCounts, PersonComparison } from "./types.js";
 import { pane } from "../../components/panel/pane.js";
+import { renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
 
 export interface JurisdictionsView {
   jurisdictions: JurisdictionRates[];
@@ -61,6 +62,9 @@ function jurisdictionRows(jurisdiction: JurisdictionRates, view: JurisdictionsVi
     >
       <td>
         <a href=${view.pageUrl(ocdid)} @click=${(e: Event) => e.stopPropagation()}>${placeName(ocdid)}</a>
+        ${unmatched(outcomes)
+          ? html`<span class="chip rc-unmatched" title="unmatched on either side">${unmatched(outcomes)}</span>`
+          : null}
         ${civicpatchHasNoOne(outcomes) ? html`<span class="rc-muted">civicpatch has no one</span>` : null}
         ${jurisdiction.rates.rows_with_warnings
           ? html`<span class="rc-warning-count">${warningIcon} ${jurisdiction.rates.rows_with_warnings}</span>`
@@ -74,7 +78,14 @@ function jurisdictionRows(jurisdiction: JurisdictionRates, view: JurisdictionsVi
     </tr>
     ${people
       ? html`<tr class="rc-jurisdiction-detail">
-          <td colspan=${COLUMNS}>${people === "loading" ? html`<p class="rc-note">Loading…</p>` : peopleTable(people, view.pageUrl(ocdid))}</td>
+          <td colspan=${COLUMNS}>
+            ${renderInlineDetail(
+              placeName(ocdid),
+              "close",
+              toggle,
+              people === "loading" ? html`<p class="rc-note">Loading…</p>` : peopleTable(people, view.pageUrl(ocdid)),
+            )}
+          </td>
         </tr>`
       : null}
   `;
@@ -84,13 +95,14 @@ function peopleTable(people: PersonComparison[], pageUrl: string) {
   return html`<div class="rc-scroll">
     <table class="rc-table rc-table--wide">
       <thead>
-        <tr><th>Uploaded data</th><th>civicpatch</th><th>Outcome</th><th>Role</th><th>Emails</th><th>Phones</th></tr>
+        <tr><th>Uploaded data</th><th>civicpatch</th><th>Organization</th><th>Outcome</th><th>Role</th><th>Emails</th><th>Phones</th></tr>
       </thead>
       <tbody>
         ${people.map(
           (person) => html`<tr>
             <td>${uploadedSide(person)}</td>
             <td>${civicpatchSide(person, pageUrl)}</td>
+            ${organizationCell(person)}
             <td>${OUTCOME_LABELS[person.outcome]}</td>
             ${fieldCells(person)}
           </tr>`,
@@ -123,6 +135,15 @@ export function civicpatchSide(person: PersonComparison, pageUrl: string) {
     >`,
   );
 }
+
+// civicpatch's side only: the uploaded data carries no organization.
+export function organizationCell(person: PersonComparison) {
+  return html`<td>${person.organizations.join(", ")}</td>`;
+}
+
+// People on one side only, the ones a reader most wants to look at.
+const unmatched = (outcomes: OutcomeCounts) =>
+  outcomes.only_in_uploaded_data + outcomes.only_in_civicpatch;
 
 /** Mirrors `civicpatch_has_no_one` in core/roster_comparison_rates.py, which the report uses. */
 export function civicpatchHasNoOne(outcomes: OutcomeCounts): boolean {

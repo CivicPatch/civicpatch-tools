@@ -199,9 +199,9 @@
     background: var(--surface);
 }
 
+/* The inline detail inside brings its own padding and fill. */
 .rc-jurisdiction-detail > td {
-    padding: 0.75rem 1rem 1.25rem;
-    background: var(--surface);
+    padding: 0;
 }
 
 .rc-warning-count {
@@ -334,5 +334,12 @@
         min-height: 0;
         overflow-y: auto;
     }
+}
+
+/* A town's people on one side only, beside its name, as the demo's */
+.rc-unmatched {
+  margin-left: 0.35rem;
+  color: var(--badge-changed);
+  border-color: currentColor;
 }
 }

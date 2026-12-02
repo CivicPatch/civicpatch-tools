@@ -5,12 +5,12 @@ import { Pagination } from "../../components/pagination/index.js";
 import { SectionNav, manageSection } from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { formatDateTime } from "../../utils/date-utils.js";
-import { percent } from "../roster-comparison-page/labels.js";
 import { pane } from "../../components/panel/pane.js";
 import { openRowLink } from "../../utils/row-link.js";
 import { authorDisplayMode } from "../home-page/recent-activity.js";
 import { outcomeBar } from "../roster-comparison-page/summary.js";
-import { OUTCOMES, type RosterComparisonListItem, type RosterComparisonListPage } from "../roster-comparison-page/types.js";
+import { type RosterComparisonListItem, type RosterComparisonListPage } from "../roster-comparison-page/types.js";
+import { matchedShare, runsRailGroup } from "./runs-rail.js";
 import "../../components/panel/panel.css";
 import "../roster-comparison-page/roster-comparison-page.css";
 
@@ -19,7 +19,6 @@ const PAGE_PATH = "/roster-comparisons";
 
 function runRow(run: RosterComparisonListItem, canViewProfiles: boolean) {
   const outcomes = run.rates.outcomes;
-  const people = OUTCOMES.reduce((sum, outcome) => sum + outcomes[outcome], 0);
   return html`<tr class="row-link" @click=${openRowLink}>
     <td>${run.state.toUpperCase()}</td>
     <td><a href=${run.page_url} data-row-link>${formatDateTime(run.started_at)}</a></td>
@@ -28,7 +27,8 @@ function runRow(run: RosterComparisonListItem, canViewProfiles: boolean) {
       : run.started_by}</td>
     <td class="rc-number">${run.jurisdictions_named}</td>
     <td>${outcomeBar(outcomes, run.state.toUpperCase(), true)}</td>
-    <td class="rc-number">${percent(outcomes.matched, people)}</td>
+    <td class="rc-number">${matchedShare(run)}</td>
+    <td><a href=${run.page_url}>open</a></td>
   </tr>`;
 }
 
@@ -38,7 +38,7 @@ function runsTable(
   canViewProfiles: boolean,
 ) {
   if (!page.data.length) {
-    return html`<p class="rc-note">No comparisons yet. An agent starts one by uploading a roster; see "Connect an app" on Settings → API keys.</p>`;
+    return html`<p class="rc-note">No comparisons yet. An agent starts one by uploading a roster; see "Connect your agent" on Settings, API keys.</p>`;
   }
   return html`<div class="rc-scroll">
       <table class="rc-table rc-table--runs">
@@ -50,6 +50,7 @@ function runsTable(
             <th class="rc-number">Jurisdictions</th>
             <th>People</th>
             <th class="rc-number">Matched</th>
+            <th><span class="visually-hidden">Open</span></th>
           </tr>
         </thead>
         <tbody>${page.data.map((run) => runRow(run, canViewProfiles))}</tbody>
@@ -76,12 +77,13 @@ function RosterComparisonsPage() {
   }, []);
 
   return html`<main class="page-content rc-page" data-layout="mux">
-    <div class="page-head">
-      <h1 class="page-head__title">Roster comparisons</h1>
-    </div>
     <div class="sectioned">
-      ${SectionNav("manage", manageSection(permissions), PAGE_PATH)}
+      ${SectionNav("manage", manageSection(permissions), PAGE_PATH, runsRailGroup(page?.data ?? [], ""))}
       <div class="secbody">
+        <div class="page-head">
+          <h1 class="page-head__title">Roster comparisons</h1>
+          <span class="page-head__desc">a roster from outside, compared with ours</span>
+        </div>
         ${pane(
           html`<b>runs</b><span class="pane__title-right">newest first</span>`,
           null,

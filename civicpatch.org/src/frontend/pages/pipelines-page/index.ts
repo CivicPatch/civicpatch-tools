@@ -17,24 +17,24 @@ import "./global-budget-form.ts";
 import "./active-runs/index.js";
 import { PIPELINE_KINDS, PIPELINE_LABELS, PipelineKind } from "../../schemas/pipeline-kinds.js";
 import {
-  describeAnchor,
-  describeBudget,
-  describeCadence,
-  describeNextPass,
-  describeNextRun,
-  describePerRun,
   formatDuration,
   formatUsd,
   type GlobalPanel,
-  type PassAverages,
   type PipelinePanel,
 } from "./pipeline-settings.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
-import { SectionNav, adminSection } from "../../components/section-nav/index.js";
+import {
+  SectionNav,
+  SectionNavGroup,
+  CURRENT_ITEM,
+  adminSection,
+} from "../../components/section-nav/index.js";
+import { stateLabelForCode } from "../../components/ocdid-utils.js";
+import { pane } from "../../components/panel/pane.js";
 import { PER_PAGE_OPTIONS } from "../../components/pagination/index.js";
-import { INLINE_DETAIL_OWNER, INLINE_DETAIL_SCROLLER, renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
-import { openRowLink } from "../../utils/row-link.js";
+import { INLINE_DETAIL_SCROLLER, renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
+import { renderHead, renderRow, stateRowId } from "./state-list.js";
 
 const RUNS_POLL_MS = 5000;
 
@@ -68,33 +68,12 @@ function getStateFromUrl(): string {
   return val ? val.toLowerCase() : "";
 }
 
-const COLS = [
-  { key: "cadence", label: "cadence" },
-  { key: "next-run", label: "next run" },
-  { key: "per-run", label: "avg per run" },
-  { key: "month", label: "this month" },
-  { key: "due", label: "due" },
-  { key: "est-cost", label: "est. cost" },
-  { key: "wall-clock", label: "wall-clock" },
-  { key: "total", label: "total time" },
-] as const;
-
 // One panel per state, in parallel — admin-only and infrequent, so N small requests cost less
 // than the batched query and its own cache invalidation would.
 async function fetchAllPanels(kind: PipelineKind): Promise<PipelinePanel[]> {
   const states: { code: string }[] = await fetchJurisdictionStates();
   const panels = await Promise.all(states.map((s) => fetchPipelinePanel(s.code, kind)));
   return panels.sort((a: PipelinePanel, b: PipelinePanel) => a.state.localeCompare(b.state));
-}
-
-// Run time is measured for the scrape only, so the other pipelines show cost and no time.
-function passAverages(panel: PipelinePanel, fleet: GlobalPanel): PassAverages {
-  const scrape = panel.kind === PipelineKind.PEOPLE;
-  return {
-    cost_per_run_usd: scrape ? fleet.cost_per_run_this_month_usd : panel.cost_per_run_this_month_usd,
-    seconds_per_run: scrape ? fleet.seconds_per_run_this_month : null,
-    concurrency: fleet.pipeline_run_concurrency,
-  };
 }
 
 function renderPipelineSwitch(current: PipelineKind, onPick: (kind: PipelineKind) => void) {
@@ -128,106 +107,6 @@ function renderLedger(panel: GlobalPanel, canEdit: boolean, editing: boolean, on
       )}
       ${cost !== null ? renderFigure(formatUsd(cost), "avg per run") : nothing}
       ${seconds !== null ? renderFigure(formatDuration(seconds), "avg run time") : nothing}
-    </div>
-  `;
-}
-
-const ESTIMATE_NOTE_ID = "pipelines-estimate-note";
-
-function renderEstimateNote(concurrency: number) {
-  return html`
-    <button
-      class="pipelines-page__info"
-      popovertarget=${ESTIMATE_NOTE_ID}
-      aria-label="How the estimates are worked out"
-    >
-      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-    </button>
-    <div id=${ESTIMATE_NOTE_ID} popover class="pipelines-page__popover">
-      Wall-clock is how long the pass takes: due runs go ${concurrency} at a time, each batch
-      taking about one average run. Total is every run's time added up, which is what counts
-      against rate limits. The average run is this month's successful runs, measured from when
-      each was queued to when it finished.
-    </div>
-  `;
-}
-
-function renderHead(fleet: GlobalPanel | null) {
-  return html`
-    <div class="pipelines-page__row pipelines-page__row--head">
-      <span class="pipelines-page__row-state">state</span>
-      ${COLS.map(
-        (col) =>
-          html`<span class="pipelines-page__row-fig pipelines-page__row-fig--${col.key}"
-            >${col.label}${col.key === "wall-clock" && fleet
-              ? renderEstimateNote(fleet.pipeline_run_concurrency)
-              : nothing}</span
-          >`,
-      )}
-      <span></span>
-      <span></span>
-    </div>
-  `;
-}
-
-function renderRow(
-  panel: PipelinePanel,
-  fleet: GlobalPanel | null,
-  editing: boolean,
-  onEdit: (state: string) => void,
-  onScrapeClick: (state: string) => void,
-  starting: string | null,
-  scrapeError: string | null,
-) {
-  const overBudget = panel.cap_reached !== null;
-  const anchor = describeAnchor(panel);
-  const nextPass = fleet ? describeNextPass(panel.candidates_due, passAverages(panel, fleet)) : null;
-  return html`
-    <div class="pipelines-page__row row-link ${editing ? INLINE_DETAIL_OWNER : ""}" @click=${openRowLink}>
-      <span class="pipelines-page__row-state">${panel.state}</span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--cadence">
-        ${describeCadence(panel)}${anchor ? html`, ${anchor}` : nothing}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--next-run">
-        ${describeNextRun(panel.next_run_at, new Date())}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--per-run">
-        ${describePerRun(panel.cost_per_run_this_month_usd, panel.pipeline_run_cap_usd)}
-      </span>
-      <span
-        class="pipelines-page__row-fig pipelines-page__row-fig--month
-          ${overBudget ? "pipelines-page__row-fig--alert" : ""}"
-      >
-        ${describeBudget(panel.spent_this_month_usd, panel.monthly_cap_usd)}
-        ${panel.cost_cap_hits_this_month
-          ? html`<span class="pipelines-page__row-alert"
-              >${panel.cost_cap_hits_this_month} hit the cap</span
-            >`
-          : nothing}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--due">
-        ${panel.candidates_due ? `${panel.candidates_due} due` : "none"}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--est-cost">
-        ${nextPass?.cost}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--wall-clock">
-        ${nextPass?.wall_clock}
-      </span>
-      <span class="pipelines-page__row-fig pipelines-page__row-fig--total">
-        ${nextPass?.total}
-      </span>
-      <button class="pipelines-page__edit" data-row-link aria-expanded=${editing ? "true" : "false"} @click=${() => onEdit(panel.state)}>edit</button>
-      <span class="pipelines-page__scrape">
-        <button
-          class="btn btn-sm pipelines-page__scrape-btn"
-          ?disabled=${starting === panel.state}
-          @click=${() => onScrapeClick(panel.state)}
-        >
-          ${starting === panel.state ? "Starting…" : "Run now"}
-        </button>
-        ${scrapeError ? html`<span class="pipelines-page__scrape-error">${scrapeError}</span>` : nothing}
-      </span>
     </div>
   `;
 }
@@ -340,7 +219,21 @@ function PipelinesPage() {
   return html`
     <main class="pipelines-page page-content" data-layout="mux">
       <div class="sectioned">
-      ${SectionNav("admin", adminSection(permissions), "/pipelines")}
+      ${SectionNav(
+        "admin",
+        adminSection(permissions),
+        "/pipelines",
+        SectionNavGroup(
+          "states",
+          (panels ?? []).map((panel) => ({
+            label: stateLabelForCode(panel.state),
+            href: `#${stateRowId(panel.state)}`,
+            count: panel.candidates_due ? `${panel.candidates_due} due` : undefined,
+          })),
+          "",
+          CURRENT_ITEM,
+        ),
+      )}
       <div class="secbody">
         <div class="page-head">
           <h1 class="page-head__title">Pipelines</h1>
@@ -369,18 +262,22 @@ function PipelinesPage() {
         : nothing}
 
       ${renderPipelineSwitch(pipeline, pickPipeline)}
-      ${panels
-        ? html`<div class="pipelines-page__list ${INLINE_DETAIL_SCROLLER}">
-            ${renderHead(budget)}
-            ${panels.map((panel) => {
-              const editing = editingState === panel.state;
-              return html`
-                ${renderRow(panel, budget, editing, toggleEditingState, setConfirmingState, starting, scrapeErrors[panel.state] || null)}
-                ${editing ? renderSettings(panel) : nothing}
-              `;
-            })}
-          </div>`
-        : html`<p class="pipelines-page__empty">Loading…</p>`}
+      ${pane(
+        html`<b>states</b><span class="pane__title-right">${PIPELINE_LABELS[pipeline].toLowerCase()}</span>`,
+        null,
+        panels
+          ? html`<div class="pipelines-page__list ${INLINE_DETAIL_SCROLLER}">
+              ${renderHead(budget)}
+              ${panels.map((panel) => {
+                const editing = editingState === panel.state;
+                return html`
+                  ${renderRow(panel, budget, editing, toggleEditingState, setConfirmingState, starting, scrapeErrors[panel.state] || null)}
+                  ${editing ? renderSettings(panel) : nothing}
+                `;
+              })}
+            </div>`
+          : html`<p class="pipelines-page__empty">Loading…</p>`,
+      )}
 
       ${runsLoaded && runs.length === 0
         ? html`<p class="pipelines-page__empty">No runs in progress.</p>`

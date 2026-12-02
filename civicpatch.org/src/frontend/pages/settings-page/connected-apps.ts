@@ -83,11 +83,11 @@ function ConnectedApps() {
   };
 
   return html`
-    <section class="api-keys">
-      <h2 class="api-keys__title">Connected apps</h2>
-      ${error ? html`<p class="api-keys__error">${error}</p>` : null}
-      ${renderApps(apps, disconnectingId, handleDisconnect)}
-    </section>
+    <h2 class="pane__section">
+      connected apps <span class="pane__section-right">${apps.length}</span>
+    </h2>
+    ${error ? html`<p class="api-keys__error">${error}</p>` : null}
+    ${renderApps(apps, disconnectingId, handleDisconnect)}
   `;
 }
 

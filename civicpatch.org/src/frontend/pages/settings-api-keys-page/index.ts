@@ -27,7 +27,8 @@ function SettingsApiKeysPage({ user }: { user: string }) {
         ${SectionNav("settings", settingsSection(userData.permissions ?? {}), "/settings/api-keys")}
         <div class="secbody">
           <div class="page-head">
-            <h1 class="page-head__title">Settings</h1>
+            <h1 class="page-head__title">API keys</h1>
+            <span class="page-head__desc">a key carries your own access</span>
           </div>
           ${canHoldKeys ? html`<api-keys></api-keys>` : null}
         </div>

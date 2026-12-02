@@ -52,10 +52,10 @@ test.describe("Publish gating", () => {
     const editor = page.locator(".person-editor-inline");
     await fieldIn(editor, "Name").first().locator("input").fill("");
 
-    await expect(page.locator(".roster-header .btn-primary")).toContainText(
+    await expect(page.locator(".roster-pane .btn-primary")).toContainText(
       "to fix before publishing",
     );
-    await expect(page.locator(".roster-header .blocker-list li")).toContainText([
+    await expect(page.locator(".roster-pane .blocker-list li")).toContainText([
       "Name: Required",
     ]);
   });

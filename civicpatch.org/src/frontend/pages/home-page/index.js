@@ -24,6 +24,8 @@ import { useBlogUpdates } from "./use-blog-updates.ts";
 import { renderBlogUpdates } from "./blog-updates.ts";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.ts";
 import { pane } from "../../components/panel/pane.ts";
+import "../../components/verify-cta/verify-cta.ts";
+import { stateLabelForCode } from "../../components/ocdid-utils.js";
 
 // A handful of recognizable towns across different states, each confirmed to already
 // have a published roster — a chip that returns nothing undercuts the point of showing one.
@@ -33,6 +35,28 @@ const EXAMPLE_LOCATIONS = [
   "Boston, MA",
   "San Francisco, CA",
 ];
+
+// The demo's "start reviewing": how much waits in the picked state, then the session lengths and the button.
+function renderStartReviewing(toReview, state, hasActiveSession) {
+  const note = !state
+    ? "Pick a state on the map or in the coverage list."
+    : toReview
+      ? `${toReview} ${toReview === 1 ? "card" : "cards"} waiting in ${stateLabelForCode(state)}.`
+      : `Nothing waiting in ${stateLabelForCode(state)}.`;
+  return pane(
+    html`<b>start reviewing</b>`,
+    null,
+    html`<p class="home-page__review-note">${note}</p>
+      <civ-verify-cta
+        .toReviewCount=${toReview}
+        .state=${state}
+        .hasActiveSession=${hasActiveSession}
+      ></civ-verify-cta>`,
+    undefined,
+    undefined,
+    "home-page__review",
+  );
+}
 
 function HomePage() {
   const { user, permissions } = useAuth();
@@ -44,7 +68,7 @@ function HomePage() {
   const [people, setPeople] = useState([]);
   const [dashboardData, setDashboardData] = useState(null);
   const [coverageSummary, setCoverageSummary] = useState({});
-  const { localStatus, toReviewCount } = useStateCoverage(selectedState);
+  const { localStatus } = useStateCoverage(selectedState);
   const { reviewStats, activeSession } = useReviewProgress(user, selectedState);
   const { recentPublications } = useRecentPublications();
   const { entries: recentActivity } = useRecentActivity(!!user);
@@ -174,8 +198,6 @@ function HomePage() {
                   onSelectState: handleCoverageStateSelect,
                   selectedState,
                   isLoggedIn: true,
-                  toReviewCount: reviewStats?.available_count ?? 0,
-                  hasActiveSession: activeSession != null,
                 })}
               </div>
 
@@ -189,6 +211,11 @@ function HomePage() {
                   @on-state-change=${handleStateChange}
                   @on-county-change=${handleCountyChange}
                 ></browse-map>
+                ${renderStartReviewing(
+                  reviewStats?.available_count ?? 0,
+                  selectedState,
+                  activeSession != null,
+                )}
                 ${selectedState
                   ? renderFreshnessWidget({
                       stats: dashboardData,
@@ -216,8 +243,6 @@ function HomePage() {
                   onSelectState: handleCoverageStateSelect,
                   selectedState,
                   isLoggedIn: false,
-                  toReviewCount,
-                  hasActiveSession: false,
                 })}
               </div>
 

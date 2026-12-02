@@ -25,7 +25,7 @@ const ADA = "Ada Two-Body";
 const BO = "Bo Council-Only";
 
 const section = (page, name) =>
-  page.locator("section.pane").filter({ has: page.locator(`.pane__title b:text-is("${name}")`) });
+  page.locator("section.org-roster").filter({ has: page.locator(`h2:text-is("${name}")`) });
 
 const row = (page, name, person) =>
   section(page, name).locator(".rperson").filter({ hasText: person });
@@ -47,6 +47,24 @@ test.describe("Roster editor — one person, two bodies", () => {
     await expect(row(page, TWO_BODY_SCHOOL_BOARD, BO)).toHaveCount(0);
   });
 
+  test("names both bodies in the intro, the rail and the roster", async ({
+    maintainerPage: page,
+  }) => {
+    const lede = page.locator(".jurisdiction-page__lede");
+    await expect(lede).toContainText("2 people in 2 organizations");
+    await expect(lede).toContainText(TWO_BODY_COUNCIL);
+    await expect(lede).toContainText(TWO_BODY_SCHOOL_BOARD);
+
+    const rail = page.getByRole("region", { name: "people" });
+    await expect(rail.locator(".rail-people__organization")).toHaveText([
+      new RegExp(`${TWO_BODY_COUNCIL}\\s*2`),
+      new RegExp(`${TWO_BODY_SCHOOL_BOARD}\\s*1`),
+    ]);
+
+    await expect(section(page, TWO_BODY_COUNCIL).locator(".org-roster__head")).toContainText("2 people");
+    await expect(section(page, TWO_BODY_SCHOOL_BOARD).locator(".org-roster__head")).toContainText("1 person");
+  });
+
   test("opening one of their rows does not open the other", async ({
     maintainerPage: page,
   }) => {
@@ -64,7 +82,7 @@ test.describe("Roster editor — one person, two bodies", () => {
   test("removing them from one body leaves the other body's row alone", async ({
     maintainerPage: page,
   }) => {
-    const publish = page.locator(".roster-header .btn-primary");
+    const publish = page.locator(".roster-pane .btn-primary");
     await expect(publish).toBeDisabled();
 
     await row(page, TWO_BODY_COUNCIL, ADA).click();

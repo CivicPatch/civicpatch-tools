@@ -12,7 +12,6 @@ button {
     var(--control-pad-x);
   border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius);
-  outline: 0;
   background-color: var(--control-bg);
   color: var(--control-text);
   font-weight: var(--font-weight);
@@ -67,7 +66,6 @@ select,
 textarea {
   border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius);
-  outline: 0;
   background-color: var(--control-bg);
   color: var(--control-text);
   font-weight: var(--font-weight);
@@ -112,22 +110,6 @@ input:not(
   ):is(:active, :focus) {
   --control-bg: var(--surface-2);
   --control-border: var(--border-strong);
-}
-:where(select, textarea):not([readonly]):focus,
-input:not(
-    [type="submit"],
-    [type="button"],
-    [type="reset"],
-    [type="range"],
-    [type="file"],
-    [readonly]
-  ):focus {
-  /* --border-strong is opaque and theme-neutral (a border color); every other focus ring
-     in the app (elements.css, utilities.css, styles.css, blog.css) uses --action-focus, a
-     translucent tint of the theme's own action color. This was the one outlier — on the
-     light theme --border-strong is a near-black border colour, which read as a flat near-black ring rather
-     than a themed focus indicator. */
-  box-shadow: 0 0 0 var(--focus-ring-width) var(--action-focus);
 }
 input::placeholder,
 textarea::placeholder,
@@ -225,9 +207,6 @@ label[aria-disabled="true"] {
 [role="group"] :is([role="button"], [type="button"], [type="reset"], [type="submit"], button) {
   --control-pad-x: 2rem;
   width: auto;
-}
-[role="group"] :is([role="button"], [type="button"], [type="reset"], [type="submit"], button):focus {
-  box-shadow: none;
 }
 [role="group"] > :not(:first-child) {
   margin-left: calc(var(--border-width) * -1);

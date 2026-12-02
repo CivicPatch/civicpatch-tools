@@ -1,6 +1,6 @@
 import { html } from "lit-html";
 import { peoplePager } from "./field-list.js";
-import { civicpatchSide, fieldCells, placeName, uploadedSide } from "./jurisdictions.js";
+import { civicpatchSide, fieldCells, organizationCell, placeName, uploadedSide } from "./jurisdictions.js";
 import { OUTCOME_LABELS } from "./labels.js";
 import type { OutcomeSelection, RunPeoplePage } from "./types.js";
 
@@ -20,7 +20,7 @@ export function outcomeList(view: OutcomeListView) {
     <div class="rc-scroll">
       <table class="rc-table rc-table--wide">
         <thead>
-          <tr><th>Jurisdiction</th><th>Uploaded data</th><th>civicpatch</th><th>Role</th><th>Emails</th><th>Phones</th></tr>
+          <tr><th>Jurisdiction</th><th>Uploaded data</th><th>civicpatch</th><th>Organization</th><th>Role</th><th>Emails</th><th>Phones</th></tr>
         </thead>
         <tbody>
           ${page.data.map(
@@ -28,6 +28,7 @@ export function outcomeList(view: OutcomeListView) {
               <td><a href=${view.pageUrl(jurisdiction_ocdid)}>${placeName(jurisdiction_ocdid)}</a></td>
               <td>${uploadedSide(person)}</td>
               <td>${civicpatchSide(person, view.pageUrl(jurisdiction_ocdid))}</td>
+              ${organizationCell(person)}
               ${fieldCells(person)}
             </tr>`,
           )}

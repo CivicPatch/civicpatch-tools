@@ -1,6 +1,7 @@
 import { html } from "lit-html";
 import { component, useState } from "haunted";
 import {
+  fetchRosterComparisons,
   fetchRosterComparison,
   fetchRosterComparisonJurisdiction,
   fetchRosterComparisonJurisdictions,
@@ -8,6 +9,9 @@ import {
 } from "../../api-roster-comparisons.js";
 import { useAsyncData } from "../../hooks/use-async-data.js";
 import { pane } from "../../components/panel/pane.js";
+import { SectionNav, manageSection } from "../../components/section-nav/index.js";
+import { useAuth } from "../../hooks/useAuth.js";
+import { runsRailGroup } from "../roster-comparisons-page/runs-rail.js";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { fieldList } from "./field-list.js";
 import { jurisdictionsPanel } from "./jurisdictions.js";
@@ -19,6 +23,7 @@ import {
   isSameSelection,
   type PeopleSelection,
   type PersonComparison,
+  type RosterComparisonListPage,
   type RosterComparisonRun,
   type RunJurisdiction,
   type RunPeoplePage,
@@ -27,6 +32,9 @@ import "../../components/panel/panel.css";
 import "./roster-comparison-page.css";
 
 const PEOPLE_PAGE_SIZE = 50;
+// The rail lists the newest runs, the first page of the list.
+const RAIL_RUNS = 20;
+const LIST_PATH = "/roster-comparisons";
 const LOADING = "loading";
 
 const jurisdictionPageUrl = (ocdid: string) => `/${ocdid}`;
@@ -36,6 +44,11 @@ interface RosterComparisonPageProps {
 }
 
 function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
+  const { permissions } = useAuth();
+  const { data: runs } = useAsyncData<RosterComparisonListPage>(
+    () => fetchRosterComparisons(1, RAIL_RUNS),
+    [],
+  );
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Record<string, PersonComparison[] | typeof LOADING>>({});
   const [selection, setSelection] = useState<PeopleSelection | null>(null);
@@ -84,16 +97,16 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
     if (!same) loadPeoplePage(next, 1);
   };
 
+  // One town open at a time, as the demo's: opening another closes the first.
   const handleToggle = async (ocdid: string) => {
     if (open[ocdid]) {
-      const { [ocdid]: _closed, ...rest } = open;
-      setOpen(rest);
+      setOpen({});
       return;
     }
-    setOpen({ ...open, [ocdid]: LOADING });
+    setOpen({ [ocdid]: LOADING });
     try {
       const people = await fetchRosterComparisonJurisdiction(runId, ocdid, compared);
-      setOpen((current) => ({ ...current, [ocdid]: people }));
+      setOpen((current) => (current[ocdid] ? { [ocdid]: people } : current));
     } catch (e) {
       setError(String(e));
     }
@@ -103,6 +116,14 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
   if (shownError) return html`<main class="page-content rc-page"><p class="rc-error">${shownError}</p></main>`;
   if (!summary) return html`<main class="page-content rc-page"><p class="rc-note">Loading…</p></main>`;
   const { run } = summary;
+  const jurisdictions = nothingTicked
+    ? null
+    : jurisdictionsPanel({
+        jurisdictions: summary.jurisdictions,
+        open,
+        pageUrl: jurisdictionPageUrl,
+        onToggle: handleToggle,
+      });
   const comparisonPanels = nothingTicked
     ? null
     : html`${peoplePanel(run, selection, handleSelect)}
@@ -122,21 +143,25 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
               pageUrl: jurisdictionPageUrl,
               onPage: (page) => loadPeoplePage(selection, page),
             })
-          : null}
-        ${jurisdictionsPanel({
-          jurisdictions: summary.jurisdictions,
-          open,
-          pageUrl: jurisdictionPageUrl,
-          onToggle: handleToggle,
-        })}`;
+          : null}`;
 
   return html`<main class="page-content rc-page" data-layout="mux">
+    <div class="sectioned">
+    ${SectionNav(
+      "manage",
+      manageSection(permissions),
+      LIST_PATH,
+      // A run's page_url is absolute, so the open run is found by id.
+      runsRailGroup(runs?.data ?? [], runs?.data.find((item) => item.id === runId)?.page_url ?? ""),
+    )}
+    <div class="secbody">
     <div class="page-head">
       <h1 class="page-head__title">${run.state.toUpperCase()} roster comparison</h1>
     </div>
     <p class="rc-meta">${metaLine(run, summary.jurisdictions.length)}</p>
     ${notComparedLine(run.jurisdictions_not_named, notCompared, handleNotComparedToggle)}
     <div class="rc-body">
+      ${jurisdictions}
       ${organizationsPanel({
         organizations: summary.organizations,
         compared: compared ?? summary.compared_organizations,
@@ -144,6 +169,8 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
       })}
       ${comparisonPanels}
       ${correctionsPanel(run)}
+    </div>
+    </div>
     </div>
   </main>`;
 }

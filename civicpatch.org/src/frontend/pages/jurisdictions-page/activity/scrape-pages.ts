@@ -77,6 +77,7 @@ function renderPage(page: ScrapePage) {
       <a
         class="tl-page__url"
         href=${page.source_url}
+        title=${page.source_url}
         target="_blank"
         rel="noopener noreferrer"
         >${withoutScheme(page.source_url)}</a
@@ -105,7 +106,8 @@ function CivScrapePages({ changesetId }: ScrapePagesProps) {
 
   if (failed) return html`<p class="tl-empty">Could not load the pages.</p>`;
   if (!pages) return html`<p class="tl-empty">Loading pages…</p>`;
-  return html`<ul class="tl-pages">${pages.map(renderPage)}</ul>`;
+  return html`<h3 class="tl-pages__heading">pages read <span class="tl-quiet">(maintainers only)</span></h3>
+    <ul class="tl-pages">${pages.map(renderPage)}</ul>`;
 }
 
 customElements.define(

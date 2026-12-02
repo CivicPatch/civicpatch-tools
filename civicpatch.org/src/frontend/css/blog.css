@@ -54,6 +54,7 @@
   text-decoration: underline;
 }
 
+/* Exception to the one ring: the ring is drawn on the row the link covers (above), not round its text. */
 .blog-list__title:focus-visible {
   outline: none;
 }

@@ -233,14 +233,8 @@ export function renderEditorItem(editor: unknown) {
   return html`<li class="rgrid__editor">${editor}</li>`;
 }
 
-export function renderPersonCardGrid(
-  cards: PersonCard[],
-  roles: RoleOption[],
-  options: PersonCardGridOptions = {},
-) {
-  const { openCardKey, renderEditor } = options;
-  const roleOrder = roles.map((role) => role.id);
-  const groups = groupByRole(
+export function groupCardsByRole(cards: PersonCard[], roles: RoleOption[]) {
+  return groupByRole(
     cards.map((card) => ({
       id: card.personId,
       memberships: personOf(card)?.memberships?.map((membership) => ({
@@ -251,8 +245,17 @@ export function renderPersonCardGrid(
       })),
       card,
     })),
-    roleOrder,
+    roles.map((role) => role.id),
   );
+}
+
+export function renderPersonCardGrid(
+  cards: PersonCard[],
+  roles: RoleOption[],
+  options: PersonCardGridOptions = {},
+) {
+  const { openCardKey, renderEditor } = options;
+  const groups = groupCardsByRole(cards, roles);
   const sources = sourceMapFor(cards.map((card) => personOf(card)));
 
   return html`<div class="rgroup-list">

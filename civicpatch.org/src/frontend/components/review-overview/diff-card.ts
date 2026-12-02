@@ -181,7 +181,7 @@ export function renderDiffCard(
     },
     html`
       <span class="pc-av">
-        <person-image .person=${record ?? {}} .size=${"4rem"}></person-image>
+        <person-image .person=${record ?? {}} .size=${"var(--row-photo)"}></person-image>
       </span>
       <span class="pc-ident">
         <span class="pc-open">
@@ -224,7 +224,7 @@ export function renderFold(card: PersonCard, props: ReviewOverviewProps) {
       >
         <person-image
           .person=${record}
-          .size=${"2.1rem"}
+          .size=${"2rem"}
         ></person-image>
         <span class="review-fold__who">
           <span class="review-fold__name">${record?.name || "(unnamed)"}</span>

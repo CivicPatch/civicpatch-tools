@@ -48,12 +48,12 @@
   .rperson {
     display: grid;
     grid-template-columns: var(--row-photo) minmax(0, 1fr);
-    gap: 0.643rem; /* 9px */
+    gap: 0.9rem;
     align-items: start;
     border: none;
     border-bottom: 1px solid var(--border-subtle);
     border-radius: 0;
-    padding: 0.429rem 0.5rem 0.429rem 0; /* 6px */
+    padding: 0.8rem 1rem;
     position: relative;
   }
 
@@ -88,11 +88,6 @@
     pointer-events: none;
   }
 
-  .rperson:has(.rperson__open:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--action-focus);
-    outline-offset: 2px;
-  }
-
   /* Open: the row and its editor below are one tinted block, not two boxes. */
   .rperson.rperson--open {
     background: var(--editing-tint);
@@ -104,24 +99,24 @@
     z-index: 1;
   }
 
-  /* Rounded square, not a circle — the same --radius every other card/button in the app uses,
-   not a bespoke value. Mono: person-image's initials fallback sets no font of its own, and
-   every other avatar-initials/chrome element in this panel (.pane__title above it) is mono. */
+  /* A softly rounded square in an accent tint (user's call, 26h). Mono: person-image's initials
+   fallback sets no font of its own. */
   .pc-av {
+    --avatar-radius: 10%;
+    --avatar-bg: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    --avatar-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
     display: block;
-    border-radius: var(--radius);
+    border-radius: var(--avatar-radius);
     overflow: hidden;
     font-family: var(--font-mono);
   }
 
-  /* A row: the name block, then the contact values and the sources, each in its own column. */
+  /* A row: the name block, then the values, then the sources right after them, not in a far column. */
   .pc-ident {
     display: grid;
-    /* Text columns in rem so they grow with the reader's text size. The demo's 200px and 420px
-     (demo/css/components.css, `.dcard-body`) are these at this app's 14px root. */
-    grid-template-columns: 14rem 30rem max-content;
+    grid-template-columns: 14rem minmax(0, max-content) auto;
     justify-content: start;
-    gap: 2rem;
+    gap: 0.3rem 1.5rem;
     align-items: start;
     min-width: 0;
   }
@@ -162,7 +157,7 @@
   /* A heading now (h4), so its own weight and margins are set here; 600 is the step's spec. */
   .pc-name {
     margin: 0;
-    font-size: 1rem; /* 14px */
+    font-size: 0.98rem;
     font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -177,8 +172,8 @@
 
   .pc-hint {
     position: absolute;
-    top: 0.4rem;
-    right: 0.4rem;
+    top: 0.85rem;
+    right: 1rem;
     font-size: 0.5rem;
     color: var(--text-muted);
     opacity: 0.5;
@@ -205,25 +200,24 @@
   }
 
   .pc-vals {
-    display: block;
-    margin-top: 0.286rem; /* 4px */
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.15rem;
     font-size: 0.786rem; /* 11px */
     line-height: 1.5;
   }
 
-  /* The mock aligns nothing into columns — .pvk is an inline label directly before its value,
-   not a fixed-width track (that was a 1a-era choice, not 1b's). */
+  /* Labels in their own column, so the values line up. */
   .pv {
-    display: flex;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
     align-items: baseline;
-    flex-wrap: wrap;
   }
 
   .pvk {
-    flex: none;
-    margin-right: 0.429rem; /* 6px */
-    font-family: var(--font-mono);
-    font-size: 0.643rem; /* 9px */
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
     color: var(--text-muted);
     text-transform: lowercase;
   }
@@ -235,6 +229,10 @@
    one flex item rather than laying out side by side as siblings of .pvk. Mono, per Mango-chan:
    field values (emails, phones, dates) read as data, not prose. */
   .pvv {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.35rem;
     min-width: 0;
     font-family: var(--font-mono);
     color: var(--text-default);

@@ -249,13 +249,6 @@
     margin: 0;
     cursor: pointer;
   }
-  .nav-brand:focus-visible,
-  .nav-link:focus-visible,
-  .btn-primary:focus-visible,
-  .btn-outline:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--action-focus);
-  }
   .login-link {
     font-size: var(--font-size-md);
     color: var(--text-muted);

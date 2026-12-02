@@ -5,7 +5,7 @@ import "../../components/action-btn/action-btn.css";
 import "./connected-apps.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
 import { renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
-import { agentSetups, type AgentSetup, type SetupField } from "./api-key-commands.js";
+import { agentSetups, exportLine, type AgentSetup, type SetupField } from "./api-key-commands.js";
 import {
   AGENT_SCOPE,
   FULL_SCOPE,
@@ -96,37 +96,31 @@ function renderField(
   `;
 }
 
-function renderConnectApp(
+function renderSetup(setup: AgentSetup, copied: string | null, onCopy: (field: SetupField) => void) {
+  return html`
+    <p>${setup.where}:</p>
+    ${setup.fields.map((field) => renderField(field, copied, onCopy))}
+    ${setup.steps.length ? html`<ol>${setup.steps.map((step) => html`<li>${step}</li>`)}</ol>` : null}
+  `;
+}
+
+// Inside the new key's detail, as the demo's: the agent picked, then that agent's setup.
+function renderConnectAgent(
   setups: AgentSetup[],
   selected: number,
   onSelect: (index: number) => void,
   copied: string | null,
   onCopy: (field: SetupField) => void,
 ) {
-  const setup = setups[selected];
   return html`
-    <section class="api-keys">
-      <h2 class="api-keys__title">Connect an app</h2>
-      <label class="api-keys__agent-picker">
-        App
-        <select
-          @change=${(e: Event) =>
-            onSelect(Number((e.target as HTMLSelectElement).value))}
-        >
-          ${setups.map(
-            (option, index) =>
-              html`<option value=${index} .selected=${index === selected}>
-                ${option.agent}
-              </option>`,
-          )}
-        </select>
-      </label>
-      <p>${setup.where}:</p>
-      ${setup.fields.map((field) => renderField(field, copied, onCopy))}
-      ${setup.steps.length
-        ? html`<ol>${setup.steps.map((step) => html`<li>${step}</li>`)}</ol>`
-        : null}
-    </section>
+    <h3 class="api-keys__subtitle">connect your agent</h3>
+    ${renderSegmented(
+      "Agent",
+      setups.map((setup, index) => ({ value: index, label: setup.agent })),
+      selected,
+      onSelect,
+    )}
+    ${renderSetup(setups[selected], copied, onCopy)}
   `;
 }
 
@@ -199,22 +193,29 @@ function ApiKeys() {
 
   // Only an agent key goes into an app; a full key is for scripts, not agents.
   const agentKey = created?.scope === AGENT_SCOPE ? created.api_key : null;
-  const activeKeys = keys.filter((key) => !key.revoked_at);
-  const revokedKeys = keys.filter((key) => key.revoked_at);
+  // ChatGPT is first (api-key-commands' own test pins it): its own section, the rest by the new key.
+  const [chatGpt, ...agents] = agentSetups(window.location.origin, agentKey);
   const createdRow = created
-    ? activeKeys.find((key) => key.suffix === created.api_key.slice(-KEY_SUFFIX_LENGTH)) ?? null
+    ? keys.find((key) => !key.revoked_at && key.suffix === created.api_key.slice(-KEY_SUFFIX_LENGTH)) ?? null
     : null;
+  // The key just made comes first, so its detail opens at the top of the list.
+  const activeKeys = keys
+    .filter((key) => !key.revoked_at)
+    .sort((a, b) => Number(b === createdRow) - Number(a === createdRow));
+  const revokedKeys = keys.filter((key) => key.revoked_at);
   const createdDetail = created
     ? renderInlineDetail(
-        "New key: copy it now",
-        "close",
+        "New key",
+        "done",
         () => setCreated(null),
         html`
           <div class="api-keys__created">
-            <p>It is stored hashed and cannot be shown again.</p>
-            <code class="api-keys__secret">${created.api_key}</code>
-            ${created.scope === AGENT_SCOPE
-              ? html`<p>Connect an app with it below.</p>`
+            <p><b>Copy this now:</b> it is stored hashed and cannot be shown again.</p>
+            ${renderField({ label: "Key", value: created.api_key }, copied, handleCopy)}
+            <p>To use it from an agent, put this line in your shell profile, not in a chat:</p>
+            ${renderField({ label: "Shell profile", value: exportLine(created.api_key) }, copied, handleCopy)}
+            ${agentKey
+              ? renderConnectAgent(agents, agentIndex, handleSelectAgent, copied, handleCopy)
               : null}
           </div>
         `,
@@ -222,39 +223,27 @@ function ApiKeys() {
     : null;
 
   return html`
-    <section class="api-keys">
-      <h2 class="api-keys__title">API keys</h2>
-      <p class="api-keys__hint">
-        Agent key: MCP and roster comparisons<br />
-        Full key: Full permissions inherited from your account permissions
-      </p>
-
-      ${error ? html`<p class="api-keys__error">${error}</p>` : null}
-      ${createdRow ? null : createdDetail}
-      ${renderActiveKeys(
-        activeKeys,
-        revokingId,
-        handleRevoke,
-        createdRow && createdDetail ? { key_id: createdRow.id, detail: createdDetail } : null,
-      )}
-      ${renderCreateForm(
-        label,
-        scope,
-        creating,
-        handleLabel,
-        setScope,
-        handleCreate,
-      )}
-    </section>
-
-    ${renderConnectApp(
-      agentSetups(window.location.origin, agentKey),
-      agentIndex,
-      handleSelectAgent,
-      copied,
-      handleCopy,
+    <h2 class="pane__section">
+      API keys <span class="pane__section-right">${activeKeys.length} active</span>
+    </h2>
+    <p class="api-keys__hint">
+      Agent key: MCP and roster comparisons. Full key: everything your account can do.
+    </p>
+    ${error ? html`<p class="api-keys__error">${error}</p>` : null}
+    ${createdRow ? null : createdDetail}
+    ${renderActiveKeys(
+      activeKeys,
+      revokingId,
+      handleRevoke,
+      createdRow && createdDetail ? { key_id: createdRow.id, detail: createdDetail } : null,
     )}
+    ${renderCreateForm(label, scope, creating, handleLabel, setScope, handleCreate)}
+
     <connected-apps></connected-apps>
+
+    <h2 class="pane__section">ChatGPT</h2>
+    ${renderSetup(chatGpt, copied, handleCopy)}
+
     ${renderRevokedKeys(revokedKeys)}
   `;
 }

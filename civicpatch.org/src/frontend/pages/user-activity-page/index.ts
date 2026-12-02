@@ -5,7 +5,7 @@
 // which meant a single roster edit appeared as several independently-undoable rows even though
 // nothing could undo half of it.
 
-import { html, nothing } from "lit-html";
+import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { ref } from "lit/directives/ref.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
@@ -34,9 +34,9 @@ import "../user-profile-page/user-profile-page.css";
 // Reused, not copied — the real activity feed's row is the visual reference, so this can
 // never drift from what `/activity` itself renders.
 import "./confirm-rollback-modal.js";
+import "../../components/panel/panel.css";
 import "./user-activity-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
-import { activityRow } from "../../components/activity-row/activity-row.js";
 
 const PER_PAGE = 20;
 
@@ -165,9 +165,21 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
   return html`
     <main class="user-profile-page page-content" data-layout="mux">
       <div class="sectioned">
-        ${SectionNav("user", userSection(username), `/~${username}/activity`)}
+        ${SectionNav(
+          "user",
+          userSection(username, candidatesLoading ? null : candidates.length),
+          `/~${username}/activity`,
+        )}
         <div class="secbody">
-          <h1 class="user-profile-page__title">Activity</h1>
+          <div class="page-head">
+            <h1 class="page-head__title">${label} activity</h1>
+            ${candidatesLoading || candidatesLoadError
+              ? null
+              : html`<span class="page-head__desc"
+                  >${candidates.length} ${candidates.length === 1 ? "changeset" : "changesets"}
+                  published, newest first</span
+                >`}
+          </div>
 
           ${candidatesLoading ? html`<p class="user-profile-page__status">Loading…</p>` : null}
           ${candidatesLoadError
@@ -180,6 +192,9 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
             : null}
           ${!candidatesLoading && !candidatesLoadError && candidates.length > 0
             ? html`
+                <h2 class="pane__section">
+                  changesets <span class="pane__section-right">${candidates.length}</span>
+                </h2>
                 <label class="candidate-row-list__select-all">
                   <input
                     type="checkbox"
@@ -189,55 +204,59 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
                   />
                   Select all (${pageSweepableIds.length})
                 </label>
-                ${pager}
-                <div class="activity-row-list candidate-row-list" ${ref(listRef)}>
-                  ${pageCandidates.map(
-                    (candidate) => html`
-                      <label
-                        class="candidate-row ${candidate.kind ===
-                        CHANGESET_KIND_ROLLBACK
-                          ? "candidate-row--rollback"
-                          : ""}"
+                <table class="user-activity__table" aria-label="user activity" ${ref(listRef)}>
+                  <thead>
+                    <tr>
+                      <th><span class="visually-hidden">select</span></th>
+                      <th>kind</th>
+                      <th>jurisdiction</th>
+                      <th>comment</th>
+                      <th>published</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${pageCandidates.map(
+                      (candidate) => html`<tr
+                        class=${candidate.kind === CHANGESET_KIND_ROLLBACK
+                          ? "user-activity__row--rollback"
+                          : ""}
                       >
-                        <input
-                          type="checkbox"
-                          class="candidate-row__checkbox"
-                          .checked=${selected.has(candidate.changeset_id)}
-                          @change=${() => toggleOne(candidate.changeset_id)}
-                        />
-                        ${activityRow({
-                          at: formatDateTime(candidate.published_at),
-                          lead: [
-                            html`${changesetKindLabel(candidate.kind)}`,
-                            html`<a
-                              href="/${jurisdictionOcdidToPath(candidate.jurisdiction_ocdid)}"
-                              target="_blank"
-                              rel="noopener"
-                              >${jurisdictionOcdidToFriendly(candidate.jurisdiction_ocdid)}</a
-                            >`,
-                          ],
-                          what: html`${candidate.comment ?? ""}`,
-                          trail: [],
-                          detail: nothing,
-                          tones: [],
-                        })}
-                      </label>
-                    `,
-                  )}
-                </div>
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label=${`Select ${changesetKindLabel(candidate.kind)} in ${jurisdictionOcdidToFriendly(candidate.jurisdiction_ocdid)}`}
+                            .checked=${selected.has(candidate.changeset_id)}
+                            @change=${() => toggleOne(candidate.changeset_id)}
+                          />
+                        </td>
+                        <td>${changesetKindLabel(candidate.kind)}</td>
+                        <td>
+                          <a
+                            href="/${jurisdictionOcdidToPath(candidate.jurisdiction_ocdid)}"
+                            target="_blank"
+                            rel="noopener"
+                            >${jurisdictionOcdidToFriendly(candidate.jurisdiction_ocdid)}</a
+                          >
+                        </td>
+                        <td>${candidate.comment ?? html`<span class="user-activity__none">none</span>`}</td>
+                        <td class="user-activity__when">${formatDateTime(candidate.published_at)}</td>
+                      </tr>`,
+                    )}
+                  </tbody>
+                </table>
                 ${pager}
-                <label class="candidate-list__reason-label" for="user-activity-comment">
-                  Reason
-                </label>
-                <input
+
+                <h2 class="pane__section">roll back</h2>
+                <label class="candidate-list__reason-label" for="user-activity-comment">reason</label>
+                <textarea
                   id="user-activity-comment"
                   class="candidate-list__reason-input"
-                  type="text"
+                  rows="2"
                   required
                   placeholder="Why is this being rolled back?"
                   .value=${comment}
-                  @input=${(e: Event) => setComment((e.target as HTMLInputElement).value)}
-                />
+                  @input=${(e: Event) => setComment((e.target as HTMLTextAreaElement).value)}
+                ></textarea>
                 <button
                   class="btn btn-sm destructive user-profile-page__rollback-button"
                   @click=${handleRollbackClick}
@@ -245,6 +264,9 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
                 >
                   Roll back ${selected.size} selected
                 </button>
+                <p class="user-activity__note">
+                  Rolling back a changeset reverts every fact it set, as one new changeset.
+                </p>
               `
             : null}
 
