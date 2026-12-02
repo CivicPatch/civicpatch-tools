@@ -9,7 +9,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from core.projection.best_pages import best_page_records
+from core.projection.source_urls import filter_source_records
 from core.projection.facts import Claim, SourceRecord, latest_first
 
 
@@ -42,6 +42,6 @@ def first_seen(facts: Sequence[SourceRecord | Claim]) -> datetime:
 def membership_sources(records: Sequence[SourceRecord]) -> tuple[MembershipSource, ...]:
     pairs = dict.fromkeys(
         (record.label, record.source_url)
-        for record in sorted(best_page_records(records), key=latest_first)
+        for record in sorted(filter_source_records(records), key=latest_first)
     )
     return tuple(MembershipSource(note=label, url=url) for label, url in pairs)
