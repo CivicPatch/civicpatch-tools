@@ -9,7 +9,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from core.projection.facts import Claim, ClaimKind, EntityType, Facts, SourceRecord
-from core.projection.field_value import name_value, other_names, source_urls
+from core.projection.field_value import name_value, other_names
+from core.projection.source_urls import source_urls
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 ALICE = {"alice"}

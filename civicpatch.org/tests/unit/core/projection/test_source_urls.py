@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from core.projection.best_pages import best_page_records
+from core.projection.source_urls import filter_source_records
 from core.projection.facts import SourceRecord
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -33,7 +33,7 @@ def record(
 
 
 def pages(records: list[SourceRecord]) -> set[str]:
-    return {record.source_url for record in best_page_records(records)}
+    return {record.source_url for record in filter_source_records(records)}
 
 
 @pytest.mark.unit

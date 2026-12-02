@@ -10,7 +10,6 @@ from core.projection.field_value import (
     other_names,
     name_value,
     scalar_value,
-    source_urls,
 )
 from core.projection.membership_details import (
     MembershipRecords,
@@ -29,6 +28,7 @@ from core.projection.memberships import (
     membership_state,
 )
 from core.projection.posts import records_by_post
+from core.projection.source_urls import source_urls
 
 
 class Membership(BaseModel, frozen=True):

@@ -23,7 +23,6 @@ from shared.utils.name_utils import same_name
 from shared.utils.phone_utils import normalize_phone_number
 
 from core.people_derivation import most_common_name
-from core.projection.best_pages import best_page_records
 from core.projection.facts import Claim, ClaimKind, Facts, SourceRecord, latest_first
 
 NAME = "name"
@@ -178,17 +177,6 @@ def overridden_source_values(members: Iterable[str], facts: Facts) -> dict[str, 
         if evidence != list_value(members, field, facts):
             overridden[field] = list(evidence)
     return overridden
-
-
-def source_urls(members: Iterable[str], facts: Facts) -> tuple[str, ...]:
-    return tuple(
-        sorted(
-            {
-                record.source_url
-                for record in best_page_records(current_records(members, facts))
-            }
-        )
-    )
 
 
 def other_names(members: Iterable[str], facts: Facts) -> tuple[str, ...]:
