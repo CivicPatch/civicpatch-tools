@@ -23,19 +23,25 @@
   }
   /* The demo's row tints (its tokens.css `--tint-self`, `--tint-diff`, `--tint-disp`) */
   .review-overview .review-row--added {
-    background: var(--self-tint);
+    background-color: var(--self-tint);
   }
   .review-overview .review-row--changed {
-    background: var(--diff-tint);
+    background-color: var(--diff-tint);
   }
   .review-overview .review-row--removed,
   .review-overview .review-row--deleted {
-    background: var(--disp-tint);
+    background-color: var(--disp-tint);
   }
-  /* The status word under the name: quieter than the tally's, the row's tint already says it. */
+  /* The status as a tag in the card's bottom right, in its kind's colour: the tint alone is too faint
+     to tell the kinds apart, in dark mode most of all. */
   .review-overview .pc-open .review-row__badge {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+    position: absolute;
+    right: 1rem;
+    bottom: 0.8rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
   }
   /* Open for editing, a row takes the editor's tint so the two read as one block; the status
      word under the name still says what changed. */
@@ -93,7 +99,7 @@
     border-radius: var(--radius);
   }
   .review-overview .pv-photo__caption {
-    font-size: 0.75em;
+    font-size: var(--font-size-xs);
   }
   .review-row__field-lock {
     margin-right: 0.2em;

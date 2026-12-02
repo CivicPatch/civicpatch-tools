@@ -261,6 +261,9 @@
   cursor: pointer;
   width: auto;
 }
+.person-editor .person-editor__restore:hover {
+  color: var(--accent);
+}
 .person-editor__error,
 .person-editor__issue {
   display: flex;
@@ -316,6 +319,9 @@ civ-claims-popover {
   background: none;
   cursor: pointer;
 }
+.person-editor__claims-toggle:hover {
+  background: var(--surface-hover);
+}
 .person-editor__claims-chip {
   display: inline-flex;
   align-items: center;
@@ -370,6 +376,9 @@ civ-claims-popover {
   text-decoration: underline;
   cursor: pointer;
   width: auto;
+}
+.person-editor-list .person-editor__expander:hover {
+  color: var(--accent);
 }
 
 .person-editor__banner {

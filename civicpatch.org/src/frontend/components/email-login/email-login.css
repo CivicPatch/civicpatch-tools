@@ -40,7 +40,7 @@ civ-email-login {
 button.email-login__reset {
   align-self: flex-start;
   margin: 0 0 0.25rem;
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   transition: color 0.15s ease;
 }
@@ -50,7 +50,7 @@ button.email-login__reset:hover:not(:disabled) {
 
 .email-login__hint {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
 }
 

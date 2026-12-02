@@ -2,18 +2,28 @@
 .issues-page__section {
     margin-bottom: 2rem;
 }
+/* A button that keeps the pane caption's look: only the caption's own bottom rule stays. */
 .issues-page__cap {
+    width: 100%;
+    border-top: none;
+    border-right: none;
+    border-left: none;
+    border-radius: 0;
+    font-weight: inherit;
+    line-height: inherit;
+    text-align: left;
     cursor: pointer;
     user-select: none;
+}
+.issues-page__cap:hover {
+    background-image: linear-gradient(
+        color-mix(in srgb, var(--accent) 8%, transparent),
+        color-mix(in srgb, var(--accent) 8%, transparent)
+    );
 }
 .issues-page__issues-table {
     width: 100%;
     margin-bottom: 0;
-}
-.issues-page__issues-table th {
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
-    font-weight: 600;
 }
 .issues-page__issue-detail {
     font-family: var(--font-mono);
@@ -191,6 +201,9 @@
     color: var(--action);
     padding: 0.25rem 0;
     cursor: pointer;
+}
+.issues-page__details-source-toggle:hover {
+    color: var(--accent);
 }
 /* Run output: segmented tabs over a text block, as the source debug modal's */
 .issues-page__details-debug {

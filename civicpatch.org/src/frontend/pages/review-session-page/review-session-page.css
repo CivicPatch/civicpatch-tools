@@ -14,6 +14,18 @@
   review-session-actions {
     display: contents;
   }
+  /* The checklist rail: wider than the site's 9rem link rail, since it holds sentences. Above the
+     width where rails stack (section-nav.css), so a phone still gets one column. */
+  @media (min-width: 821px) {
+    .review-session__body {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+  }
+  /* Not pinned like other rails: the session header is pinned at top 0 with no fixed height, so a
+     pinned rail would slide under it. */
+  .review-session__body .sectioned__rail {
+    position: static;
+  }
   .review-session__header {
     position: sticky;
     top: 0;
@@ -54,7 +66,7 @@
     color: var(--text-muted);
   }
   .review-session__jurisdiction {
-    font-size: 1.4rem;
+    font-size: var(--font-size-title);
     font-weight: 800;
     color: var(--text);
     text-decoration: none;

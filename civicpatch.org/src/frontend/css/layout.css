@@ -56,7 +56,7 @@
   }
 
   [data-layout="mux"] .page-head__title {
-    font-size: 1.4rem;
+    font-size: var(--font-size-title);
   }
 
   [data-layout="mux"] .sectioned {
@@ -133,7 +133,6 @@
 [data-layout="mux"] .pane__title {
   position: sticky;
   top: 0;
-  background: var(--bg);
   z-index: 1;
 }
 
@@ -148,7 +147,7 @@
 
 .pane .page-head__title,
 .secbody > .page-head .page-head__title {
-  font-size: 1.4rem;
+  font-size: var(--font-size-title);
 }
 
 .page-head__desc {
@@ -177,12 +176,11 @@ civ-navbar {
   min-height: 34px;
 }
 
-/* A plain header: page background, a subtle rule under it. */
+/* A plain header on the page background, no rule under it. */
 civ-navbar nav,
 nav.nav--logged-out {
   background: var(--header-bg);
   color: var(--header-ink);
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 /* The signed-in nav (rendered by navbar.js inside civ-navbar) and the static signed-out

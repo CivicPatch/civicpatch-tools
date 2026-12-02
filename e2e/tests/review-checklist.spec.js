@@ -6,11 +6,11 @@
  * progress, never a team signal — which is why they survive a reload, stay
  * available on a read-only card, and say so on screen.
  *
- * The checklist lives in a drawer opened from the step-nav, so every test here
- * opens it first. The trigger is the only thing on screen saying unresolved
- * issues exist, which is why its count is asserted alongside the list.
+ * The checklist is the review session's left rail, always on screen beside the
+ * cards. Its count is the only thing saying unresolved issues exist, which is
+ * why it is asserted alongside the list.
  *
- * The drawer is one scrolling pane: the ticks, then By source beneath them.
+ * The rail is one panel: the ticks, then Since last scrape beneath them.
  */
 
 import { test, expect } from "../fixtures/index.js";
@@ -18,22 +18,11 @@ import { MARKERS_CHANGESET_ID, READ_ONLY_CHANGESET_ID } from "../fixtures/db.js"
 import { openEditorFor, showPerson, editorFor } from "./helpers/review-card.js";
 
 const items = (page) => page.locator(".review-sidebar__item");
-const trigger = (page) => page.locator(".review-sidebar__trigger");
-const count = (page) => page.locator(".review-sidebar__trigger-count");
-
-const openDrawer = async (page) => {
-  await trigger(page).click();
-  await expect(page.locator(".review-sidebar")).toBeVisible();
-};
-
-const closeDrawer = async (page) => {
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".review-sidebar")).toHaveAttribute("inert", "");
-};
+const count = (page) => page.locator(".review-sidebar__count");
 
 const openMarkers = async (page) => {
   await page.goto(`/review/session?changeset_id=${MARKERS_CHANGESET_ID}`);
-  await expect(trigger(page)).toBeVisible();
+  await expect(page.locator(".review-sidebar")).toBeVisible();
 };
 
 test.describe("Issue checklist", () => {
@@ -41,7 +30,6 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
 
     // new_person (person), new_post (person + post: Carol's post does not exist yet),
     // duplicate_unique_role (person + field) and absent_person — the last has no person_ids, so
@@ -59,7 +47,6 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
     await expect(page.locator(".review-sidebar__privacy")).toContainText(
       "Only you",
     );
@@ -69,14 +56,12 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
     const first = items(page).filter({ hasText: "New person found" });
     await first.locator("input").check();
     await expect(first).toHaveClass(/review-sidebar__item--done/);
     await expect(count(page)).toContainText("1/4");
 
-    // The count is on the trigger, so a reload proves persistence without
-    // reopening the drawer.
+    // The count is in the rail's heading, so a reload proves persistence at a glance.
     await page.reload();
     await expect(count(page)).toContainText("1/4");
   });
@@ -90,16 +75,13 @@ test.describe("Issue checklist", () => {
     const carol = editorFor(page, "Carol Extra");
     await expect(carol.locator(".person-editor__issue--row")).toHaveCount(1);
 
-    // The card and the drawer can no longer be on screen together: the editor is a
-    // `showModal()` dialog, so it sits in the top layer and makes the drawer behind it
-    // inert. One at a time, each closed before the other opens.
+    // The editor is a `showModal()` dialog, so it sits in the top layer and makes the rail
+    // behind it inert: close it before ticking.
     await page.keyboard.press("Escape");
-    await openDrawer(page);
     await items(page)
       .filter({ hasText: "New person found" })
       .locator("input")
       .check();
-    await closeDrawer(page);
 
     // The tick has to reach the card the issue anchors to, not only the list it was
     // ticked from (§8.2).
@@ -124,12 +106,10 @@ test.describe("Issue checklist", () => {
     await expect(shared).toHaveCount(1);
     await page.keyboard.press("Escape");
 
-    await openDrawer(page);
     await items(page)
       .filter({ hasText: "marked as unique" })
       .locator("input")
       .check();
-    await closeDrawer(page);
 
     await openEditorFor(page, "Alice Mayor");
     await expect(shared).toHaveCount(0);
@@ -141,7 +121,6 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
     await items(page).first().locator("input").check();
     await expect(count(page)).toContainText("1/4");
 
@@ -156,45 +135,28 @@ test.describe("Issue checklist", () => {
     // A published card can still be read through and ticked off — the tick is
     // progress in this browser, not a mutation of the card (§8.3, §10).
     await page.goto(`/review/session?changeset_id=${READ_ONLY_CHANGESET_ID}`);
-    await openDrawer(page);
+    await expect(page.locator(".review-sidebar")).toBeVisible();
     const readOnlyItems = items(page);
     if (await readOnlyItems.count()) {
       await expect(readOnlyItems.first().locator("input")).toBeEnabled();
     }
   });
 
-  // Reverses the previous "hidden on Preview" rule. That test verified the
-  // checklist is hidden on Preview (§8.3 — issues belong to the review, not the
-  // published roster). It now verifies the trigger stays available there,
-  // because the trigger is the only signal that unresolved issues exist and
-  // hiding it on the tab where publishing is decided is worse than the reason
-  // for hiding it.
-  test("stays reachable from the Preview tab", async ({
+  // Reverses the previous "hidden on Preview" rule (§8.3): the count is the only signal that
+  // unresolved issues exist, and hiding it where publishing is decided costs more than it saves.
+  test("stays on screen from the Preview tab", async ({
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
 
-    await expect(trigger(page)).toBeVisible();
     await expect(count(page)).toContainText("0/4");
-
-    await openDrawer(page);
     await expect(items(page)).toHaveCount(4);
-  });
-
-  test("closes on Escape and returns focus to the trigger", async ({
-    authenticatedPage: page,
-  }) => {
-    await openMarkers(page);
-    await openDrawer(page);
-    await closeDrawer(page);
-    await expect(trigger(page)).toBeFocused();
   });
 
   test("shows the source comparison below the checklist, not behind a tab", async ({
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
 
     // Both are on screen at once — no switching, nothing hidden.
     await expect(items(page)).toHaveCount(4);
@@ -218,7 +180,6 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await openDrawer(page);
 
     await expect(page.locator(".review-sidebar__note")).toHaveCount(0);
     await expect(page.locator(".roster-turnover thead")).toContainText(

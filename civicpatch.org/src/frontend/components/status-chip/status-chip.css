@@ -1,4 +1,6 @@
+@layer components {
 .status-word {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   white-space: nowrap;
+}
 }

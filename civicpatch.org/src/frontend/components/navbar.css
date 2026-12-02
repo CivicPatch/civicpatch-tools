@@ -100,7 +100,7 @@
     text-decoration: none;
   }
   .nav-beta-badge {
-    font-size: 0.6rem;
+    font-size: var(--font-size-xs);
     font-family: var(--font-mono);
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -128,7 +128,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.9rem;
+    font-size: var(--font-size-md);
     font-weight: 400;
     color: var(--text);
     cursor: default;
@@ -142,20 +142,13 @@
     flex-shrink: 0;
     display: block;
   }
-  .user-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--action);
-    flex-shrink: 0;
-  }
   .user-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .nav-link {
-    font-size: 0.9rem;
+    font-size: var(--font-size-md);
     font-weight: 400;
     color: var(--action);
     text-decoration: none;
@@ -249,6 +242,19 @@
     100% {
       background-position: -200% 0;
     }
+  }
+  .nav-theme-toggle {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: var(--font-size-md);
+    line-height: 1;
+  }
+  .nav-theme-toggle:hover {
+    color: var(--accent);
   }
   .login-link {
     font-size: var(--font-size-md);

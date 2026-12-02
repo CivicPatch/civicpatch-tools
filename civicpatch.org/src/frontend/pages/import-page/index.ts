@@ -98,8 +98,10 @@ function batchHeader(
   onToggle: () => void,
 ) {
   return html`
-    <header
+    <button
+      type="button"
       class="import-batch__header import-batch__header--toggle"
+      aria-expanded=${open ? "true" : "false"}
       @click=${onToggle}
     >
       <span>${formatDateTime(batch.started_at)}</span>
@@ -114,7 +116,7 @@ function batchHeader(
           : ""}"
         aria-hidden="true"
       ></i>
-    </header>
+    </button>
   `;
 }
 

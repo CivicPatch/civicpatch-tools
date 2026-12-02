@@ -25,7 +25,7 @@
 }
 
 .source-content-debug-modal__heading {
-  --font-size: 1rem;
+  --font-size: var(--font-size-base);
   --heading-space-top: 0;
   align-items: baseline;
   display: flex;
@@ -34,7 +34,7 @@
 }
 
 .source-content-debug-modal__source {
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   font-weight: 400;
 }
 

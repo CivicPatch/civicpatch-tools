@@ -47,6 +47,10 @@
   anchor-name: --pipelines-estimate-note;
 }
 
+.pipelines-page__info:hover {
+  color: var(--accent);
+}
+
 .pipelines-page__popover {
   max-width: 18rem;
   padding: 0.6rem 0.8rem;
@@ -149,6 +153,10 @@
   color: var(--text-muted);
   text-decoration: underline;
   cursor: pointer;
+}
+
+.pipelines-page__edit:hover {
+  color: var(--accent);
 }
 
 .pipelines-page__scrape {

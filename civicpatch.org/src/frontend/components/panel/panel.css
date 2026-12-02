@@ -23,6 +23,11 @@
     border-bottom: 1px solid var(--border-subtle);
 }
 
+/* Pinned in the wide layout (layout.css), so it needs the page behind it or the list shows through. */
+[data-layout="mux"] .pane__title {
+    background: var(--bg);
+}
+
 /* The caption's own subject reads as text; everything else in it stays muted. */
 .pane__foot {
     margin-top: 0.5rem;
@@ -87,5 +92,9 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+}
+
+.pane__title-link:hover {
+    color: var(--accent);
 }
 }

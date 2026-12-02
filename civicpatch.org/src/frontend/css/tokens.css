@@ -94,11 +94,11 @@
   /* A person row open for editing and its editor, as one block. */
   --editing-tint: color-mix(in srgb, var(--accent) 7%, var(--bg));
   /* A changed row, or one that waits on someone, as the demo's `--tint-diff`. */
-  --diff-tint: color-mix(in srgb, var(--status-stale) 9%, var(--surface));
+  --diff-tint: color-mix(in srgb, var(--status-stale-fill) 14%, var(--bg));
   /* A new row, or the viewer's own, as the demo's `--tint-self`. */
-  --self-tint: color-mix(in srgb, var(--status-fresh) 10%, var(--surface));
+  --self-tint: color-mix(in srgb, var(--status-fresh-fill) 12%, var(--bg));
   /* A dropped or dismissed row, as the demo's `--tint-disp`. */
-  --disp-tint: color-mix(in srgb, var(--diff-removed) 6%, var(--surface));
+  --disp-tint: color-mix(in srgb, var(--diff-removed) 8%, var(--bg));
 
   --src-l: 0.7;
   --src-c: 0.12;
@@ -155,16 +155,21 @@
   --font-size-md: 0.875rem; /* body text, card content, items */
   --font-size-base: 1rem; /* default paragraph, modal headers */
   --font-size-lg: 1.25rem; /* display values, goal numbers */
+  --font-size-title: 1.4rem; /* a page's own title */
   --font-size-xl: 1.65rem;
   --font-size-2xl: 2rem;
   --font-size-3xl: 2.45rem;
 }
 
 /* ── Palettes ─────────────────────────────────────────────────────────────
-   `<html data-theme>` is "light" or "dark", set from the system setting before first
-   paint (layouts/base.html). One Light is the light palette, Nord Dark the dark one. */
+   `<html data-theme>` is "light" or "dark", set from the saved choice, else the system setting,
+   before first paint (layouts/base.html). One Light is the light palette, Nord Dark the dark one. */
 
 [data-theme="dark"] {
+  /* Row tints mix about twice as strong as light's: on a dark ground the light mix reads as one grey. */
+  --diff-tint: color-mix(in srgb, var(--status-stale-fill) 22%, var(--bg));
+  --self-tint: color-mix(in srgb, var(--status-fresh-fill) 22%, var(--bg));
+  --disp-tint: color-mix(in srgb, var(--diff-removed) 18%, var(--bg));
   --src-l: 0.8;
   --src-c: 0.1;
   --side-matched: #4a8ae0;

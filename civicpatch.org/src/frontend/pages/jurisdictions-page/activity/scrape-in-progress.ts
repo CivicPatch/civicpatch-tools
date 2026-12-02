@@ -97,10 +97,10 @@ function ScrapeInProgress({ scrape, canCancel, canViewTemporalWorkflowState, onC
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        --badge-font-size: 0.72rem;
+        --badge-font-size: var(--font-size-xs);
       }
       .sip-timing {
-        font-size: 0.72rem;
+        font-size: var(--font-size-xs);
         color: var(--text-muted);
       }
       .sip-progress {
@@ -115,7 +115,7 @@ function ScrapeInProgress({ scrape, canCancel, canViewTemporalWorkflowState, onC
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.68rem;
+        font-size: var(--font-size-xs);
         color: var(--text-muted);
       }
       .sip-temporal {
@@ -123,7 +123,7 @@ function ScrapeInProgress({ scrape, canCancel, canViewTemporalWorkflowState, onC
         overflow-wrap: anywhere;
       }
       .sip-cancel {
-        font-size: 0.68rem;
+        font-size: var(--font-size-xs);
         padding: 0.12rem 0.45rem;
         cursor: pointer;
       }

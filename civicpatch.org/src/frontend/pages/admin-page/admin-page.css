@@ -3,7 +3,7 @@
   margin-inline: auto;
 }
 .admin-page__status {
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   margin: 0.5rem 0;
 }
@@ -23,23 +23,9 @@
   border-radius: var(--radius);
   overflow-x: auto;
 }
+/* Size, padding, rules and hover come from the base table (styles.css). */
 .admin-users-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.admin-users-table th,
-.admin-users-table td {
-  padding: 0.6rem 0.8rem;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: middle;
-}
-.admin-users-table tbody tr:hover {
-  background: var(--surface-hover);
-}
-.admin-users-table tbody tr:last-child td {
-  border-bottom: none;
 }
 .admin-users-table th:nth-child(1),
 .admin-users-table th:nth-child(2),
@@ -69,7 +55,7 @@
 .admin-users-table__self-tag {
   display: inline-block;
   margin-left: 0.4rem;
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   font-weight: 400;
   text-transform: lowercase;
   color: var(--text-muted);
@@ -85,7 +71,7 @@
   margin: 0;
 }
 .admin-users-table__row-status {
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
   margin-left: 0.5rem;
 }
@@ -100,7 +86,7 @@
   color: var(--text);
 }
 .confirm-role-modal__powers-label {
-  font-size: 0.75rem;
+  font-size: var(--font-size-sm);
   font-weight: 400;
   text-transform: lowercase;
   color: var(--text-muted);

@@ -3,33 +3,11 @@
 .config-editor__table-wrapper {
     overflow-x: auto;
 }
+/* Size, padding, rules and hover come from the base table (styles.css); this only lets it scroll. */
 .config-editor__table {
     width: max-content;
     min-width: 100%;
-    border-collapse: collapse;
-    font-size: var(--font-size-sm);
     margin: 0;
-}
-.config-editor__table th {
-    font-size: var(--font-size-xs);
-    font-weight: 400;
-    color: var(--text-muted);
-    padding: 0.4rem 0.5rem;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    background: none;
-}
-.config-editor__table td {
-    padding: 0.45rem 0.5rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-    vertical-align: middle;
-    background: none;
-}
-.config-editor__table tbody tr:last-child td {
-    border-bottom: none;
-}
-.config-editor__table tbody tr:hover {
-    background: transparent;
 }
 /* Aliases open in place under their count; no accordion chevron or spacing */
 details.config-editor__aliases {
