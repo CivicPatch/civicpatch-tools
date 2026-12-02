@@ -296,6 +296,10 @@ details summary:focus-visible:not([role]) {
   color: var(--action);
 }
 
+details summary:not([role]):hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
 details summary[role="button"]::after {
   height: calc(1rem * var(--line-height, 1.5));
 }

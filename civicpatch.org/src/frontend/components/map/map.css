@@ -22,7 +22,7 @@
   border-radius: var(--radius);
   padding: 0.4rem 0.6rem;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   line-height: 1;
 }
 
@@ -41,7 +41,7 @@
   border-radius: var(--radius);
   padding: 0.4rem 0.75rem;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: 1;
 }
@@ -89,7 +89,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.4rem 0.6rem;
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   line-height: 1;
 }
 
@@ -121,13 +121,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  font-size: 0.75rem;
+  font-size: var(--font-size-sm);
   line-height: 1.3;
   color: var(--text-default);
 }
 
 .map-tooltip strong {
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
 }
 
 .map-tooltip__sub {

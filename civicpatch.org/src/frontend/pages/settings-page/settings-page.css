@@ -16,7 +16,7 @@
 
 .settings-page__label {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
 }
 
 .settings-page__input {
@@ -25,7 +25,7 @@
 
 .settings-page__error {
   color: var(--error);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
 }
 
 .settings-page__submit {
@@ -48,7 +48,7 @@ connected-apps {
 
 .api-keys__hint {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   margin: 0 0 1rem;
 }
 
@@ -67,7 +67,7 @@ connected-apps {
   padding: 0.5rem 0.75rem;
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: all;
@@ -92,7 +92,6 @@ connected-apps {
 }
 
 .api-keys__table {
-  font-size: 0.9rem;
   margin: 0 0 1rem;
   table-layout: auto;
   width: max-content;
@@ -131,7 +130,7 @@ connected-apps {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
 }
 
 .api-keys__form-field input,

@@ -17,7 +17,7 @@
 
   .rgrouphead {
     margin-top: 0;
-    font-size: 0.714rem; /* 10px */
+    font-size: var(--font-size-xs); /* 10px */
     font-weight: 400;
     color: var(--text-muted);
     text-transform: lowercase;
@@ -60,9 +60,12 @@
   /* The whole card opens the editor — `.rperson--interactive` only, so a read-only card (no
    `onOpenPerson`) never implies it does something on hover. `:hover` bubbles from any
    descendant, `.rperson__open` included, up to this ancestor rule. */
-  .rperson--interactive:hover,
-  .rperson--open {
-    border-bottom-color: var(--text-default);
+  /* An overlay, not a background: a review row's status tint shows through it. */
+  .rperson--interactive:hover {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--accent) 6%, transparent),
+      color-mix(in srgb, var(--accent) 6%, transparent)
+    );
   }
 
   /* The stretched-target pattern, without stretching the hit target: a real, empty button covers
@@ -133,7 +136,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem;
-    font-size: 0.786rem;
+    font-size: var(--font-size-sm);
   }
 
   .pc-open {
@@ -157,14 +160,14 @@
   /* A heading now (h4), so its own weight and margins are set here; 600 is the step's spec. */
   .pc-name {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: var(--font-size-base);
     font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .pc-sub {
-    font-size: 0.786rem; /* 11px, same tier as .pc-vals — the mock has no per-person subtitle
+    font-size: var(--font-size-sm); /* 11px, same tier as .pc-vals — the mock has no per-person subtitle
                            of its own, this is the nearest sibling size */
     color: var(--text-muted);
     line-height: 1.25;
@@ -203,7 +206,7 @@
     display: grid;
     gap: 0.25rem;
     margin-top: 0.15rem;
-    font-size: 0.786rem; /* 11px */
+    font-size: var(--font-size-sm); /* 11px */
     line-height: 1.5;
   }
 
@@ -217,7 +220,7 @@
 
   .pvk {
     font-family: var(--font-sans);
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     color: var(--text-muted);
     text-transform: lowercase;
   }

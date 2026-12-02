@@ -4,9 +4,12 @@
     <head>
         <script>
             // Before first paint, so the page never flashes the wrong mode; tokens.css keys on data-theme.
-            document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? "dark"
-                : "light";
+            // Mirrors resolveThemeMode (utils/theme.ts); the key is STORAGE_KEYS.THEME_MODE.
+            (function () {
+                var saved = localStorage.getItem("app:theme-mode");
+                var system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : system;
+            })();
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}civicpatch{% endblock %}</title>

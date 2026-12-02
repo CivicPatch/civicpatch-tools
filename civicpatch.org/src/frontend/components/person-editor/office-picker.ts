@@ -247,7 +247,7 @@ function OfficePicker(host: OfficePickerHost) {
         : ""}
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm office-picker__add"
         ?disabled=${creating}
         @click=${() => setAddOpen(true)}
       >

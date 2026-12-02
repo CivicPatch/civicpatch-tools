@@ -25,7 +25,7 @@ h3 {
 /* Section label: display face + 2px rule + monospace count */
 .civ-section-label {
   font-family: var(--font-display);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-default);
@@ -39,7 +39,7 @@ h3 {
 
 .civ-section-label__count {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--font-size-xs);
   font-weight: 400;
   color: var(--text-muted);
   letter-spacing: 0;
@@ -171,6 +171,10 @@ dialog[open].modal--work > article > header {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+}
+
+.modal__cancel:hover {
+  color: var(--accent);
 }
 
 /* Exception to the one ring: the dialog itself takes focus only so the next Tab lands inside; a ring

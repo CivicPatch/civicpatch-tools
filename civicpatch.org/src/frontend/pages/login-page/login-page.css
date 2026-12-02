@@ -23,7 +23,7 @@
 
 .consent__title {
   margin: 0 0 0.7rem;
-  font-size: 1.4rem;
+  font-size: var(--font-size-title);
 }
 
 .consent__lede {

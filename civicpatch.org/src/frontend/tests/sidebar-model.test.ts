@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  accessibleLabel,
-  checkedCount,
-} from "../components/review-sidebar/sidebar-model.js";
+import { checkedCount } from "../components/review-sidebar/sidebar-model.js";
 import { issueKey, type IssueChecks } from "../components/review/issue-checks.js";
 import { type Issue } from "../components/fields/field-model.js";
 
@@ -28,12 +25,5 @@ describe("checkedCount", () => {
   it("ignores ticks whose issue is no longer on the card", () => {
     const stale = ticked(issue("gone", "An issue from a previous run."));
     expect(checkedCount(ISSUES, stale)).toBe(0);
-  });
-});
-
-describe("accessibleLabel", () => {
-  // WCAG 2.5.3: the visible label must be contained in the accessible name.
-  it("spells the count out and keeps the visible label inside it", () => {
-    expect(accessibleLabel(2, 5)).toBe("Checklist, 2 of 5 checked");
   });
 });

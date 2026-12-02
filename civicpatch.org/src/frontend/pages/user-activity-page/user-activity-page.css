@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   margin: 0 0 0.4rem;
 }
@@ -37,7 +37,7 @@
 /* Roll back: the reason, the button, what it does */
 .candidate-list__reason-label {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   margin-bottom: 0.3rem;
 }
@@ -60,7 +60,7 @@
 
 .confirm-rollback-modal__warning {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   margin: 0;
 }
 }

@@ -243,11 +243,16 @@ function IssuesSection(host: SectionHost) {
 
   return html`
     <section class="pane issues-page__section" ${ref(sectionRef)}>
-      <div class="pane__title issues-page__cap" @click=${() => host.dispatchEvent(new CustomEvent(SECTION_TOGGLE_EVENT, { bubbles: true, composed: true }))}>
+      <button
+        type="button"
+        class="pane__title issues-page__cap"
+        aria-expanded=${open ? "true" : "false"}
+        @click=${() => host.dispatchEvent(new CustomEvent(SECTION_TOGGLE_EVENT, { bubbles: true, composed: true }))}
+      >
         <b>${showArchived ? config.archivedTitle : config.title}</b>
         <span>${total || ""}</span>
-        <i class="pane__title-right fa-solid fa-chevron-down btn-icon${open ? " btn-icon--rotated" : ""}"></i>
-      </div>
+        <i class="pane__title-right fa-solid fa-chevron-down btn-icon${open ? " btn-icon--rotated" : ""}" aria-hidden="true"></i>
+      </button>
       ${open ? html`${bulkBar}${loading ? html`<div>Loading…</div>` : table}` : null}
     </section>
     ${modals}

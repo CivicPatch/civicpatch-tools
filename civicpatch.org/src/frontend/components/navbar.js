@@ -3,6 +3,7 @@ import { html } from "lit";
 import { STORAGE_KEYS } from "../utils/storage-keys.js";
 import { useStorageSweep } from "../hooks/use-storage-sweep.js";
 import "./nav-shortcuts/index.js";
+import "./theme-toggle/theme-toggle.ts";
 import {
   manageSection,
   adminSection,
@@ -136,7 +137,7 @@ function renderAuthedIdentity(user, onLogoutClick) {
     <span class="user-info" data-tooltip="${tooltip}" data-placement="bottom">
       ${user.avatar_url
         ? html`<img class="user-avatar" src="${user.avatar_url}" alt="" />`
-        : html`<span class="user-dot"></span>`}
+        : ""}
       <span class="user-name">${user.username || user.email || "User"}</span>
     </span>
     <a
@@ -180,6 +181,7 @@ function Navbar(host) {
           : renderPublicLinks(currentPath)}
       </div>
       <div class="nav-controls">
+        <civ-theme-toggle></civ-theme-toggle>
         ${isAuthed
           ? renderAuthedIdentity(userData, onLogoutClick)
           : html`<a class="login-link" href="/login"

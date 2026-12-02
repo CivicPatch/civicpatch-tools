@@ -55,7 +55,7 @@
 
 .streak-graph__dow {
   height: var(--cell);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
   line-height: var(--cell);
   text-align: right;
@@ -74,7 +74,7 @@
 
 .streak-graph__month {
   width: var(--cell);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
   overflow: visible;
   white-space: nowrap;

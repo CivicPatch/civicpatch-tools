@@ -120,6 +120,18 @@
   color: var(--text-muted);
 }
 
+/* An addition to the field, so the added green rather than the accent. */
+.office-picker__add {
+  --control-border: var(--diff-added);
+  --control-text: var(--diff-added);
+}
+
+.office-picker__add:not(:disabled):hover {
+  --control-bg: var(--diff-added);
+  --control-border: var(--diff-added);
+  --control-text: var(--bg);
+}
+
 .office-picker__error {
   font-size: var(--font-size-sm);
   color: var(--diff-removed);

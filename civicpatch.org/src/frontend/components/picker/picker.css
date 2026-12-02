@@ -21,6 +21,10 @@ civ-picker {
     cursor: pointer;
 }
 
+.picker__button:hover {
+    border-color: var(--border-strong);
+}
+
 /* Popup */
 .picker__popup {
     box-sizing: border-box;

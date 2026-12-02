@@ -19,10 +19,15 @@
     border-left: 1px solid var(--border);
     border-radius: 0;
     background: var(--surface);
-    font-size: 0.857rem;
+    font-size: var(--font-size-md);
     font-family: inherit;
     color: var(--text-muted);
     cursor: pointer;
+  }
+
+  .segmented__option:not([aria-pressed="true"]):not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    color: var(--text-default);
   }
 
   .segmented__option:first-child {

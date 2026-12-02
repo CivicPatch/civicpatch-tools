@@ -23,7 +23,7 @@ dialog[open]:has(.nav-shortcuts-list) > article > section {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.75rem;
+  font-size: var(--font-size-sm);
   font-family: var(--font-mono);
   color: var(--text-muted);
   background: none;

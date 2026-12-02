@@ -216,6 +216,10 @@
   cursor: pointer;
   width: auto;
 }
+.review-modal .review-modal__revert:not([disabled]):hover,
+.review-modal .review-modal__nav-btn:not([disabled]):hover {
+  border-color: var(--text-default);
+}
 .review-modal .review-modal__revert[disabled],
 .review-modal .review-modal__nav-btn[disabled] {
   opacity: 0.4;

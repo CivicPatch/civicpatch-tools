@@ -3,7 +3,6 @@ import { component, useState, useCallback } from "haunted";
 import "../../components/review-overview/review-overview.js";
 import "../../components/review/review-modal.js";
 import "../../components/review-sidebar/review-sidebar.js";
-import { checkedCount } from "../../components/review-sidebar/sidebar-model.js";
 import { focusOnMount } from "../../utils/focus-on-mount.js";
 import { renderBlockerList } from "../../components/blocker-list/blocker-list.js";
 import "../../components/source-content/source-content-debug-modal.js";
@@ -164,7 +163,6 @@ function ReviewSession(host: ReviewSessionHost) {
   ) as [IssueChecks, (next: IssueChecks) => void];
   const handleToggleIssue = (issue: any) =>
     setIssueChecks(toggleCheck(issueChecks, issue));
-  const [checklistOpen, setChecklistOpen] = useState(false);
   const cards = buildPersonCards({
     existing: pr_people?.existing ?? [],
     currentPeople: currentPeople ?? [],
@@ -295,9 +293,6 @@ function ReviewSession(host: ReviewSessionHost) {
           .progress=${progress}
           .hasSession=${hasSession}
           .hasNext=${has_next}
-          .checklistDone=${checkedCount(allIssues, issueChecks)}
-          .checklistTotal=${allIssues.length}
-          @checklist-open=${() => setChecklistOpen(true)}
         ></review-session-controls>
         <review-session-actions
           .isReadOnly=${!!is_read_only}
@@ -397,30 +392,34 @@ function ReviewSession(host: ReviewSessionHost) {
             : ""}
         </div>
       </div>
-      <review-overview
-        .cards=${cards}
-        .isReadOnly=${is_read_only}
-        .onOpenPerson=${handleOpenPerson}
-        .onAdd=${handleAddPerson}
-        .openCardKey=${openCardKey}
-        .editorFor=${editorFor}
-        .posts=${posts}
-        .roles=${roles}
-        .claims=${claims ?? {}}
-        .overriddenSourceValues=${overriddenSourceValues ?? {}}
-        .organizations=${organizations}
-        .sources=${source_content_urls}
-        .organizationsRead=${currentEntry?.organizations_read ?? []}
-        .mergedInto=${mergedInto}
-      ></review-overview>
-      <review-sidebar
-        .issues=${allIssues}
-        .checks=${issueChecks}
-        .turnover=${review_data?.people_by_source ?? []}
-        .open=${checklistOpen}
-        @close=${() => setChecklistOpen(false)}
-        @toggle-issue=${(e: CustomEvent) => handleToggleIssue(e.detail.issue)}
-      ></review-sidebar>
+      <div class="sectioned review-session__body">
+        <div class="sectioned__rail">
+          <review-sidebar
+            .issues=${allIssues}
+            .checks=${issueChecks}
+            .turnover=${review_data?.people_by_source ?? []}
+            @toggle-issue=${(e: CustomEvent) => handleToggleIssue(e.detail.issue)}
+          ></review-sidebar>
+        </div>
+        <div class="secbody">
+          <review-overview
+            .cards=${cards}
+            .isReadOnly=${is_read_only}
+            .onOpenPerson=${handleOpenPerson}
+            .onAdd=${handleAddPerson}
+            .openCardKey=${openCardKey}
+            .editorFor=${editorFor}
+            .posts=${posts}
+            .roles=${roles}
+            .claims=${claims ?? {}}
+            .overriddenSourceValues=${overriddenSourceValues ?? {}}
+            .organizations=${organizations}
+            .sources=${source_content_urls}
+            .organizationsRead=${currentEntry?.organizations_read ?? []}
+            .mergedInto=${mergedInto}
+          ></review-overview>
+        </div>
+      </div>
       <review-modal
         .cards=${cards}
         .posts=${posts}

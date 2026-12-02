@@ -1,73 +1,4 @@
 @layer components {
-/* ── Trigger ── */
-
-/* The host dissolves so the button is a direct flex item of .review-page__step-nav
-   and sits in the row rather than in a box of its own. */
-review-sidebar-trigger {
-    display: contents;
-}
-
-.review-sidebar__trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    width: auto;
-}
-
-/* Below 768px the header dissolves and its buttons stack full width; the trigger
-   stacks with them rather than sitting half-width against its neighbours. */
-@media (max-width: 768px) {
-    .review-sidebar__trigger {
-        width: 100%;
-    }
-}
-
-/* No pill behind the count. styles.css sets --control-text: var(--action-text)
-   on bare buttons, so a tinted pill painted near-white text on light grey — 1.26:1.
-   Inheriting the button's own colour is the only value guaranteed to contrast
-   with the button's own fill. */
-.review-sidebar__trigger-count {
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    color: inherit;
-    font-size: var(--font-size-xs);
-}
-
-/* ── Drawer ── */
-
-.review-sidebar {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 120;
-    width: 24rem;
-    max-width: calc(100vw - 3rem);
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border-left: 1px solid var(--border);
-    transition: translate 180ms ease;
-}
-
-.review-sidebar--closed {
-    translate: 100% 0;
-}
-
-.review-sidebar__scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 119;
-    background: color-mix(in srgb, var(--text) 30%, transparent);
-    transition: opacity 180ms ease;
-}
-
-.review-sidebar__scrim--hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
 /* ── Head ── */
 
 .review-sidebar__head {
@@ -114,34 +45,9 @@ review-sidebar-trigger {
     color: var(--text-default);
 }
 
-/* Sized rather than shrink-wrapped: the icon is the only child, so a bare button
-   collapses to nothing if the icon font has not loaded. */
-.review-sidebar__toggle {
-    appearance: none;
-    background: none;
-    border: none;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    line-height: 1;
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
-    cursor: pointer;
-}
-
-.review-sidebar__toggle:hover {
-    color: var(--text-default);
-}
-
 /* ── Body ── */
 
 .review-sidebar__body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
     padding: 0.7rem 0.85rem 0.85rem;
 }
 

@@ -38,7 +38,7 @@
 .import-section__title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   margin: 0 0 0.5rem;
 }
 
@@ -50,7 +50,7 @@
 
 .import-hint {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   line-height: 1.5;
   margin: 0 0 1.5rem;
   max-width: 60ch;
@@ -75,7 +75,7 @@
 
 .import-cell--ocdid {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--font-size-md);
   overflow-wrap: anywhere;
 }
 
@@ -85,7 +85,7 @@
 .import-pick {
   align-items: center;
   display: flex;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   gap: 0.5rem;
   margin: 0;
 }
@@ -107,7 +107,7 @@
 }
 
 .import-action {
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   margin: 1.5rem 0 0;
   padding: 0.4rem 1rem;
   width: auto;
@@ -144,15 +144,28 @@
   align-items: center;
   color: var(--text-muted);
   display: flex;
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   gap: 0.75rem;
   margin: 0 0 0.75rem;
 }
 
 /* Same as the issues page's collapsible caption: the whole header opens and closes it. */
 .import-batch__header--toggle {
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
   cursor: pointer;
   user-select: none;
+}
+
+.import-batch__header--toggle:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 /* A fixed square that only turns, so the chevron swivels in place rather than hopping. */
@@ -184,7 +197,6 @@
 /* Rejected rows */
 
 .import-errors__table {
-  font-size: 0.9rem;
   margin: 0;
 }
 
@@ -204,7 +216,7 @@
 
 .import-progress__count {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: var(--font-size-xl);
   margin: 0 0 0.5rem;
 }
 
@@ -222,7 +234,7 @@
 
 .import-results__failure {
   color: var(--diff-removed);
-  font-size: 0.9rem;
+  font-size: var(--font-size-md);
   margin-top: 0.35rem;
 }
 
@@ -289,7 +301,7 @@
 
 .review-jurisdiction__errors {
   color: var(--diff-removed);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   margin: 0.35rem 0 0;
   padding-left: 1.25rem;
 }
@@ -305,7 +317,7 @@
 .review-jurisdiction__count,
 .review-jurisdiction__status {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   text-align: right;
 }
 }

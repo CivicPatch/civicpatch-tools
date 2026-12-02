@@ -9,9 +9,3 @@ import { type Issue } from "../fields/field-model.js";
 export function checkedCount(issues: Issue[], checks: IssueChecks): number {
   return issues.filter((issue) => isChecked(checks, issue)).length;
 }
-
-// Spelled out, because "2/5" read aloud is meaningless. The visible label stays
-// a substring of this so the accessible name still contains it (WCAG 2.5.3).
-export function accessibleLabel(done: number, total: number): string {
-  return `Checklist, ${done} of ${total} checked`;
-}
