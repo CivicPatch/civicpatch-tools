@@ -63,6 +63,16 @@
     margin: 0;
     cursor: pointer;
 }
+/* A visible word, so the flag is never mistaken for the row's select box beside it. */
+.issues-page__flag-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+}
 .issues-page__issue-date {
     font-size: var(--font-size-sm);
     color: var(--text-muted);

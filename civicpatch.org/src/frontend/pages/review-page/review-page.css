@@ -233,11 +233,6 @@
     gap: 1.5rem;
     min-width: 0;
   }
-  .review-page__start-btn:focus-visible,
-  .review-page__goal-chip:focus-visible {
-    outline: var(--focus-ring-width) solid var(--action-focus);
-    outline-offset: 2px;
-  }
   .review-page__recent-card {
     display: flex;
     flex-direction: column;

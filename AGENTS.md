@@ -48,3 +48,11 @@ These rules keep diffs small enough for a human to reason about one thing at a t
 - Schema questions: `mise run psql -- -c "\d <table>"`. Never infer schema from migration files.
 - Tests: always `mise run <task>`, never `uv run pytest`. `tpipes` (pipelines), `pytest-shared`, `tcp` (civicpatch.org), `evals` (LLM evals, paid).
 
+## Domain words
+
+The model is Popolo. One word per concept, so searches find all the code.
+
+- **organization**, never "body" (a council, mayor's office, school board). Exception: text inside an LLM prompt.
+- **post** (the position) or **membership** (someone holding it), never "seat". Don't mass-rename old "seat" wording.
+- **post role** (the role that wins and names the post) and **member roles** (the rest, on the membership), never "title".
+

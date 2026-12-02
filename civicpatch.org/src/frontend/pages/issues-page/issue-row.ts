@@ -73,12 +73,14 @@ export function IssueRow(issue: Issue, handlers: RowHandlers) {
           : (issue.states || []).map((s) => html`<span class="issues-page__state-badge">${s.toUpperCase()}</span>`)}
       </td>
       <td class="issues-page__issue-flag">
-        <input
-          type="checkbox"
-          .checked=${!!issue.is_flagged}
-          @change=${(e: Event) => handlers.onFlag(issue, (e.target as HTMLInputElement).checked)}
-          title="Flagged"
-        />
+        <label class="issues-page__flag-label">
+          <input
+            type="checkbox"
+            .checked=${!!issue.is_flagged}
+            @change=${(e: Event) => handlers.onFlag(issue, (e.target as HTMLInputElement).checked)}
+          />
+          flag
+        </label>
       </td>
       <!-- Masked in the visual suite: seeded with NOW(), so it renders the day
            the run happens on and would rot the baseline overnight. -->

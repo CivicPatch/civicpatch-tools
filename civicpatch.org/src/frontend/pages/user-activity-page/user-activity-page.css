@@ -5,64 +5,59 @@
   gap: 0.5rem;
   font-size: 0.85rem;
   color: var(--text-muted);
-  margin: 1rem 0 0.5rem;
+  margin: 0 0 0.4rem;
 }
 
-/* The real `/activity` feed's own row (imported above) is the visual reference — this adds
-   only what that row doesn't have: a leading checkbox, so `.activity-row`'s own padding,
-   border and grid stay exactly as `/activity` renders them. */
-.candidate-row-list {
-  margin: 0 0 1rem;
-}
-
-.candidate-row {
-  /* Overrides controls.css's `label:has([type="checkbox"]) { width: fit-content }` —
-     without an explicit width here, that base-layer default wins since this rule never
-     otherwise conflicts with it, shrinking the row to its content instead of the full row. */
+/* Changesets: select, kind, jurisdiction, comment, published */
+.user-activity__table {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  cursor: pointer;
-  /* controls.css's base `label` rule gives every label a bottom margin — invisible between
-     plain white rows, but a stray gap once a tint reveals the row's actual box edge. */
-  margin-bottom: 0;
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-sm);
 }
 
-.candidate-row__checkbox {
-  flex: none;
-  margin-top: 0.35rem;
+.user-activity__table th:first-child,
+.user-activity__table td:first-child {
+  width: 1.5rem;
 }
 
-/* Time, kind, jurisdiction, comment (rows from components/activity-row). */
-.candidate-row-list {
-  --activity-row-columns: 12rem 7rem 9rem minmax(0, 1fr);
-}
-
-.candidate-row .activity-row {
-  flex: 1;
-  min-width: 0;
-}
-
-/* An undo, tinted so a reader can tell it from the edit it undid. Pickable on its own --- undoing
-   an undo is rolling it back --- but never swept by "select all". */
-.candidate-row--rollback {
+/* An undo, tinted so a reader can tell it from the edit it undid. Pickable on its own (undoing
+   an undo is rolling it back) but never swept by "select all". */
+.user-activity__row--rollback td {
   background: var(--error-tint);
 }
 
+.user-activity__none {
+  color: var(--text-muted);
+}
+
+.user-activity__when {
+  white-space: nowrap;
+}
+
+/* Roll back: the reason, the button, what it does */
 .candidate-list__reason-label {
   display: block;
   font-size: 0.85rem;
   color: var(--text-muted);
   margin-bottom: 0.3rem;
 }
+
 .candidate-list__reason-input {
   width: 100%;
+  max-width: 30rem;
   margin-bottom: 0.5rem;
 }
+
+.user-activity__note {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
 .confirm-rollback-modal__blurb {
   margin: 0 0 0.5rem;
 }
+
 .confirm-rollback-modal__warning {
   color: var(--text-muted);
   font-size: 0.85rem;

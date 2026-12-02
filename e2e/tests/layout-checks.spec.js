@@ -22,7 +22,8 @@ const MUX_PAGES = [
   { name: "settings", path: "/settings" },
   { name: "review-landing", path: "/review" },
   { name: "jurisdiction", path: `/${TEST_JURISDICTION_OCDID}` },
-  { name: "bulk-review", path: "/bulk-review" },
+  // No pane of its own: its cards stand in for one, as the demo's bulk review.
+  { name: "bulk-review", path: "/bulk-review", noPanes: true },
   { name: "pipelines", path: "/pipelines", admin: true },
   { name: "roster-comparison", path: `/roster-comparisons/${ROSTER_COMPARISON_RUN_ID}`, admin: true },
   { name: "roster-comparisons", path: "/roster-comparisons", admin: true },
@@ -74,7 +75,7 @@ for (const entry of MUX_PAGES) {
       expect(await noHorizontalScroll(page)).toBe(true);
     });
 
-    test("narrow window: pane titles stay sticky at 1024x768", async ({ authenticatedPage, adminPage }) => {
+    if (!entry.noPanes) test("narrow window: pane titles stay sticky at 1024x768", async ({ authenticatedPage, adminPage }) => {
       const page = entry.admin ? adminPage : authenticatedPage;
       await page.setViewportSize({ width: 1024, height: 768 });
       await page.goto(entry.path);
@@ -83,7 +84,7 @@ for (const entry of MUX_PAGES) {
       expect(await titles.first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
     });
 
-    test("pane titles stay sticky at 1440x800", async ({ authenticatedPage, adminPage }) => {
+    if (!entry.noPanes) test("pane titles stay sticky at 1440x800", async ({ authenticatedPage, adminPage }) => {
       const page = entry.admin ? adminPage : authenticatedPage;
       await page.setViewportSize({ width: 1440, height: 800 });
       await page.goto(entry.path);

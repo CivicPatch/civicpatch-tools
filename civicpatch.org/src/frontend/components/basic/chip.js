@@ -67,7 +67,6 @@ function ChipsInput({ value = [], onChange, placeholder = "Add..." }) {
         border: 1px solid var(--border);
         padding: 0.25em 0.75em;
         font-size: 1em;
-        outline: none;
         transition: border 0.2s;
       }
       .chips-row input[type="text"]:focus {

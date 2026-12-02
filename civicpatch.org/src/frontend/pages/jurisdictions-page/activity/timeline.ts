@@ -173,9 +173,9 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
         )}
         <div class="secbody">
           <div class="page-head">
-            <h1 class="page-head__title">Activity</h1>
+            <h1 class="page-head__title">${jurisdictionName} activity</h1>
             <span class="page-head__end jurisdiction-page__published">
-              ${jurisdictionName}, ${totalChangesets}
+              ${totalChangesets}
               ${totalChangesets === 1 ? "changeset" : "changesets"}
             </span>
           </div>
@@ -214,8 +214,9 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
                 ? html`
                     ${totalPages > 1 ? pastPager : nothing}
                     ${entries.map(
-                      (entry) => html`<civ-timeline-entry
+                      (entry, index) => html`<civ-timeline-entry
                         .entry=${entry}
+                        .openFirst=${page === 1 && index === 0}
                         .isAdmin=${isAdmin}
                         .isSignedIn=${isSignedIn}
                         .canViewScrapePages=${!!permissions.can_view_scrape_pages}

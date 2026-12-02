@@ -38,11 +38,6 @@
 }
 
 /* Suppress individual focus ring — the fieldset:focus-within handles it */
-.autocomplete-input:focus {
-  box-shadow: none;
-  outline: none;
-}
-
 .autocomplete-toggle {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;

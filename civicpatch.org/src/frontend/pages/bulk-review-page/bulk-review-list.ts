@@ -5,15 +5,20 @@ import { html } from "lit-html";
 import { component } from "haunted";
 import { ref } from "lit/directives/ref.js";
 import "../../components/panel/panel.css";
-import "../../components/review-card-body/review-card-body.js";
+import { personCardsOf } from "../../components/review-card-body/review-card-body.js";
 import { Pagination } from "../../components/pagination/index.js";
-import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
+import {
+  jurisdictionOcdidToPath,
+  jurisdictionOcdidToState,
+} from "../../components/ocdid-utils.js";
+import { PersonStatus } from "../../components/people/person-cards.js";
+import { tallyOf, type TallyEntry } from "../../components/review-overview/overview-model.js";
+import { reviewSessionUrl } from "../review-routes.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
 import { useEveryRole } from "../../hooks/use-jurisdiction-roles.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 import { toggleSelection } from "../../utils/toggle-selection.js";
 import type { ReviewCard } from "../../schemas/review-card.js";
-import { pane } from "../../components/panel/pane.js";
 
 const SELECTION_EVENT = "selection-change";
 const PUBLISH_EVENT = "publish-selection";
@@ -39,6 +44,39 @@ type BulkReviewListHost = HTMLElement & {
   onPageChange: (page: number) => void;
   onPerPageChange: (perPage: number) => void;
 };
+
+const tallyOfRow = (row: QueueRow) => tallyOf(personCardsOf(row));
+
+const countOf = (tallies: TallyEntry[][], keep: (entry: TallyEntry) => boolean) =>
+  tallies.flat().filter(keep).reduce((sum, entry) => sum + entry.count, 0);
+
+function renderFacts(rows: QueueRow[]) {
+  const tallies = rows.map(tallyOfRow);
+  const facts = [
+    { n: rows.length, label: rows.length === 1 ? "card" : "cards" },
+    { n: countOf(tallies, (entry) => entry.status !== PersonStatus.UNCHANGED), label: "people changed" },
+    { n: countOf(tallies, (entry) => entry.status === PersonStatus.REMOVED), label: "not found in scrape" },
+  ];
+  return html`
+    <p class="bulk-review__facts">
+      ${facts.map(
+        (fact) => html`<span><span class="bulk-review__n">${fact.n}</span> ${fact.label}</span>`,
+      )}
+    </p>
+    <p class="bulk-review__note">
+      Publish sends every selected card live at once. A card with an issue should be opened in
+      review first.
+    </p>
+  `;
+}
+
+function renderTally(tally: TallyEntry[]) {
+  return tally.map(
+    (entry) => html`<span class="review-row__badge review-row__badge--${entry.status}"
+      >${entry.count} ${entry.label}</span
+    >`,
+  );
+}
 
 function BulkReviewList(host: BulkReviewListHost) {
   const { listRef, scrollToTop } = usePagerRef();
@@ -118,35 +156,40 @@ function BulkReviewList(host: BulkReviewListHost) {
           />
         </label>
         <a
+          class="bulk-review__place"
           href="/${jurisdictionOcdidToPath(row.jurisdiction.path)}"
           target="_blank"
           rel="noopener"
           >${row.jurisdiction.name ?? row.jurisdiction.ocdid}</a
         >
-        ${row.pr.url
-          ? html`<a href=${row.pr.url} target="_blank" rel="noopener">published data</a>`
-          : null}
+        ${renderTally(tallyOfRow(row))}
         ${row.issue_count
           ? html`<span class="bulk-review__issues">
               ${row.issue_count} ${row.issue_count === 1 ? "issue" : "issues"}
             </span>`
           : null}
+        <span class="bulk-review__links">
+          ${row.pr.url
+            ? html`<a href=${row.pr.url} target="_blank" rel="noopener">published data</a>`
+            : null}
+          <a
+            href=${reviewSessionUrl(jurisdictionOcdidToState(row.jurisdiction_ocdid), row.changeset_id)}
+            target="_blank"
+            rel="noopener"
+            >open in review</a
+          >
+        </span>
       </header>
       <civ-review-card-body .card=${row} .roles=${roles}></civ-review-card-body>
     </section>
   `;
 
-  return pane(
-    html`<b>awaiting review</b><span class="pane__title-right">${host.rows.length} on this page</span>`,
-    null,
-    html`${actions}
-      <div class="bulk-review__pager-top">${pager}</div>
-      ${host.rows.length === 0
-        ? html`<p>Nothing awaiting review.</p>`
-        : html`<div class="bulk-review__cards">${host.rows.map(card)}</div>`}
-      ${pager} ${actions}`,
-    ref(listRef),
-  );
+  if (host.rows.length === 0) return html`<p class="bulk-review__note">Nothing awaiting review.</p>`;
+  return html`<div class="bulk-review__list" ${ref(listRef)}>
+    ${renderFacts(host.rows)} ${actions}
+    <div class="bulk-review__cards">${host.rows.map(card)}</div>
+    ${actions} ${pager}
+  </div>`;
 }
 
 customElements.define(

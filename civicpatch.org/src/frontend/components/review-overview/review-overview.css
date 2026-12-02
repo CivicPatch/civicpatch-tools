@@ -10,22 +10,6 @@
     --tile-added: var(--diff-added);
     --tile-cleared: var(--diff-removed);
     --tile-issue: var(--info);
-    --tint-strength: 12%;
-    --tint-shade: 0%;
-  }
-  @media (prefers-color-scheme: dark) {
-    .review-overview {
-      --tint-strength: 42%;
-      --tint-shade: 62%;
-    }
-  }
-  :root[data-theme="dark"] .review-overview {
-    --tint-strength: 42%;
-    --tint-shade: 62%;
-  }
-  :root[data-theme="light"] .review-overview {
-    --tint-strength: 12%;
-    --tint-shade: 0%;
   }
   /* Airier than the jurisdiction page's groups (person-card-grid.css). */
   .review-overview .rgroup-list {
@@ -37,30 +21,21 @@
     color: var(--text-muted);
     font-style: italic;
   }
+  /* The demo's row tints (its tokens.css `--tint-self`, `--tint-diff`, `--tint-disp`) */
   .review-overview .review-row--added {
-    background: color-mix(
-      in srgb,
-      color-mix(in srgb, black var(--tint-shade), var(--tile-added))
-        var(--tint-strength),
-      var(--surface)
-    );
+    background: var(--self-tint);
   }
   .review-overview .review-row--changed {
-    background: color-mix(
-      in srgb,
-      color-mix(in srgb, black var(--tint-shade), var(--tile-changed))
-        var(--tint-strength),
-      var(--surface)
-    );
+    background: var(--diff-tint);
   }
   .review-overview .review-row--removed,
   .review-overview .review-row--deleted {
-    background: color-mix(
-      in srgb,
-      color-mix(in srgb, black var(--tint-shade), var(--tile-cleared))
-        var(--tint-strength),
-      var(--surface)
-    );
+    background: var(--disp-tint);
+  }
+  /* The status word under the name: quieter than the tally's, the row's tint already says it. */
+  .review-overview .pc-open .review-row__badge {
+    font-size: 0.78rem;
+    color: var(--text-muted);
   }
   /* Open for editing, a row takes the editor's tint so the two read as one block; the status
      word under the name still says what changed. */
@@ -84,30 +59,22 @@
     color: var(--text-muted);
   }
   .review-overview .pv del {
-    color: var(--tile-cleared);
+    color: var(--text-muted);
     text-decoration: line-through;
+    text-decoration-thickness: 1px;
   }
   .review-overview .pv ins {
     color: var(--tile-added);
     text-decoration: none;
   }
 
-  /* A diff reads as text: one value per line, "-" gone, "+" new, kept values aligned with both. */
+  /* A change reads "old -> new" on one line: the old value muted and struck, then the new. */
   .review-overview .pv-line {
-    display: block;
     font-family: var(--font-mono);
   }
-  .review-overview .pv-line::before {
-    content: "  ";
-    white-space: pre;
-  }
-  .review-overview .pv-line--removed::before {
-    content: "- ";
-    color: var(--tile-cleared);
-  }
-  .review-overview .pv-line--added::before {
-    content: "+ ";
-    color: var(--tile-added);
+  .review-overview .pv-line--removed + .pv-line--added::before {
+    content: "\2192\00a0";
+    color: var(--text-muted);
   }
 
   /* Photo row */
@@ -138,10 +105,11 @@
     color: var(--action);
     opacity: 1;
   }
+  /* Right after the values at every width, never pushed to the row's edge. */
   .review-row__sources {
     position: relative;
     z-index: 1;
-    margin-left: auto;
+    justify-self: start;
     display: inline-flex;
     gap: 0.2rem;
   }
@@ -193,8 +161,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0 0.35rem;
-    border-radius: var(--radius);
+    padding: 0.05rem 0.5rem;
+    border-radius: 3px;
     font-size: var(--font-size-xs);
     font-weight: 600;
     white-space: nowrap;
@@ -257,6 +225,8 @@
   .review-overview__strip {
     grid-column: 1 / -1;
     list-style: none;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
   .review-overview__run {
     display: flex;
@@ -270,6 +240,9 @@
     list-style: none;
   }
   .review-fold {
+    --avatar-radius: 10%;
+    --avatar-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    --avatar-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -284,7 +257,6 @@
   }
   /* Same treatment as .rperson--open (person-card-grid.css) — an opened card reads as open
      the same way everywhere, folded chip or full card. */
-  .review-fold:has(.review-fold__open:focus-visible),
   .review-fold--open {
     outline: var(--focus-ring-width) solid var(--action-focus);
     outline-offset: 2px;
@@ -330,7 +302,6 @@
     color: var(--text-default);
   }
   .review-fold__open person-image {
-    opacity: 0.75;
     flex: none;
   }
   .review-fold__who {

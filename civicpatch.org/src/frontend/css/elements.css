@@ -3,6 +3,13 @@
    to need one, something else is more specific than expected.
    Loaded after tokens.css, before styles.css. */
 
+/* The one focus ring (plan step 27a). In the base layer so a component can move it (a row whose
+   whole box is the link draws it on the row), never so it can drop it. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+}
+
 /* ── Tables ──────────────────────────────────────────────────────────────────
  * Skipped as unused: tfoot. The header rule overrides two variables the
  * cell rule reads, so a component can restyle a header row in one line. */
@@ -68,7 +75,6 @@ a {
   --control-text: var(--action);
   --control-bg: transparent;
   --link-underline: var(--action);
-  outline: 0;
   background-color: var(--control-bg);
   color: var(--control-text);
   text-decoration: var(--link-decoration);
@@ -92,10 +98,6 @@ a {
   --control-text: var(--action-hover);
   --link-underline: var(--action-hover);
   --link-decoration: underline;
-}
-
-:where(a:not([role="button"])):focus-visible {
-  box-shadow: 0 0 0 var(--focus-ring-width) var(--action-focus);
 }
 
 :where(a:not([role="button"])).secondary {
@@ -286,19 +288,11 @@ details summary::after {
   transition: transform var(--transition);
 }
 
-details summary:focus {
-  outline: 0;
-}
-
 details summary:focus:not([role]) {
   color: var(--action-hover);
 }
 
-/* Keyboard focus still gets a visible ring — `:focus` above only removes the
-   default outline for pointer focus. */
 details summary:focus-visible:not([role]) {
-  outline: var(--focus-ring-width) solid var(--action-focus);
-  outline-offset: calc(var(--space, 1rem) * 0.5);
   color: var(--action);
 }
 

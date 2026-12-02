@@ -264,6 +264,8 @@ type TimelineEntryProps = {
   canViewScrapePages: boolean;
   canViewProfiles: boolean;
   jurisdictionOcdid: string;
+  // The newest entry starts open, as the demo's.
+  openFirst: boolean;
 };
 
 function CivTimelineEntry({
@@ -273,8 +275,9 @@ function CivTimelineEntry({
   canViewScrapePages,
   canViewProfiles,
   jurisdictionOcdid,
+  openFirst,
 }: TimelineEntryProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(openFirst);
   if (!entry) return html``;
 
   // Demoted, not hidden: a superseded run still happened, and hiding it makes the page lie
@@ -287,6 +290,7 @@ function CivTimelineEntry({
   return html`
     <details
       class="tl-entry ${demoted ? "tl-entry--superseded" : ""}"
+      ?open=${isOpen}
       @toggle=${handleToggle}
     >
       <summary class="tl-entry__summary">

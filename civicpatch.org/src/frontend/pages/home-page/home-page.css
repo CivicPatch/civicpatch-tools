@@ -308,4 +308,21 @@
       padding: 2rem 4rem;
     }
   }
+
+/* Start reviewing: the waiting count, then the session lengths and the button */
+.home-page__review-note {
+  margin: 0 0 0.4rem;
+  font-size: var(--font-size-sm);
+}
+
+.home-page__review civ-verify-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.home-page__review .verify-cta {
+  width: auto;
+}
 }

@@ -6,11 +6,6 @@
   flex-direction: column;
 }
 
-.coverage-by-state civ-verify-cta {
-  display: block;
-  margin-top: 0.6rem;
-}
-
 .coverage-by-state__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -1,7 +1,6 @@
 import { html } from "lit-html";
 import "../../components/panel/panel.css";
 import "./coverage-by-state.css";
-import "../../components/verify-cta/verify-cta.ts";
 import { stateNameForCode } from "../../components/ocdid-utils.js";
 import { sortedRows, type DashboardState } from "./coverage-by-state-model.js";
 import { pane } from "../../components/panel/pane.js";
@@ -11,15 +10,11 @@ export function renderCoverageByState({
   onSelectState,
   selectedState,
   isLoggedIn,
-  toReviewCount,
-  hasActiveSession,
 }: {
   statesData: Record<string, DashboardState>;
   onSelectState: (stateCode: string) => void;
   selectedState: string;
   isLoggedIn: boolean;
-  toReviewCount: number;
-  hasActiveSession: boolean;
 }) {
   const rows = sortedRows(statesData);
   if (rows.length === 0) return "";
@@ -64,14 +59,7 @@ export function renderCoverageByState({
             </button>
           `,
         )}
-      </div>
-      ${isLoggedIn
-        ? html`<civ-verify-cta
-            .toReviewCount=${toReviewCount}
-            .state=${selectedState}
-            .hasActiveSession=${hasActiveSession}
-          ></civ-verify-cta>`
-        : ""}`,
+      </div>`,
       undefined,
       undefined,
       "coverage-by-state",

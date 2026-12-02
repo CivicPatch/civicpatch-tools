@@ -54,6 +54,7 @@
   inset: 0;
 }
 
+/* Exception to the one ring: the ring is drawn on the row the link covers (above), not round its text. */
 .activity-row__stretch:focus-visible {
   outline: none;
 }

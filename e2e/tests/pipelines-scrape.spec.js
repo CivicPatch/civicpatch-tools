@@ -92,3 +92,12 @@ test("a click anywhere on a state's row toggles its settings", async ({ adminPag
   await expect(edit).toHaveAttribute("aria-expanded", "false");
   await expect(form).toHaveCount(0);
 });
+
+test("the rail lists each state, linking to its row", async ({ adminPage: page }) => {
+  await page.goto(PAGE);
+  const { row, state } = await firstRow(page);
+  const id = await row.getAttribute("id");
+  const link = page.locator(".secnav").locator(`a[href="#${id}"]`);
+  await expect(link).toHaveCount(1);
+  expect(id).toBe(`pipelines-state-${state}`);
+});

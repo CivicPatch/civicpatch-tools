@@ -4,18 +4,19 @@
 {% block styles %}{% for href in vite_css('assets/login.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %}
 {% block content %}
 
-<section class="login-page">
-  <h1>Connect an app</h1>
+<section class="consent">
+  <h1 class="consent__title">Connect an app</h1>
   {% if client_name %}
-  <p><strong>{{ client_name }}</strong> wants to read civicpatch and run roster comparisons as you.</p>
-  <form method="post" action="{{ consent_path }}">
+  <p class="consent__lede"><strong>{{ client_name }}</strong> wants to read civicpatch and run roster comparisons as you.</p>
+  <form class="consent__actions" method="post" action="{{ consent_path }}">
     <input type="hidden" name="authorization_id" value="{{ authorization_id }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn" name="action" value="{{ approve }}">Approve</button>
+    <button class="btn-primary" name="action" value="{{ approve }}">Approve</button>
     <button class="btn secondary" name="action" value="{{ deny }}">Deny</button>
   </form>
+  <p class="consent__note">You can disconnect it any time from Settings, API keys.</p>
   {% else %}
-  <p>{{ message }}</p>
+  <p class="consent__lede">{{ message }}</p>
   {% endif %}
 </section>
 {% endblock %}

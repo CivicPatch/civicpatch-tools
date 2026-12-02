@@ -59,11 +59,11 @@ function readOnlyRows(data: any): ReadOnlyRow[] {
   ];
 }
 
-function renderGovernmentForm(governmentForm: GovernmentForm | null) {
-  if (!governmentForm) return nothing;
+function renderGovernmentForm(governmentForm: GovernmentForm | null, editLink: unknown) {
+  if (!governmentForm) return renderRow("Government form", html`<span class="person-editor__readonly jurisdiction-details__none">none</span>${editLink}`);
   return renderRow(
     "Government form",
-    html`<span class="person-editor__readonly">${governmentForm.name}</span>
+    html`<span class="person-editor__readonly">${governmentForm.name}</span>${editLink}
       <div class="jurisdiction-details__hint">${governmentForm.description}</div>`,
   );
 }
@@ -110,8 +110,9 @@ function renderRow(label: string, control: unknown) {
   `;
 }
 
+// An empty field reads "none", as the demo's, rather than vanishing.
 function renderReadOnly(row: ReadOnlyRow) {
-  if (!row.value) return nothing;
+  if (!row.value) return renderRow(row.label, html`<span class="person-editor__readonly jurisdiction-details__none">none</span>`);
   const control = row.href
     ? html`<a class="person-editor__readonly" href=${row.href} target=${SOURCE_LINK_TARGET}
         >${row.value}</a
@@ -192,11 +193,6 @@ function JurisdictionDetails({
           </span>`
         : nothing}
     </div>
-    ${canEditPermission && !editing
-      ? html`<div class="pane__toolbar">
-          <button class="btn-quiet" @click=${() => setEditing(true)}>Edit</button>
-        </div>`
-      : nothing}
     ${blockedReason
       ? html`<p class="jurisdiction-section__blocked">
           <i class="fa-solid fa-lock" aria-hidden="true"></i> ${blockedReason}
@@ -238,7 +234,14 @@ function JurisdictionDetails({
       ? html`<a class="person-editor__readonly" href=${data.url} target=${SOURCE_LINK_TARGET}
           >${data.url}</a
         >`
-      : html`<span class="person-editor__readonly">(none)</span>`;
+      : html`<span class="person-editor__readonly jurisdiction-details__none">none</span>`;
+  // Each editable field has its own link, as the demo's; both open the same edit mode.
+  const editLink = (label: string) =>
+    canEditPermission && !editing
+      ? html` <button class="pane__title-link jurisdiction-details__edit" @click=${() => setEditing(true)}>
+          ${label}
+        </button>`
+      : nothing;
 
   const terms = (data.term ?? []).map((t: any) => [
     ["Duration", t.duration ? `${t.duration} years` : null],
@@ -261,7 +264,7 @@ function JurisdictionDetails({
     ${cap}
     <div class="jurisdiction-details__fields">
       ${prResult ? nothing : renderWaitingPullRequest(openPullRequestUrl)}
-      ${renderRow("Website", website)}
+      ${renderRow("Website", html`${website}${editLink("edit")}`)}
       ${canEdit && governmentFormOptions.length
         ? renderGovernmentFormPicker(
             governmentFormOptions,
@@ -269,7 +272,7 @@ function JurisdictionDetails({
             isSavingForm,
             handleGovernmentFormChange,
           )
-        : renderGovernmentForm(governmentForm)}
+        : renderGovernmentForm(governmentForm, editLink("change"))}
       ${readOnlyRows(data).map(renderReadOnly)}
       ${renderList("Term information", terms)}
       ${renderList("Sourcing", sourcing)}

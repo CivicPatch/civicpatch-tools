@@ -27,7 +27,7 @@
      so on a dense grid it lands on top of whatever is next to it. This is the
      clearance one ring needs, reserved in the gaps — always, not only while
      focused, or the row would shift the moment you tabbed into it. */
-  --ring-width: 2px;
+  --ring-width: var(--focus-ring-width);
   --ring-offset: 2px;
   --ring-space: calc(var(--ring-width) + var(--ring-offset) + 1px);
 }

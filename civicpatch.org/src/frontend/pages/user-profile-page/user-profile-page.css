@@ -30,46 +30,23 @@
   margin: 0;
   color: var(--text);
 }
-.activity-widget {
+.user-profile-page__recent {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-size-sm);
+}
+
+.user-profile-page__when {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.user-profile-page__actions {
   display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem;
-  text-decoration: none;
-  color: inherit;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
 }
-.activity-widget:hover {
-  background: var(--surface-2);
-}
-.activity-widget__icon {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 1.1rem;
-}
-.activity-widget__text {
-  flex: 1;
-  min-width: 0;
-}
-.activity-widget__title {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--text);
-}
-.activity-widget__hint {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-top: 0.2rem;
-}
-.activity-widget__arrow {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
+
 .user-profile-page__status {
   font-size: 0.9rem;
   color: var(--text-muted);

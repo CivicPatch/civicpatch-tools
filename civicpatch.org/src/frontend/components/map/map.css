@@ -180,3 +180,12 @@
   filter: invert(1);
 }
 }
+
+/* Outside the layers on purpose: maplibre's stylesheet is unlayered, so a layered rule never beats its
+   blue focus glow. Its controls take the one ring instead. */
+.map-container .maplibregl-ctrl-group button:focus:focus-visible,
+.map-container .maplibregl-ctrl-attrib-button:focus:focus-visible {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}

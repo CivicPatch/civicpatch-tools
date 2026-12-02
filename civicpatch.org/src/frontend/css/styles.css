@@ -173,6 +173,8 @@ dialog[open].modal--work > article > header {
   cursor: pointer;
 }
 
+/* Exception to the one ring: the dialog itself takes focus only so the next Tab lands inside; a ring
+   round the whole dialog would be noise. */
 dialog[open]:focus-visible {
   outline: none;
 }
@@ -260,7 +262,6 @@ dialog[open] > article > footer {
    header/footer above/below it. An outward outline gets clipped on the sides and
    painted over top/bottom by those siblings — drawing inward avoids both. */
 dialog[open] > article > section:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 var(--focus-ring-width) var(--action-focus);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 }

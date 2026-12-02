@@ -1,47 +1,90 @@
 @layer components {
-/* ── Cards ── */
-
-.bulk-review__pager-top {
-    margin-bottom: 0.75rem;
+/* Summary and toolbar */
+.bulk-review__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 0.25rem;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
 }
 
+.bulk-review__n {
+    font-family: var(--font-mono);
+    color: var(--text);
+}
+
+.bulk-review__note {
+    margin: 0 0 0.6rem;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.bulk-review__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.5rem 0;
+}
+
+.bulk-review__pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+/* One boxed card per jurisdiction, as the demo's bulk review */
 .bulk-review__cards {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
-/* Each town is a heading with a line, not a framed card: pick, name, then its links at the right. */
+.bulk-review__card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.55rem 0.7rem;
+}
+
 .bulk-review__card-header {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.4rem 0.8rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--border);
+    gap: 0.3rem 0.7rem;
+    font-size: var(--font-size-sm);
 }
 
-.bulk-review__card-header a:first-of-type {
+.bulk-review__place {
     font-family: var(--font-mono);
+    font-size: var(--font-size-md);
 }
 
-.bulk-review__card-header a + a {
+.bulk-review__links {
+    display: flex;
+    gap: 0.75rem;
     margin-left: auto;
 }
 
-.bulk-review__pick {
-    margin: 0;
+/* Inside a card the tally is in the head, and each organization is a heading line, not a pane */
+.bulk-review__card .review-overview__tally {
+    display: none;
 }
 
-.bulk-review__state-filter {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+.bulk-review__card .review-overview__organization {
+    border: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
 }
 
-.bulk-review__state-filter label {
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
+.bulk-review__card .review-overview__organization > .pane__title {
+    position: static;
+    margin: 0 0 0.3rem;
+    padding: 0 0 0.2rem;
+    background: none;
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
 }
 }

@@ -81,7 +81,7 @@ async function stubCandidates(page, candidates = CANDIDATES) {
 
 async function openHistoryPage(page) {
   await page.goto(`/~${TARGET_USERNAME}/activity`);
-  await expect(page.locator(".candidate-row")).toHaveCount(CANDIDATES.length);
+  await expect(page.locator(".user-activity__table tbody tr")).toHaveCount(CANDIDATES.length);
 }
 
 async function selectAll(page) {
@@ -99,15 +99,15 @@ test.describe("User activity page rollback", () => {
 
     await openHistoryPage(page);
 
-    await expect(page.locator(".candidate-row input[type=checkbox]").nth(0)).not.toBeChecked();
-    await expect(page.locator(".candidate-row input[type=checkbox]").nth(1)).not.toBeChecked();
+    await expect(page.locator(".user-activity__table tbody input[type=checkbox]").nth(0)).not.toBeChecked();
+    await expect(page.locator(".user-activity__table tbody input[type=checkbox]").nth(1)).not.toBeChecked();
     await expect(page.getByText("Select all (2)")).toBeVisible();
     await expect(page.getByRole("button", { name: "Roll back 0 selected" })).toBeDisabled();
 
     await selectAll(page);
 
-    await expect(page.locator(".candidate-row input[type=checkbox]").nth(0)).toBeChecked();
-    await expect(page.locator(".candidate-row input[type=checkbox]").nth(1)).toBeChecked();
+    await expect(page.locator(".user-activity__table tbody input[type=checkbox]").nth(0)).toBeChecked();
+    await expect(page.locator(".user-activity__table tbody input[type=checkbox]").nth(1)).toBeChecked();
     // No reason yet: a rollback records nothing else about why.
     await expect(page.getByRole("button", { name: "Roll back 2 selected" })).toBeDisabled();
     await giveReason(page);
@@ -164,7 +164,7 @@ test.describe("User activity page rollback", () => {
 
     await openHistoryPage(page);
     // Check only the first candidate — only it should be sent.
-    await page.locator(".candidate-row input[type=checkbox]").nth(0).check();
+    await page.locator(".user-activity__table tbody input[type=checkbox]").nth(0).check();
     await giveReason(page);
     await page.getByRole("button", { name: "Roll back 1 selected" }).click();
     await page
@@ -249,7 +249,7 @@ test.describe("User activity page rollback", () => {
     );
 
     await openHistoryPage(page);
-    await page.locator(".candidate-row input[type=checkbox]").nth(0).check();
+    await page.locator(".user-activity__table tbody input[type=checkbox]").nth(0).check();
     await giveReason(page);
     await page.getByRole("button", { name: "Roll back 1 selected" }).click();
     await page

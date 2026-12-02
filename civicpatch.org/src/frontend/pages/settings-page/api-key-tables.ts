@@ -85,9 +85,10 @@ export function renderActiveKeys(
 export function renderRevokedKeys(keys: ApiKey[]) {
   if (!keys.length) return null;
   return html`
-    <section class="api-keys">
-      <h2 class="api-keys__title">Revoked keys</h2>
-      <div class="api-keys__scroll">
+    <h2 class="pane__section">
+      revoked keys <span class="pane__section-right">${keys.length}</span>
+    </h2>
+    <div class="api-keys__scroll">
         <table class="api-keys__table">
           <thead>
             <tr>
@@ -114,7 +115,6 @@ export function renderRevokedKeys(keys: ApiKey[]) {
             )}
           </tbody>
         </table>
-      </div>
-    </section>
+    </div>
   `;
 }

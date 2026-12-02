@@ -111,6 +111,23 @@ test.describe("Roster comparison page", () => {
     await expect(rowRef.locator(".rc-row-ref__popup")).toContainText("Row 2 as uploaded");
   });
 
+  test("a town opens as one detail with a close link, and an organization column", async ({ maintainerPage: page }) => {
+    await page.goto(PAGE);
+    await page.locator(".rc-jurisdiction").click();
+    const detail = page.locator(".rc-jurisdiction-detail");
+    await expect(detail.locator("th", { hasText: "Organization" })).toBeVisible();
+
+    await detail.getByRole("button", { name: "close" }).click();
+    await expect(detail).toHaveCount(0);
+  });
+
+  test("the rail lists the runs, this one current", async ({ maintainerPage: page }) => {
+    await page.goto(PAGE);
+    const current = page.locator('.secnav [aria-current="true"]');
+    await expect(current).toHaveCount(1);
+    await expect(current.locator(".secnav__count")).toHaveText(/%$/);
+  });
+
   test("is closed to a signed-in user below maintainer", async ({ authenticatedPage: page }) => {
     await page.goto(PAGE);
 

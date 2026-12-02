@@ -91,13 +91,15 @@
   --badge-changed: var(--warning);
   --bar-font: var(--font-sans);
   --page-wash: transparent;
-  --row-photo: clamp(48px, 3vw, 64px);
+  --row-photo: 40px;
   /* A person row open for editing and its editor, as one block. */
   --editing-tint: color-mix(in srgb, var(--accent) 7%, var(--bg));
-  /* A row that waits on someone, as the demo's `--tint-diff`. */
+  /* A changed row, or one that waits on someone, as the demo's `--tint-diff`. */
   --diff-tint: color-mix(in srgb, var(--status-stale) 9%, var(--surface));
-  /* The viewer's own row, as the demo's `--tint-self`. */
+  /* A new row, or the viewer's own, as the demo's `--tint-self`. */
   --self-tint: color-mix(in srgb, var(--status-fresh) 10%, var(--surface));
+  /* A dropped or dismissed row, as the demo's `--tint-disp`. */
+  --disp-tint: color-mix(in srgb, var(--diff-removed) 6%, var(--surface));
 
   --src-l: 0.7;
   --src-c: 0.12;

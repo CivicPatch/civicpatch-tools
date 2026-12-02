@@ -199,6 +199,45 @@
   }
 }
 
+/* ── Intro ──────────────────────────────────────────────────────────────── */
+
+.jurisdiction-page__lede {
+  max-width: 70ch;
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+
+/* ── Roster: one heading per organization, inside the one roster pane ──── */
+
+.org-roster + .org-roster {
+  margin-top: 1rem;
+}
+
+.org-roster__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.3rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.org-roster__name {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.org-roster__url {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.org-roster__head .jurisdiction-section__actions {
+  margin-left: auto;
+}
+
 /* ── Sections ─────────────────────────────────────────────────────────────── */
 
 .jurisdiction-section__meta {
@@ -330,6 +369,30 @@
 .jurisdiction-details__hint {
   font-size: var(--font-size-sm);
   color: var(--text-muted);
+}
+
+.jurisdiction-details__none {
+  color: var(--text-muted);
+}
+
+/* The per-field "edit" / "change" link sits right after the value; a hint wraps below both. */
+.jurisdiction-details__fields .person-editor__control:has(> .jurisdiction-details__edit) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+
+.jurisdiction-details__fields .person-editor__control:has(> .jurisdiction-details__edit) .jurisdiction-details__hint {
+  flex-basis: 100%;
+}
+
+.jurisdiction-details__fields .person-editor__control:has(> .jurisdiction-details__edit) > .person-editor__readonly {
+  width: auto;
+}
+
+.jurisdiction-details__edit {
+  font-size: var(--font-size-sm);
 }
 
 /* A bar sliding along a faint track while the government form saves. Not a <progress>: the

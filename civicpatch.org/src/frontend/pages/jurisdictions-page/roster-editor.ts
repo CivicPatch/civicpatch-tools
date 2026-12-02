@@ -23,12 +23,12 @@ import { personEditorPropsFor } from "../../components/person-editor/editor-prop
 import { focusOnMount } from "../../utils/focus-on-mount.js";
 import { EMPTY_FROZEN } from "../../components/person-editor/frozen-fields.js";
 import { renderRosterCards } from "./roster-section.js";
-import { useOrganizations } from "../../hooks/use-organizations.js";
 import type { Organization } from "../../components/organizations-list/organizations-model.js";
+import type { RoleOption } from "../../components/posts-list/posts-model.js";
 import { useRosterMemberships } from "../../hooks/use-roster-memberships.js";
-import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
 import { officeEditsIn } from "../../components/person-editor/office-edits.js";
-import { groupCardsByOrganization } from "./roster-organization-grouping.js";
+import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
+import { countOf } from "./jurisdiction-lede.js";
 import { pane } from "../../components/panel/pane.js";
 
 interface RosterEditorProps {
@@ -39,8 +39,9 @@ interface RosterEditorProps {
   isLoading: boolean;
   blockedReason: string | null;
   onPublished: () => void;
-  // Changes when something outside the roster (a saved government form) changed its organizations.
-  organizationsVersion: number;
+  organizations: Organization[];
+  onOrganizationsChanged: () => void;
+  roles: RoleOption[];
 }
 
 type PublishStage = "idle" | "publishing";
@@ -59,17 +60,13 @@ function RosterEditor({
   isLoading,
   blockedReason,
   onPublished,
-  organizationsVersion,
+  organizations,
+  onOrganizationsChanged,
+  roles,
 }: RosterEditorProps) {
-  const { organizations, reload: reloadOrganizations } =
-    useOrganizations(jurisdictionOcdid);
-  useEffect(() => {
-    if (organizationsVersion) reloadOrganizations();
-  }, [organizationsVersion]);
   // No changeset: this page edits live data, so a claim applies to the published roster as soon
   // as the next publish re-derives it.
   const { memberships } = useRosterMemberships(jurisdictionOcdid);
-  const roles = useJurisdictionRoles(jurisdictionOcdid);
   // Where "Add" was clicked for a not-yet-saved person, since they hold no post yet to place
   // them by. Session-local — once they're given an office their held post takes over.
   const [addedUnderOrg, setAddedUnderOrg] = useState<Map<string, string>>(
@@ -224,74 +221,72 @@ function RosterEditor({
   // Add is per-organization — it's the section whose Add button placed a new person that
   // decides which body they're minted under. Discard/Publish stay shared: one dirty roster,
   // one PR, across every organization's cards.
-  const addActionFor = (organizationId: string) =>
+  const addActionFor = (organization: Organization) =>
     canEdit
       ? html`<button
           class="btn-quiet"
           ?disabled=${isPublishing}
-          @click=${() => handleAdd(organizationId)}
+          @click=${() => handleAdd(organization.id)}
         >
-          <i class="fa-solid fa-plus"></i> Add
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> Add a person to ${organization.name}
         </button>`
       : nothing;
   // Always present once editing is allowed — not just while dirty — so Discard/Publish never
   // pop in and out of the layout; disabling them says the same thing without the jump.
-  const header = canEdit
-    ? html`
-        ${pane(
-          html`<b>Roster</b>`,
-          null,
-          html`<div class="pane__toolbar">
-              ${toast
-                ? html`<status-toast
-                    .toast=${toast}
-                    .onDismiss=${dismissToast}
-                  ></status-toast>`
-                : nothing}
-              <button
-                class="btn-quiet"
-                ?disabled=${!dirty || isPublishing}
-                @click=${handleResetAll}
-              >
-                Discard
-              </button>
-              <button
-                class="btn-primary"
-                ?disabled=${!dirty || isPublishing || blockers.length > 0}
-                title=${blockers.length ? blockerTitle : ""}
-                @click=${handlePublish}
-              >
-                ${publishLabel(blockers.length, publishStage)}
-              </button>
-          </div>
-          ${dirty ? renderBlockerList(blockers, "publishing") : nothing}
-          ${publishError
-            ? html`<p style="color: var(--diff-removed);">${publishError}</p>`
-            : nothing}`,
-          undefined,
-          undefined,
-          "roster-header",
-        )}
-      `
+  const toolbar = canEdit
+    ? html`<div class="pane__toolbar">
+          ${toast
+            ? html`<status-toast
+                .toast=${toast}
+                .onDismiss=${dismissToast}
+              ></status-toast>`
+            : nothing}
+          <button
+            class="btn-quiet"
+            ?disabled=${!dirty || isPublishing}
+            @click=${handleResetAll}
+          >
+            Discard
+          </button>
+          <button
+            class="btn-primary"
+            ?disabled=${!dirty || isPublishing || blockers.length > 0}
+            title=${blockers.length ? blockerTitle : ""}
+            @click=${handlePublish}
+          >
+            ${publishLabel(blockers.length, publishStage)}
+          </button>
+        </div>
+        ${dirty ? renderBlockerList(blockers, "publishing") : nothing}
+        ${publishError
+          ? html`<p style="color: var(--diff-removed);">${publishError}</p>`
+          : nothing}`
     : nothing;
-  return html`
-    <div @post-created=${reloadOrganizations}>
-      ${header}
-      ${groups.map(
-        (group) => html`
-          ${renderRosterCards({
-            cards: group.cards,
-            isLoading,
-            blockedReason,
-            actions: addActionFor(group.organization.id),
+  const title = html`<b>Roster</b>
+    <span class="jurisdiction-section__meta"
+      >${isLoading ? "Loading…" : countOf(peopleIn(groups), "person", "people")}</span
+    >`;
+  const body = html`${toolbar}
+    ${blockedReason
+      ? html`<p class="jurisdiction-section__blocked">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i> ${blockedReason}
+        </p>`
+      : nothing}
+    ${isLoading
+      ? nothing
+      : groups.map((group) =>
+          renderRosterCards({
+            group,
+            actions: addActionFor(group.organization),
             onOpenPerson: canEdit ? handleOpenPerson : null,
             openCardKey: canEdit ? openCardKey : null,
             editorFor: canEdit ? editorForIn(group.organization) : null,
             roles,
-            title: group.organization.name,
-          })}
-        `,
-      )}
+          }),
+        )}`;
+  return html`
+    <div @post-created=${onOrganizationsChanged}>
+      ${pane(title, null, body, undefined, undefined, "roster-pane")}
     </div>
   `;
 }

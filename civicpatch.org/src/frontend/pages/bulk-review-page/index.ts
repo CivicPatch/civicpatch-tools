@@ -5,13 +5,19 @@ import { useAuth } from "../../hooks/useAuth.js";
 import {
   dismissReviewSelection,
   fetchPullRequestsWithData,
+  fetchStateRollup,
   publishReviewSelection,
 } from "../../api.js";
 import "./bulk-review-list.js";
 import type { QueueRow } from "./bulk-review-list.js";
 import type { PublishResult } from "../import-page/import-types.js";
-import { SectionNav, manageSection } from "../../components/section-nav/index.js";
-import "../../components/select-state/select-state.js";
+import {
+  SectionNav,
+  SectionNavGroup,
+  CURRENT_ITEM,
+  manageSection,
+} from "../../components/section-nav/index.js";
+import { stateLabelForCode } from "../../components/ocdid-utils.js";
 import { PER_PAGE_OPTIONS } from "../../components/pagination/index.js";
 import { useSummary } from "../../hooks/useSummary.js";
 
@@ -29,15 +35,33 @@ function getStateFromUrl(): string {
   return val ? val.toLowerCase() : "";
 }
 
-// Bulk review spans every state by default now — an unfiltered queue is a valid
-// worklist, not an error state — so this is its own filter with its own URL param,
-// not a fallback to the navbar's stored default.
-function setStateInUrl(code: string): void {
-  const params = new URLSearchParams(window.location.search);
-  if (code) params.set(STATE_QUERY_KEY, code);
-  else params.delete(STATE_QUERY_KEY);
-  const qs = params.toString();
-  window.history.replaceState({}, "", `${window.location.pathname}${qs ? "?" + qs : ""}`);
+const PAGE_PATH = "/bulk-review";
+// The rail's waiting counts come from the state rollup; its window does not touch `to_review`.
+const ROLLUP_WINDOW_DAYS = 30;
+
+interface StateWaiting {
+  state: string;
+  to_review: number;
+}
+
+// Every state by default: an unfiltered queue is a valid worklist, so no fallback to the navbar's state.
+const stateHref = (code: string) => (code ? `${PAGE_PATH}?${STATE_QUERY_KEY}=${code}` : PAGE_PATH);
+
+function stateRail(waiting: StateWaiting[], current: string) {
+  const states = waiting
+    .filter((row) => row.to_review > 0 || row.state === current)
+    .sort((a, b) => stateLabelForCode(a.state).localeCompare(stateLabelForCode(b.state)))
+    .map((row) => ({
+      label: stateLabelForCode(row.state),
+      href: stateHref(row.state),
+      count: row.to_review || undefined,
+    }));
+  return SectionNavGroup(
+    "state",
+    [{ label: "all states", href: PAGE_PATH }, ...states],
+    stateHref(current),
+    CURRENT_ITEM,
+  );
 }
 
 function setPrParamsInUrl(page: number, perPage: number): void {
@@ -49,13 +73,13 @@ function setPrParamsInUrl(page: number, perPage: number): void {
 
 function BulkReviewPage() {
   const { permissions } = useAuth();
-  const [stateCode, setStateCode] = useState(getStateFromUrl());
-  const handleStateChange = (e: CustomEvent<{ state: string }>) => {
-    const code = (e.detail.state || "").toLowerCase();
-    setStateCode(code);
-    setStateInUrl(code);
-    setSelected([]);
-  };
+  const [stateCode] = useState(getStateFromUrl());
+  const [waiting, setWaiting] = useState<StateWaiting[]>([]);
+  useEffect(() => {
+    fetchStateRollup(ROLLUP_WINDOW_DAYS)
+      .then(setWaiting)
+      .catch(() => setWaiting([]));
+  }, []);
   // Global, not scoped to this page's own state filter — the sidebar badge is a
   // constant "how much is waiting overall" figure, the same wherever it appears.
   const globalSummary = useSummary(true, "");
@@ -139,16 +163,16 @@ function BulkReviewPage() {
   return html`
     <main class="bulk-review page-content" data-layout="mux">
       <div class="sectioned">
-        ${SectionNav("manage", manageSection(permissions, globalSummary?.open_prs), "/bulk-review")}
+        ${SectionNav(
+          "manage",
+          manageSection(permissions, globalSummary?.open_prs),
+          PAGE_PATH,
+          stateRail(waiting, stateCode),
+        )}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Bulk review</h1>
           </div>
-          <div class="bulk-review__state-filter">
-            <label>State</label>
-            <civ-select-state .selected=${stateCode} @state-change=${handleStateChange}></civ-select-state>
-          </div>
-
           ${results.length
             ? html`<section class="bulk-review__results">
                 <p>Published ${results.length - failed.length} of ${results.length}.</p>

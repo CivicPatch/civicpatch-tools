@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { groupCardsByOrganization } from "../pages/jurisdictions-page/roster-organization-grouping.js";
+import {
+  groupCardsByOrganization,
+  heldPostCount,
+  peopleIn,
+} from "../pages/jurisdictions-page/roster-organization-grouping.js";
 
 const COUNCIL = "org-council";
 const SCHOOLS = "org-schools";
@@ -74,5 +78,42 @@ describe("groupCardsByOrganization", () => {
     );
 
     expect(groups.flatMap((group) => group.cards)).toEqual([]);
+  });
+});
+
+const held = (personId: string, organizationId: string, postIds: string[]) =>
+  ({
+    personId,
+    organizationId,
+    oldRecord: null,
+    newRecord: { memberships: postIds.map((post_id) => ({ post_id, organization_id: organizationId })) },
+  }) as any;
+
+describe("heldPostCount", () => {
+  it("counts the organization's posts someone holds, never a vacant one", () => {
+    const council = {
+      id: COUNCIL,
+      name: "City Council",
+      posts: [{ id: "seat-1" }, { id: "seat-2" }, { id: "seat-vacant" }],
+    } as any;
+
+    const count = heldPostCount({
+      organization: council,
+      cards: [held("p1", COUNCIL, ["seat-1"]), held("p2", COUNCIL, ["seat-2"]), held("p3", COUNCIL, ["seat-2"])],
+    });
+
+    expect(count).toBe(2);
+  });
+});
+
+describe("peopleIn", () => {
+  it("counts somebody on two bodies once", () => {
+    const groups = groupCardsByOrganization(
+      [row("p1", COUNCIL), row("p1", SCHOOLS), row("p2", COUNCIL)],
+      organizations,
+      new Map(),
+    );
+
+    expect(peopleIn(groups)).toBe(2);
   });
 });
