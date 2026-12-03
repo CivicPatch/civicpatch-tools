@@ -22,7 +22,6 @@ from schemas.changeset_summaries import (
     StateRollup,
 )
 from shared.utils.statuses import (
-    RUN_LEVEL_ISSUE_TYPES,
     COLLECTION_KINDS,
     ChangesetKind,
     DismissalReason,
@@ -368,8 +367,7 @@ WITH rows AS (
            pr.created_at
     FROM pipeline_runs pr
     JOIN jurisdictions j USING (jurisdiction_ocdid)
-    LEFT JOIN pipeline_run_issues i
-           ON i.pipeline_run_id = pr.id AND i.issue_type = ANY(%(issue_types)s)
+    LEFT JOIN pipeline_run_issues i ON i.pipeline_run_id = pr.id
     WHERE j.state = %(state)s
       AND pr.created_at >= now() - %(window)s::interval
       AND pr.status = '{PipelineRunStatus.ERROR.value}'
@@ -403,10 +401,7 @@ async def get_state_bucket(
             "offset": offset,
         }
         if bucket == BUCKET_FAILED_RUNS:
-            await cur.execute(
-                STATE_FAILED_RUNS_SQL,
-                {**params, "issue_types": list(RUN_LEVEL_ISSUE_TYPES)},
-            )
+            await cur.execute(STATE_FAILED_RUNS_SQL, params)
         else:
             await cur.execute(STATE_BUCKET_SQL, {**params, "bucket": bucket})
         rows = await cur.fetchall()

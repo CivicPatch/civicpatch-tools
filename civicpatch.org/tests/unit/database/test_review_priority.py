@@ -1,14 +1,14 @@
 import pytest
 
 from database.review_priority import _ISSUE_WEIGHT, issue_count, issue_priority
-from shared.utils.statuses import PipelineIssueType
+from shared.utils.issue_types import IssueType
 
 
 @pytest.mark.unit
 def test_every_stored_issue_type_is_weighted():
     """An unweighted type silently scores 1. Nothing else notices, so the next person to add a
     type finds out from a misranked queue."""
-    assert set(_ISSUE_WEIGHT) == set(PipelineIssueType)
+    assert set(_ISSUE_WEIGHT) == set(IssueType)
 
 
 @pytest.mark.unit

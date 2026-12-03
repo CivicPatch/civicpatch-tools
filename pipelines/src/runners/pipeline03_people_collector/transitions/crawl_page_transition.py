@@ -8,7 +8,7 @@ from runners.pipeline03_people_collector.constants import (
 from shared.schemas import PipelineRunLimits
 from shared.utils import url_utils
 from shared.utils.run_reports import CostCapDetail, PeopleRunReport, Shortfall
-from shared.utils.statuses import PipelineIssueType
+from shared.utils.issue_types import IssueType
 
 from ..schemas import (
     Link,
@@ -28,7 +28,7 @@ from ..utils.links import get_links_with_status
 #
 # A reason rather than a message, because one of these now has to reach the reviewer as an
 # issue and not only the run log; comparing log strings to decide that would be worse.
-STOP_COST_CAP = PipelineIssueType.COST_CAP_REACHED
+STOP_COST_CAP = IssueType.COST_CAP_REACHED
 STOP_MAX_PAGES = "max_pages_reached"
 STOP_TIME_BUDGET = "time_budget_reached"
 

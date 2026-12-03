@@ -3,7 +3,8 @@
 from typing import Optional
 
 from shared.utils.run_reports import ErrorDetail, FailureDetail, LastSeen, NoDetail, RunFailure, RunOutcome
-from shared.utils.statuses import RUN_LEVEL_ISSUE_TYPES, PipelineIssueType, PipelineRunErrorType, PipelineRunStatus
+from shared.utils.issue_types import RUN_LEVEL_ISSUE_TYPES, IssueType
+from shared.utils.statuses import PipelineRunStatus
 from .issue import Issue, PipelineErrorIssue, issue_of
 
 
@@ -33,7 +34,7 @@ def failure_issue(outcome: RunOutcome) -> Optional[Issue]:
     return unknown_failure_issue()
 
 
-def run_level_type(error_type: Optional[str]) -> PipelineIssueType | PipelineRunErrorType | None:
+def run_level_type(error_type: Optional[str]) -> IssueType | None:
     """A raw exception string once became an issue type: an error step is filed as itself only if it is one."""
     return next((known for known in RUN_LEVEL_ISSUE_TYPES if known == error_type), None)
 
@@ -52,8 +53,8 @@ def reported_failure_issue(failure: Optional[RunFailure], error_step: Optional[s
 
 def settled_run_issue(error_type: str, error_detail: Optional[ErrorDetail], last_seen: Optional[LastSeen]) -> Issue:
     """A run that reached no report: the workflow settled it, with the last status it was seen in."""
-    issue_type = run_level_type(error_type) or PipelineIssueType.PIPELINE_ERROR
-    if error_detail is None and issue_type == PipelineIssueType.PIPELINE_ERROR:
+    issue_type = run_level_type(error_type) or IssueType.PIPELINE_ERROR
+    if error_detail is None and issue_type == IssueType.PIPELINE_ERROR:
         return PipelineErrorIssue(data=FailureDetail(error=UNKNOWN_FAILURE, last_seen=last_seen))
     detail = error_detail.model_copy(update={"last_seen": last_seen}) if error_detail else NoDetail(last_seen=last_seen)
     return issue_of(issue_type, detail)

@@ -14,7 +14,8 @@ import database.issue_listings as listings_db
 import database.issues as issues_db
 from database.database import get_pool
 from schemas.issues import IssueJurisdiction
-from shared.utils.statuses import PipelineIssueType, PipelineRunKind
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_listings/government"
@@ -66,7 +67,7 @@ async def test_a_state_filtered_pipeline_listing_finds_its_run():
     assert total >= 1
     mine = [r for r in rows if r.pipeline_run_id == run_id]
     assert len(mine) == 1
-    assert mine[0].issue.issue_type == PipelineIssueType.PIPELINE_ERROR
+    assert mine[0].issue.issue_type == IssueType.PIPELINE_ERROR
     assert mine[0].jurisdictions == [IssueJurisdiction(jurisdiction_ocdid=_OCDID, name="Zz Listings", state=_STATE)]
 
 
@@ -111,11 +112,11 @@ async def test_the_type_filter_keeps_only_that_type():
     await issues_db.upsert_issue(run_id, factories.cost_cap_issue())
 
     rows, _ = await listings_db.get_pipeline_run_issues_page(
-        [PipelineIssueType.COST_CAP_REACHED], page=1, per_page=50, state_code=_STATE
+        [IssueType.COST_CAP_REACHED], page=1, per_page=50, state_code=_STATE
     )
 
     mine = [r for r in rows if r.pipeline_run_id == run_id]
-    assert [r.issue.issue_type for r in mine] == [PipelineIssueType.COST_CAP_REACHED]
+    assert [r.issue.issue_type for r in mine] == [IssueType.COST_CAP_REACHED]
 
 
 @pytest.mark.asyncio
@@ -155,8 +156,8 @@ async def test_the_counts_agree_with_the_listing():
         [], page=1, per_page=200, state_code=_STATE
     )
 
-    assert counts.get(PipelineIssueType.PIPELINE_ERROR) == len(
-        [r for r in rows if r.issue.issue_type == PipelineIssueType.PIPELINE_ERROR]
+    assert counts.get(IssueType.PIPELINE_ERROR) == len(
+        [r for r in rows if r.issue.issue_type == IssueType.PIPELINE_ERROR]
     )
 
 
@@ -178,4 +179,4 @@ async def test_a_pipeline_filter_keeps_only_that_pipelines_issues():
     run_ids = {r.pipeline_run_id for r in rows}
     assert law_run in run_ids
     assert people_run not in run_ids
-    assert counts.get(PipelineIssueType.SOURCE_BLOCKED, 0) >= 1
+    assert counts.get(IssueType.SOURCE_BLOCKED, 0) >= 1

@@ -14,18 +14,23 @@ Not in `changesets.py`: importing it there closes a cycle (`changesets` → `pos
 
 from typing import LiteralString, cast
 
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineIssueStatus
 
 # How much a reviewer should care, per stored issue type.
 _ISSUE_WEIGHT = {
-    PipelineIssueType.FEWER_THAN_EXPECTED: 10,  # the roster is short; publishing retires people
-    PipelineIssueType.COST_CAP_REACHED: 10,     # the run stopped before it had the roster
-    PipelineIssueType.USER_REPORTED: 8,         # a person flagged it
-    PipelineIssueType.PIPELINE_ERROR: 5,
+    IssueType.FEWER_THAN_EXPECTED: 10,  # the roster is short; publishing retires people
+    IssueType.COST_CAP_REACHED: 10,     # the run stopped before it had the roster
+    IssueType.USER_REPORTED: 8,         # a person flagged it
+    IssueType.PIPELINE_ERROR: 5,
     # Filed by a governing-law run, which mints no changeset, so it never sorts the pool.
-    PipelineIssueType.GOVERNING_LAW_NOT_FOUND: 5,
-    PipelineIssueType.SOURCE_BLOCKED: 5,
-    PipelineIssueType.NO_GOVERNING_LAW: 5,
+    IssueType.GOVERNING_LAW_NOT_FOUND: 5,
+    IssueType.SOURCE_BLOCKED: 5,
+    IssueType.NO_GOVERNING_LAW: 5,
+    # Pipeline 3's site failures mint no changeset either.
+    IssueType.NO_ROSTER_FOUND: 5,
+    IssueType.DOMAIN_INACTIVE: 5,
+    IssueType.DOMAIN_NAVIGATION_ERROR: 5,
 }
 # A stored issue can still name a type since renamed out of the enum.
 _UNKNOWN_ISSUE = 1

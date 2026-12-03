@@ -69,7 +69,6 @@ from schemas.pipeline_runs import (
 )
 from services import people_collector, pipeline_run_submissions
 from shared.utils.statuses import (
-    RUN_LEVEL_ISSUE_TYPES,
     ChangesetKind,
     DismissalReason,
     PipelineRunKind,
@@ -666,8 +665,7 @@ def get_router(api_key_header):
 
         is_admin = has_at_least(identity.role, UserRole.ADMINS)
 
-        # A collector's cost_cap_reached hangs off its run: collectors mint no changeset.
-        if issue.issue.issue_type in RUN_LEVEL_ISSUE_TYPES or not issue.changeset_id:
+        if not issue.changeset_id:
             # A run-level issue names its run; `issue_key` used to carry that id.
             base_rows = [
                 _build_request_row(raw[0])

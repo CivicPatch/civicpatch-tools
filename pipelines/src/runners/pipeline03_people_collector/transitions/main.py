@@ -14,11 +14,8 @@ from shared.utils.run_reports import (
     TriedReason,
     TriedUrl,
 )
-from shared.utils.statuses import (
-    PipelineIssueType,
-    PipelineRunErrorType,
-    PipelineRunStatus,
-)
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunStatus
 from shared.utils.url_utils import same_domain
 from utils import cost_utils
 from utils.log_utils import PipelineRunLogger
@@ -159,24 +156,24 @@ def _next_state_no_pending_pages(
     ), PipelineRunStatus.SEND_ERROR
 
 
-def _all_failed_error_type(frontier: LinkFrontier) -> PipelineRunErrorType | PipelineIssueType:
+def _all_failed_error_type(frontier: LinkFrontier) -> IssueType:
     error_links = get_links_with_status(frontier, [LinkStatus.ERROR])
     if error_links and all(l.failure_reason == NavigationFailureReason.DISALLOWED_BY_ROBOTS for l in error_links):
-        return PipelineIssueType.SOURCE_BLOCKED
+        return IssueType.SOURCE_BLOCKED
     if error_links and all(l.failure_reason is not None for l in error_links):
-        return PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR
-    return PipelineRunErrorType.DOMAIN_INACTIVE
+        return IssueType.DOMAIN_NAVIGATION_ERROR
+    return IssueType.DOMAIN_INACTIVE
 
 
-def _all_failed_detail(error_type: PipelineRunErrorType | PipelineIssueType, frontier: LinkFrontier) -> Optional[ErrorDetail]:
+def _all_failed_detail(error_type: IssueType, frontier: LinkFrontier) -> Optional[ErrorDetail]:
     """Robots.txt refusing every link is the roster kept out, so it names each one; a navigation error, the first."""
     error_links = get_links_with_status(frontier, [LinkStatus.ERROR])
-    if error_type == PipelineIssueType.SOURCE_BLOCKED:
+    if error_type == IssueType.SOURCE_BLOCKED:
         tried = [TriedUrl(url=link.url, reason=TriedReason.DISALLOWED_BY_ROBOTS) for link in error_links]
         return MissDetail(missing=Missing.ROSTER, tried=tried, skipped_urls=[])
-    if error_type == PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR and error_links:
+    if error_type == IssueType.DOMAIN_NAVIGATION_ERROR and error_links:
         return _navigation_failure(error_links[0])
-    if error_type == PipelineRunErrorType.DOMAIN_INACTIVE:
+    if error_type == IssueType.DOMAIN_INACTIVE:
         return roster_miss(frontier)
     return None
 
@@ -278,7 +275,7 @@ async def review_output_transition(
     if not records:
         return _next_context(
             context,
-            error_step=PipelineRunErrorType.NO_ROSTER_FOUND,
+            error_step=IssueType.NO_ROSTER_FOUND,
             error_detail=roster_miss(context.data.frontier),
         ), PipelineRunStatus.SEND_ERROR
 
@@ -371,14 +368,14 @@ async def find_jurisdiction_url_transition(
     ):
         return _next_context(
             next_context,
-            error_step=PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR,
+            error_step=IssueType.DOMAIN_NAVIGATION_ERROR,
             error_detail=_navigation_failure(root_link),
         ), PipelineRunStatus.SEND_ERROR
 
     # No URL found at all — domain is inactive
     if discovered is None:
         return _next_context(
-            next_context, error_step=PipelineRunErrorType.DOMAIN_INACTIVE, error_detail=roster_miss(context.data.frontier)
+            next_context, error_step=IssueType.DOMAIN_INACTIVE, error_detail=roster_miss(context.data.frontier)
         ), PipelineRunStatus.SEND_ERROR
 
     # Found a URL on the same domain — retry review with what we have

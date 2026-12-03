@@ -15,6 +15,7 @@ import pytest_asyncio
 
 from database.changeset_summaries import (
     BUCKET_DISMISSED,
+    BUCKET_FAILED_RUNS,
     BUCKET_PUBLISHED,
     BUCKET_REVIEW,
     get_state_bucket,
@@ -24,9 +25,13 @@ from database.changeset_summaries import (
     get_state_rollup,
 )
 from core.calendar_range import day_range
+from core.pipeline_run_issues.issue import LawMissIssue
 from database.database import get_pool
+from database.issues import upsert_issue
+from database.pipeline_runs import update_pipeline_run_status
+from shared.utils.run_reports import MissDetail, Missing
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES
-from shared.utils.statuses import ActivityType, DismissalReason
+from shared.utils.statuses import ActivityType, DismissalReason, PipelineRunKind, PipelineRunStatus
 from tests.integration import factories
 
 _STATE = "zy"
@@ -375,6 +380,23 @@ async def test_the_failed_bucket_says_which_kind_of_failure():
 
     page = await get_state_bucket(_STATE, BUCKET_DISMISSED, limit=10)
     assert [r.failure_reason for r in page.rows] == ["rejected"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_law_miss_from_a_run_that_succeeded_is_not_a_failed_run():
+    """Pipeline 1 files `governing_law_not_found` and still succeeds; only the run's status makes it a failure."""
+    await factories.seed_jurisdiction(_OCDID, _STATE)
+    await _seed_jurisdiction(_OCDID_TWO)
+    law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    await update_pipeline_run_status(law_run, PipelineRunStatus.SUCCESS.value)
+    await upsert_issue(law_run, LawMissIssue(data=MissDetail(missing=Missing.CHARTER, tried=[], skipped_urls=[])))
+    failed_run = await factories.start_run(_OCDID_TWO)
+    await factories.fail_run(failed_run)
+    await upsert_issue(failed_run, factories.pipeline_error_issue())
+
+    page = await get_state_bucket(_STATE, BUCKET_FAILED_RUNS, limit=10)
+    assert [(r.jurisdiction_ocdid, r.failure_reason) for r in page.rows] == [(_OCDID_TWO, "pipeline_error")]
 
 
 @pytest.mark.asyncio

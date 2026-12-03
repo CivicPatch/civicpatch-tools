@@ -22,7 +22,8 @@ import shared.utils.id_utils
 from database.changeset_predicates import WORK_IN_FLIGHT
 from database.database import get_pool
 from psycopg import sql
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType, PipelineRunKind
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 from core.pipeline_run_issues.issue import Issue
 from schemas.issues import UserReportedDetail
 
@@ -197,7 +198,7 @@ async def create_user_reported_issue(
             """,
             (
                 changeset_id,
-                PipelineIssueType.USER_REPORTED,
+                IssueType.USER_REPORTED,
                 UserReportedDetail(
                     title=title,
                     body=body,
@@ -225,7 +226,7 @@ async def get_user_reported_issues_for_changeset(changeset_id: str) -> list[dict
             WHERE issue_type = %s AND changeset_id = %s
             ORDER BY created_at DESC
             """,
-            (PipelineIssueType.USER_REPORTED, changeset_id),
+            (IssueType.USER_REPORTED, changeset_id),
         )
         rows = await cur.fetchall()
     return [

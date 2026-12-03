@@ -5,7 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from database.issues import create_user_reported_issue, get_user_reported_issues_for_changeset
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineIssueStatus
 
 
 def _make_cursor(fetchone_return=None, fetchall_return=None):
@@ -47,7 +48,7 @@ async def test_create_user_reported_issue_inserts_pending_row_and_returns_id():
     _, params = cur.execute.call_args[0]
     changeset_id, issue_type, data, status = params
     assert changeset_id == "req-1"
-    assert issue_type == PipelineIssueType.USER_REPORTED
+    assert issue_type == IssueType.USER_REPORTED
     assert status == PipelineIssueStatus.PENDING
     assert json.loads(data) == {
         "title": "Review flag: Oakland",
@@ -113,7 +114,7 @@ async def test_get_user_reported_issues_for_request_shapes_rows():
     ]
     cur.execute.assert_awaited_once()
     _, params = cur.execute.call_args[0]
-    assert params == (PipelineIssueType.USER_REPORTED, "req-1")
+    assert params == (IssueType.USER_REPORTED, "req-1")
 
 
 @pytest.mark.asyncio

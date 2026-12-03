@@ -16,10 +16,10 @@ from database.review_sessions import (
     ReviewSessionEntryStatus,
 )
 from schemas.pipeline_settings import DEFAULT_CADENCE_DAYS
+from shared.utils.issue_types import IssueType
 from shared.utils.statuses import (
     ChangesetKind,
     PipelineIssueStatus,
-    PipelineIssueType,
     PipelineRunKind,
 )
 
@@ -69,7 +69,7 @@ UNDECIDED = (
     f"AND {WORK_IN_FLIGHT} "
     "AND NOT EXISTS ("
     "SELECT 1 FROM changeset_issues i "
-    f"WHERE i.issue_type = '{PipelineIssueType.USER_REPORTED.value}' "
+    f"WHERE i.issue_type = '{IssueType.USER_REPORTED.value}' "
     "AND i.changeset_id = changesets.id "
     f"AND i.status NOT IN ('{PipelineIssueStatus.RESOLVED.value}', '{PipelineIssueStatus.SUPERSEDED.value}')"
     ")"

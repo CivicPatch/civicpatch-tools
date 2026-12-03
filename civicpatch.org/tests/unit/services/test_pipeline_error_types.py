@@ -7,7 +7,7 @@ from core.pipeline_run_issues.failures import UNKNOWN_FAILURE
 from core.pipeline_run_issues.issue import PipelineErrorIssue
 from services.people_collector import _record_pipeline_error
 from shared.utils.run_reports import FailureDetail
-from shared.utils.statuses import PipelineIssueType, PipelineRunErrorType
+from shared.utils.issue_types import IssueType
 
 pytestmark = pytest.mark.unit
 
@@ -30,15 +30,15 @@ async def _file(**data):
 @pytest.mark.asyncio
 async def test_a_recognised_error_type_is_filed_as_itself():
     roster_miss = {"missing": "roster", "tried": [], "skipped_urls": []}
-    run_id, issue = await _file(error_step=PipelineRunErrorType.NO_ROSTER_FOUND, error_detail=roster_miss)
-    assert (run_id, issue.issue_type) == (_RUN, PipelineRunErrorType.NO_ROSTER_FOUND)
+    run_id, issue = await _file(error_step=IssueType.NO_ROSTER_FOUND, error_detail=roster_miss)
+    assert (run_id, issue.issue_type) == (_RUN, IssueType.NO_ROSTER_FOUND)
 
 
 @pytest.mark.asyncio
 async def test_no_error_type_falls_back_to_pipeline_error():
     """The pipeline never sets `pipeline_error` itself; the server applies it."""
     _, issue = await _file()
-    assert issue.issue_type == PipelineIssueType.PIPELINE_ERROR
+    assert issue.issue_type == IssueType.PIPELINE_ERROR
 
 
 @pytest.mark.asyncio
@@ -68,7 +68,7 @@ async def test_a_crash_the_engine_caught_is_filed_with_its_message_and_state():
             _RUN,
             {
                 "failure": {"failed_state": "CRAWL_PAGE", "error": "ValueError: boom"},
-                "data": {"error_step": PipelineRunErrorType.NO_ROSTER_FOUND},
+                "data": {"error_step": IssueType.NO_ROSTER_FOUND},
             },
         )
     assert upsert.await_args.args == (

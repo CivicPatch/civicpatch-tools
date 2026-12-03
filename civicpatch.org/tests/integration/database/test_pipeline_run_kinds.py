@@ -30,7 +30,8 @@ from database.pipeline_runs import (
     jurisdiction_ocdids_with_unfinished_runs,
     jurisdiction_ocdids_with_unfinished_runs_in_state,
 )
-from shared.utils.statuses import PipelineIssueType, PipelineRunKind, PipelineRunStatus
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_run_kinds/government"
@@ -200,7 +201,7 @@ async def test_a_collections_cap_hits_are_its_pipelines_not_the_scrapes():
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             "INSERT INTO pipeline_run_issues (pipeline_run_id, issue_type, status) VALUES (%s, %s, 'pending')",
-            (run_id, PipelineIssueType.COST_CAP_REACHED),
+            (run_id, IssueType.COST_CAP_REACHED),
         )
         await conn.commit()
 
