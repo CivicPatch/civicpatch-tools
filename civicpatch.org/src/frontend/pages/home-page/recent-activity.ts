@@ -6,7 +6,9 @@ import {
   jurisdictionOcdidToState,
 } from "../../components/ocdid-utils.js";
 import type { RecentActivityEntry } from "./use-recent-activity.ts";
+import { ActivityKind, type ActivityKindKey } from "../../schemas/activity-line.js";
 import { pane } from "../../components/panel/pane.js";
+import { ACTIVITIES_PATH } from "../../components/section-nav/index.js";
 import { activityRow, type ActivityRowTone } from "../../components/activity-row/activity-row.js";
 
 const MINUTE_MS = 60 * 1000;
@@ -28,25 +30,15 @@ function formatDate(iso: string) {
   return `${Math.floor(elapsed / DAY_MS)}d`;
 }
 
-// Color-codes by outcome, not by type name, so a glance at the list tells
-// removals from edits from taxonomy changes without reading every summary.
-const ERROR_TYPES = new Set(["dismiss_review", "delete_person", "delete_post", "delete_role"]);
-const CHG_TYPES = new Set([
-  "edit_person",
-  "edit_jurisdiction",
-  "edit_post",
-  "edit_role",
-  "assign_membership",
-  "assert_field",
-]);
-const NOTE_TYPES = new Set(["add_role", "reorder_roles"]);
-
-export function roleForType(type: string): "main" | "error" | "chg" | "note" {
-  if (ERROR_TYPES.has(type)) return "error";
-  if (CHG_TYPES.has(type)) return "chg";
-  if (NOTE_TYPES.has(type)) return "note";
-  return "main";
-}
+// Colour by kind, so a glance tells edits from config changes without reading every summary.
+const ROLE_BY_KIND: Record<ActivityKindKey, "main" | "chg" | "note"> = {
+  [ActivityKind.PUBLISHES]: "main",
+  [ActivityKind.SCRAPES]: "main",
+  [ActivityKind.IMPORTS]: "main",
+  [ActivityKind.EDITS]: "chg",
+  [ActivityKind.POSTS]: "chg",
+  [ActivityKind.CONFIG]: "note",
+};
 
 // Whoever did it always shows, matching /activity's own convention — /~{username} is a
 // moderation view (see routers/frontend.py's comment on that route), so only the link to it is
@@ -80,7 +72,7 @@ function renderEntry(entry: RecentActivityEntry, canViewProfiles: boolean) {
   if (entry.is_system) tones.push("system");
   if (entry.isFresh) tones.push("fresh");
   return activityRow({
-    at: formatDate(entry.created_at),
+    at: formatDate(entry.ended_at ?? entry.started_at),
     lead: [],
     what: html`${authorMode === "link"
         ? html`<a class="recent-activity__author activity-row__above" href="/~${entry.author_name}"
@@ -89,7 +81,7 @@ function renderEntry(entry: RecentActivityEntry, canViewProfiles: boolean) {
         : authorMode === "text"
           ? html`<span class="recent-activity__author">${entry.author_name}</span>`
           : ""}
-      <span class="recent-activity__summary recent-activity__summary--${roleForType(entry.type)}"
+      <span class="recent-activity__summary recent-activity__summary--${ROLE_BY_KIND[entry.kind]}"
         >${entry.summary}</span
       >
       ${entry.jurisdiction_path
@@ -132,7 +124,7 @@ export function renderRecentActivity({
   return html`
     ${pane(
       html`<b>activity</b>
-        <a class="pane__title-right" href="/activity">all activity</a>`,
+        <a class="pane__title-right" href=${ACTIVITIES_PATH}>all activities</a>`,
       null,
       html`<div class="activity-row-list recent-activity__list">
         ${entries.map((entry) => renderEntry(entry, canViewProfiles))}

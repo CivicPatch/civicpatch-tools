@@ -88,6 +88,10 @@
   --badge-added: var(--diff-added);
   --badge-cleared: var(--diff-removed);
   --badge-changed: var(--warning);
+  --tile-changed: var(--warning);
+  --tile-added: var(--diff-added);
+  --tile-cleared: var(--diff-removed);
+  --tile-issue: var(--info);
   --bar-font: var(--font-sans);
   --page-wash: transparent;
   --row-photo: 40px;

@@ -14,7 +14,6 @@ import { formatIssueType } from "./utils.js";
 import "./dismiss-modal.js";
 import "./issue-details.js";
 
-const SECTION_TOGGLE_EVENT = "section-toggle";
 const DEFAULT_PER_PAGE = PER_PAGE_OPTIONS[0];
 
 // Each section prefixes its own, so one link can carry both sections' state.
@@ -30,7 +29,6 @@ type SectionHost = HTMLElement & {
   stateCode: string;
   // One pipeline's issues, or every pipeline's; run issues only.
   pipelineKind: string | null;
-  open: boolean;
   archived: boolean;
   tags: string[];
 };
@@ -51,7 +49,7 @@ export function setParams(entries: Record<string, string | null>) {
 }
 
 function IssuesSection(host: SectionHost) {
-  const { kind, stateCode, pipelineKind, open, archived: showArchived, tags: tagFilter } = host;
+  const { kind, stateCode, pipelineKind, archived: showArchived, tags: tagFilter } = host;
   const config = SECTIONS[kind];
   const key = (name: string) => sectionParam(kind, name);
 
@@ -82,9 +80,8 @@ function IssuesSection(host: SectionHost) {
   };
 
   useEffect(() => {
-    if (!open) return;
     load();
-  }, [open, page, perPage, tagFilter, sortDesc, stateCode, pipelineKind, showArchived]);
+  }, [page, perPage, tagFilter, sortDesc, stateCode, pipelineKind, showArchived]);
 
   const selectable = issues.filter((i) => i.status === PENDING);
   const allSelected = selectable.length > 0 && selected.length === selectable.length;
@@ -245,17 +242,11 @@ function IssuesSection(host: SectionHost) {
 
   return html`
     <section class="pane issues-page__section" ${ref(sectionRef)}>
-      <button
-        type="button"
-        class="pane__title issues-page__cap"
-        aria-expanded=${open ? "true" : "false"}
-        @click=${() => host.dispatchEvent(new CustomEvent(SECTION_TOGGLE_EVENT, { bubbles: true, composed: true }))}
-      >
+      <div class="pane__title">
         <b>${showArchived ? config.archivedTitle : config.title}</b>
         <span>${total || ""}</span>
-        <i class="pane__title-right fa-solid fa-chevron-down btn-icon${open ? " btn-icon--rotated" : ""}" aria-hidden="true"></i>
-      </button>
-      ${open ? html`${bulkBar}${loading ? html`<div>Loading…</div>` : table}` : null}
+      </div>
+      ${bulkBar}${loading ? html`<div>Loading…</div>` : table}
     </section>
     ${modals}
   `;

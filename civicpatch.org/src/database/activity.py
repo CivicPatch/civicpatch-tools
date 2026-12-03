@@ -1,7 +1,6 @@
 import json
 from datetime import datetime
 
-from core.activity import summarize_activity
 from database.database import get_pool
 from database.users import SYSTEM_USER_ID
 from schemas.activity import Change, ChangedJurisdiction
@@ -11,63 +10,6 @@ from shared.utils.statuses import (
     ActivityType,
     DismissalReason,
 )
-
-
-async def get_activity_for_roles(
-    roles: list[str] | None, limit: int, offset: int
-) -> tuple[int, list[dict]]:
-    """`roles=None` is no filter at all — every author. A list narrows to just those roles."""
-    role_filter = "AND u.role = ANY(%s)" if roles is not None else ""
-    params = (roles,) if roles is not None else ()
-    pool = await get_pool()
-    async with pool.connection() as conn, conn.cursor() as cur:
-        await cur.execute(
-            f"""
-            SELECT COUNT(*)
-            FROM activity a
-            JOIN users u ON u.id = a.user_id
-            WHERE true {role_filter}
-            """,
-            params,
-        )
-        count_row = await cur.fetchone()
-        total = count_row[0] if count_row is not None else 0
-
-        await cur.execute(
-            f"""
-            SELECT a.id::text, a.type, a.jurisdiction_ocdid, a.changeset_id,
-                   a.changes, a.created_at,
-                   u.username AS author_name, u.role AS author_role, a.user_id::text,
-                   COALESCE(j.data->>'name', a.jurisdiction_ocdid) AS jurisdiction_name,
-                   changesets.change_url AS pull_request_url
-            FROM activity a
-            JOIN users u ON u.id = a.user_id
-            LEFT JOIN jurisdictions j ON j.jurisdiction_ocdid = a.jurisdiction_ocdid
-            LEFT JOIN changesets ON changesets.id::text = a.changeset_id
-            WHERE true {role_filter}
-            ORDER BY a.created_at DESC
-            LIMIT %s OFFSET %s
-            """,
-            (*params, limit, offset),
-        )
-        rows = await cur.fetchall()
-    return total, [
-        {
-            "id": r[0],
-            "type": r[1],
-            "jurisdiction_ocdid": r[2],
-            "changeset_id": r[3],
-            "changes": r[4],
-            "created_at": r[5],
-            "author_name": r[6],
-            "author_role": r[7],
-            "is_system": r[8] == SYSTEM_USER_ID,
-            "jurisdiction_name": r[9],
-            "pull_request_url": r[10],
-            "summary": summarize_activity(r[1], r[4]),
-        }
-        for r in rows
-    ]
 
 
 async def get_recent_publications(limit: int) -> list[dict]:

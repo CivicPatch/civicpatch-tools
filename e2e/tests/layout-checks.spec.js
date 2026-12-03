@@ -19,7 +19,8 @@ const PAGES = [
 
 const MUX_PAGES = [
   { name: "review-session", path: `/review/session?changeset_id=${SCALE_CHANGESET_ID}` },
-  { name: "connect", path: "/connect" },
+  // Checked as a default-role user, who holds no keys, so nothing shows under the heading.
+  { name: "connect", path: "/connect", noPanes: true },
   { name: "review-landing", path: "/overview" },
   { name: "jurisdiction", path: `/${TEST_JURISDICTION_OCDID}` },
   // No pane of its own: its cards stand in for one, as the demo's bulk review.
@@ -30,8 +31,8 @@ const MUX_PAGES = [
   { name: "jurisdiction-activity", path: `/${TEST_JURISDICTION_OCDID}/activity` },
   // No pane: the county index is the page.
   { name: "localities", path: "/nj", noPanes: true },
-  { name: "activity", path: "/activity/all-activity" },
-  { name: "changesets", path: "/activity/calendar", admin: true },
+  { name: "activity", path: "/activities" },
+  { name: "changesets", path: "/activities/calendar", admin: true },
   { name: "imports", path: "/imports", admin: true },
   { name: "issues", path: "/issues", admin: true },
   { name: "home", path: "/" },
@@ -99,13 +100,14 @@ for (const entry of MUX_PAGES) {
 // Every sectioned page: in a tall window its body still reaches the foot, and a rail, where the
 // page has one, keeps its items together rather than spreading them down that height.
 const RAIL_PAGES = [
-  { name: "connect", path: "/connect", rail: false },
+  { name: "connect", path: "/connect", rail: true },
   { name: "admin users", path: "/admin/users", rail: false },
   { name: "user profile", path: "/~e2e-maintainer", rail: false },
   { name: "user activity", path: "/~e2e-maintainer/activity", rail: false },
   { name: "issues", path: "/issues", rail: true },
-  { name: "changesets", path: "/activity/calendar", rail: true },
+  { name: "changesets", path: "/activities/calendar", rail: true },
   { name: "roles", path: "/roles", rail: true },
+  { name: "jurisdiction", path: `/${TEST_JURISDICTION_OCDID}`, rail: false },
 ];
 
 for (const entry of RAIL_PAGES) {

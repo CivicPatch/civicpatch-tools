@@ -39,7 +39,7 @@ test("a type in the rail filters the pipeline issues and stays in the URL", asyn
   await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
 });
 
-test("archived in the rail switches both lists to the archive", async ({ adminPage: page }) => {
+test("archived in the rail switches the pipeline issues to the archive", async ({ adminPage: page }) => {
   await page.goto("/issues");
   const archived = page.getByRole("radio", { name: "archived" });
 
@@ -48,8 +48,16 @@ test("archived in the rail switches both lists to the archive", async ({ adminPa
   await expect(archived).toBeChecked();
   await expect(page.getByRole("radio", { name: "active", exact: true })).not.toBeChecked();
   await expect(page.getByText("Archived pipeline issues")).toBeVisible();
-  await expect(page.getByText("Archived reports")).toBeVisible();
   await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toHaveCount(0);
+});
+
+test("archived in the rail switches the reported issues to the archive", async ({ adminPage: page }) => {
+  await page.goto("/issues/reported");
+
+  await page.locator(".rail-filters__item", { hasText: "archived" }).click();
+
+  await expect(page.getByText("Archived reports")).toBeVisible();
+  await expect(page.locator(".rail-filters__group", { hasText: "pipeline" })).toHaveCount(0);
 });
 
 test("a pipeline in the rail narrows the pipeline issues to that pipeline's runs", async ({ adminPage: page }) => {

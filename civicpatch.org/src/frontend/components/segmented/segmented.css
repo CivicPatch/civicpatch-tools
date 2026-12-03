@@ -1,47 +1,55 @@
 @layer components {
-  /* The demo's `.seg` (components.css): one ruled box, options split by rules. */
-  /* Sized to its options: the base `[role="group"]` rule (controls.css) stretches a group full width. */
+  /* One of a short set, as the page-links row reads: words split by slashes, the picked one in
+     the accent, the rest underlined. Sized to its options: the base `[role="group"]` rule
+     (controls.css) stretches a group full width. */
   .segmented {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: baseline;
     width: fit-content;
     margin-bottom: 0;
-    border: 1px solid var(--border);
-    border-radius: 0;
+    white-space: nowrap;
   }
 
   .segmented__option {
     flex: none;
     width: auto;
     margin: 0;
-    padding: 1px 0.65rem;
+    padding: 0;
     border: 0;
-    border-left: 1px solid var(--border);
     border-radius: 0;
-    background: var(--surface);
-    font-size: var(--font-size-md);
-    font-family: inherit;
-    color: var(--text-muted);
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--link);
+    text-transform: lowercase;
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
     cursor: pointer;
   }
 
-  .segmented__option:not([aria-pressed="true"]):not(:disabled):hover {
-    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-    color: var(--text-default);
-  }
-
-  .segmented__option:first-child {
-    border-left: 0;
+  /* The slash says "one of these"; inline-block, so the underline skips it */
+  .segmented__option + .segmented__option::before {
+    content: "/" / "";
+    display: inline-block;
+    margin: 0 0.45rem;
+    font-weight: 400;
+    color: var(--text-muted);
   }
 
   .segmented__option[aria-pressed="true"] {
-    background: var(--bg);
-    color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
   }
 
   .segmented__option:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .segmented__option:focus-visible {
+    outline: var(--focus-ring-width) solid var(--action-focus);
+    outline-offset: 2px;
   }
 }

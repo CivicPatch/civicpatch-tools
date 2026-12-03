@@ -4,12 +4,6 @@
     flex-direction: column;
     gap: 1.25rem;
     width: 100%;
-    max-width: var(--page-width);
-    margin-inline: auto;
-    --tile-changed: var(--warning);
-    --tile-added: var(--diff-added);
-    --tile-cleared: var(--diff-removed);
-    --tile-issue: var(--info);
   }
   /* Airier than the jurisdiction page's groups (person-card-grid.css). */
   .review-overview .rgroup-list {

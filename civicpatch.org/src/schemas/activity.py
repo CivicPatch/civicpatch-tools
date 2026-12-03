@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel
 from schemas.claims import EntityType
-from shared.utils.statuses import ActivityType
+from shared.utils.statuses import ActivityType, PipelineRunKind
 
 
 class FieldChange(BaseModel):
@@ -60,14 +60,6 @@ class RosterChange(BaseModel):
     fields: list[FieldChange] = []
 
 
-class ActivityAuthors(StrEnum):
-    """Which authors' changes the feed asks for. One log, narrowed — quarantined changes are
-    activity too, so they are marked in place rather than kept in a separate list."""
-
-    ALL = "all"
-    QUARANTINED = "quarantined"  # default-role authors, reviewed for spam or profanity
-
-
 class ActivityEntry(BaseModel):
     id: str
     type: ActivityType
@@ -88,6 +80,95 @@ class ActivityEntry(BaseModel):
     is_system: bool
     created_at: datetime
     summary: str
+
+
+class ActivityWho(StrEnum):
+    """Whose activity the feed shows. Quarantined is default-role people, reviewed for spam."""
+
+    EVERYONE = "everyone"
+    PEOPLE = "people"
+    SYSTEM = "system"
+    QUARANTINED = "quarantined"
+
+
+class ActivityKind(StrEnum):
+    """The feed's kind filter: every `ActivityType` belongs to one (`core.activity_feed`), and a
+    pipeline run is a scrape."""
+
+    PUBLISHES = "publishes"
+    EDITS = "edits"
+    SCRAPES = "scrapes"
+    POSTS = "posts"
+    CONFIG = "config"
+    IMPORTS = "imports"
+
+
+class ActivityLineSource(StrEnum):
+    ACTIVITY = "activity"
+    RUN = "run"
+
+
+class RunEntry(BaseModel):
+    """A `pipeline_runs` row as the feed shows it: one scrape, start to finish."""
+
+    id: str
+    kind: PipelineRunKind
+    # A run's current step while it runs, so not only `PipelineRunStatus`.
+    status: str | None
+    jurisdiction_ocdid: str
+    jurisdiction_name: str | None
+    changeset_id: str | None
+    author_name: str | None
+    author_role: str | None
+    is_system: bool
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class ActivityLineKey(BaseModel):
+    """One feed line on a page: a run's id, or a changeset id, or a lone activity row's id."""
+
+    line_id: str
+    source: ActivityLineSource
+    last_at: datetime
+
+
+class ActivityLinePage(BaseModel):
+    """One page of lines and everything they are made of, before `core.activity_feed` folds them.
+    `runs` also holds the run that proposed a published changeset, so a publish can name it."""
+
+    total: int
+    keys: list[ActivityLineKey]
+    entries: list[ActivityEntry]
+    runs: list[RunEntry]
+
+
+class ActivityLine(BaseModel):
+    """One line of the feed, as the page shows it: a run, a changeset's rows, or a lone row.
+    `entries` are the rows a publish folds; `from_run_at` names the run a published changeset came
+    from."""
+
+    id: str
+    kind: ActivityKind
+    summary: str
+    jurisdiction_ocdid: str | None
+    jurisdiction_name: str | None
+    jurisdiction_path: str | None
+    author_name: str | None
+    author_role: str | None
+    is_system: bool
+    started_at: datetime
+    ended_at: datetime | None
+    pull_request_url: str | None = None
+    from_run_at: datetime | None = None
+    entries: list[ActivityEntry] = []
+
+
+class ActivityLineCounts(BaseModel):
+    """What each rail pick would show: each who under the kinds picked, each kind under the who."""
+
+    who: dict[ActivityWho, int]
+    kinds: dict[ActivityKind, int]
 
 
 class PublicPublication(BaseModel):

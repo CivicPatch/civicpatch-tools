@@ -5,6 +5,9 @@ import { stateNameForCode } from "../../components/ocdid-utils.js";
 import { sortedRows, type DashboardState } from "./coverage-by-state-model.js";
 import { pane } from "../../components/panel/pane.js";
 
+// The list's first row: picking it clears the state, as the map's reset does.
+const ALL_STATES = "";
+
 export function renderCoverageByState({
   statesData,
   onSelectState,
@@ -28,6 +31,16 @@ export function renderCoverageByState({
         </span>`,
       null,
       html`<div class="coverage-by-state__list">
+        <button
+          type="button"
+          class="coverage-by-state__row ${selectedState === ALL_STATES
+            ? "coverage-by-state__row--selected"
+            : ""}"
+          aria-current=${selectedState === ALL_STATES ? "true" : "false"}
+          @click=${() => onSelectState(ALL_STATES)}
+        >
+          <span class="coverage-by-state__name">all states</span>
+        </button>
         ${rows.map(
           (row) => html`
             <button

@@ -100,10 +100,15 @@ export function RailFilterCheck(name: string, filter: RailFilter): TemplateResul
   return renderRailFilter("checkbox", name, filter);
 }
 
-export const CALENDAR_PATH = "/activity/calendar";
+// Mirror ACTIVITIES_PATH and CALENDAR_PATH in routers/frontend.py.
+export const ACTIVITIES_PATH = "/activities";
+export const CALENDAR_PATH = "/activities/calendar";
+// Mirror PIPELINE_ISSUES_PATH and REPORTED_ISSUES_PATH in routers/frontend.py.
+export const PIPELINE_ISSUES_PATH = "/issues/pipeline";
+export const REPORTED_ISSUES_PATH = "/issues/reported";
 
 export const ACTIVITY_SECTION: SectionNavItem[] = [
-  { label: "all activity", href: "/activity/all-activity" },
+  { label: "activities", href: ACTIVITIES_PATH },
   { label: "calendar", href: CALENDAR_PATH },
 ];
 
@@ -151,7 +156,10 @@ export function jurisdictionSection(jurisdictionPath: string, activityHref: stri
 export function adminSection(permissions: object): SectionNavItem[] {
   const items: SectionNavItem[] = [{ label: "users", href: "/admin/users" }];
   if (perm(permissions, "can_batch_scrape")) items.push({ label: "pipelines", href: "/pipelines" });
-  if (perm(permissions, "can_view_issues_page")) items.push({ label: "issues", href: "/issues" });
+  if (perm(permissions, "can_view_issues_page")) {
+    items.push({ label: "pipeline issues", href: PIPELINE_ISSUES_PATH });
+    items.push({ label: "reported issues", href: REPORTED_ISSUES_PATH });
+  }
   if (perm(permissions, "can_view_gallery_page")) items.push({ label: "components", href: "/gallery" });
   return items;
 }

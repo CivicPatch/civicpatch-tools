@@ -4,7 +4,8 @@
  * Given I open Users as an admin
  * When I pick a role in someone's row
  * Then a dialog asks me to confirm it, and only then is the role sent
- * And my own row is marked and its role cannot be changed here
+ * And my own row is marked and shows its role as text, with nothing to change it here
+ * And the system account holds no role, so it has nothing to pick
  *
  * The user list is the real endpoint with one stub user added, so the list's shape is the real
  * one; setting the role is stubbed, so the backend's handling of it is not covered here.
@@ -48,9 +49,17 @@ test("a role change asks first, then is sent", async ({ adminPage: page }) => {
   await expect(roles.getByRole("button", { name: "Maintainer" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("my own row is marked and locked", async ({ adminPage: page }) => {
+test("my own row is marked and shows its role as text", async ({ adminPage: page }) => {
   await page.goto("/admin/users");
   const ownRow = page.locator(".admin-users-table__row--self");
   await expect(ownRow).toHaveCount(1);
-  await expect(ownRow.getByRole("button", { name: "Admin" })).toBeDisabled();
+  await expect(ownRow).toContainText("admin");
+  await expect(ownRow.getByRole("button")).toHaveCount(0);
+});
+
+test("the system account has no role to pick", async ({ adminPage: page }) => {
+  await page.goto("/admin/users");
+  const systemRow = page.locator("tr", { has: page.locator(".admin-users-table__self-tag", { hasText: "system" }) });
+  await expect(systemRow).toContainText("no role");
+  await expect(systemRow.getByRole("button")).toHaveCount(0);
 });

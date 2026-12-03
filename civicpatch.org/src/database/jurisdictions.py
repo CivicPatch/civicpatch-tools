@@ -796,7 +796,7 @@ async def get_jurisdiction_activity(
     offset: int = 0,
     with_costs: bool = False,
 ) -> tuple[int, List[JurisdictionActivityEntry]]:
-    """`(total, page)`, matching `get_activity_for_roles` — the caller needs the count to
+    """`(total, page)`: the caller needs the count to
     render a pager, and taking it here keeps it on the same connection as the page.
     `with_costs` joins each run's LLM spend; admins only, so nobody else pays for the join. Page
     counts are everyone's."""

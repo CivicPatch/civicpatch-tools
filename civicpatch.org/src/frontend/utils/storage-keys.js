@@ -5,7 +5,6 @@
 // key here means updating those by hand.
 export const STORAGE_KEYS = {
     DEFAULT_STATE: "app:default-state", // forever; removed on logout
-    ISSUES_OPEN_SECTIONS: "issues-page:open-sections", // forever
     SWEPT_AT: "app:storage-swept-at", // forever; the sweep's own bookkeeping
     THEME_MODE: "app:theme-mode", // forever; a bare "light" or "dark", read by base.html before first paint
 };

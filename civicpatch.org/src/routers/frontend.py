@@ -50,6 +50,10 @@ def needs_username(user: dict) -> bool:
 
 OVERVIEW_PATH = "/overview"
 CONNECT_PATH = "/connect"
+PIPELINE_ISSUES_PATH = "/issues/pipeline"
+REPORTED_ISSUES_PATH = "/issues/reported"
+ACTIVITIES_PATH = "/activities"
+CALENDAR_PATH = "/activities/calendar"
 
 
 def _with_query(path: str, request: Request) -> str:
@@ -198,7 +202,9 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     ):
         return templates.TemplateResponse("pages/review-session.html", {"request": request, "user": user})
 
-    @router.get("/issues", response_class=HTMLResponse, include_in_schema=False)
+    # One page, two views: the page reads which one from its path.
+    @router.get(PIPELINE_ISSUES_PATH, response_class=HTMLResponse, include_in_schema=False)
+    @router.get(REPORTED_ISSUES_PATH, response_class=HTMLResponse, include_in_schema=False)
     async def issues_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_issues_page"))
     ):
@@ -216,14 +222,8 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     ):
         return templates.TemplateResponse("pages/gallery.html", {"request": request, "user": user})
 
-    # `/activity` is a section, not a page: the change log and the cross-state changeset
-    # summary are two views of "what has been happening". The bare path redirects rather than
-    # 404ing, because it was the change log's own URL until this split.
-    @router.get("/activity", response_class=HTMLResponse, include_in_schema=False)
-    async def activity_index(request: Request):
-        return RedirectResponse("/activity/all-activity", status_code=303)
-
-    @router.get("/activity/all-activity", response_class=HTMLResponse, include_in_schema=False)
+    # The feed is the section's own page; the calendar sits under it.
+    @router.get(ACTIVITIES_PATH, response_class=HTMLResponse, include_in_schema=False)
     async def activity_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_activity_page"))
     ):
@@ -257,7 +257,7 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
         context = {"request": request, "user": user, "run_id": str(run_id)}
         return templates.TemplateResponse("pages/roster-comparison.html", context)
 
-    @router.get("/activity/calendar", response_class=HTMLResponse, include_in_schema=False)
+    @router.get(CALENDAR_PATH, response_class=HTMLResponse, include_in_schema=False)
     async def changesets_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_activity_page"))
     ):
@@ -318,6 +318,19 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     @router.get(CONNECT_PATH, response_class=HTMLResponse, include_in_schema=False)
     async def connect_page(request: Request, user: dict = Depends(require_page_auth)):
         return templates.TemplateResponse("pages/connect.html", {"request": request, "user": user})
+
+    @router.get("/activity", include_in_schema=False)
+    @router.get("/activity/all-activity", include_in_schema=False)
+    async def activity_redirect(request: Request):
+        return RedirectResponse(_with_query(ACTIVITIES_PATH, request), status_code=301)
+
+    @router.get("/activity/calendar", include_in_schema=False)
+    async def calendar_redirect(request: Request):
+        return RedirectResponse(_with_query(CALENDAR_PATH, request), status_code=301)
+
+    @router.get("/issues", include_in_schema=False)
+    async def issues_redirect(request: Request):
+        return RedirectResponse(_with_query(PIPELINE_ISSUES_PATH, request), status_code=301)
 
     @router.get("/settings", include_in_schema=False)
     async def settings_redirect():

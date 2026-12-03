@@ -1,16 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { agentSetups, exportLine, mcpUrl, type AgentSetup } from "../pages/connect-page/api-key-commands.js";
+import {
+  agentSetups,
+  exportLine,
+  mcpUrl,
+  KEY_PLACEHOLDER,
+  type AgentSetup,
+  type SetupField,
+} from "../pages/connect-page/api-key-commands.js";
 
 const ORIGIN = "https://civicpatch.org";
 const KEY = "cp_abc123";
 
-const setupFor = (agent: string) => {
-  const setup = agentSetups(ORIGIN, KEY).find((candidate) => candidate.agent === agent);
+const setupFor = (agent: string, key: string | null = KEY) => {
+  const setup = agentSetups(ORIGIN, key).find((candidate) => candidate.agent === agent);
   if (!setup) throw new Error(`no setup for ${agent}`);
   return setup;
 };
 
-const textOf = (setup: AgentSetup) => setup.fields.map((field) => field.value).join("\n");
+const fieldsOf = (setup: AgentSetup): SetupField[] => setup.steps.flatMap((step) => step.fields);
+const textOf = (setup: AgentSetup) => fieldsOf(setup).map((field) => field.value).join("\n");
 
 describe("api key commands", () => {
   it("puts the key in the export line, and only there", () => {
@@ -24,25 +32,21 @@ describe("api key commands", () => {
   });
 
   it("puts the key only in the shell profile line and Claude.ai's header box", () => {
-    const keyHolders = new Set(["Shell profile", "Request header value"]);
+    const keyHolders = new Set(["shell profile", "request header value"]);
     for (const setup of agentSetups(ORIGIN, KEY)) {
-      for (const field of setup.fields.filter((candidate) => !keyHolders.has(candidate.label))) {
+      for (const field of fieldsOf(setup).filter((candidate) => !keyHolders.has(candidate.label))) {
         expect(field.value).not.toContain(KEY);
       }
     }
-    expect(setupFor("Claude Code").fields[0]).toEqual({ label: "Shell profile", value: exportLine(KEY) });
+    expect(fieldsOf(setupFor("Claude Code"))[0]).toEqual({ label: "shell profile", value: exportLine(KEY) });
   });
 
-  it("without a key, shows where one goes instead of filling it in", () => {
-    const setups = agentSetups(ORIGIN, null);
-
-    expect(setups.flatMap((setup) => setup.fields.map((field) => field.label))).not.toContain("Shell profile");
-    expect(setups.find((setup) => setup.agent === "Claude Code")?.where).toContain("create one above");
-    expect(setups.find((setup) => setup.agent === "Claude.ai")?.fields.map((field) => field.label)).toEqual([
-      "Name",
-      "URL",
-      "Request header name",
-    ]);
+  it("without a key, shows a placeholder where one goes", () => {
+    expect(fieldsOf(setupFor("Claude Code", null))[0].value).toBe(exportLine(KEY_PLACEHOLDER));
+    expect(textOf(setupFor("Claude.ai", null))).toContain(`Bearer ${KEY_PLACEHOLDER}`);
+    for (const setup of agentSetups(ORIGIN, null)) {
+      expect(textOf(setup)).not.toContain(KEY);
+    }
   });
 
   it("uses each agent's own syntax for the key", () => {
@@ -52,13 +56,13 @@ describe("api key commands", () => {
   });
 
   it("gives Claude.ai one field per box in its dialog, the header value holding the key itself", () => {
-    const fields = Object.fromEntries(setupFor("Claude.ai").fields.map((field) => [field.label, field.value]));
+    const fields = Object.fromEntries(fieldsOf(setupFor("Claude.ai")).map((field) => [field.label, field.value]));
 
     expect(fields).toEqual({
-      Name: "civicpatch",
+      name: "civicpatch",
       URL: "https://civicpatch.org/mcp",
-      "Request header name": "Authorization",
-      "Request header value": `Bearer ${KEY}`,
+      "request header name": "Authorization",
+      "request header value": `Bearer ${KEY}`,
     });
   });
 
@@ -67,7 +71,14 @@ describe("api key commands", () => {
 
     expect(mcpUrl(ORIGIN)).toBe("https://civicpatch.org/mcp");
     expect(first.agent).toBe("ChatGPT");
-    expect(first.fields).toEqual([{ label: "Server URL", value: "https://civicpatch.org/mcp" }]);
-    expect(first.steps.length).toBeGreaterThan(0);
+    expect(first.needsKey).toBe(false);
+    expect(fieldsOf(first)).toEqual([{ label: "server URL", value: "https://civicpatch.org/mcp" }]);
+    expect(first.steps.length).toBeGreaterThan(1);
+  });
+
+  it("asks every other agent for a key", () => {
+    const [, ...rest] = agentSetups(ORIGIN, null);
+
+    expect(rest.every((setup) => setup.needsKey)).toBe(true);
   });
 });

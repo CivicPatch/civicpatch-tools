@@ -19,6 +19,7 @@ import "./confirm-role-modal.js";
 import "./admin-page.css";
 import { formatDateTime } from "../../utils/date-utils.js";
 import { openRowLink } from "../../utils/row-link.js";
+import { SYSTEM_PROVIDER } from "../../schemas/users.js";
 
 
 type AdminUser = {
@@ -31,13 +32,26 @@ type AdminUser = {
   last_login_at: string | null;
 };
 
+const isSystem = (user: AdminUser) => user.provider === SYSTEM_PROVIDER;
+
 // Picking the role someone already has takes it away, back to default.
 function computeTargetRole(picked: RoleKey, currentRole: string): string {
   return picked === currentRole ? DEFAULT_ROLE : picked;
 }
 
-const roleOptions = (locked: boolean) =>
-  ROLES_META.map((meta) => ({ value: meta.key, label: meta.label, disabled: locked }));
+const roleOptions = () => ROLES_META.map((meta) => ({ value: meta.key, label: meta.label }));
+
+// Your own role is changed from the command line, and the system account holds none.
+function renderRole(user: AdminUser, isSelf: boolean, onPick: (picked: RoleKey) => void) {
+  if (isSystem(user)) return html`<span class="admin-users-table__muted">no role</span>`;
+  if (isSelf) return html`${(getRoleMeta(user.role)?.label ?? DEFAULT_ROLE).toLowerCase()}`;
+  return renderSegmented<RoleKey>(
+    `Role of ${user.username ?? user.email ?? "user"}`,
+    roleOptions(),
+    getRoleMeta(user.role)?.key,
+    onPick,
+  );
+}
 
 function changedMessage(
   user: AdminUser,
@@ -118,6 +132,7 @@ function AdminPage() {
       ${PageLinks("admin", adminSection(permissions), "/admin/users")}
       <div class="page-head">
         <h1 class="page-head__title">Users</h1>
+        <span class="page-head__desc">${users.length} ${users.length === 1 ? "person" : "people"}</span>
       </div>
       <div class="sectioned">
       <div class="secbody">
@@ -134,11 +149,10 @@ function AdminPage() {
               <table class="admin-users-table">
                 <thead>
                   <tr>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Provider</th>
-                    <th>Last login</th>
-                    <th>Role</th>
+                    <th>user</th>
+                    <th>email</th>
+                    <th>last sign-in</th>
+                    <th>role</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -157,21 +171,18 @@ function AdminPage() {
                           ${isSelf
                             ? html`<span class="admin-users-table__self-tag">you</span>`
                             : null}
+                          ${isSystem(user)
+                            ? html`<span class="admin-users-table__self-tag">system</span>`
+                            : null}
                         </td>
                         <td>${user.email ?? "—"}</td>
-                        <td>${user.provider}</td>
                         <td>
                           ${user.last_login_at
                             ? formatDateTime(user.last_login_at)
                             : "—"}
                         </td>
                         <td>
-                          ${renderSegmented<RoleKey>(
-                            `Role of ${user.username ?? user.email ?? "user"}`,
-                            roleOptions(isSelf),
-                            getRoleMeta(user.role)?.key,
-                            (picked) => handleRolePick(user, picked),
-                          )}
+                          ${renderRole(user, isSelf, (picked) => handleRolePick(user, picked))}
                         </td>
                       </tr>
                     `;
@@ -180,8 +191,8 @@ function AdminPage() {
               </table>
             </div>
             <p class="admin-page__footnote">
-              One role each. Picking the role someone has takes it away, back to default. To
-              change your own role, use <code>mise run grant_role</code>.
+              Pick a role to grant it. Pick it again to remove it. Your own role:
+              <code>mise run grant_role</code>.
             </p>
           `
         : null}

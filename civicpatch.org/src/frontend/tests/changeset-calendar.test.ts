@@ -96,7 +96,7 @@ describe("calendar URL", () => {
     const href = calendarHref(params, TODAY);
     expect(parseCalendarParams(href.slice(href.indexOf("?")), TODAY)).toEqual(params);
     expect(calendarHref({ month: "2026-11", state: null, day: null }, TODAY)).toBe(
-      "/activity/calendar",
+      "/activities/calendar",
     );
   });
 });

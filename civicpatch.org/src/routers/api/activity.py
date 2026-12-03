@@ -1,16 +1,13 @@
+import asyncio
+
 import database.activity as database
+import database.activity_lines as activity_lines_database
+from core.activity_feed import activity_types_for, fold_lines, includes_runs
 from fastapi import APIRouter, Depends, Query
 from lib.auth import require_route_access
-from schemas.activity import ActivityAuthors, ActivityEntry, PublicPublication
-from schemas.common import RouteCategory, UserRole
+from schemas.activity import ActivityKind, ActivityLineCounts, ActivityWho, PublicPublication
+from schemas.common import RouteCategory
 from schemas.pagination import paginated_response, pagination_offset
-
-
-def _safe_path(jurisdiction_ocdid: str | None) -> str | None:
-    """Folder path for the activity feed's jurisdiction link. Returns None for
-    NULL ocdids rather than 500'ing the whole feed. The page's URL is its ocdid, so there is
-    nothing left to convert or fail on."""
-    return jurisdiction_ocdid or None
 
 
 def get_router() -> APIRouter:
@@ -18,24 +15,43 @@ def get_router() -> APIRouter:
 
     @router.get("", include_in_schema=False)
     async def get_activity_endpoint(
-        authors: ActivityAuthors = Query(ActivityAuthors.ALL),
+        who: ActivityWho = Query(ActivityWho.PEOPLE),
+        kinds: list[ActivityKind] = Query(list(ActivityKind)),
         page: int = Query(1, ge=1),
         per_page: int = Query(20, ge=1, le=100),
         _user=Depends(require_route_access(RouteCategory.AUTHENTICATED)),
     ):
-        roles = (
-            [UserRole.DEFAULT.value]
-            if authors == ActivityAuthors.QUARANTINED
-            else None
+        lines = await activity_lines_database.get_activity_lines(
+            who,
+            activity_types_for(kinds),
+            include_runs=includes_runs(kinds),
+            limit=per_page,
+            offset=pagination_offset(page, per_page),
         )
-        total, rows = await database.get_activity_for_roles(
-            roles, per_page, pagination_offset(page, per_page)
+        return paginated_response(lines.total, page, per_page, fold_lines(lines))
+
+    @router.get("/counts", include_in_schema=False)
+    async def get_activity_counts_endpoint(
+        who: ActivityWho = Query(ActivityWho.PEOPLE),
+        kinds: list[ActivityKind] = Query(list(ActivityKind)),
+        _user=Depends(require_route_access(RouteCategory.AUTHENTICATED)),
+    ):
+        def count(count_who: ActivityWho, count_kinds: list[ActivityKind]):
+            return activity_lines_database.count_activity_lines(
+                count_who, activity_types_for(count_kinds), include_runs=includes_runs(count_kinds)
+            )
+
+        whos = list(ActivityWho)
+        all_kinds = list(ActivityKind)
+        totals = await asyncio.gather(
+            *(count(each, kinds) for each in whos),
+            *(count(who, [kind]) for kind in all_kinds),
         )
-        entries = [
-            ActivityEntry(**row, jurisdiction_path=_safe_path(row["jurisdiction_ocdid"]))
-            for row in rows
-        ]
-        return paginated_response(total, page, per_page, entries)
+        counts = ActivityLineCounts(
+            who=dict(zip(whos, totals[: len(whos)], strict=True)),
+            kinds=dict(zip(all_kinds, totals[len(whos) :], strict=True)),
+        )
+        return {"data": counts}
 
     @router.get("/recent-publications")
     async def get_recent_publications_endpoint(limit: int = Query(10, ge=1, le=50)):

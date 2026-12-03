@@ -31,10 +31,6 @@
   color: var(--warning);
 }
 
-.recent-activity__summary--error {
-  color: var(--error);
-}
-
 .recent-activity__summary--note {
   color: var(--level-note);
 }

@@ -1,6 +1,7 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from database.users import SYSTEM_USER_ID
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -157,6 +158,23 @@ def test_set_user_role_forbidden_without_admins_role():
     )
 
     assert response.status_code == 403
+
+
+@pytest.mark.unit
+def test_set_user_role_refuses_the_system_account():
+    with (
+        patch("database.users.get_user_by_id", new_callable=AsyncMock) as mock_get,
+        patch("database.users.set_user_role", new_callable=AsyncMock) as mock_set,
+    ):
+        client = _client(ADMIN_IDENTITY)
+        response = client.put(
+            f"/api/admin/users/{SYSTEM_USER_ID}/role",
+            json={"role": "admins"},
+        )
+
+    assert response.status_code == 403
+    mock_get.assert_not_awaited()
+    mock_set.assert_not_awaited()
 
 
 @pytest.mark.unit

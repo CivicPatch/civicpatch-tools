@@ -3,8 +3,6 @@ import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { keyed } from "lit-html/directives/keyed.js";
 import { fetchIssueCounts } from "../../api.js";
-import { useLocalStorage, PERSIST_FOREVER } from "../../hooks/use-local-storage.js";
-import { STORAGE_KEYS } from "../../utils/storage-keys.js";
 import { PIPELINE_RUN_ISSUES, CHANGESET_ISSUES } from "./issue-sections.ts";
 import { PAGE, TAGS, sectionParam, readParam, setParams } from "./issues-section.ts";
 import "./config-editor.js";
@@ -16,6 +14,7 @@ import {
   RailFilterGroup,
   RailFilterChoice,
   RailFilterCheck,
+  REPORTED_ISSUES_PATH,
 } from "../../components/section-nav/index.ts";
 import { KNOWN_ISSUE_TYPES } from "../../schemas/issue-types.js";
 import { PIPELINE_KINDS, PIPELINE_LABELS } from "../../schemas/pipeline-kinds.ts";
@@ -26,6 +25,9 @@ const STATE_QUERY_KEY = "state";
 // Run issues only, narrowed through the run each issue hangs off; empty means every pipeline.
 const PIPELINE_QUERY_KEY = "pipeline";
 
+// Two pages on one component: which issues it lists comes from its path.
+const PAGE_TITLES = { [PIPELINE_RUN_ISSUES]: "Pipeline issues", [CHANGESET_ISSUES]: "Reported issues" };
+
 // With a pipeline picked, only the types it has raised, plus any already ticked so they can be unticked.
 function typesShown(pipelineKind, counts, tags) {
   if (!pipelineKind) return KNOWN_ISSUE_TYPES;
@@ -34,6 +36,7 @@ function typesShown(pipelineKind, counts, tags) {
 
 function IssuesPage() {
   const { permissions } = useAuth();
+  const kind = window.location.pathname === REPORTED_ISSUES_PATH ? CHANGESET_ISSUES : PIPELINE_RUN_ISSUES;
   const [stateCode, setStateCode] = useState(readParam(STATE_QUERY_KEY).toLowerCase());
   const handleStateChange = (e) => {
     const code = (e.detail.state || "").toLowerCase();
@@ -45,9 +48,9 @@ function IssuesPage() {
     const value = readParam(PIPELINE_QUERY_KEY);
     return PIPELINE_KINDS.includes(value) ? value : "";
   });
-  const pickPipeline = (kind) => {
-    setPipelineKind(kind);
-    setParams({ [PIPELINE_QUERY_KEY]: kind || null, [sectionParam(PIPELINE_RUN_ISSUES, PAGE)]: "1" });
+  const pickPipeline = (pipeline) => {
+    setPipelineKind(pipeline);
+    setParams({ [PIPELINE_QUERY_KEY]: pipeline || null, [sectionParam(PIPELINE_RUN_ISSUES, PAGE)]: "1" });
   };
 
   const [tags, setTags] = useState(() =>
@@ -70,25 +73,43 @@ function IssuesPage() {
   const [archived, setArchived] = useState(false);
   const showArchived = (next) => {
     setArchived(next);
-    setParams({
-      [sectionParam(PIPELINE_RUN_ISSUES, PAGE)]: "1",
-      [sectionParam(CHANGESET_ISSUES, PAGE)]: "1",
-    });
+    setParams({ [sectionParam(kind, PAGE)]: "1" });
   };
 
-  // One key, held here: two sections writing one localStorage entry would clobber each other.
-  const [openSections, setOpenSections] = useLocalStorage(
-    STORAGE_KEYS.ISSUES_OPEN_SECTIONS,
-    { [PIPELINE_RUN_ISSUES]: true, [CHANGESET_ISSUES]: true },
-    { ttl: PERSIST_FOREVER },
-  );
-  const toggle = (kind) => setOpenSections({ ...openSections, [kind]: !openSections[kind] });
+  const pipelineFilters = html`
+    ${RailFilterGroup("pipeline", [
+      RailFilterChoice("issues-pipeline", {
+        label: "all pipelines",
+        checked: !pipelineKind,
+        onChange: () => pickPipeline(""),
+      }),
+      ...PIPELINE_KINDS.map((pipeline, index) =>
+        RailFilterChoice("issues-pipeline", {
+          label: `${index + 1} ${PIPELINE_LABELS[pipeline].toLowerCase()}`,
+          checked: pipelineKind === pipeline,
+          onChange: () => pickPipeline(pipeline),
+        }),
+      ),
+    ])}
+    ${RailFilterGroup(
+      "type",
+      typesShown(pipelineKind, counts, tags).map(({ value, label }) =>
+        RailFilterCheck("issues-type", {
+          label,
+          count: counts[value],
+          checked: tags.includes(value),
+          onChange: () => toggleTag(value),
+        }),
+      ),
+    )}
+  `;
+  const isPipeline = kind === PIPELINE_RUN_ISSUES;
 
   return html`
     <main class="issues-page page-content" data-layout="mux">
-      ${PageLinks("admin", adminSection(permissions), "/issues")}
+      ${PageLinks("admin", adminSection(permissions), window.location.pathname)}
       <div class="page-head">
-        <h1 class="page-head__title">Issues</h1>
+        <h1 class="page-head__title">${PAGE_TITLES[kind]}</h1>
       </div>
 
       <div class="sectioned">
@@ -98,55 +119,19 @@ function IssuesPage() {
             RailFilterChoice("issues-view", { label: "active", checked: !archived, onChange: () => showArchived(false) }),
             RailFilterChoice("issues-view", { label: "archived", checked: archived, onChange: () => showArchived(true) }),
           ])}
-          ${RailFilterGroup("pipeline", [
-            RailFilterChoice("issues-pipeline", {
-              label: "all pipelines",
-              checked: !pipelineKind,
-              onChange: () => pickPipeline(""),
-            }),
-            ...PIPELINE_KINDS.map((kind, index) =>
-              RailFilterChoice("issues-pipeline", {
-                label: `${index + 1} ${PIPELINE_LABELS[kind].toLowerCase()}`,
-                checked: pipelineKind === kind,
-                onChange: () => pickPipeline(kind),
-              }),
-            ),
-          ])}
-          ${RailFilterGroup(
-            "type",
-            typesShown(pipelineKind, counts, tags).map(({ value, label }) =>
-              RailFilterCheck("issues-type", {
-                label,
-                count: counts[value],
-                checked: tags.includes(value),
-                onChange: () => toggleTag(value),
-              }),
-            ),
-          )}
+          ${isPipeline ? pipelineFilters : ""}
           <civ-rail-states .selected=${stateCode} @state-change=${handleStateChange}></civ-rail-states>
         </div>
       </div>
       <div class="secbody">
 
-      <!-- Keyed: a new filter starts each section afresh, on page 1 with nothing selected. -->
+      <!-- Keyed: a new filter starts the list afresh, on page 1 with nothing selected. -->
       ${keyed(`${archived}|${pipelineKind}|${tags.join(",")}`, html`<issues-section
-        .kind=${PIPELINE_RUN_ISSUES}
+        .kind=${kind}
         .stateCode=${stateCode}
-        .pipelineKind=${pipelineKind || null}
-        .open=${openSections[PIPELINE_RUN_ISSUES] !== false}
+        .pipelineKind=${isPipeline ? pipelineKind || null : null}
         .archived=${archived}
-        .tags=${tags}
-        @section-toggle=${() => toggle(PIPELINE_RUN_ISSUES)}
-      ></issues-section>`)}
-
-      ${keyed(String(archived), html`<issues-section
-        .kind=${CHANGESET_ISSUES}
-        .stateCode=${stateCode}
-        .pipelineKind=${null}
-        .open=${openSections[CHANGESET_ISSUES] !== false}
-        .archived=${archived}
-        .tags=${[]}
-        @section-toggle=${() => toggle(CHANGESET_ISSUES)}
+        .tags=${isPipeline ? tags : []}
       ></issues-section>`)}
       </div>
       </div>

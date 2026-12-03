@@ -13,7 +13,7 @@
 
 import { test, expect } from "../fixtures/index.js";
 
-const PAGE = "/activity/calendar";
+const PAGE = "/activities/calendar";
 
 const openableDay = (page) => page.locator("button.cs-day").first();
 

@@ -47,19 +47,13 @@ test.describe("Roster editor — one person, two bodies", () => {
     await expect(row(page, TWO_BODY_SCHOOL_BOARD, BO)).toHaveCount(0);
   });
 
-  test("names both bodies in the intro, the rail and the roster", async ({
+  test("names both bodies in the intro and the roster", async ({
     maintainerPage: page,
   }) => {
     const lede = page.locator(".jurisdiction-page__lede");
     await expect(lede).toContainText("2 people in 2 organizations");
     await expect(lede).toContainText(TWO_BODY_COUNCIL);
     await expect(lede).toContainText(TWO_BODY_SCHOOL_BOARD);
-
-    const rail = page.getByRole("region", { name: "people" });
-    await expect(rail.locator(".rail-people__organization")).toHaveText([
-      new RegExp(`${TWO_BODY_COUNCIL}\\s*2`),
-      new RegExp(`${TWO_BODY_SCHOOL_BOARD}\\s*1`),
-    ]);
 
     await expect(section(page, TWO_BODY_COUNCIL).locator(".org-roster__head")).toContainText("2 people");
     await expect(section(page, TWO_BODY_SCHOOL_BOARD).locator(".org-roster__head")).toContainText("1 person");

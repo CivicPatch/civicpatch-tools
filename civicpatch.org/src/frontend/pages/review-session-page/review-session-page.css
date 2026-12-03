@@ -167,9 +167,6 @@
   .review-session__baseline-banner,
   .review-session__duplicate-banner,
   .review-session__error {
-    max-width: var(--page-width);
-    width: 100%;
-    margin-inline: auto;
     padding: 0.4rem 0.7rem;
     font-size: var(--font-size-sm);
     color: var(--text-default);

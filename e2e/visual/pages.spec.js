@@ -51,15 +51,16 @@ const PAGES = [
       await page.locator(".person-editor-inline").first().waitFor();
     },
   },
-  { name: "issues", path: "/issues", role: "admin" },
+  { name: "issues", path: "/issues/pipeline", role: "admin" },
+  { name: "reported-issues", path: "/issues/reported", role: "admin" },
   // The config editor is rendered on the roles page, so the capture is that page.
   { name: "issues-config-editor", path: "/roles", role: "admin" },
-  { name: "activity", path: "/activity/all-activity" },
+  { name: "activity", path: "/activities" },
   // Maintainer, so the capture includes the scrape control the page carries; a default-role
   // reader sees the same page without it.
   {
     name: "changesets",
-    path: "/activity/calendar",
+    path: "/activities/calendar",
     role: "maintainer",
   },
   { name: "connect", path: "/connect", role: "maintainer" },

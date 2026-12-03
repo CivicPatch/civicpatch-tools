@@ -27,9 +27,9 @@ import type { Organization } from "../../components/organizations-list/organizat
 import type { RoleOption } from "../../components/posts-list/posts-model.js";
 import { useRosterMemberships } from "../../hooks/use-roster-memberships.js";
 import { officeEditsIn } from "../../components/person-editor/office-edits.js";
-import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
-import { countOf } from "./jurisdiction-lede.js";
-import { pane } from "../../components/panel/pane.js";
+import { groupCardsByOrganization } from "./roster-organization-grouping.js";
+
+export const ROSTER_ANCHOR = "roster";
 
 interface RosterEditorProps {
   people: any[];
@@ -262,10 +262,6 @@ function RosterEditor({
           ? html`<p style="color: var(--diff-removed);">${publishError}</p>`
           : nothing}`
     : nothing;
-  const title = html`<b>Roster</b>
-    <span class="jurisdiction-section__meta"
-      >${isLoading ? "Loading…" : countOf(peopleIn(groups), "person", "people")}</span
-    >`;
   const body = html`${toolbar}
     ${blockedReason
       ? html`<p class="jurisdiction-section__blocked">
@@ -273,7 +269,7 @@ function RosterEditor({
         </p>`
       : nothing}
     ${isLoading
-      ? nothing
+      ? html`<p class="jurisdiction-section__meta">Loading…</p>`
       : groups.map((group) =>
           renderRosterCards({
             group,
@@ -286,7 +282,7 @@ function RosterEditor({
         )}`;
   return html`
     <div @post-created=${onOrganizationsChanged}>
-      ${pane(title, null, body, undefined, undefined, "roster-pane")}
+      <section class="pane roster-pane" id=${ROSTER_ANCHOR}>${body}</section>
     </div>
   `;
 }

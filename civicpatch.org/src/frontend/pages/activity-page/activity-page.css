@@ -3,30 +3,15 @@
   margin-inline: auto;
 }
 
+/* One pane per day; its title is the day */
 .activity-page__section > .pane {
   border: none;
-  margin-bottom: 2rem;
+  margin-bottom: 0.4rem;
 }
 
-/* Scoped to this page's own .pane__title-right, since the shared rule doesn't lay its
-   content out as a row, so the filter checkbox and the count could wrap onto
-   separate lines instead of sitting inline with each other. */
-.activity-page__section > .pane .pane__title-right {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  flex-wrap: nowrap;
-}
-
-.activity-page__filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  cursor: pointer;
-}
-
-.activity-page__filter input {
-  margin: 0;
+/* The top pager sits on the heading's line, right after its description */
+.activity-page .page-head .civ-pagination {
+  margin-top: 0;
 }
 
 .activity-page__empty {
@@ -34,11 +19,58 @@
   margin: 0.5rem 0;
 }
 
-/* ── An entry (rows from components/activity-row): at, type, who, what, commit ── */
+/* ── A line (rows from components/activity-row): time, who, what, commit ── */
 
 .activity-page__section {
-  --activity-row-columns: 12rem 7rem 9rem minmax(0, 1fr) 3.4rem;
-  --activity-row-detail-column: 4 / -1;
+  --activity-row-columns: 4.5rem 8rem minmax(0, 1fr) 3.4rem;
+  --activity-row-detail-column: 3 / -1;
+}
+
+.activity-lines__kind {
+  margin-right: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.activity-lines__meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* A publish's rows, closed until asked for: a plain link-like toggle, not the global details box */
+.activity-lines__fold {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.activity-lines__fold summary {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
+.activity-lines__fold summary::-webkit-details-marker,
+.activity-lines__fold summary::after {
+  display: none;
+}
+
+.activity-lines__fold ul {
+  margin: 0.2rem 0 0.2rem;
+  padding: 0;
+  font-size: var(--font-size-sm);
+}
+
+.activity-lines__fold li {
+  margin: 0;
+  list-style: none;
 }
 
 .activity-page__section .activity-row__cell a {
@@ -47,16 +79,6 @@
   white-space: nowrap;
   display: block;
   max-width: 100%;
-}
-
-.activity-row__role {
-  display: block;
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-}
-
-.activity-row--quarantined .activity-row__role {
-  color: var(--warning);
 }
 
 .activity-row__field {

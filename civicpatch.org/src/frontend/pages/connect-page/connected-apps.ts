@@ -1,5 +1,5 @@
-import { html } from "lit-html";
-import { component, useState, useEffect } from "haunted";
+import { html, nothing } from "lit-html";
+import { useState, useEffect } from "haunted";
 import { fetchConnectedApps, disconnectApp } from "../../api.js";
 import { formatDate } from "./api-key-tables.js";
 
@@ -10,49 +10,15 @@ type ConnectedApp = {
   granted_at: string;
 };
 
-function renderApps(
-  apps: ConnectedApp[],
-  disconnectingId: string | null,
-  onDisconnect: (clientId: string) => void,
-) {
-  if (!apps.length) return html`<p class="api-keys__hint">No apps connected.</p>`;
-  return html`
-    <div class="api-keys__scroll">
-      <table class="api-keys__table">
-        <thead>
-          <tr>
-            <th>App</th>
-            <th>Connected</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          ${apps.map(
-            (app) => html`
-              <tr>
-                <td>${app.name}</td>
-                <td>${formatDate(app.granted_at)}</td>
-                <td class="api-key__actions">
-                  <button
-                    type="button"
-                    class="civ-action-btn"
-                    ?disabled=${disconnectingId === app.client_id}
-                    @click=${() => onDisconnect(app.client_id)}
-                  >
-                    Disconnect
-                  </button>
-                </td>
-              </tr>
-            `,
-          )}
-        </tbody>
-      </table>
-    </div>
-    <p class="api-keys__hint">Disconnecting stops the app within the hour.</p>
-  `;
-}
+export type ConnectedAppsState = {
+  apps: ConnectedApp[];
+  disconnectingId: string | null;
+  error: string | null;
+  disconnect: (clientId: string) => Promise<void>;
+};
 
-function ConnectedApps() {
+/** The apps signed in as this user over OAuth. `enabled` false loads nothing. */
+export function useConnectedApps(enabled: boolean): ConnectedAppsState {
   const [apps, setApps] = useState<ConnectedApp[]>([]);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,10 +33,10 @@ function ConnectedApps() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    if (enabled) load();
+  }, [enabled]);
 
-  const handleDisconnect = async (clientId: string) => {
+  const disconnect = async (clientId: string) => {
     setDisconnectingId(clientId);
     try {
       await disconnectApp(clientId);
@@ -82,16 +48,51 @@ function ConnectedApps() {
     }
   };
 
+  return { apps, disconnectingId, error, disconnect };
+}
+
+function renderApps(state: ConnectedAppsState) {
+  if (!state.apps.length) return html`<p class="connect-hint">No apps connected.</p>`;
   return html`
-    <h2 class="pane__section">
-      connected apps <span class="pane__section-right">${apps.length}</span>
-    </h2>
-    ${error ? html`<p class="api-keys__error">${error}</p>` : null}
-    ${renderApps(apps, disconnectingId, handleDisconnect)}
+    <div class="api-keys__scroll">
+      <table class="api-keys__table">
+        <thead>
+          <tr>
+            <th>app</th>
+            <th>connected</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.apps.map(
+            (app) => html`
+              <tr>
+                <td>${app.name}</td>
+                <td>${formatDate(app.granted_at)}</td>
+                <td class="api-key__actions">
+                  <button
+                    type="button"
+                    class="civ-action-btn"
+                    ?disabled=${state.disconnectingId === app.client_id}
+                    @click=${() => state.disconnect(app.client_id)}
+                  >
+                    Disconnect
+                  </button>
+                </td>
+              </tr>
+            `,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p class="connect-hint">A disconnected app stops within the hour.</p>
   `;
 }
 
-customElements.define(
-  "connected-apps",
-  component(ConnectedApps as unknown as () => unknown, { useShadowDOM: false }),
-);
+export function renderConnectedApps(state: ConnectedAppsState) {
+  return html`
+    <div class="pane__title"><b>connected apps</b><span>${state.apps.length}</span></div>
+    ${state.error ? html`<p class="connect-error">${state.error}</p>` : nothing}
+    ${renderApps(state)}
+  `;
+}

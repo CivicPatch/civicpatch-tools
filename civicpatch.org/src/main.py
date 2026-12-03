@@ -337,8 +337,8 @@ app.include_router(
 
 app.include_router(
     api_activity_router.get_router(),
-    prefix="/api/v1/change_logs",
-    tags=["change_logs"],
+    prefix="/api/v1/activities",
+    tags=["activities"],
     # Dependencies set within router — recent-publications is public
 )
 

@@ -8,8 +8,12 @@ import {
   manageSection,
   adminSection,
   ACTIVITY_SECTION,
+  ACTIVITIES_PATH,
 } from "./section-nav/index.ts";
 import { OVERVIEW_PATH } from "../pages/review-routes.ts";
+
+// The navbar menu and the shortcut list both name the section by this.
+const ACTIVITIES_LABEL = "activities";
 import "./nav-group/index.js";
 import "./navbar.css";
 // Font Awesome, self-hosted. It was a CDN kit until that kit started returning
@@ -53,7 +57,7 @@ function directNavItems(permissions) {
   if (permissions?.can_view_reviews_page)
     items.push({ label: "overview", href: OVERVIEW_PATH });
   if (permissions?.can_view_activity_page)
-    items.push({ label: "activity", href: "/activity/all-activity" });
+    items.push({ label: ACTIVITIES_LABEL, href: ACTIVITIES_PATH });
   if (permissions?.can_view_queue_page)
     items.push({ label: "manage", href: "/bulk-review" });
   if (permissions?.can_manage_roles)
@@ -72,14 +76,14 @@ function shortcutSections(permissions) {
       label: "pages",
       items: directNavItems(permissions).filter(
         (i) =>
-          i.label !== "activity" &&
+          i.label !== ACTIVITIES_LABEL &&
           i.label !== "manage" &&
           i.label !== "admin",
       ),
     },
   ];
   if (permissions?.can_view_activity_page)
-    sections.push({ label: "activity", items: ACTIVITY_SECTION });
+    sections.push({ label: ACTIVITIES_LABEL, items: ACTIVITY_SECTION });
   if (permissions?.can_view_queue_page)
     sections.push({ label: "manage", items: manageSection(permissions) });
   if (permissions?.can_manage_roles)
@@ -100,9 +104,9 @@ function renderAuthedLinks(user, currentPath) {
       : ""}
     ${user.permissions?.can_view_activity_page
       ? html`<civ-nav-group
-          .label=${"activity"}
-          .href=${"/activity/all-activity"}
-          .active=${isActivePath(currentPath, "/activity")}
+          .label=${ACTIVITIES_LABEL}
+          .href=${ACTIVITIES_PATH}
+          .active=${isActivePath(currentPath, ACTIVITIES_PATH)}
           .items=${ACTIVITY_SECTION}
         ></civ-nav-group>`
       : ""}

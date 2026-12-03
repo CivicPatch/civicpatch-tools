@@ -1,8 +1,5 @@
 @layer components {
   .blocker-list {
-    max-width: var(--page-width);
-    width: 100%;
-    margin-inline: auto;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--diff-removed);
     border-radius: var(--radius);

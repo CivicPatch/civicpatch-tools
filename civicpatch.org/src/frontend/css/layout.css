@@ -68,6 +68,16 @@
     border-top: 0;
   }
 
+  /* Under a head or bar, the rule is that element's own bottom edge, so it stops where the capped
+     element does rather than running the window's width. */
+  [data-layout="mux"] > :not(.page-links):has(+ .sectioned) {
+    border-bottom: 1px solid var(--pane-line);
+  }
+
+  [data-layout="mux"] > :not(.page-links) + .sectioned {
+    border-top: 0;
+  }
+
   [data-layout="mux"] .secnav {
     position: static;
     gap: 0;
@@ -97,6 +107,7 @@
   }
 
   [data-layout="mux"] {
+    --rail-width: clamp(220px, 15vw, 320px);
     flex: 1;
     min-height: 0;
     overflow: hidden;
@@ -108,7 +119,13 @@
     flex: 1;
     min-height: 0;
     gap: 0;
-    grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr);
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+
+  /* What sits above the rail and body (a page's head, a session's bar and banners) stops where the
+     body under it does. The page links stay full width: they belong to the navbar. */
+  [data-layout="mux"] > :not(.sectioned, .page-links) {
+    max-width: calc(var(--rail-width) + var(--page-width));
   }
 
   /* Stretched to the window's foot, so its border is too; the rail keeps its own height. */
@@ -118,6 +135,12 @@
     overflow-y: auto;
     border-left: 1px solid var(--pane-line);
     padding: 0.5rem 0.7rem;
+  }
+
+  /* The pane fills the window so its scrollbar sits at the edge; padding, not max-width on children,
+     stops its content at the page width, because an inline child (a custom element) ignores max-width. */
+  [data-layout="mux"] .secbody {
+    padding-inline-end: max(0.7rem, calc(100% - var(--page-width)));
   }
 
   /* No rail beside it, so nothing to divide it from. */
