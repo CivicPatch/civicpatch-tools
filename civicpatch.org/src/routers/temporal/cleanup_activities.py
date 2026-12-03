@@ -13,7 +13,8 @@ import database.dismissals as dismissals_db
 import database.pipeline_runs as pipeline_runs_db
 import database.review_session_entries as review_session_entries_db
 from database.issues import upsert_issue
-from shared.utils.statuses import PipelineIssueType
+from core.pipeline_run_issues.issue import PipelineErrorIssue
+from shared.utils.run_reports import FailureDetail
 from core.changeset_lifecycle import UNPUBLISHED_IMPORT_MAX_AGE
 from lib.temporal.types import PEOPLE_COLLECTOR_EXECUTION_TIMEOUT
 from temporalio import activity
@@ -22,7 +23,7 @@ from temporalio import activity
 # Raise the same generic-failure issue the collector raises (PIPELINE_ERROR), so the
 # jurisdiction lands in `blocked` (excluded by jurisdiction_ocdids_with_pending_issues) instead of
 # silently re-queuing forever.
-_STALE_RUN_ISSUE_DETAIL = {"error": "pipeline run timed out and was expired"}
+_STALE_RUN_ISSUE = PipelineErrorIssue(data=FailureDetail(error="pipeline run timed out and was expired"))
 
 
 @activity.defn
@@ -38,11 +39,7 @@ async def expire_stale_pipeline_runs_activity() -> None:
     # Keyed on the proposal when there is one, so the issue resolves to a jurisdiction; else on
     # the run, which the issues page falls back to rendering.
     for run in expired:
-        await upsert_issue(
-            run.pipeline_run_id,
-            PipelineIssueType.PIPELINE_ERROR,
-            [_STALE_RUN_ISSUE_DETAIL],
-        )
+        await upsert_issue(run.pipeline_run_id, _STALE_RUN_ISSUE)
 
 
 @activity.defn

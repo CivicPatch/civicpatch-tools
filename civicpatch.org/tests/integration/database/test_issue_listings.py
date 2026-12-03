@@ -13,6 +13,7 @@ import pytest_asyncio
 import database.issue_listings as listings_db
 import database.issues as issues_db
 from database.database import get_pool
+from schemas.issues import IssueJurisdiction
 from shared.utils.statuses import PipelineIssueType, PipelineRunKind
 from tests.integration import factories
 
@@ -46,9 +47,7 @@ async def _clean():
 async def _seed_both() -> tuple[str, str]:
     run_id = await factories.start_run(_OCDID)
     changeset_id = await factories.complete_run(run_id)
-    await issues_db.upsert_issue(
-        run_id, PipelineIssueType.PIPELINE_ERROR, [{"error": "boom"}]
-    )
+    await issues_db.upsert_issue(run_id, factories.pipeline_error_issue())
     reported_id = await issues_db.create_user_reported_issue(
         changeset_id, "wrong seat", "not on the council", "", 0, "someone"
     )
@@ -65,16 +64,10 @@ async def test_a_state_filtered_pipeline_listing_finds_its_run():
     )
 
     assert total >= 1
-    mine = [r for r in rows if r["pipeline_run_id"] == run_id]
+    mine = [r for r in rows if r.pipeline_run_id == run_id]
     assert len(mine) == 1
-    assert mine[0]["issue_type"] == PipelineIssueType.PIPELINE_ERROR
-    assert mine[0]["jurisdictions"] == [
-        {
-            "jurisdiction_ocdid": _OCDID,
-            "name": "Zz Listings",
-            "state": _STATE,
-        }
-    ]
+    assert mine[0].issue.issue_type == PipelineIssueType.PIPELINE_ERROR
+    assert mine[0].jurisdictions == [IssueJurisdiction(jurisdiction_ocdid=_OCDID, name="Zz Listings", state=_STATE)]
 
 
 @pytest.mark.asyncio
@@ -87,9 +80,9 @@ async def test_a_state_filtered_reported_listing_finds_its_changeset():
     )
 
     assert total >= 1
-    mine = [r for r in rows if r["id"] == reported_id]
+    mine = [r for r in rows if r.id == reported_id]
     assert len(mine) == 1
-    assert mine[0]["data"]["title"] == "wrong seat"
+    assert mine[0].issue.data.title == "wrong seat"
 
 
 @pytest.mark.asyncio
@@ -105,8 +98,8 @@ async def test_another_states_filter_excludes_them():
         [], page=1, per_page=50, state_code="zy"
     )
 
-    assert not [r for r in run_rows if r["pipeline_run_id"] == run_id]
-    assert not [r for r in reported_rows if r["id"] == reported_id]
+    assert not [r for r in run_rows if r.pipeline_run_id == run_id]
+    assert not [r for r in reported_rows if r.id == reported_id]
 
 
 @pytest.mark.asyncio
@@ -115,14 +108,14 @@ async def test_the_type_filter_keeps_only_that_type():
     """The `IN` clause. Its previous test filtered on `unrecognized_role`, retired by migration
     179, and claimed `isinstance(rows, list)` — so it matched nothing and passed either way."""
     run_id, _ = await _seed_both()
-    await issues_db.upsert_issue(run_id, PipelineIssueType.COST_CAP_REACHED, [{}])
+    await issues_db.upsert_issue(run_id, factories.cost_cap_issue())
 
     rows, _ = await listings_db.get_pipeline_run_issues_page(
         [PipelineIssueType.COST_CAP_REACHED], page=1, per_page=50, state_code=_STATE
     )
 
-    mine = [r for r in rows if r["pipeline_run_id"] == run_id]
-    assert [r["issue_type"] for r in mine] == [PipelineIssueType.COST_CAP_REACHED]
+    mine = [r for r in rows if r.pipeline_run_id == run_id]
+    assert [r.issue.issue_type for r in mine] == [PipelineIssueType.COST_CAP_REACHED]
 
 
 @pytest.mark.asyncio
@@ -137,7 +130,7 @@ async def test_sort_order_reverses():
     two different windows of a larger set, which looks like a broken ORDER BY but isn't.
     """
     run_id, _ = await _seed_both()
-    await issues_db.upsert_issue(run_id, PipelineIssueType.COST_CAP_REACHED, [{}])
+    await issues_db.upsert_issue(run_id, factories.cost_cap_issue())
 
     newest, _ = await listings_db.get_pipeline_run_issues_page(
         [], page=1, per_page=1000, state_code=_STATE, sort_desc=True
@@ -148,7 +141,7 @@ async def test_sort_order_reverses():
 
     # Two rows at minimum, or `reversed` of a one-item list would pass trivially.
     assert len(newest) >= 2
-    assert [r["id"] for r in newest] == list(reversed([r["id"] for r in oldest]))
+    assert [r.id for r in newest] == list(reversed([r.id for r in oldest]))
 
 
 @pytest.mark.asyncio
@@ -163,7 +156,7 @@ async def test_the_counts_agree_with_the_listing():
     )
 
     assert counts.get(PipelineIssueType.PIPELINE_ERROR) == len(
-        [r for r in rows if r["issue_type"] == PipelineIssueType.PIPELINE_ERROR]
+        [r for r in rows if r.issue.issue_type == PipelineIssueType.PIPELINE_ERROR]
     )
 
 
@@ -173,7 +166,7 @@ async def test_a_pipeline_filter_keeps_only_that_pipelines_issues():
     """The issues page narrows to one pipeline through the run each issue hangs off."""
     people_run, _ = await _seed_both()
     law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
-    await issues_db.upsert_issue(law_run, PipelineIssueType.SOURCE_BLOCKED, [{"url": "https://law"}])
+    await issues_db.upsert_issue(law_run, factories.source_blocked_issue())
 
     rows, _ = await listings_db.get_pipeline_run_issues_page(
         [], page=1, per_page=200, state_code=_STATE, pipeline_kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR
@@ -182,7 +175,7 @@ async def test_a_pipeline_filter_keeps_only_that_pipelines_issues():
         state_code=_STATE, pipeline_kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR
     )
 
-    run_ids = {r["pipeline_run_id"] for r in rows}
+    run_ids = {r.pipeline_run_id for r in rows}
     assert law_run in run_ids
     assert people_run not in run_ids
     assert counts.get(PipelineIssueType.SOURCE_BLOCKED, 0) >= 1

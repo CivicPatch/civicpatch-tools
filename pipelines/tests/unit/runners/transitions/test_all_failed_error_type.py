@@ -1,7 +1,8 @@
 import pytest
 from runners.pipeline03_people_collector.schemas import Link, LinkFrontier, LinkStatus
-from runners.pipeline03_people_collector.transitions.main import _all_failed_error_type
+from runners.pipeline03_people_collector.transitions.main import _all_failed_detail, _all_failed_error_type
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import NavigationFailureReason
+from shared.utils.run_reports import MissDetail, Missing, NavigationFailureDetail, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineIssueType, PipelineRunErrorType
 
 
@@ -72,3 +73,20 @@ def test_some_pages_kept_out_by_robots_txt_among_other_failures_is_a_navigation_
         _error_link(NavigationFailureReason.NET_TIMEOUT, "https://example.com/b"),
     )
     assert _all_failed_error_type(frontier) == PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR
+
+
+@pytest.mark.unit
+def test_robots_refusing_every_link_names_each_as_the_roster_kept_out():
+    frontier = _frontier(
+        _error_link(NavigationFailureReason.DISALLOWED_BY_ROBOTS, "https://example.com/a"),
+        _error_link(NavigationFailureReason.DISALLOWED_BY_ROBOTS, "https://example.com/b"),
+    )
+    refused = [TriedUrl(url=url, reason=TriedReason.DISALLOWED_BY_ROBOTS) for url in ("https://example.com/a", "https://example.com/b")]
+    assert _all_failed_detail(PipelineIssueType.SOURCE_BLOCKED, frontier) == MissDetail(missing=Missing.ROSTER, tried=refused, skipped_urls=[])
+
+
+@pytest.mark.unit
+def test_a_navigation_error_carries_its_first_links_failure():
+    frontier = _frontier(_error_link(NavigationFailureReason.NET_TIMEOUT, "https://example.com/a"))
+    detail = _all_failed_detail(PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR, frontier)
+    assert detail == NavigationFailureDetail(failure_reason=NavigationFailureReason.NET_TIMEOUT)

@@ -1,9 +1,19 @@
 import time
 import traceback
+from typing import Optional
 
 import httpx
 from runners.pipeline03_people_collector.constants import MINIMUM_NUM_PEOPLE
 from shared.schemas import PipelineRunLimits
+from shared.utils.run_reports import (
+    ErrorDetail,
+    MissDetail,
+    Missing,
+    NavigationFailureDetail,
+    NavigationFailureReason,
+    TriedReason,
+    TriedUrl,
+)
 from shared.utils.statuses import (
     PipelineIssueType,
     PipelineRunErrorType,
@@ -32,7 +42,6 @@ from ..steps.step_01_research_municipality.research_municipality import (
     research_municipality,
 )
 from ..steps.step_02_crawl_page.crawl_page import crawl_page
-from ..steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import NavigationFailureReason
 from ..steps.step_03_find_jurisdiction_url.find_jurisdiction_url import (
     find_jurisdiction_url,
 )
@@ -43,7 +52,9 @@ from ..steps.step_06_send_success.send_success import (
     send_success,
 )
 from ..transitions.crawl_page_transition import (
+    STOP_COST_CAP,
     STOP_MESSAGES,
+    cost_cap_detail,
     describe_progress,
     next_crawl_state,
     run_report,
@@ -143,13 +154,8 @@ def _next_state_no_pending_pages(
     if context.data.find_jurisdiction_url_step is None:
         return context, PeopleCollectorStep.FIND_JURISDICTION_URL
     error_type = _all_failed_error_type(frontier)
-    detail = (
-        _navigation_error_detail(frontier)
-        if error_type == PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR
-        else None
-    )
     return _next_context(
-        context, error_step=error_type, error_detail=detail
+        context, error_step=error_type, error_detail=_all_failed_detail(error_type, frontier)
     ), PipelineRunStatus.SEND_ERROR
 
 
@@ -162,15 +168,21 @@ def _all_failed_error_type(frontier: LinkFrontier) -> PipelineRunErrorType | Pip
     return PipelineRunErrorType.DOMAIN_INACTIVE
 
 
-def _navigation_error_detail(frontier: LinkFrontier) -> dict:
+def _all_failed_detail(error_type: PipelineRunErrorType | PipelineIssueType, frontier: LinkFrontier) -> Optional[ErrorDetail]:
+    """Robots.txt refusing every link is the roster kept out, so it names each one; a navigation error, the first."""
     error_links = get_links_with_status(frontier, [LinkStatus.ERROR])
-    if not error_links:
-        return {}
-    first = error_links[0]
-    return {
-        "failure_reason": first.failure_reason,
-        "failure_source": first.failure_source,
-    }
+    if error_type == PipelineIssueType.SOURCE_BLOCKED:
+        tried = [TriedUrl(url=link.url, reason=TriedReason.DISALLOWED_BY_ROBOTS) for link in error_links]
+        return MissDetail(missing=Missing.ROSTER, tried=tried, skipped_urls=[])
+    if error_type == PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR and error_links:
+        return _navigation_failure(error_links[0])
+    return None
+
+
+def _navigation_failure(link: Link) -> Optional[NavigationFailureDetail]:
+    if link.failure_reason is None:
+        return None
+    return NavigationFailureDetail(failure_reason=link.failure_reason, failure_source=link.failure_source)
 
 
 def _context_with_crawl_result(
@@ -219,7 +231,8 @@ def _next_state_after_page(
     # stop, which cp.org files as an issue the reviewer sees.
     if stop_reason:
         logger.warning(STOP_MESSAGES[stop_reason])
-    return _next_context(context, stop_reason=stop_reason), next_state
+    cost_cap = cost_cap_detail(current_cost, limits, context.data.frontier) if stop_reason == STOP_COST_CAP else None
+    return _next_context(context, stop_reason=stop_reason, cost_cap=cost_cap), next_state
 
 
 async def cleanup_transition(
@@ -344,10 +357,7 @@ async def find_jurisdiction_url_transition(
         return _next_context(
             next_context,
             error_step=PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR,
-            error_detail={
-                "failure_reason": root_link.failure_reason,
-                "failure_source": root_link.failure_source,
-            },
+            error_detail=_navigation_failure(root_link),
         ), PipelineRunStatus.SEND_ERROR
 
     # No URL found at all — domain is inactive

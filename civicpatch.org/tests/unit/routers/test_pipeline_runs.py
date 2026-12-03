@@ -11,13 +11,16 @@ from shared.schemas import (
     Source,
     SourceExtras,
 )
-from shared.utils.statuses import DismissalReason, PipelineRunKind
+from shared.utils.run_reports import Shortfall
+from shared.utils.statuses import DismissalReason, PipelineIssueStatus, PipelineRunKind
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, patch
 
+from core.pipeline_run_issues.issue import ShortfallIssue
 from core.spend_limits import Cap
 from schemas.common import Identity, UserRole
+from schemas.issues import RunIssueRow
 from lib.auth import get_optional_user
 from routers.api import pipeline_runs as pipeline_runs_router
 from routers.api.pipeline_runs import USE_CACHE_ARGUMENT
@@ -216,6 +219,33 @@ def test_get_issues_returns_paginated_list(client):
     data = response.json()
     assert "data" in data
     assert "total" in data
+
+
+@pytest.mark.unit
+def test_an_issue_row_nests_its_type_and_data_under_issue(client):
+    row = RunIssueRow(
+        id="issue-1",
+        status=PipelineIssueStatus.PENDING,
+        resolved_at=None,
+        created_at=None,
+        is_flagged=False,
+        states=[],
+        jurisdictions=[],
+        changeset_id=None,
+        pipeline_run_id="run-1",
+        issue=ShortfallIssue(data=Shortfall(found=2, expected=5)),
+    )
+    with patch(
+        "routers.api.pipeline_runs.get_pipeline_run_issues_page",
+        new_callable=AsyncMock,
+        return_value=([row], 1),
+    ):
+        response = client.get("/pipeline_runs/issues")
+
+    assert response.json()["data"][0]["issue"] == {
+        "issue_type": "fewer_than_expected",
+        "data": {"found": 2, "expected": 5, "last_seen": None},
+    }
 
 
 # ── POST /pipeline_runs/{changeset_id}/cancel ───────────────────────────────────

@@ -15,6 +15,8 @@ import {
   durationBetween,
 } from "../../../utils/date-utils.js";
 import { jurisdictionOcdidToState } from "../../../components/ocdid-utils.js";
+import { issueDataRows } from "../../../components/issue-data/issue-data.js";
+import type { RunIssue } from "../../../schemas/issues.js";
 import { LOGIN_PATH, reviewSessionUrl } from "../../review-routes.js";
 import {
   renderChangeBadge,
@@ -38,10 +40,8 @@ const SHOWN_BADGES = 3;
 const PENDING_ISSUE = "pending";
 
 export interface TimelineIssue {
-  issue_type: string;
   status: string;
-  // Free-form and different per type, so the body renders it as-is.
-  data: Record<string, unknown>;
+  issue: RunIssue;
 }
 
 export interface TimelineEntry {
@@ -117,7 +117,7 @@ const ISSUE_LABEL: Record<string, string> = {
 };
 
 const issueLabel = (issue: TimelineIssue) =>
-  ISSUE_LABEL[issue.issue_type] ?? issue.issue_type;
+  ISSUE_LABEL[issue.issue.issue_type] ?? issue.issue.issue_type;
 
 // What the run reported, whatever became of it since. Listing only open ones hid the reason on
 // every dismissed entry, since dismissing settles them.
@@ -153,11 +153,9 @@ function renderIssueDetails(entry: TimelineEntry) {
             ${issue.status !== PENDING_ISSUE
               ? html`<span class="tl-quiet">${issue.status}</span>`
               : nothing}
-            ${Object.entries(issue.data ?? {}).map(
-              ([field, value]) => html`
-                <span class="tl-issue-detail__field">
-                  ${field}: <code>${String(value)}</code>
-                </span>
+            ${issueDataRows(issue.issue).map(
+              ([label, value]) => html`
+                <span class="tl-issue-detail__field">${label}: ${value}</span>
               `,
             )}
           </div>

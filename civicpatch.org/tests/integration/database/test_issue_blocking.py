@@ -12,7 +12,7 @@ import pytest_asyncio
 import database.issues as issues_db
 from database.database import get_pool
 from database.publications import dismiss_changeset
-from shared.utils.statuses import DismissalReason, PipelineIssueStatus, PipelineIssueType, PipelineRunKind
+from shared.utils.statuses import DismissalReason, PipelineIssueStatus, PipelineRunKind
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_blocking/government"
@@ -50,9 +50,7 @@ async def _clean():
 async def _changeset_with_a_pending_issue() -> str:
     run_id = await factories.start_run(_OCDID)
     changeset_id = await factories.complete_run(run_id)
-    await issues_db.upsert_issue(
-        run_id, PipelineIssueType.PIPELINE_ERROR, [{"detail": "boom"}]
-    )
+    await issues_db.upsert_issue(run_id, factories.pipeline_error_issue())
     return changeset_id
 
 
@@ -102,9 +100,9 @@ async def test_a_scrape_settles_older_scrapes_issues_but_not_a_collectors():
     waits on it."""
     old_scrape = await factories.start_run(_OCDID)
     await factories.complete_run(old_scrape)
-    await issues_db.upsert_issue(old_scrape, PipelineIssueType.PIPELINE_ERROR, [{"detail": "boom"}])
+    await issues_db.upsert_issue(old_scrape, factories.pipeline_error_issue())
     law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
-    await issues_db.upsert_issue(law_run, PipelineIssueType.SOURCE_BLOCKED, [{"missing": "charter"}])
+    await issues_db.upsert_issue(law_run, factories.source_blocked_issue())
     new_changeset = await factories.complete_run(await factories.start_run(_OCDID))
 
     await issues_db.supersede_prior_jurisdiction_issues(_OCDID, new_changeset)

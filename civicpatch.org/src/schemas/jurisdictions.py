@@ -2,9 +2,11 @@ import re
 import urllib.parse
 from typing import Any, List
 
+from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel, Field, field_validator, model_validator
 from schemas.activity import RosterChange
 from shared.schemas import GoverningLaw, GoverningLawOrganizations, GovernmentForm
+from shared.utils.statuses import PipelineIssueStatus
 
 
 class GovernmentFormSummary(BaseModel):
@@ -180,15 +182,10 @@ class JurisdictionSearchResponse(BaseModel):
 
 
 class TimelineIssue(BaseModel):
-    """What a run reported about one changeset, whatever became of it since.
+    """What a run reported about one changeset, whatever became of it since."""
 
-    `data` differs by type — `{}`, `{found, expected}`, `{error}` — so it is passed through
-    rather than flattened to a key not every type has.
-    """
-
-    issue_type: str
-    status: str
-    data: dict = {}
+    status: PipelineIssueStatus
+    issue: Issue
 
 
 class JurisdictionActivityEntry(BaseModel):

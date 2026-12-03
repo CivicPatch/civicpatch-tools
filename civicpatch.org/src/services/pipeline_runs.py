@@ -15,7 +15,8 @@ from database.activity import create_activity_row
 from database.issues import supersede_prior_jurisdiction_issues, upsert_issue
 from database.pipeline_runs import get_pipeline_run, update_pipeline_run_status
 from database.publications import dismiss_changeset
-from shared.utils.statuses import ActivityType, PipelineIssueType
+from shared.utils.run_reports import ErrorDetail, LastSeen
+from shared.utils.statuses import ActivityType
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ async def apply_pipeline_run_status(
     progress: Optional[int],
     jurisdiction_ocdid: Optional[str],
     error_type: Optional[str] = None,
-    error_detail: Optional[dict] = None,
+    error_detail: Optional[ErrorDetail] = None,
 ):
     """A run reported a status: store it, settle it if it is over, tell the page.
 
@@ -54,9 +55,8 @@ async def apply_pipeline_run_status(
     """
     # A run killed without reporting files its failure here, and how far it got is what explains
     # it — the update below writes over that.
-    last_seen = (
-        await get_pipeline_run(pipeline_run_id) if error_type and is_final(status) else None
-    )
+    seen_run = await get_pipeline_run(pipeline_run_id) if error_type and is_final(status) else None
+    last_seen = LastSeen(status=seen_run["status"], progress=seen_run["progress"]) if seen_run else None
     applied = await update_pipeline_run_status(
         run_id=pipeline_run_id, status=status, progress=progress
     )
@@ -127,8 +127,8 @@ async def apply_pipeline_run_status(
 async def _file_run_failure(
     pipeline_run_id: str,
     error_type: str,
-    error_detail: Optional[dict],
-    last_seen: Optional[dict],
+    error_detail: Optional[ErrorDetail],
+    last_seen: Optional[LastSeen],
 ) -> None:
     """The run that reached no report and so filed nothing: the workflow settled it, so the issue
     has to be made here. Filing is best-effort, because the status update beside it has already
@@ -136,6 +136,6 @@ async def _file_run_failure(
     """
     issue = settled_run_issue(error_type, error_detail, last_seen)
     try:
-        await upsert_issue(pipeline_run_id, issue.issue_type, [issue.data])
+        await upsert_issue(pipeline_run_id, issue)
     except Exception:
         logger.exception(f"[{pipeline_run_id}] Failed to file {issue.issue_type}")

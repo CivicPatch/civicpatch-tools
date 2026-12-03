@@ -858,9 +858,8 @@ async def get_jurisdiction_activity(
             LEFT JOIN (
                 SELECT run.changeset_id,
                        jsonb_agg(jsonb_build_object(
-                           'issue_type', issue.issue_type,
                            'status', issue.status,
-                           'data', issue.data
+                           'issue', jsonb_build_object('issue_type', issue.issue_type, 'data', issue.data)
                        ) ORDER BY issue.created_at) AS issues
                 FROM pipeline_run_issues issue
                 JOIN pipeline_runs run ON run.id = issue.pipeline_run_id

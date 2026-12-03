@@ -51,6 +51,7 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from lib.auth import require_route_access
 from schemas.common import Identity, RouteCategory, ServiceKey, UserRole, has_at_least
+from schemas.issues import IssuesPage, RunIssueRow
 from schemas.pipeline_runs import (
     BatchPipelineRunRequest,
     CreatePipelineRunRequest,
@@ -546,6 +547,7 @@ def get_router(api_key_header):
     @router.get(
         "/issues",
         summary="List review issues (unrecognized roles, dead URLs, etc.) with pagination",
+        response_model=IssuesPage,
     )
     async def get_review_issues_endpoint(
         tags: Optional[str] = None,
@@ -559,11 +561,11 @@ def get_router(api_key_header):
         _: Identity = Depends(
             require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
         ),
-    ):
+    ) -> IssuesPage:
         issue_types = [t.strip() for t in tags.split(",")] if tags else []
         sort_desc = sort != "asc"
         if kind == PIPELINE_RUN_ISSUES:
-            rows, total = await get_pipeline_run_issues_page(
+            run_rows, total = await get_pipeline_run_issues_page(
                 issue_types,
                 page,
                 per_page,
@@ -572,11 +574,11 @@ def get_router(api_key_header):
                 show_archived=show_archived,
                 pipeline_kind=pipeline_kind,
             )
-        else:
-            rows, total = await get_changeset_issues_page(
-                issue_types, page, per_page, sort_desc, state_code=state_code, show_archived=show_archived
-            )
-        return {"data": rows, "total": total}
+            return IssuesPage(data=run_rows, total=total)
+        changeset_rows, total = await get_changeset_issues_page(
+            issue_types, page, per_page, sort_desc, state_code=state_code, show_archived=show_archived
+        )
+        return IssuesPage(data=changeset_rows, total=total)
 
     @router.post(
         "/issues/{issue_id}/resolve",
@@ -658,33 +660,25 @@ def get_router(api_key_header):
 
         # One changeset at most now, and none at all for a run that died before ingest.
         raw = await get_issue_changeset_details(
-            [issue["changeset_id"]] if issue.get("changeset_id") else []
+            [issue.changeset_id] if issue.changeset_id else []
         )
-        issue_type = issue["issue_type"]
+        pipeline_run_id = issue.pipeline_run_id if isinstance(issue, RunIssueRow) else None
 
         is_admin = has_at_least(identity.role, UserRole.ADMINS)
 
         # A collector's cost_cap_reached hangs off its run: collectors mint no changeset.
-        if issue_type in RUN_LEVEL_ISSUE_TYPES or not issue.get("changeset_id"):
+        if issue.issue.issue_type in RUN_LEVEL_ISSUE_TYPES or not issue.changeset_id:
             # A run-level issue names its run; `issue_key` used to carry that id.
-            changeset_id = issue.get("changeset_id") or issue.get("pipeline_run_id")
             base_rows = [
                 _build_request_row(raw[0])
                 if raw
                 else {
-                    "changeset_id": changeset_id,
-                    "pipeline_run_id": issue.get("pipeline_run_id"),
+                    "changeset_id": issue.changeset_id or pipeline_run_id,
+                    "pipeline_run_id": pipeline_run_id,
                 }
             ]
-            issue_data = issue.get("data") or {}
-            error = issue_data.get("error")
-            failure_reason = issue_data.get("failure_reason")
-            failure_source = issue_data.get("failure_source")
         else:
             base_rows = [_build_request_row(r) for r in raw]
-            error = None
-            failure_reason = None
-            failure_source = None
 
         rows = []
         for row in base_rows:
@@ -697,17 +691,6 @@ def get_router(api_key_header):
             rows.append(
                 {
                     **row,
-                    **({"error": error} if error is not None else {}),
-                    **(
-                        {"failure_reason": failure_reason}
-                        if failure_reason is not None
-                        else {}
-                    ),
-                    **(
-                        {"failure_source": failure_source}
-                        if failure_source is not None
-                        else {}
-                    ),
                     "pipeline_run_log_url": storage_service.get_presigned_url_cached(
                         buckets.DEBUG, f"{debug_key_base}/pipeline_run.log"
                     )

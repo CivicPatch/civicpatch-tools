@@ -11,12 +11,20 @@ from shared.utils.statuses import PipelineIssueType, PipelineRunKind
 from decimal import Decimal
 
 from core.pipeline_run_issues import ISSUE_READERS, run_issue
-from core.pipeline_run_issues.failures import crash_issue
-from core.pipeline_run_issues.governing_law import Missing, governing_law_issue
+from core.pipeline_run_issues.failures import crash_issue, settled_run_issue
+from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, NoDetailIssue, PipelineErrorIssue, issue_of
+from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, NavigationFailureDetail, NavigationFailureReason, NoDetail
+from shared.utils.statuses import PipelineRunErrorType
+from core.pipeline_run_issues.governing_law import governing_law_issue
+from shared.utils.run_reports import Missing
 from core.pipeline_run_issues.organizations import organizations_issue
 from core.pipeline_run_issues.people import people_issue
 
 pytestmark = pytest.mark.unit
+
+
+def _stored(issue):
+    return issue.data.model_dump(mode="json", exclude_none=True)
 
 _COUNTY = GovernedBy.CHARTER_ELSE_GENERAL_LAW
 _CITY = GovernedBy.CHARTER
@@ -50,7 +58,7 @@ def test_a_town_that_may_have_a_charter_and_whose_search_was_refused_is_source_b
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.SOURCE_BLOCKED
-    assert issue.data["missing"] == Missing.CHARTER
+    assert _stored(issue)["missing"] == Missing.CHARTER
 
 
 def test_a_county_whose_search_was_refused_is_source_blocked():
@@ -58,7 +66,7 @@ def test_a_county_whose_search_was_refused_is_source_blocked():
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.SOURCE_BLOCKED
-    assert issue.data == {"missing": Missing.CHARTER, "tried": [entry.model_dump(mode="json") for entry in _REFUSED], "skipped_urls": []}
+    assert _stored(issue) == {"missing": Missing.CHARTER, "tried": [entry.model_dump(mode="json") for entry in _REFUSED], "skipped_urls": []}
 
 
 def test_a_city_that_kept_a_page_but_was_kept_out_of_its_charter_pdf_is_source_blocked():
@@ -69,7 +77,7 @@ def test_a_city_that_kept_a_page_but_was_kept_out_of_its_charter_pdf_is_source_b
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.SOURCE_BLOCKED
-    assert issue.data["tried"] == [entry.model_dump(mode="json") for entry in blocked]
+    assert _stored(issue)["tried"] == [entry.model_dump(mode="json") for entry in blocked]
 
 
 def test_a_blocked_charter_link_in_a_general_law_place_files_nothing():
@@ -83,7 +91,7 @@ def test_a_city_where_every_place_has_a_charter_and_none_was_found_is_not_found(
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.GOVERNING_LAW_NOT_FOUND
-    assert issue.data["missing"] == Missing.CHARTER
+    assert _stored(issue)["missing"] == Missing.CHARTER
 
 
 def test_a_city_whose_search_was_refused_is_source_blocked():
@@ -99,7 +107,7 @@ def test_a_city_whose_search_tried_nothing_is_not_found():
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.GOVERNING_LAW_NOT_FOUND
-    assert issue.data["missing"] == Missing.EVERYTHING
+    assert _stored(issue)["missing"] == Missing.EVERYTHING
 
 
 def test_a_found_charter_files_nothing():
@@ -114,7 +122,7 @@ def test_nothing_stored_at_all_is_missing_everything_whatever_the_place():
     issue = governing_law_issue(_report(_COUNTY, _CRAWLED, general_law_ids=()))
 
     assert issue is not None
-    assert issue.data["missing"] == Missing.EVERYTHING
+    assert _stored(issue)["missing"] == Missing.EVERYTHING
     assert issue.issue_type == PipelineIssueType.GOVERNING_LAW_NOT_FOUND
 
 
@@ -156,7 +164,7 @@ def test_a_pipeline_2_run_whose_charter_no_post_quotes_files_the_charter_as_not_
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.GOVERNING_LAW_NOT_FOUND
-    assert issue.data == {
+    assert _stored(issue) == {
         "missing": Missing.CHARTER.value,
         "tried": [{"url": "https://www.cityofestacada.org/departments/administration/city-manager/", "reason": "not_the_target"}],
         "skipped_urls": [],
@@ -170,7 +178,7 @@ def test_a_capped_pipeline_2_run_says_which_roles_went_unasked_and_what_it_spent
     issue = organizations_issue(report)
 
     assert issue is not None
-    assert issue.data == {"spent_usd": "0.05", "cap_usd": "0.05", "unfinished": ["clerk", "treasurer"]}
+    assert _stored(issue) == {"spent_usd": "0.05", "cap_usd": "0.05", "unfinished": ["clerk", "treasurer"]}
 
 
 def test_a_run_that_ended_in_error_files_pipeline_error_with_its_failure_whatever_its_kind():
@@ -184,7 +192,7 @@ def test_a_run_that_ended_in_error_files_pipeline_error_with_its_failure_whateve
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.PIPELINE_ERROR
-    assert issue.data == {"error": "TimeoutError: crawl", "failed_state": "FIND_SOURCES"}
+    assert _stored(issue) == {"error": "TimeoutError: crawl", "failed_state": "FIND_SOURCES"}
 
 
 def test_a_run_that_ended_well_files_what_its_kind_reads():
@@ -199,7 +207,7 @@ def test_a_run_that_ended_well_files_what_its_kind_reads():
 def test_a_crash_is_a_pipeline_error_naming_the_state_and_the_message():
     issue = crash_issue(RunFailure(failed_state="CRAWL_PAGE", error="RuntimeError: OPEN_ROUTER_TOKEN is not set"))
     assert issue is not None
-    assert (issue.issue_type, issue.data) == (
+    assert (issue.issue_type, _stored(issue)) == (
         PipelineIssueType.PIPELINE_ERROR,
         {"error": "RuntimeError: OPEN_ROUTER_TOKEN is not set", "failed_state": "CRAWL_PAGE"},
     )
@@ -222,8 +230,26 @@ def test_a_people_run_short_of_expectation_files_fewer_than_expected_with_the_co
 
     assert issue is not None
     assert issue.issue_type == PipelineIssueType.FEWER_THAN_EXPECTED
-    assert issue.data == {"found": 3, "expected": 6}
+    assert _stored(issue) == {"found": 3, "expected": 6}
 
 
 def test_a_people_run_neither_capped_nor_short_files_nothing():
     assert people_issue(PeopleRunReport()) is None
+
+
+def test_a_detail_that_is_not_its_types_is_filed_as_a_pipeline_error_that_says_so():
+    issue = issue_of(PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR, FailureDetail(error="boom"))
+
+    assert issue == PipelineErrorIssue(data=FailureDetail(error=MISMATCHED_DETAIL.format(issue_type=PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR)))
+
+
+def test_a_settled_run_keeps_where_it_was_last_seen_on_its_own_type():
+    issue = settled_run_issue(PipelineRunErrorType.NO_ROSTER_FOUND, None, LastSeen(status="SCRAPE_PAGE", progress=90))
+
+    assert issue == NoDetailIssue(issue_type=PipelineRunErrorType.NO_ROSTER_FOUND, data=NoDetail(last_seen=LastSeen(status="SCRAPE_PAGE", progress=90)))
+
+
+def test_a_status_reports_navigation_detail_is_read_as_one():
+    detail = ERROR_DETAIL_ADAPTER.validate_python({"failure_reason": NavigationFailureReason.HTTP_403, "failure_source": "403"})
+
+    assert detail == NavigationFailureDetail(failure_reason=NavigationFailureReason.HTTP_403, failure_source="403")

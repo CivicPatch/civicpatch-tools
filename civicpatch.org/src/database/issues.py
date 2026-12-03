@@ -23,6 +23,8 @@ from database.changeset_predicates import WORK_IN_FLIGHT
 from database.database import get_pool
 from psycopg import sql
 from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType, PipelineRunKind
+from core.pipeline_run_issues.issue import Issue
+from schemas.issues import UserReportedDetail
 
 
 # An issue blocks only while the changeset its run produced is still open — otherwise it froze
@@ -77,13 +79,11 @@ async def has_pending_issues(changeset_id: str) -> bool:
 # ── Writing them ─────────────────────────────────────────────────────────────
 
 
-async def upsert_issue(pipeline_run_id: str, issue_type: str, issues: list[dict]) -> None:
+async def upsert_issue(pipeline_run_id: str, issue: Issue) -> None:
     """Keyed on the run, so a retry refreshes and a later run files its own row."""
-    if not issues:
-        return
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        await cur.executemany(
+        await cur.execute(
             """
             INSERT INTO pipeline_run_issues (pipeline_run_id, issue_type, data, status)
             VALUES (%s, %s, %s, %s)
@@ -93,15 +93,12 @@ async def upsert_issue(pipeline_run_id: str, issue_type: str, issues: list[dict]
               status = 'pending',
               resolved_at = NULL
             """,
-            [
-                (
-                    pipeline_run_id,
-                    issue_type,
-                    json.dumps(issue),
-                    PipelineIssueStatus.PENDING,
-                )
-                for issue in issues
-            ],
+            (
+                pipeline_run_id,
+                issue.issue_type,
+                json.dumps(issue.data.model_dump(mode="json", exclude_none=True)),
+                PipelineIssueStatus.PENDING,
+            ),
         )
 
 
@@ -201,15 +198,13 @@ async def create_user_reported_issue(
             (
                 changeset_id,
                 PipelineIssueType.USER_REPORTED,
-                json.dumps(
-                    {
-                        "title": title,
-                        "body": body,
-                        "github_issue_url": github_issue_url,
-                        "github_issue_number": github_issue_number,
-                        "reported_by_user_id": reported_by_user_id,
-                    }
-                ),
+                UserReportedDetail(
+                    title=title,
+                    body=body,
+                    github_issue_url=github_issue_url,
+                    github_issue_number=github_issue_number,
+                    reported_by_user_id=reported_by_user_id,
+                ).model_dump_json(),
                 PipelineIssueStatus.PENDING,
             ),
         )

@@ -8,6 +8,7 @@ import zipfile
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from core.pipeline_run_issues.issue import NoDetailIssue
 from shared.utils.statuses import PipelineIssueType, PipelineRunKind
 
 from services.pipeline_run_submissions import COSTS_FILE, CONTEXT_FILE, handle_pipeline_run_submission
@@ -36,7 +37,7 @@ async def test_a_collector_upload_records_its_costs_files_its_issue_and_leaves_n
         await handle_pipeline_run_submission(PipelineRunKind.ORGANIZATIONS_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
     record.assert_awaited_once_with(_RUN_ID, [_CALL])
-    upsert.assert_awaited_once_with(_RUN_ID, PipelineIssueType.NO_GOVERNING_LAW, [{}])
+    upsert.assert_awaited_once_with(_RUN_ID, NoDetailIssue(issue_type=PipelineIssueType.NO_GOVERNING_LAW))
     assert not os.path.exists(temp_dir)
 
 

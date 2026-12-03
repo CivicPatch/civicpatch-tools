@@ -8,6 +8,7 @@ from typing import Any
 import shared.utils.id_utils
 from database.database import get_pool
 from psycopg import sql
+from schemas.issues import ChangesetIssueRow, RunIssueRow
 from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType, PipelineRunKind
 
 
@@ -71,8 +72,7 @@ def _row(record, jurisdiction_name: str | None) -> dict:
     jurisdictions = _jurisdiction_entry(record[7], jurisdiction_name)
     return {
         "id": record[0],
-        "issue_type": record[1],
-        "data": record[2],
+        "issue": {"issue_type": record[1], "data": record[2]},
         "status": record[3],
         "resolved_at": record[4].isoformat() if record[4] else None,
         "created_at": record[5].isoformat() if record[5] else None,
@@ -96,7 +96,7 @@ async def get_pipeline_run_issues_page(
     state_code: str | None = None,
     show_archived: bool = False,
     pipeline_kind: PipelineRunKind | None = None,
-) -> tuple[list[dict], int]:
+) -> tuple[list[RunIssueRow], int]:
     """What the scrapes reported. Keyed on the run's own jurisdiction, so a run that died
     before ingest still appears."""
     where, params = _with_pipeline(
@@ -127,11 +127,7 @@ async def get_pipeline_run_issues_page(
         rows = await cur.fetchall()
     total = rows[0][11] if rows else 0
     return [
-        {
-            **_row(row, row[10]),
-            "changeset_id": row[8],
-            "pipeline_run_id": row[9],
-        }
+        RunIssueRow.model_validate({**_row(row, row[10]), "changeset_id": row[8], "pipeline_run_id": row[9]})
         for row in rows
     ], total
 
@@ -143,7 +139,7 @@ async def get_changeset_issues_page(
     sort_desc: bool = True,
     state_code: str | None = None,
     show_archived: bool = False,
-) -> tuple[list[dict], int]:
+) -> tuple[list[ChangesetIssueRow], int]:
     """What people reported while reviewing."""
     where, params = _listing_filters(
         issue_types, state_code, show_archived, _CHANGESET_JURISDICTION
@@ -172,7 +168,7 @@ async def get_changeset_issues_page(
         )
         rows = await cur.fetchall()
     total = rows[0][10] if rows else 0
-    return [{**_row(row, row[9]), "changeset_id": row[8]} for row in rows], total
+    return [ChangesetIssueRow.model_validate({**_row(row, row[9]), "changeset_id": row[8]}) for row in rows], total
 
 
 async def get_pipeline_run_issue_counts(
@@ -213,7 +209,7 @@ async def get_changeset_issue_counts(state_code: str | None = None) -> dict[str,
         return {row[0]: row[1] for row in await cur.fetchall()}
 
 
-async def get_issue_by_id(issue_id: str) -> dict | None:
+async def get_issue_by_id(issue_id: str) -> RunIssueRow | ChangesetIssueRow | None:
     """Probes both: a caller holding an id does not know which page it came from."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -229,7 +225,7 @@ async def get_issue_by_id(issue_id: str) -> dict | None:
         )
         row = await cur.fetchone()
         if row:
-            return {**_row(row, None), "changeset_id": row[8], "pipeline_run_id": row[9]}
+            return RunIssueRow.model_validate({**_row(row, None), "changeset_id": row[8], "pipeline_run_id": row[9]})
 
         await cur.execute(
             sql.SQL("""
@@ -243,7 +239,7 @@ async def get_issue_by_id(issue_id: str) -> dict | None:
         row = await cur.fetchone()
     if row is None:
         return None
-    return {**_row(row, None), "changeset_id": row[8], "pipeline_run_id": None}
+    return ChangesetIssueRow.model_validate({**_row(row, None), "changeset_id": row[8]})
 
 
 # Keyed on the run, so the state comes straight off it rather than through the changeset — which

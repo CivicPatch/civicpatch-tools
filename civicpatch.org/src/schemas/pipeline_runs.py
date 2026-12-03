@@ -1,6 +1,7 @@
 from typing import Optional
 
 from pydantic import BaseModel, Field
+from shared.utils.run_reports import ErrorDetail
 
 
 
@@ -65,7 +66,7 @@ class UpdatePipelineRunStatusRequest(BaseModel):
     progress: Optional[int] = None
     jurisdiction_ocdid: Optional[str] = None
     error_type: Optional[str] = None
-    error_detail: Optional[dict] = None
+    error_detail: Optional[ErrorDetail] = None
 
 
 class UpdatePipelineRunStatusResponse(BaseModel):

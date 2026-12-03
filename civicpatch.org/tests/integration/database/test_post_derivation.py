@@ -17,6 +17,7 @@ import pytest_asyncio
 
 from core.people_edits import POSTS_FIELD
 from core.projection.facts import PostKey
+from tests.integration import factories
 from tests.integration.factories import SeededMembership
 from core.roster_changes import ChangeKind, changes_of
 from database import claims, divisions, memberships, organizations, post_claims, post_listings, posts, projection
@@ -681,7 +682,6 @@ async def test_a_scrape_the_pipeline_reported_an_issue_on_does_not_publish():
     """
     from database.issues import upsert_issue
     from services.people_collector import _apply_scrape_changes
-    from shared.utils.statuses import PipelineIssueType
 
     seats = [("mayor", "Mayor"), ("clerk", "Clerk"), ("treasurer", "Treasurer")]
     people = [await _seed_person(f"Seed {label}") for _, label in seats]
@@ -724,9 +724,7 @@ async def test_a_scrape_the_pipeline_reported_an_issue_on_does_not_publish():
         run_id = (await cur.fetchone())[0]
         await conn.commit()
 
-    await upsert_issue(
-        run_id, PipelineIssueType.COST_CAP_REACHED, [{"spent_usd": "0.5000"}]
-    )
+    await upsert_issue(run_id, factories.cost_cap_issue())
 
     await _apply_scrape_changes(changeset_id, _OCDID)
 

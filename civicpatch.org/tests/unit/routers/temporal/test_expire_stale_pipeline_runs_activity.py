@@ -6,7 +6,7 @@ from schemas.pipeline_runs import ExpiredRun
 from shared.utils.statuses import PipelineIssueType
 
 from routers.temporal.cleanup_activities import (
-    _STALE_RUN_ISSUE_DETAIL,
+    _STALE_RUN_ISSUE,
     expire_stale_pipeline_runs_activity,
 )
 
@@ -38,8 +38,8 @@ async def test_raises_an_issue_per_expired_run():
     # Keyed on the run, not on whatever it happened to propose. It used to prefer the
     # changeset id when there was one, which is how one table came to hold two kinds of id.
     assert mock_upsert.await_count == 2
-    mock_upsert.assert_any_await("run-a", PipelineIssueType.PIPELINE_ERROR, [_STALE_RUN_ISSUE_DETAIL])
-    mock_upsert.assert_any_await("run-b", PipelineIssueType.PIPELINE_ERROR, [_STALE_RUN_ISSUE_DETAIL])
+    mock_upsert.assert_any_await("run-a", _STALE_RUN_ISSUE)
+    mock_upsert.assert_any_await("run-b", _STALE_RUN_ISSUE)
 
 
 @pytest.mark.asyncio
@@ -53,7 +53,7 @@ async def test_a_run_that_proposed_nothing_is_keyed_on_the_run():
         await ActivityEnvironment().run(expire_stale_pipeline_runs_activity)
 
     mock_upsert.assert_awaited_once_with(
-        "run-a", PipelineIssueType.PIPELINE_ERROR, [_STALE_RUN_ISSUE_DETAIL]
+        "run-a", _STALE_RUN_ISSUE
     )
 
 

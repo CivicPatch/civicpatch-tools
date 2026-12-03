@@ -16,6 +16,7 @@ a row through time.
 
 import json
 import uuid
+from decimal import Decimal
 
 from pydantic import BaseModel
 
@@ -27,7 +28,9 @@ from database.changesets import create_roster_edit_changeset, register_scrape_ch
 from database.database import get_pool
 from database.pipeline_runs import register_run, update_pipeline_run_status
 from database.source_records import insert_source_records
-from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
+from core.pipeline_run_issues.issue import CostCapIssue, GoverningLawMissIssue, PipelineErrorIssue
+from shared.utils.run_reports import CostCapDetail, FailureDetail, MissDetail, Missing, TriedReason, TriedUrl
+from shared.utils.statuses import PipelineIssueType, PipelineRunKind, PipelineRunStatus
 
 
 class SeededMembership(BaseModel):
@@ -277,3 +280,16 @@ async def published_source_record(
 def sources_of(labels: list[str]) -> str:
     """`memberships.sources` for labels with no page, as jsonb text for a raw insert."""
     return json.dumps([{"url": None, "note": label} for label in labels])
+
+
+def pipeline_error_issue(error: str = "boom") -> PipelineErrorIssue:
+    return PipelineErrorIssue(data=FailureDetail(error=error))
+
+
+def cost_cap_issue() -> CostCapIssue:
+    return CostCapIssue(data=CostCapDetail(spent_usd=Decimal("0.5000"), cap_usd=Decimal("0.5000")))
+
+
+def source_blocked_issue(url: str = "https://law") -> GoverningLawMissIssue:
+    tried = [TriedUrl(url=url, reason=TriedReason.REFUSED)]
+    return GoverningLawMissIssue(issue_type=PipelineIssueType.SOURCE_BLOCKED, data=MissDetail(missing=Missing.CHARTER, tried=tried, skipped_urls=[]))

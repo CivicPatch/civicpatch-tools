@@ -199,7 +199,7 @@ function IssuesSection(host: SectionHost) {
                 ? html`<tr>
                     <td colspan=${config.columns.length + 5}>
                       ${renderInlineDetail(
-                        formatIssueType(issue.issue_type),
+                        formatIssueType(issue.issue.issue_type),
                         "close",
                         () => setDetailsIssue(null),
                         html`<issue-details .issue=${issue}></issue-details>`,

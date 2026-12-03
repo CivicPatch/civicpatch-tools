@@ -157,7 +157,8 @@ async def update_pipeline_run_status(
     payload = {"status": status, "progress": progress}
     if error_type:
         payload["error_type"] = error_type
-        payload["error_detail"] = error_detail or {}
+        # The endpoint validates it as an `ErrorDetail`; a workflow argument stays plain JSON.
+        payload["error_detail"] = error_detail
     async with httpx.AsyncClient(headers=_API_HEADERS, timeout=15) as client:
         resp = await client.patch(
             f"{API_URL}/api/v1/pipeline_runs/{pipeline_run_id}/status",

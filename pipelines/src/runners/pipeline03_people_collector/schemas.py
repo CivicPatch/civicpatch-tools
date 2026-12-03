@@ -10,7 +10,7 @@ from shared.schemas import (
     PipelineRunConfig,
     RoleConfig,
 )
-from shared.utils.run_reports import PeopleRunReport
+from shared.utils.run_reports import ErrorDetail, PeopleRunReport
 from shared.utils.statuses import PipelineRunStatus
 
 from .steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import (
@@ -368,7 +368,7 @@ class PeopleCollectorData(PeopleRunReport):
     send_success_step: Optional[MaybeSendToGitHubStep] = None
     send_error_step: Optional[MaybeSendToGitHubStep] = None
     error_step: Optional[str] = None
-    error_detail: Optional[dict] = None
+    error_detail: Optional[ErrorDetail] = None
     # Why the crawl stopped early, when it did. Not an error — the run goes on to succeed with
     # whatever it has — but a cost-cap stop becomes an issue on the changeset, so the reason has
     # to survive from the crawl loop to `review_output_transition`.

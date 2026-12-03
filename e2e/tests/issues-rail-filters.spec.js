@@ -112,7 +112,6 @@ test("an issue's details show its error and the run output as segmented tabs", a
           {
             changeset_id: "stub",
             jurisdiction_name: "E2E Test City",
-            error: SEEDED_PIPELINE_ISSUE,
             pipeline_run_log_url: RUN_LOG_URL,
             pipeline_run_context_url: RUN_CONTEXT_URL,
             debug_url: "https://r2.example.test/cache",
@@ -164,7 +163,7 @@ test("a blocked charter's details show what is missing and each url tried", asyn
   const details = page.locator("issue-details");
   await expect(details.locator("dt", { hasText: "missing" })).toBeVisible();
   await expect(details.locator("dd", { hasText: "charter" }).first()).toBeVisible();
-  const tried = details.locator(".issues-page__details-tried li");
+  const tried = details.locator(".issue-data__urls li");
   await expect(tried).toHaveCount(1);
   await expect(tried.getByRole("link", { name: BLOCKED_CHARTER_URL })).toHaveAttribute("href", BLOCKED_CHARTER_URL);
   await expect(tried).toContainText("refused us");

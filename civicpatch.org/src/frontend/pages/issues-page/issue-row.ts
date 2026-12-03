@@ -3,37 +3,11 @@ import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
 import { INLINE_DETAIL_OWNER } from "../../components/inline-detail/inline-detail.js";
 import { openRowLink } from "../../utils/row-link.js";
 import { formatDate } from "./utils.js";
-import type { TriedUrl } from "../../schemas/governing-law.js";
+import type { IssueListRow } from "../../schemas/issues.js";
 
 export const PENDING = "pending";
 
-export type Jurisdiction = {
-  jurisdiction_ocdid: string;
-  name: string;
-  state: string;
-};
-
-export type Issue = {
-  id: string;
-  issue_type: string;
-  data: {
-    error?: string;
-    title?: string;
-    body?: string;
-    original_url?: string;
-    discovered_url?: string;
-    resolved_url?: string;
-    failure_reason?: string;
-    failure_source?: string;
-    missing?: string;
-    tried?: TriedUrl[];
-  } | null;
-  status: string;
-  created_at: string | null;
-  is_flagged: boolean;
-  states: string[];
-  jurisdictions: Jurisdiction[];
-};
+export type Issue = IssueListRow;
 
 export type RowHandlers = {
   cells: (issue: Issue) => TemplateResult;

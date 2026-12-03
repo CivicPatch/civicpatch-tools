@@ -3,9 +3,9 @@ Each pipeline's own data model extends these, so the fields that cross the bound
 
 from decimal import Decimal
 from enum import StrEnum
-from typing import Generic, List, Optional, TypeVar
+from typing import Generic, List, Optional, TypeVar, Union
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 from shared.schemas import FoundBy
 from shared.utils.layered_config import GovernedBy
 
@@ -28,6 +28,64 @@ BLOCKED_REASONS = frozenset({TriedReason.REFUSED, TriedReason.CHALLENGED, TriedR
 class TriedUrl(BaseModel):
     url: str
     reason: TriedReason
+
+
+class LastSeen(BaseModel):
+    """Where a run the workflow had to settle was last seen, since nothing else explains it."""
+
+    status: str
+    progress: Optional[int] = None
+
+
+class IssueDetail(BaseModel):
+    """What every issue's data holds, whatever its type."""
+
+    last_seen: Optional[LastSeen] = None
+
+
+class NoDetail(IssueDetail):
+    pass
+
+
+class Missing(StrEnum):
+    CHARTER = "charter"
+    EVERYTHING = "everything"
+    ROSTER = "roster"
+
+
+class MissDetail(IssueDetail):
+    """What a person resolving a governing-law miss needs: what is missing and every url tried."""
+
+    missing: Missing
+    tried: List[TriedUrl]
+    skipped_urls: List[str]
+
+
+class NavigationFailureReason(StrEnum):
+    # Network Layer (Browser-level issues)
+    NET_TIMEOUT = "navigation_failure_net_timeout"
+    NET_DNS_FAILURE = "navigation_failure_net_dns_failure"
+    NET_CONNECTION_REFUSED = "navigation_failure_net_connection_refused"
+    NET_ABORTED = "navigation_failure_net_aborted"
+    NET_BLOCKED_BY_CLIENT = "navigation_failure_net_blocked_by_client"
+    
+    # HTTP Layer (Server-level responses)
+    HTTP_403 = "navigation_failure_http_403"
+    HTTP_429 = "navigation_failure_http_429"
+    HTTP_5XX = "navigation_failure_http_5xx"
+    
+    # Ours: the host's robots.txt keeps our bot out, or the url is no public web address.
+    DISALLOWED_BY_ROBOTS = "navigation_failure_disallowed_by_robots"
+    OFF_LIMITS = "navigation_failure_off_limits"
+
+    # Fallback
+    UNKNOWN = "navigation_failure_unknown"
+
+
+class NavigationFailureDetail(IssueDetail):
+    failure_reason: NavigationFailureReason
+    # The browser's own words for it, when it gave any.
+    failure_source: Optional[str] = None
 
 
 class GoverningLawSearch(BaseModel):
@@ -64,7 +122,7 @@ class GoverningLawRunReport(BaseModel, Generic[TSearch]):
 GoverningLawReport = GoverningLawRunReport[GoverningLawSearch]
 
 
-class CostCapDetail(BaseModel):
+class CostCapDetail(IssueDetail):
     """`cost_cap_reached`'s detail in every pipeline: the spend against the cap, and the work left undone
     (pipeline 2's unasked role ids; pipeline 3's uncrawled pages, when it moves over)."""
 
@@ -83,15 +141,29 @@ class OrganizationsRunReport(BaseModel):
     unquoted_charter_urls: List[str] = []
 
 
-class Shortfall(BaseModel):
+class Shortfall(IssueDetail):
     found: int
     expected: int
 
 
 class PeopleRunReport(BaseModel):
     stopped_at_cost_cap: bool = False
+    cost_cap: Optional[CostCapDetail] = None
     # Short of the roster it expected by more than the crawl's own tolerance; None when it was not.
     shortfall: Optional[Shortfall] = None
+
+
+class FailureDetail(IssueDetail):
+    # `error` is what the issues page shows for a run-level issue.
+    error: str
+    failed_state: Optional[str] = None
+    # An error step a run reported that is no issue type, kept so the issue still says it.
+    reported_error_step: Optional[str] = None
+
+
+# The detail a run's status report may carry with its error: the workflow's failure, or what pipeline 3 found.
+ErrorDetail = Union[FailureDetail, NavigationFailureDetail, MissDetail]
+ERROR_DETAIL_ADAPTER: TypeAdapter[ErrorDetail] = TypeAdapter(ErrorDetail)
 
 
 class RunFailure(BaseModel):

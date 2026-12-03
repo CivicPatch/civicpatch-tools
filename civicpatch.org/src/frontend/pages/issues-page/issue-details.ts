@@ -4,7 +4,7 @@ import { ISSUE_TYPE } from "../../schemas/issue-types.js";
 import { fetchIssueDetails } from "../../api.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
-import { TRIED_REASON_LABEL, type TriedUrl } from "../../schemas/governing-law.js";
+import { issueDataRows } from "../../components/issue-data/issue-data.js";
 import type { Issue } from "./issue-row.js";
 
 const SOURCE_CONTEXT_LIMIT = 5;
@@ -18,7 +18,6 @@ type DebugTab = (typeof DEBUG_TAB)[keyof typeof DEBUG_TAB];
 
 type IssueDetail = {
   changeset_id: string;
-  error?: string;
   jurisdiction_name: string;
   jurisdiction_path?: string;
   url?: string;
@@ -27,20 +26,6 @@ type IssueDetail = {
   pipeline_run_context_url?: string;
   debug_url?: string;
 };
-
-const GOVERNING_LAW_MISSES: string[] = [ISSUE_TYPE.SOURCE_BLOCKED, ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND];
-
-const triedList = (tried: TriedUrl[] | undefined) =>
-  tried?.length
-    ? html`<ul class="issues-page__details-tried">
-        ${tried.map(
-          (attempt) => html`<li>
-            <a href=${attempt.url} target="_blank" rel="noopener noreferrer">${attempt.url}</a>
-            ${TRIED_REASON_LABEL[attempt.reason]}
-          </li>`,
-        )}
-      </ul>`
-    : null;
 
 const debugTabsOf = (detail: IssueDetail) =>
   [
@@ -93,31 +78,7 @@ function IssueDetails(host: IssueDetailsHost) {
     }
   }, [debugTab, detail?.changeset_id]);
 
-  const data = issue.data || {};
-  const newUrl = data.discovered_url || data.resolved_url;
-
-  // The rows unique to each issue type, then the URL change any type may carry.
-  const typeRows: [string, unknown][] =
-    issue.issue_type === ISSUE_TYPE.PIPELINE_ERROR
-      ? [["error", detail?.error && html`<code>${detail.error}</code>`]]
-      : issue.issue_type === ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR
-        ? [
-            ["failure", data.failure_reason && html`<code>${data.failure_reason}</code>`],
-            ["failure source", data.failure_source && html`<code>${data.failure_source}</code>`],
-          ]
-        : GOVERNING_LAW_MISSES.includes(issue.issue_type)
-          ? [
-              ["missing", data.missing],
-              ["tried", triedList(data.tried)],
-            ]
-          : [];
-  const urlLink = (url: string) =>
-    html`<a href=${url} target="_blank" rel="noopener noreferrer">${url}</a>`;
-  const metaRows = [
-    ...typeRows,
-    ["configured url", data.original_url && urlLink(data.original_url)],
-    ["new url", data.original_url && newUrl && urlLink(newUrl)],
-  ].filter(([, value]) => value);
+  const metaRows = issue.issue.issue_type === ISSUE_TYPE.USER_REPORTED ? [] : issueDataRows(issue.issue);
 
   const metaSection = metaRows.length === 0 ? null : html`
     <dl class="issues-page__details-meta">

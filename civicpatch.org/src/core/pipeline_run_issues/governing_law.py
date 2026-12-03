@@ -1,27 +1,12 @@
 """Pipeline 1's issue, from its report: a search that missed the law the place's classification expects."""
 
-from enum import StrEnum
-from typing import Any, List, Optional
+from typing import Any, Optional
 
-from pydantic import BaseModel
 from shared.schemas import FoundBy
 from shared.utils.layered_config import GovernedBy
-from shared.utils.run_reports import GoverningLawReport, TriedUrl
+from shared.utils.run_reports import GoverningLawReport, MissDetail, Missing
 from shared.utils.statuses import PipelineIssueType
-from .issue import Issue
-
-
-class Missing(StrEnum):
-    CHARTER = "charter"
-    EVERYTHING = "everything"
-
-
-class MissDetail(BaseModel):
-    """What a person resolving a governing-law miss needs: what is missing and every url tried."""
-
-    missing: Missing
-    tried: List[TriedUrl]
-    skipped_urls: List[str]
+from .issue import GoverningLawMissIssue, Issue
 
 
 def governing_law_issue(report: GoverningLawReport) -> Optional[Issue]:
@@ -59,5 +44,4 @@ def _missed_charter(report: GoverningLawReport) -> bool:
 def _miss(report: GoverningLawReport, missing: Missing) -> Issue:
     issue_type = PipelineIssueType.SOURCE_BLOCKED if report.blocked else PipelineIssueType.GOVERNING_LAW_NOT_FOUND
     tried = report.answer.tried if report.answer else []
-    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls)
-    return Issue(issue_type=issue_type, data=detail.model_dump(mode="json"))
+    return GoverningLawMissIssue(issue_type=issue_type, data=MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls))

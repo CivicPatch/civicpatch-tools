@@ -5,10 +5,12 @@ export const ISSUE_TYPE = {
   DOMAIN_NAVIGATION_ERROR: "domain_navigation_error",
   USER_REPORTED: "user_reported",
   COST_CAP_REACHED: "cost_cap_reached",
+  FEWER_THAN_EXPECTED: "fewer_than_expected",
   GOVERNING_LAW_NOT_FOUND: "governing_law_not_found",
   SOURCE_BLOCKED: "source_blocked",
   NO_GOVERNING_LAW: "no_governing_law",
-};
+} as const;
+export type IssueType = (typeof ISSUE_TYPE)[keyof typeof ISSUE_TYPE];
 
 export const KNOWN_ISSUE_TYPES = [
   { value: ISSUE_TYPE.PIPELINE_ERROR, label: "Pipeline error" },
