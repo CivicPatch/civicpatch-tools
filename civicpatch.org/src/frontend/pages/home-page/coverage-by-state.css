@@ -23,7 +23,7 @@
 
 
 .coverage-by-state__row:hover {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--hover-tint);
 }
 
 .coverage-by-state__name {

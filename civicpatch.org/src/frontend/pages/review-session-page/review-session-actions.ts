@@ -59,7 +59,7 @@ function ReviewSessionActions(host: ReviewSessionActionsHost) {
   } = host;
 
   const blockerTitle = blockers
-    .map((b) => `${b.name} — ${b.fieldLabel}: ${b.message}`)
+    .map((b) => `${b.name}, ${b.fieldLabel}: ${b.message}`)
     .join("\n");
 
   // A clean card publishes what the server already has; only send a patch when

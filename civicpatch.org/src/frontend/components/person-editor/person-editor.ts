@@ -36,7 +36,7 @@ import type { RosterMembership } from "../../schemas/roster-membership.js";
 const BANNER: Record<string, { title: string; body: string }> = {
   [PersonStatus.REMOVED]: {
     title: "Not found in this scrape.",
-    body: "The scraper didn't see them on the source site, so publishing will drop them. Check whether they left office — or whether the scraper missed them.",
+    body: "The scraper didn't see them on the source site, so publishing will drop them. Check whether they left office, or whether the scraper missed them.",
   },
   [PersonStatus.DELETED]: {
     title: "You removed this person.",

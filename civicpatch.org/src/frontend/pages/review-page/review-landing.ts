@@ -96,6 +96,7 @@ function ReviewLanding({
                               class="review-page__goal-chip ${n === sessionCount
                                 ? "review-page__goal-chip--active"
                                 : ""}"
+                              aria-pressed=${n === sessionCount ? "true" : "false"}
                               ?disabled=${n > available}
                               @click=${() => onSessionCountChange(n)}
                             >

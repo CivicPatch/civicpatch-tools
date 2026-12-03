@@ -81,8 +81,8 @@ function ReportIssueButton(host: ReportIssueButtonHost) {
             ${reportedIssues.map(
               (issue) => html`
                 <li>
-                  <a href=${issue.github_issue_url ?? "#"} target="_blank" rel="noopener">Issue #${issue.github_issue_number}</a>
-                  — ${issue.status}
+                  <a href=${issue.github_issue_url ?? "#"} target="_blank" rel="noopener">Issue #${issue.github_issue_number}</a>,
+                  ${issue.status}
                 </li>
               `,
             )}

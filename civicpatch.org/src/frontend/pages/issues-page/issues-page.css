@@ -11,7 +11,6 @@
     font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     white-space: normal;
-    word-break: break-all;
     overflow-wrap: anywhere;
     min-width: 120px;
 }
@@ -19,9 +18,35 @@
     text-align: center;
     width: 2.5rem;
 }
-.issues-page__issue-select input[type="checkbox"] {
+/* A pick: the input is hidden and its label draws the rail filters' text marker */
+.issues-page__pick {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
     margin: 0;
     cursor: pointer;
+}
+.issues-page__pick::before {
+    content: "[ ]" / "";
+    font-family: var(--font-mono);
+    white-space: pre;
+}
+.issues-page__pick:has(:checked)::before {
+    content: "[x]" / "";
+    color: var(--accent);
+    font-weight: 600;
+}
+.issues-page__pick:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--action-focus);
+    outline-offset: 2px;
+}
+.issues-page__pick:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.issues-page__issues-table th {
+    font-weight: 400;
+    text-transform: lowercase;
 }
 .issues-page__bulk-bar {
     display: flex;
@@ -51,10 +76,6 @@
     white-space: nowrap;
     width: auto;
 }
-.issues-page__issue-flag input[type="checkbox"] {
-    margin: 0;
-    cursor: pointer;
-}
 /* A visible word, so the flag is never mistaken for the row's select box beside it. */
 .issues-page__flag-label {
     display: inline-flex;
@@ -82,17 +103,13 @@
 }
 .issues-page__state-badge {
     display: inline-block;
-    padding: 0.1rem 0.4rem;
-    border-radius: var(--radius);
     font-size: var(--font-size-sm);
-    font-weight: 600;
-    background: var(--surface-2);
     color: var(--text-muted);
     margin-right: 0.2rem;
     white-space: nowrap;
 }
 .issues-page__issue-row--flagged > td {
-    background-color: color-mix(in srgb, var(--warning) 8%, transparent);
+    background-color: var(--diff-tint);
 }
 .issues-page__issue-actions {
     display: flex;
@@ -101,6 +118,25 @@
     white-space: nowrap;
     align-items: center;
     height: 100%;
+}
+/* Repeated on every row, so a text button, as /pipelines' "edit"; boxed buttons are for one-per-page actions */
+.issues-page__row-action {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: var(--font-size-sm);
+    font-family: inherit;
+    color: var(--text-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.issues-page__row-action:hover {
+    color: var(--accent);
+}
+.issues-page__row-action--danger:hover {
+    color: var(--diff-removed);
 }
 .issues-page__modal-jurisdiction-link {
     display: block;

@@ -21,6 +21,7 @@ import { PageLinks, jurisdictionSection } from "../../../components/section-nav/
 import "../../../components/panel/panel.css";
 import type { InFlightEntry } from "../awaiting-review.js";
 import "./scrape-in-progress.ts";
+import "../../../components/status-badge.js";
 import { Pagination } from "../../../components/pagination/index.js";
 import {
   cancelPipelineRun,
@@ -60,7 +61,13 @@ function renderAwaiting(entry: InFlightEntry, ocdid: string, isSignedIn: boolean
           ${entry.kind === "sheet_import" ? "Import" : "Scrape"} of
           ${dateStringToFriendly(entry.created_at ?? "")}
         </span>
-        <span class="pr-row__sub">Awaiting review</span>
+        <span class="pr-row__sub"
+          ><civ-status-badge
+            label="Awaiting review"
+            bg="var(--badge-warning-fill)"
+            color="var(--badge-warning-ink)"
+          ></civ-status-badge
+        ></span>
       </div>
       <span class="pr-row__actions">
         <a class="btn-primary" href=${href}>

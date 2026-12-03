@@ -19,7 +19,7 @@
 .pipelines-page__ledger-n {
   font-family: var(--font-mono);
   font-size: var(--font-size-lg);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -159,11 +159,6 @@
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-}
-
-.pipelines-page__scrape-btn {
-  width: auto;
-  margin: 0;
 }
 
 .pipelines-page__scrape-error {

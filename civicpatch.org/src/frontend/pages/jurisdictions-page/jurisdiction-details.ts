@@ -48,13 +48,19 @@ interface ReadOnlyRow {
   href?: string | null;
 }
 
+// An OCD ID is one long word, so it may break only after a slash, not mid-segment.
+function breakAfterSlashes(id: string) {
+  const parts = id.split("/");
+  return parts.map((part, index) => (index < parts.length - 1 ? html`${part}/<wbr />` : part));
+}
+
 function readOnlyRows(data: any): ReadOnlyRow[] {
   return [
     { label: "Wikipedia", value: data?.wiki_url, href: data?.wiki_url },
     { label: "Population", value: data?.population?.toLocaleString?.() },
     { label: "GEOID", value: data?.geoid },
     { label: "Classification", value: data?.classification },
-    { label: "OCD ID", value: data?.id },
+    { label: "OCD ID", value: data?.id ? breakAfterSlashes(data.id) : undefined },
     { label: "Notes", value: data?.generated_comments },
   ];
 }

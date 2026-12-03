@@ -44,6 +44,15 @@ export function describeFilled(holders: number, maximum: number | null): Filled 
   return { text: `${holders} of ${maximum}`, short: holders < maximum };
 }
 
+// A source link shows its site; the whole url wraps mid-word in the narrow column.
+export function siteOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 // The law pages the posts were quoted from, each once.
 export function quotedUrls(posts: GoverningLawPost[]): string[] {
   return [...new Set(posts.flatMap((post) => post.sources.map((source) => source.url)))];

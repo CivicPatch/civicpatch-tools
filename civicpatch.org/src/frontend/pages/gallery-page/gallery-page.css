@@ -54,12 +54,15 @@
   cursor: pointer;
 }
 
-.gallery-page__family:hover,
-.gallery-page__family--on {
+.gallery-page__family:hover {
   color: var(--text-default);
 }
 
+.gallery-page__family--on {
+  color: var(--accent);
+}
+
 .gallery-page__family--on::before {
-  content: "> ";
+  content: "> " / "";
 }
 }

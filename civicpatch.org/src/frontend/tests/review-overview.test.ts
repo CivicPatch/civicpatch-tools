@@ -483,7 +483,7 @@ describe("organizationMeta — whether this scrape looked at an organization", (
   it("says so, and dates the copy, when the page came from an earlier scrape", () => {
     const map = sources({ "board.gov": at(10, 23) });
     expect(organizationMeta("org-1", [entry("ana", ["board.gov"])] as never, [], map)).toBe(
-      "no page found this scrape — people from the 10/23/2026 copy",
+      "no page found this scrape, people from the 10/23/2026 copy",
     );
   });
 

@@ -128,7 +128,7 @@ export function renderRow(
       <button class="pipelines-page__edit" data-row-link aria-expanded=${editing ? "true" : "false"} @click=${() => onEdit(panel.state)}>edit</button>
       <span class="pipelines-page__scrape">
         <button
-          class="btn btn-sm pipelines-page__scrape-btn"
+          class="pipelines-page__edit"
           ?disabled=${starting === panel.state}
           @click=${() => onScrapeClick(panel.state)}
         >

@@ -391,6 +391,8 @@
   --diff-removed-bg: color-mix(in srgb, var(--diff-removed) 12%, transparent);
   --info-bg: color-mix(in srgb, var(--info) 12%, transparent);
   --surface-hover: color-mix(in srgb, var(--text-default) 5%, transparent);
+  /* A clickable row's hover; --accent, since --action is near-black in light and would tint it grey. */
+  --hover-tint: color-mix(in srgb, var(--accent) 6%, var(--bg));
   /* untracked (never attempted) is the concerning one; gap (attempted, found nothing)
      just reads as neutral "no data yet" — swapped from the original fresh/stale/error/
      muted mapping, which had that backwards. */

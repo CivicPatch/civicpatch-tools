@@ -34,7 +34,7 @@ function renderAboutLinks() {
 export function renderHero(search: TemplateResult) {
   return html`<div class="public-home__hero">
     <div>
-      <h1>who are my representiatives?</h1>
+      <h1>who are my representatives?</h1>
       <p>contact information for local and county officials in the united states</p>
     </div>
     <div class="public-home__search">${search}</div>

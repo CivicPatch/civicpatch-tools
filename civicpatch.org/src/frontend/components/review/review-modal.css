@@ -117,8 +117,7 @@
   background: var(--surface-2);
 }
 .review-modal .review-modal__person--on {
-  outline: 2px solid var(--action);
-  outline-offset: -2px;
+  background: var(--editing-tint);
   color: var(--text-default);
   font-weight: 600;
 }

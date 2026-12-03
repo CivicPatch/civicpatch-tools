@@ -9,6 +9,7 @@ import { jurisdictionOcdidToState, stateLabelForCode } from "../../components/oc
 import { IN_PROGRESS_ANCHOR } from "./activity/activity-routes.js";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
 import { statusChip } from "../../components/status-chip/status-chip.js";
+import "../../components/status-badge.js";
 
 // Mirrors FRESH_SINCE_SQL in database/jurisdictions.py, which is what actually decides
 // whether a jurisdiction is offered up for re-scraping. Two copies of one number: if the
@@ -110,13 +111,13 @@ export function renderJurisdictionActions(props: JurisdictionActionsProps) {
           ? html`<span class="jurisdiction-page__status-date">published ${dateStringToFriendly(publishedAt)}</span>`
           : nothing}
         ${isRunInProgress
-          ? html`<a
-              class="jurisdiction-status jurisdiction-status--running"
-              href="${activityHref}#${IN_PROGRESS_ANCHOR}"
-            >
-              <span class="jurisdiction-status__dot"></span>
-              Scrape running <i class="fa-solid fa-arrow-right"></i>
-            </a>`
+          ? html`<a class="jurisdiction-status" href="${activityHref}#${IN_PROGRESS_ANCHOR}"
+              ><civ-status-badge
+                label="Scrape running"
+                bg="var(--badge-info-fill)"
+                color="var(--badge-info-ink)"
+              ></civ-status-badge
+            ></a>`
           : nothing}
       </p>
 

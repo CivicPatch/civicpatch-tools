@@ -32,26 +32,30 @@ export function IssueRow(issue: Issue, handlers: RowHandlers) {
     <tr class=${rowClasses.join(" ").trim()} @click=${openRowLink}>
       <td class="issues-page__issue-select">
         ${isPending
-          ? html`<input
-              type="checkbox"
-              .checked=${handlers.isSelected(issue)}
-              @change=${() => handlers.onSelect(issue)}
-              aria-label="Select issue"
-            />`
+          ? html`<label class="issues-page__pick">
+              <input
+                class="visually-hidden"
+                type="checkbox"
+                .checked=${handlers.isSelected(issue)}
+                @change=${() => handlers.onSelect(issue)}
+                aria-label="Select issue"
+              />
+            </label>`
           : null}
       </td>
       ${handlers.cells(issue)}
       <td class="issues-page__issue-jurisdictions">
         ${issue.jurisdictions?.length === 1
           ? html`
-            <span class="issues-page__state-badge">${issue.jurisdictions[0].state.toUpperCase()}</span>
+            <span class="issues-page__state-badge">${issue.jurisdictions[0].state.toLowerCase()}</span>
             <a href="/${jurisdictionOcdidToPath(issue.jurisdictions[0].jurisdiction_ocdid)}" target="_blank" rel="noopener noreferrer">${issue.jurisdictions[0].name}</a>
           `
-          : (issue.states || []).map((s) => html`<span class="issues-page__state-badge">${s.toUpperCase()}</span>`)}
+          : (issue.states || []).map((s) => html`<span class="issues-page__state-badge">${s.toLowerCase()}</span>`)}
       </td>
       <td class="issues-page__issue-flag">
-        <label class="issues-page__flag-label">
+        <label class="issues-page__pick issues-page__flag-label">
           <input
+            class="visually-hidden"
             type="checkbox"
             .checked=${!!issue.is_flagged}
             @change=${(e: Event) => handlers.onFlag(issue, (e.target as HTMLInputElement).checked)}
@@ -64,9 +68,9 @@ export function IssueRow(issue: Issue, handlers: RowHandlers) {
       <td class="issues-page__issue-date" data-visual-volatile>${formatDate(issue.created_at)}</td>
       <td>
         <div class="issues-page__issue-actions">
-          <button class="civ-action-btn" data-row-link aria-expanded=${isOpen ? "true" : "false"} @click=${() => handlers.onDetails(issue)}>Details</button>
+          <button class="issues-page__row-action" data-row-link aria-expanded=${isOpen ? "true" : "false"} @click=${() => handlers.onDetails(issue)}>Details</button>
           ${isPending
-            ? html`<button class="civ-action-btn civ-action-btn--danger" @click=${() => handlers.onDismiss(issue)}>Dismiss</button>`
+            ? html`<button class="issues-page__row-action issues-page__row-action--danger" @click=${() => handlers.onDismiss(issue)}>Dismiss</button>`
             : null}
         </div>
       </td>

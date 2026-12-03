@@ -81,28 +81,8 @@
     }
   }
 
-  /* ── Footer: one line, the tagline left and links right, on a rule in the accent ── */
-
   .about-footer {
     margin-top: auto;
     padding: 0 1rem 2.5rem;
-  }
-
-  .about-footer__inner {
-    max-width: var(--page-width);
-    margin-inline: auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border-subtle);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
-    color: var(--text-muted);
-  }
-
-  .about-footer__inner p {
-    margin: 0;
   }
 }

@@ -56,10 +56,8 @@ button.email-login__reset:hover:not(:disabled) {
 
 .email-login__error {
   color: var(--diff-removed);
-  background-color: var(--surface-2);
-  border-left: 3px solid currentColor;
+  background-color: var(--disp-tint);
   padding: 0.5rem 0.75rem;
-  border-radius: var(--radius);
   font-size: var(--font-size-sm);
 }
 }

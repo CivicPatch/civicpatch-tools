@@ -32,6 +32,8 @@ type AdminUser = {
   last_login_at: string | null;
 };
 
+const NO_VALUE = "none";
+
 const isSystem = (user: AdminUser) => user.provider === SYSTEM_PROVIDER;
 
 // Picking the role someone already has takes it away, back to default.
@@ -130,12 +132,12 @@ function AdminPage() {
   return html`
     <main class="admin-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), "/admin/users")}
+      <div class="sectioned">
+      <div class="secbody">
       <div class="page-head">
         <h1 class="page-head__title">Users</h1>
         <span class="page-head__desc">${users.length} ${users.length === 1 ? "person" : "people"}</span>
       </div>
-      <div class="sectioned">
-      <div class="secbody">
       ${loading ? html`<p class="admin-page__status">Loading…</p>` : null}
       ${loadError
         ? html`<p class="admin-page__status admin-page__error">${loadError}</p>`
@@ -167,7 +169,7 @@ function AdminPage() {
                         <td>
                           ${user.username
                             ? html`<a href="/~${user.username}" data-row-link>${user.username}</a>`
-                            : "—"}
+                            : NO_VALUE}
                           ${isSelf
                             ? html`<span class="admin-users-table__self-tag">you</span>`
                             : null}
@@ -175,11 +177,11 @@ function AdminPage() {
                             ? html`<span class="admin-users-table__self-tag">system</span>`
                             : null}
                         </td>
-                        <td>${user.email ?? "—"}</td>
+                        <td>${user.email ?? NO_VALUE}</td>
                         <td>
                           ${user.last_login_at
                             ? formatDateTime(user.last_login_at)
-                            : "—"}
+                            : NO_VALUE}
                         </td>
                         <td>
                           ${renderRole(user, isSelf, (picked) => handleRolePick(user, picked))}

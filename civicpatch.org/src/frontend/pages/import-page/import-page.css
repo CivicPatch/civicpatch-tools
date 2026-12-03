@@ -62,7 +62,7 @@
 }
 
 .import-error {
-  border-left: 3px solid var(--diff-removed);
+  background: var(--disp-tint);
   padding: 0.75rem 1rem;
   margin: 0 0 1.75rem;
 }
@@ -165,7 +165,7 @@
 }
 
 .import-batch__header--toggle:hover {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--hover-tint);
 }
 
 /* A fixed square that only turns, so the chevron swivels in place rather than hopping. */
@@ -223,7 +223,7 @@
 /* Publish results */
 
 .import-results {
-  border-left: 3px solid var(--diff-added);
+  background: var(--self-tint);
   padding: 0.75rem 1rem;
   margin: 0 0 1.75rem;
 }
