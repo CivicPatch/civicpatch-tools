@@ -209,6 +209,9 @@ export const TX_CHANGESET_ID = "00000000-0000-0000-eeee-000000000010";
 const NJ_RUN_IN_FLIGHT_ID = "00000000-0000-0000-dddd-000000000001";
 const NJ_RUN_FAILED_ID = "00000000-0000-0000-dddd-000000000002";
 const TX_RUN_FAILED_ID = "00000000-0000-0000-dddd-000000000003";
+// A pipeline 1 run that found the charter's url but was refused it: the issues page shows what it tried.
+const NJ_LAW_RUN_BLOCKED_ID = "00000000-0000-0000-dddd-000000000005";
+export const BLOCKED_CHARTER_URL = "https://library.municode.test/nj/e2e_test_2";
 // The finished run behind the shapes card's parks board page.
 const SHAPES_PAGES_RUN_ID = "00000000-0000-0000-eeee-000000000019";
 // The finished scrape behind the test city's prior collection, with one page read: the page
@@ -218,6 +221,7 @@ const SEEDED_RUN_IDS = [
   NJ_RUN_IN_FLIGHT_ID,
   NJ_RUN_FAILED_ID,
   TX_RUN_FAILED_ID,
+  NJ_LAW_RUN_BLOCKED_ID,
   SHAPES_PAGES_RUN_ID,
   TEST_PRIOR_RUN_ID,
 ];
@@ -856,6 +860,12 @@ export async function seedE2eFixtures() {
       3600,
     );
     await seedFailedRun(client, TX_RUN_FAILED_ID, TX_JURISDICTION_OCDID, 7200);
+    await client.query(
+      `INSERT INTO pipeline_runs (id, kind, jurisdiction_ocdid, status, progress, created_at, updated_at, finished_at)
+       VALUES ($1, 'governing_law_collector', $2, 'SUCCESS', 100, NOW() - INTERVAL '2 hours', NOW() - INTERVAL '2 hours', NOW() - INTERVAL '2 hours')
+       ON CONFLICT (id) DO NOTHING`,
+      [NJ_LAW_RUN_BLOCKED_ID, TEST_JURISDICTION_OCDID_2],
+    );
 
     // Baseline card — no prior collection, deliberately, so the review is BASELINE mode.
     await client.query(
@@ -1277,6 +1287,17 @@ export async function seedE2eFixtures() {
        ON CONFLICT (pipeline_run_id, issue_type) DO UPDATE
          SET data = EXCLUDED.data, status = EXCLUDED.status, resolved_at = NULL`,
       [NJ_RUN_FAILED_ID, JSON.stringify({ error: "Navigation timed out" })],
+    );
+    await client.query(
+      // Older than the pipeline error, so that one stays first in the list.
+      `INSERT INTO pipeline_run_issues (pipeline_run_id, issue_type, data, status, created_at)
+       VALUES ($1, 'source_blocked', $2, 'pending', NOW() - INTERVAL '2 hours')
+       ON CONFLICT (pipeline_run_id, issue_type) DO UPDATE
+         SET data = EXCLUDED.data, status = EXCLUDED.status, resolved_at = NULL`,
+      [
+        NJ_LAW_RUN_BLOCKED_ID,
+        JSON.stringify({ missing: "charter", tried: [{ url: BLOCKED_CHARTER_URL, reason: "refused" }], skipped_urls: [] }),
+      ],
     );
 
     await client.query(

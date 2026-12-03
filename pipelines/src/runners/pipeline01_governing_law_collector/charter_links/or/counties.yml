@@ -1,0 +1,12 @@
+jurisdictions:
+  ocd-jurisdiction/country:us/state:or/county:baker/government: https://ecode360.com/BA6896
+  ocd-jurisdiction/country:us/state:or/county:benton/government: https://library.municode.com/or/benton_county
+  ocd-jurisdiction/country:us/state:or/county:clatsop/government: https://ecode360.com/CL4917
+  ocd-jurisdiction/country:us/state:or/county:crook/government: https://ecode360.com/CR4713
+  ocd-jurisdiction/country:us/state:or/county:jefferson/government: https://ecode360.com/JE4731
+  ocd-jurisdiction/country:us/state:or/county:josephine/government: https://ecode360.com/JO4733
+  ocd-jurisdiction/country:us/state:or/county:lake/government: https://lake.county.codes
+  ocd-jurisdiction/country:us/state:or/county:malheur/government: https://codelibrary.amlegal.com/codes/malheurcoor/latest/overview
+  ocd-jurisdiction/country:us/state:or/county:marion/government: https://www.codepublishing.com/OR/MarionCounty/
+  ocd-jurisdiction/country:us/state:or/county:morrow/government: https://codelibrary.amlegal.com/codes/morrowcountyor/latest/overview
+  ocd-jurisdiction/country:us/state:or/county:washington/government: https://library.municode.com/or/washington_county

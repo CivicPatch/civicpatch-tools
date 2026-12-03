@@ -1,5 +1,6 @@
-"""A search for one kind of law, the target: grounded Gemini names starting points, and one crawl
-takes them and the place's own site under a budget, keeping each page that passes the page test."""
+"""A search for one kind of law, the target: the charter links file's url and grounded Gemini's are
+starting points, and one crawl takes them and the place's own site under a budget, keeping each page
+that passes the page test."""
 
 from typing import List, Optional
 
@@ -16,15 +17,24 @@ URLS_KEY = "urls"
 
 
 async def find(
-    target: LawTarget, page_test: crawl.PageTest, name: str, url: Optional[str], pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
+    target: LawTarget,
+    page_test: crawl.PageTest,
+    listed: List[str],
+    name: str,
+    url: Optional[str],
+    pipeline_run_id: str,
+    jurisdiction_ocdid: str,
+    logger: PipelineRunLogger,
 ) -> SearchResult:
     """A state with no word for the target has nothing to search for."""
     if not target.terms:
         return SearchResult()
-    named = await _named_by_model(target, name, url, pipeline_run_id, jurisdiction_ocdid, logger)
+    named = [*listed, *await _named_by_model(target, name, url, pipeline_run_id, jurisdiction_ocdid, logger)]
     crawled = await crawl.crawl(url, named, target, page_test, fetchers.fetch_plain_first)
     tried = [unread for unread in crawled.unread if is_reported(unread, named, url, target)]
-    logger.info(f"law search: {len(crawled.found)} {target.kind} url(s) from {len(named)} named by the model, {len(tried)} tried without reading")
+    logger.info(
+        f"law search: {len(crawled.found)} {target.kind} url(s) from {len(listed)} listed and {len(named) - len(listed)} named by the model, {len(tried)} tried without reading"
+    )
     not_the_target = [TriedUrl(url=missed, reason=TriedReason.NOT_THE_TARGET) for missed in crawled.missed]
     site_crawled = [TriedUrl(url=url, reason=TriedReason.SITE_CRAWLED)] if url and not crawled.found else []
     law_urls = [LawUrl(url=page.url, kind=target.kind, markdown=page.markdown) for page in crawled.found]

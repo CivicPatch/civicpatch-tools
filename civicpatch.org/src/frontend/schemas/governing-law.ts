@@ -29,6 +29,33 @@ export const FOUND_BY_LABEL: Record<FoundBy, string> = {
   [FoundBy.MAINTAINER]: "set by hand",
 };
 
+// Mirrors TriedReason in shared/utils/run_reports.py: why pipeline 1 read nothing from a url it tried.
+export const TriedReason = {
+  REFUSED: "refused",
+  CHALLENGED: "challenged",
+  DISALLOWED_BY_ROBOTS: "disallowed_by_robots",
+  OFF_LIMITS: "off_limits",
+  FAILED: "failed",
+  NOT_THE_TARGET: "not_the_target",
+  SITE_CRAWLED: "site_crawled",
+} as const;
+export type TriedReason = (typeof TriedReason)[keyof typeof TriedReason];
+
+export const TRIED_REASON_LABEL: Record<TriedReason, string> = {
+  [TriedReason.REFUSED]: "refused us",
+  [TriedReason.CHALLENGED]: "bot challenge",
+  [TriedReason.DISALLOWED_BY_ROBOTS]: "robots.txt disallows",
+  [TriedReason.OFF_LIMITS]: "not a public web address",
+  [TriedReason.FAILED]: "fetch failed",
+  [TriedReason.NOT_THE_TARGET]: "read, not what was sought",
+  [TriedReason.SITE_CRAWLED]: "site crawled, nothing found",
+};
+
+export interface TriedUrl {
+  url: string;
+  reason: TriedReason;
+}
+
 export const SelectionMethod = {
   ELECTED_BY_VOTERS: "elected_by_voters",
   ELECTED_BY_MEMBERS: "elected_by_members",

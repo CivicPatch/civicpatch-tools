@@ -72,6 +72,17 @@ def placed_organization_id(
     return default_organization_id
 
 
+def without_default_if_placed_elsewhere(records: list[dict], default_organization_id: str) -> list[dict]:
+    """One person's placed records: the default holds people a scrape could place nowhere else, so
+    a person this scrape placed in one body has their default records moved there, contacts and all.
+    Placed in two bodies, there is no one place to move them, so they stay."""
+    bodies = {record["organization_id"] for record in records if record["organization_id"] != default_organization_id}
+    if len(bodies) != 1:
+        return records
+    (body,) = bodies
+    return [{**record, "organization_id": body} for record in records]
+
+
 def placed_records(
     records_by_person: dict[str, list[dict]],
     organizations: list[PlaceableOrganization],
@@ -81,20 +92,23 @@ def placed_records(
     taxonomy: Taxonomy,
 ) -> dict[str, list[dict]]:
     return {
-        person_id: [
-            {
-                **record,
-                "organization_id": placed_organization_id(
-                    record["label"],
-                    record.get("organization_id"),
-                    organizations,
-                    default_organization_id,
-                    held_by_person.get(person_id, set()),
-                    jurisdiction_ocdid,
-                    taxonomy,
-                ),
-            }
-            for record in records
-        ]
+        person_id: without_default_if_placed_elsewhere(
+            [
+                {
+                    **record,
+                    "organization_id": placed_organization_id(
+                        record["label"],
+                        record.get("organization_id"),
+                        organizations,
+                        default_organization_id,
+                        held_by_person.get(person_id, set()),
+                        jurisdiction_ocdid,
+                        taxonomy,
+                    ),
+                }
+                for record in records
+            ],
+            default_organization_id,
+        )
         for person_id, records in records_by_person.items()
     }

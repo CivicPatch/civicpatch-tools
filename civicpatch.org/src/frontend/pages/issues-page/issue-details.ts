@@ -4,6 +4,7 @@ import { ISSUE_TYPE } from "../../schemas/issue-types.js";
 import { fetchIssueDetails } from "../../api.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
+import { TRIED_REASON_LABEL, type TriedUrl } from "../../schemas/governing-law.js";
 import type { Issue } from "./issue-row.js";
 
 const SOURCE_CONTEXT_LIMIT = 5;
@@ -26,6 +27,20 @@ type IssueDetail = {
   pipeline_run_context_url?: string;
   debug_url?: string;
 };
+
+const GOVERNING_LAW_MISSES: string[] = [ISSUE_TYPE.SOURCE_BLOCKED, ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND];
+
+const triedList = (tried: TriedUrl[] | undefined) =>
+  tried?.length
+    ? html`<ul class="issues-page__details-tried">
+        ${tried.map(
+          (attempt) => html`<li>
+            <a href=${attempt.url} target="_blank" rel="noopener noreferrer">${attempt.url}</a>
+            ${TRIED_REASON_LABEL[attempt.reason]}
+          </li>`,
+        )}
+      </ul>`
+    : null;
 
 const debugTabsOf = (detail: IssueDetail) =>
   [
@@ -90,7 +105,12 @@ function IssueDetails(host: IssueDetailsHost) {
             ["failure", data.failure_reason && html`<code>${data.failure_reason}</code>`],
             ["failure source", data.failure_source && html`<code>${data.failure_source}</code>`],
           ]
-        : [];
+        : GOVERNING_LAW_MISSES.includes(issue.issue_type)
+          ? [
+              ["missing", data.missing],
+              ["tried", triedList(data.tried)],
+            ]
+          : [];
   const urlLink = (url: string) =>
     html`<a href=${url} target="_blank" rel="noopener noreferrer">${url}</a>`;
   const metaRows = [

@@ -1,8 +1,9 @@
 """What governs a jurisdiction, and where its texts are. The state's index first, where it has
-one; else a search for the charter, with the classification's general law beside it; a state
-with no law block at all finds nothing."""
+one; else a search for the charter, starting from the url its charter links file lists, with the
+classification's general law beside it; a state with no law block at all finds nothing."""
 
 from . import classification, page_check, search, state_index
+from ..charter_links import CharterLinks
 from ..schemas import FinderAnswer, GoverningLawCollectorConfig, LawKind, LawTarget, as_law_urls
 from shared.schemas import FoundBy
 from shared.utils.layered_config import GoverningLawConfig, resolve_classification
@@ -22,23 +23,35 @@ def charter_target(governing_law: GoverningLawConfig) -> LawTarget:
     )
 
 
-async def find(config: GoverningLawCollectorConfig, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger) -> FinderAnswer:
+async def find(
+    config: GoverningLawCollectorConfig, charter_links: CharterLinks, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
+) -> FinderAnswer:
     governing_law = config.governing_law
     if governing_law is None:
         return classification.find(governing_law, config.name)
-    if governing_law.charter_link_list is not None:
-        return await state_index.find(governing_law, config.name)
-    return await _by_search(governing_law, config, pipeline_run_id, jurisdiction_ocdid, logger)
+    if charter_links.charter_link_list is not None:
+        return await state_index.find(charter_links.charter_link_list, governing_law, config.name)
+    return await _by_search(governing_law, config, listed_charter(charter_links, jurisdiction_ocdid), pipeline_run_id, jurisdiction_ocdid, logger)
+
+
+def listed_charter(charter_links: CharterLinks, jurisdiction_ocdid: str) -> list[str]:
+    charter_url = charter_links.jurisdictions.get(jurisdiction_ocdid)
+    return [charter_url] if charter_url else []
 
 
 async def _by_search(
-    governing_law: GoverningLawConfig, config: GoverningLawCollectorConfig, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
+    governing_law: GoverningLawConfig,
+    config: GoverningLawCollectorConfig,
+    listed: list[str],
+    pipeline_run_id: str,
+    jurisdiction_ocdid: str,
+    logger: PipelineRunLogger,
 ) -> FinderAnswer:
     classification_id = resolve_classification(governing_law, config.name, None)
     general_law = governing_law.classifications[classification_id].general_law if classification_id else []
     target = charter_target(governing_law)
     is_target = page_check.page_test(target, config.name, pipeline_run_id, jurisdiction_ocdid)
-    found = await search.find(target, is_target, config.name, config.url, pipeline_run_id, jurisdiction_ocdid, logger)
+    found = await search.find(target, is_target, listed, config.name, config.url, pipeline_run_id, jurisdiction_ocdid, logger)
     return FinderAnswer(
         found_by=FoundBy.SEARCH,
         classification=classification_id,

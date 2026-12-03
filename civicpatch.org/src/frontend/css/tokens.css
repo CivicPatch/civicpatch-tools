@@ -260,6 +260,15 @@
   --status-fresh-fill: #5a9e6f;
   --status-stale-fill: #dcae45;
   --status-untracked-fill: #d9776a;
+  /* Badges: cleaner hues than the fills above, which go muddy as a small block. Ink on fill clears 4.5:1. */
+  --badge-warning-fill: #ffedb8;
+  --badge-warning-ink: #955104;
+  --badge-error-fill: #ffdedb;
+  --badge-error-ink: #bb201b;
+  --badge-success-fill: #d0f1db;
+  --badge-success-ink: #156537;
+  --badge-info-fill: #d3ebfd;
+  --badge-info-ink: #11579c;
 
   /* Inherited framework tokens — theme-dependent half. */
   --placeholder: #888991;
@@ -335,6 +344,15 @@
   --status-fresh-fill: #8cc49b;
   --status-stale-fill: #e9c46f;
   --status-untracked-fill: #e3908a;
+  /* Badges, dark: deep fill, bright ink of the same hue. Ink on fill clears 4.5:1. */
+  --badge-warning-fill: #5f461c;
+  --badge-warning-ink: #fcd783;
+  --badge-error-fill: #672722;
+  --badge-error-ink: #fdaba5;
+  --badge-success-fill: #224f31;
+  --badge-success-ink: #95e4af;
+  --badge-info-fill: #1d4663;
+  --badge-info-ink: #9ed4fa;
 
   --placeholder: #8a95ab;
   --option-selected-bg: #36444f;

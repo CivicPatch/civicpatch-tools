@@ -122,6 +122,11 @@
     margin: 0;
     overflow-wrap: anywhere;
 }
+.issues-page__details-tried {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 .issues-page__details-meta code {
     display: inline;
     padding: 0;

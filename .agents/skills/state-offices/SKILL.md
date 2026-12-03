@@ -95,11 +95,21 @@ snippet of a source with a link to its section.
    don't work around a refusal. American Legal has been browser only; `*.municipal.codes` and
    Municode refuse agents, so those are a person's.
 
+   Then build the state's charter links files, which pipeline 1's search starts from:
+
+       mise run build-charter-links -- <state> <open-data data_source dir>
+
+   Without a saved Municode export it prints the URL to open and where to save it, then stops;
+   a state with no Municode clients saves `[]`.
+   It matches both directories as above, writes `jurisdictions:` into
+   `pipelines/src/runners/pipeline01_governing_law_collector/charter_links/<state>/local.yml`
+   and `counties.yml`, and prints each entry it left out: no jurisdiction, several, or a
+   jurisdiction two entries name. Those go to a person; a name the directory got wrong is not
+   fixed by a new matcher.
+
    Output: a table in the research doc of each place, its host, its code url and whether the
-   charter is in the code (yes / no / not checked, and why), with counts per host. These are the
-   urls a person uses for `source_blocked` and `governing_law_not_found` issues, and a lead for the
-   planned code-directory finder. Where a Municode snapshot is kept for runs is not decided; until
-   then it is recorded in the research doc.
+   charter is in the code (yes / no / not checked, and why), with counts per host. A listed
+   jurisdiction whose host refuses pipeline 1 raises `source_blocked` with that url.
 
    Note too where pipeline 1 cannot read the charter, since each becomes a `governing_law_not_found`
    issue: a landing page that only links it (Oregon's Gold Beach and Redmond), a scan with no text
