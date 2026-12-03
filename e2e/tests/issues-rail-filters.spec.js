@@ -4,6 +4,7 @@
  * Given I open Issues as an admin
  * When I press a type, or archived, in the rail's filters
  * Then the lists show only what matches, and a type survives a reload through the URL
+ * And a pipeline, or a state, picked in the rail narrows the pipeline issues and is kept in the URL
  * And newest/oldest on a section's bulk row sorts that section and is kept in the URL
  * And a click anywhere on an issue's row toggles its details, as its Details button does
  *
@@ -21,33 +22,57 @@ test("a type in the rail filters the pipeline issues and stays in the URL", asyn
   adminPage: page,
 }) => {
   await page.goto("/issues");
-  const noRoster = page.getByRole("button", { name: "No roster found" });
+  const noRoster = page.getByRole("checkbox", { name: "No roster found" });
   await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
 
-  await noRoster.click();
+  await page.locator(".rail-filters__item", { hasText: "No roster found" }).click();
 
-  await expect(noRoster).toHaveAttribute("aria-pressed", "true");
+  await expect(noRoster).toBeChecked();
   await expect(pipelineSection(page).getByText("No pipeline issues.")).toBeVisible();
   expect(page.url()).toContain("pipeline_tags=no_roster_found");
 
   await page.reload();
-  await expect(noRoster).toHaveAttribute("aria-pressed", "true");
+  await expect(noRoster).toBeChecked();
   await expect(pipelineSection(page).getByText("No pipeline issues.")).toBeVisible();
 
-  await noRoster.click();
+  await page.locator(".rail-filters__item", { hasText: "No roster found" }).click();
   await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
 });
 
 test("archived in the rail switches both lists to the archive", async ({ adminPage: page }) => {
   await page.goto("/issues");
-  const archived = page.getByRole("button", { name: "archived", exact: true });
+  const archived = page.getByRole("radio", { name: "archived" });
 
-  await archived.click();
+  await page.locator(".rail-filters__item", { hasText: "archived" }).click();
 
-  await expect(archived).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "active", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(archived).toBeChecked();
+  await expect(page.getByRole("radio", { name: "active", exact: true })).not.toBeChecked();
   await expect(page.getByText("Archived pipeline issues")).toBeVisible();
   await expect(page.getByText("Archived reports")).toBeVisible();
+  await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toHaveCount(0);
+});
+
+test("a pipeline in the rail narrows the pipeline issues to that pipeline's runs", async ({ adminPage: page }) => {
+  await page.goto("/issues");
+  await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
+
+  // The seeded issue hangs off a people run, so the law pipeline has none of it.
+  await page.locator(".rail-filters__item", { hasText: "1 governing law" }).click();
+  expect(page.url()).toContain("pipeline=governing_law_collector");
+  await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toHaveCount(0);
+
+  await page.locator(".rail-filters__item", { hasText: "3 people" }).click();
+  await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
+});
+
+test("a state in the rail's flat list narrows the issues to that state", async ({ adminPage: page }) => {
+  await page.goto("/issues");
+
+  await page.locator(".rail-filters__item", { hasText: "New Jersey" }).click();
+  expect(page.url()).toContain("state=nj");
+  await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toBeVisible();
+
+  await page.locator(".rail-filters__item", { hasText: "Texas" }).click();
   await expect(pipelineSection(page).getByText(SEEDED_PIPELINE_ISSUE)).toHaveCount(0);
 });
 

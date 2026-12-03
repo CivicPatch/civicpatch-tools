@@ -1,35 +1,11 @@
 @layer components {
-.settings-page {
+.connect-page {
   margin-inline: auto;
   max-width: 36rem;
 }
 
-.settings-page .pane {
+.connect-page .pane {
   border-top-left-radius: 0;
-}
-
-.settings-page__form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.settings-page__label {
-  font-weight: 600;
-  font-size: var(--font-size-md);
-}
-
-.settings-page__input {
-  font-family: var(--font-mono);
-}
-
-.settings-page__error {
-  color: var(--error);
-  font-size: var(--font-size-md);
-}
-
-.settings-page__submit {
-  align-self: flex-start;
 }
 
 /* API keys */

@@ -31,7 +31,7 @@ const PAGES = [
   { name: "home", path: "/" },
   { name: "login", path: "/login" },
   { name: "bulk-review", path: "/bulk-review" },
-  { name: "review-landing", path: "/review?state=nj" },
+  { name: "review-landing", path: "/overview?state=nj" },
   // One page since the view tabs went: the roster, then Preview as a section under it.
   {
     name: "review-session",
@@ -62,7 +62,7 @@ const PAGES = [
     path: "/activity/calendar",
     role: "maintainer",
   },
-  { name: "settings", path: "/settings" },
+  { name: "connect", path: "/connect", role: "maintainer" },
   { name: "roles", path: "/roles", role: "maintainer" },
   { name: "localities", path: "/nj" },
   // The jurisdiction detail page is the catch-all route, reached by its ocdid.

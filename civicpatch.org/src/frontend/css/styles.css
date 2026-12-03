@@ -261,9 +261,8 @@ dialog[open] > article > footer {
   align-items: center;
 }
 
-/* The section is the dialog's default initial-focus target (nothing else inside is
-   always focusable) and sits flush against article's overflow:hidden edge and the
-   header/footer above/below it. An outward outline gets clipped on the sides and
+/* A scrolling section takes focus (modal.js) and sits flush against article's
+   overflow:hidden edge and the header/footer above/below it. An outward outline gets clipped on the sides and
    painted over top/bottom by those siblings — drawing inward avoids both. */
 dialog[open] > article > section:focus-visible {
   outline-offset: calc(-1 * var(--focus-ring-width));

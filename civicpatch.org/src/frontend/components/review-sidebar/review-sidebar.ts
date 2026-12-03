@@ -50,18 +50,16 @@ function ReviewSidebar(host: ReviewSidebarHost) {
 
   return html`
     <aside class="review-sidebar" aria-label="Checklist">
-      <div class="review-sidebar__head">
-        <h4 class="review-sidebar__title">
-          Checklist <span class="review-sidebar__count">${done}/${issues.length}</span>
-        </h4>
-      </div>
+      <h4 class="review-sidebar__title rail-filters__label">
+        checklist <span class="review-sidebar__count">${done}/${issues.length}</span>
+      </h4>
       <div class="review-sidebar__body">
         <!-- The ticks are the panel's subject, so they carry no heading of
              their own — the head names them. By source is a second thing, and
              gets one. -->
         ${checklistSection()}
         <section class="review-sidebar__section">
-          <h5 class="review-sidebar__section-title">Since last scrape</h5>
+          <h5 class="review-sidebar__section-title rail-filters__label">since last scrape</h5>
           ${hasPriorScrape(turnover)
             ? ""
             : html`<p class="review-sidebar__note">No previous scrape to compare against.</p>`}

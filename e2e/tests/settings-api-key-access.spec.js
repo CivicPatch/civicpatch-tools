@@ -27,7 +27,7 @@ test("picking Full sends full access", async ({ maintainerPage: page }) => {
     });
   });
 
-  await page.goto("/settings/api-keys");
+  await page.goto("/connect");
   const access = page.getByRole("group", { name: "Access" });
   const agent = access.getByRole("button", { name: /^Agent/ });
   const full = access.getByRole("button", { name: /^Full/ });
@@ -61,7 +61,7 @@ test("a new agent key comes first, with copy boxes and the agent setup inside", 
     return route.fulfill({ json: { data: created ? [older, newer] : [older] } });
   });
 
-  await page.goto("/settings/api-keys");
+  await page.goto("/connect");
   await page.getByLabel("What is it for?").fill("desktop");
   await page.getByRole("button", { name: "Create key" }).click();
 

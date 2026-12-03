@@ -1,10 +1,9 @@
 import { html } from "lit-html";
 import { component } from "haunted";
-import "../settings-page/api-keys.js";
-import { canManageApiKeys } from "../settings-page/api-key-access.js";
-import { PageLinks, settingsSection } from "../../components/section-nav/index.js";
+import "./api-keys.js";
+import { canManageApiKeys } from "./api-key-access.js";
 import "../../components/panel/panel.css";
-import "../settings-page/settings-page.css";
+import "./connect-page.css";
 
 type User = {
   authenticated: boolean;
@@ -12,7 +11,7 @@ type User = {
   permissions?: { can_write_config?: boolean };
 };
 
-function SettingsApiKeysPage({ user }: { user: string }) {
+function ConnectPage({ user }: { user: string }) {
   let userData: User = { authenticated: false, username: null };
   try {
     userData = user ? JSON.parse(user) : userData;
@@ -22,13 +21,12 @@ function SettingsApiKeysPage({ user }: { user: string }) {
   const canHoldKeys = canManageApiKeys(userData);
 
   return html`
-    <main class="settings-page page-content" data-layout="mux">
-      ${PageLinks("settings", settingsSection(userData.permissions ?? {}), "/settings/api-keys")}
+    <main class="connect-page page-content" data-layout="mux">
       <div class="sectioned">
         <div class="secbody">
           <div class="page-head">
-            <h1 class="page-head__title">API keys</h1>
-            <span class="page-head__desc">a key carries your own access</span>
+            <h1 class="page-head__title">Connect</h1>
+            <span class="page-head__desc">API keys and MCP setup for your agent</span>
           </div>
           ${canHoldKeys ? html`<api-keys></api-keys>` : null}
         </div>
@@ -38,8 +36,8 @@ function SettingsApiKeysPage({ user }: { user: string }) {
 }
 
 customElements.define(
-  "settings-api-keys-page",
-  component(SettingsApiKeysPage as never, {
+  "connect-page",
+  component(ConnectPage as never, {
     useShadowDOM: false,
     observedAttributes: ["user"],
   }),

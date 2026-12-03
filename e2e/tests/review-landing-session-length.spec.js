@@ -14,7 +14,7 @@ import { test, expect } from "../fixtures/index.js";
 test("fewer cards than the smallest session: the one length offered is the one sent", async ({
   authenticatedPage: page,
 }) => {
-  await page.goto("/review");
+  await page.goto("/overview");
 
   const chips = page.locator(".review-page__goal-chip");
   await expect(chips).toHaveCount(1);

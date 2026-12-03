@@ -28,6 +28,8 @@ const SORT_ASC = "asc";
 type SectionHost = HTMLElement & {
   kind: string;
   stateCode: string;
+  // One pipeline's issues, or every pipeline's; run issues only.
+  pipelineKind: string | null;
   open: boolean;
   archived: boolean;
   tags: string[];
@@ -49,7 +51,7 @@ export function setParams(entries: Record<string, string | null>) {
 }
 
 function IssuesSection(host: SectionHost) {
-  const { kind, stateCode, open, archived: showArchived, tags: tagFilter } = host;
+  const { kind, stateCode, pipelineKind, open, archived: showArchived, tags: tagFilter } = host;
   const config = SECTIONS[kind];
   const key = (name: string) => sectionParam(kind, name);
 
@@ -73,7 +75,7 @@ function IssuesSection(host: SectionHost) {
     setLoading(true);
     // Selection is page-scoped: whatever the list becomes, nothing invisible stays checked.
     setSelected([]);
-    fetchJobIssues(tagFilter, page, perPage, sortDesc ? SORT_DESC : SORT_ASC, stateCode, showArchived, kind)
+    fetchJobIssues(tagFilter, page, perPage, sortDesc ? SORT_DESC : SORT_ASC, stateCode, showArchived, kind, pipelineKind)
       .then((r) => { setIssues(r.data || []); setTotal(r.total || 0); })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -82,7 +84,7 @@ function IssuesSection(host: SectionHost) {
   useEffect(() => {
     if (!open) return;
     load();
-  }, [open, page, perPage, tagFilter, sortDesc, stateCode, showArchived]);
+  }, [open, page, perPage, tagFilter, sortDesc, stateCode, pipelineKind, showArchived]);
 
   const selectable = issues.filter((i) => i.status === PENDING);
   const allSelected = selectable.length > 0 && selected.length === selectable.length;

@@ -10,10 +10,11 @@ export const fetchPullRequests = async (jurisdictionOcdid) => {
   return res.json();
 };
 
-export const fetchIssueCounts = async (stateCode, kind) => {
+export const fetchIssueCounts = async (stateCode, kind, pipelineKind = null) => {
   const params = new URLSearchParams();
   if (stateCode) params.set("state_code", stateCode);
   if (kind) params.set("kind", kind);
+  if (pipelineKind) params.set("pipeline_kind", pipelineKind);
   const query = params.toString() ? `?${params}` : "";
   const res = await fetch(
     `/api/v1/pipeline_runs/issues/counts${query}`,
@@ -40,12 +41,14 @@ export const fetchJobIssues = async (
   stateCode,
   showArchived = false,
   kind,
+  pipelineKind = null,
 ) => {
   const params = new URLSearchParams({ page, per_page: perPage, sort });
   if (tags && tags.length) params.set("tags", tags.join(","));
   if (stateCode) params.set("state_code", stateCode);
   if (showArchived) params.set("show_archived", "true");
   if (kind) params.set("kind", kind);
+  if (pipelineKind) params.set("pipeline_kind", pipelineKind);
   const res = await fetch(`/api/v1/pipeline_runs/issues?${params}`, {
     credentials: "include",
   });
@@ -599,14 +602,24 @@ export const triggerPipelineRun = async (
   return res.json();
 };
 
-export const fetchActivePipelineRuns = async (
+export const fetchPipelineRunsByJurisdiction = async (
   stateCode,
   page = 1,
   perPage = 25,
 ) => {
   const params = new URLSearchParams({ page, per_page: perPage });
   if (stateCode) params.set("state_code", stateCode);
-  const res = await fetch(`/api/v1/pipeline_runs/active?${params}`, {
+  const res = await fetch(`/api/v1/pipeline_runs/by_jurisdiction?${params}`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+export const fetchPipelineFlow = async (stateCode) => {
+  const params = new URLSearchParams();
+  if (stateCode) params.set("state_code", stateCode);
+  const res = await fetch(`/api/v1/pipeline_runs/flow?${params}`, {
     credentials: "include",
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

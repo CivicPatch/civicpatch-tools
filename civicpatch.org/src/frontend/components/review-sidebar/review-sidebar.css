@@ -1,55 +1,23 @@
 @layer components {
-/* ── Head ── */
-
-.review-sidebar__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.55rem 0.85rem;
-    border-bottom: 1px solid var(--border);
-}
-
-.review-sidebar__title {
+/* Headings take the rail's own label (.rail-filters__label); only the heading margins go. */
+.review-sidebar__title,
+.review-sidebar__section-title {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
     margin: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-/* Both sections scroll together in one body, so the second needs a rule and a
-   heading to read as a separate thing rather than more checklist. */
-.review-sidebar__section {
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-}
-
-.review-sidebar__section-title {
-    margin: 0 0 0.5rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--text-muted);
 }
 
 /* The count is read at a glance, so it carries full text contrast rather than
    the muted tone the label uses. */
 .review-sidebar__count {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    text-transform: none;
     font-weight: 600;
     color: var(--text-default);
 }
 
-/* ── Body ── */
-
-.review-sidebar__body {
-    padding: 0.7rem 0.85rem 0.85rem;
-}
+/* ── Checklist ── */
 
 .review-sidebar__list {
     padding: 0;
@@ -59,14 +27,16 @@
 /* On the item, not the list: elements.css sets `ul li { list-style: square }`,
    which lands on the li directly and so beats `list-style: none` inherited from
    the ul. The checkbox is already the marker; a bullet as well is two markers
-   for one list. */
+   for one list. Padded and toned as the rail's rows (.rail-filters__item). */
 .review-sidebar__item {
     list-style: none;
+    padding: 0.15rem 0.85rem;
     font-size: var(--font-size-md);
+    color: var(--text-muted);
 }
 
-.review-sidebar__item + .review-sidebar__item {
-    margin-top: 0.35rem;
+.review-sidebar__item:hover {
+    color: var(--text);
 }
 
 .review-sidebar__item label {
@@ -74,6 +44,7 @@
     align-items: flex-start;
     gap: 0.45rem;
     margin: 0;
+    color: inherit;
     cursor: pointer;
 }
 
@@ -83,22 +54,34 @@
 }
 
 .review-sidebar__item--done > label > span {
-    color: var(--text-muted);
     text-decoration: line-through;
 }
 
-/* Says why the table is a first capture rather than a diff, so it sits above the
-   table it qualifies. */
-.review-sidebar__note {
-    margin: 0 0 0.5rem;
+.review-sidebar__note,
+.review-sidebar__privacy,
+.review-sidebar__empty {
+    margin: 0.35rem 0 0;
+    padding-inline: 0.85rem;
     font-size: var(--font-size-xs);
     color: var(--text-muted);
 }
 
-.review-sidebar__privacy,
-.review-sidebar__empty {
-    margin: 0.35rem 0 0;
+/* ── Since last scrape ── */
+
+/* Rows, not a ruled grid: the rail draws no lines between its items. */
+.review-sidebar .roster-turnover th,
+.review-sidebar .roster-turnover td {
+    border-bottom: 0;
+}
+
+.review-sidebar .roster-turnover th {
     font-size: var(--font-size-xs);
+    font-weight: 400;
     color: var(--text-muted);
+}
+
+.review-sidebar .roster-turnover th:first-child,
+.review-sidebar .roster-turnover td:first-child {
+    padding-left: 0.85rem;
 }
 }

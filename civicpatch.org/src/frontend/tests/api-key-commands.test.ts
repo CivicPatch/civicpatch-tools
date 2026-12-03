@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { agentSetups, exportLine, mcpUrl, type AgentSetup } from "../pages/settings-page/api-key-commands.js";
+import { agentSetups, exportLine, mcpUrl, type AgentSetup } from "../pages/connect-page/api-key-commands.js";
 
 const ORIGIN = "https://civicpatch.org";
 const KEY = "cp_abc123";

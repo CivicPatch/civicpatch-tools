@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block scripts %}<script type="module" src="{{ vite_asset('assets/connect.ts') }}"></script>{% endblock %}
+{% block styles %}{% for href in vite_css('assets/connect.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %} {% block title %}Connect{% endblock %}
+{% block content %}
+
+<connect-page user='{{ user | tojson }}'></connect-page>
+{% endblock %}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canManageApiKeys } from "../pages/settings-page/api-key-access.js";
+import { canManageApiKeys } from "../pages/connect-page/api-key-access.js";
 
 const maintainer = {
   authenticated: true,

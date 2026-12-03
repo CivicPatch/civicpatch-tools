@@ -15,9 +15,9 @@ const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa"];
 const PAGES = [
   { name: "home", path: "/" },
   { name: "login", path: "/login" },
-  { name: "review-landing", path: "/review?state=nj" },
+  { name: "review-landing", path: "/overview?state=nj" },
   { name: "review-session", path: `/review/session?changeset_id=${SCALE_CHANGESET_ID}` },
-  { name: "settings", path: "/settings" },
+  { name: "connect", path: "/connect" },
 ];
 
 

@@ -3,7 +3,6 @@ import { component, useState, useEffect } from "haunted";
 import { assignLetters } from "./letters.js";
 import { isTyping } from "../../utils/keyboard.ts";
 import "../basic/modal.js";
-import "../badge/badge.js";
 import "./nav-shortcuts.css";
 
 // `?` opens a menu of every page currently in the nav (already permission-filtered by
@@ -43,7 +42,7 @@ function NavShortcuts({ sections }) {
             ${section.items.map((item) => {
               const f = byHref.get(item.href);
               return html`<a class="nav-shortcuts-row" href=${item.href}>
-                <civ-badge .label=${f.letter} variant="secondary"></civ-badge>
+                <kbd class="nav-shortcuts-hint-key">${f.letter}</kbd>
                 <span>${item.label}</span>
               </a>`;
             })}

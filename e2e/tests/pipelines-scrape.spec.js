@@ -66,8 +66,8 @@ test("a chosen pipeline's Run now starts that pipeline's pass", async ({ adminPa
   const posted = await stubBatch(page, LAW_BATCH);
 
   await page.goto(PAGE);
-  await page.getByRole("button", { name: "Governing law" }).click();
-  await expect(page.getByRole("button", { name: "Governing law" })).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".pipeline-flow__step", { hasText: "Governing law" }).click();
+  await expect(page.getByRole("radio", { name: "governing law" })).toBeChecked();
   const { row, state } = await firstRow(page);
 
   await row.getByRole("button", { name: "Run now" }).click();
@@ -91,13 +91,4 @@ test("a click anywhere on a state's row toggles its settings", async ({ adminPag
   await row.locator(".pipelines-page__row-state").click();
   await expect(edit).toHaveAttribute("aria-expanded", "false");
   await expect(form).toHaveCount(0);
-});
-
-test("the rail lists each state, linking to its row", async ({ adminPage: page }) => {
-  await page.goto(PAGE);
-  const { row, state } = await firstRow(page);
-  const id = await row.getAttribute("id");
-  const link = page.locator(".secnav").locator(`a[href="#${id}"]`);
-  await expect(link).toHaveCount(1);
-  expect(id).toBe(`pipelines-state-${state}`);
 });

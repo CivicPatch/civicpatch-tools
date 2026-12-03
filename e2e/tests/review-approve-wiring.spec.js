@@ -25,7 +25,7 @@ const REJECT_ENDPOINT = "**/api/v1/reviews/*";
 const FIRST_CARD_CHANGESET_ID = "00000000-0000-0000-eeee-000000000001";
 
 async function openFirstCard(page) {
-  await page.goto("/review");
+  await page.goto("/overview");
   await page.locator(".review-page__start-btn").click();
   await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 }

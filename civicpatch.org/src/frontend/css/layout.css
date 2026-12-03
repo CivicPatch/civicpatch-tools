@@ -133,7 +133,8 @@
 [data-layout="mux"] .pane__title {
   position: sticky;
   top: 0;
-  z-index: 1;
+  /* Above row links and source markers (z-index 1) that scroll under it. */
+  z-index: 2;
 }
 
 /* The page's title as the first line of its main column or first pane (the demo's .pane-lead). */

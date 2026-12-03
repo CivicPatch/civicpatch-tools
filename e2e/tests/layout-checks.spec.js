@@ -14,13 +14,13 @@ import {
 const PAGES = [
   { name: "home", path: "/" },
   { name: "review-session", path: `/review/session?changeset_id=${SCALE_CHANGESET_ID}` },
-  { name: "settings", path: "/settings" },
+  { name: "connect", path: "/connect" },
 ];
 
 const MUX_PAGES = [
   { name: "review-session", path: `/review/session?changeset_id=${SCALE_CHANGESET_ID}` },
-  { name: "settings", path: "/settings" },
-  { name: "review-landing", path: "/review" },
+  { name: "connect", path: "/connect" },
+  { name: "review-landing", path: "/overview" },
   { name: "jurisdiction", path: `/${TEST_JURISDICTION_OCDID}` },
   // No pane of its own: its cards stand in for one, as the demo's bulk review.
   { name: "bulk-review", path: "/bulk-review", noPanes: true },
@@ -99,8 +99,7 @@ for (const entry of MUX_PAGES) {
 // Every sectioned page: in a tall window its body still reaches the foot, and a rail, where the
 // page has one, keeps its items together rather than spreading them down that height.
 const RAIL_PAGES = [
-  { name: "settings", path: "/settings", rail: false },
-  { name: "settings api keys", path: "/settings/api-keys", rail: false },
+  { name: "connect", path: "/connect", rail: false },
   { name: "admin users", path: "/admin/users", rail: false },
   { name: "user profile", path: "/~e2e-maintainer", rail: false },
   { name: "user activity", path: "/~e2e-maintainer/activity", rail: false },

@@ -18,7 +18,7 @@ import { test, expect } from "../fixtures/index.js";
 const NARROW_VIEWPORT = { width: 375, height: 800 };
 
 async function openFirstCard(page) {
-  await page.goto("/review");
+  await page.goto("/overview");
   await page.locator(".review-page__start-btn").click();
   await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 }

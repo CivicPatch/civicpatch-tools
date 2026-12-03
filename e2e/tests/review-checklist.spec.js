@@ -162,7 +162,7 @@ test.describe("Issue checklist", () => {
     await expect(items(page)).toHaveCount(4);
     await expect(page.locator(".roster-turnover")).toBeVisible();
     await expect(page.locator(".review-sidebar__section-title")).toContainText(
-      "Since last scrape",
+      "since last scrape",
     );
 
     // The tints have to agree with the checklist above them: Carol is the extra

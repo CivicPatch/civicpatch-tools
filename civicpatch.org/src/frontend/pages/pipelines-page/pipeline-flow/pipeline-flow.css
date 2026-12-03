@@ -1,0 +1,80 @@
+@layer components {
+/* Each step is a box around a hidden radio; the picked one takes the accent border and "> ". */
+.pipeline-flow__step {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.pipeline-flow__step:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+}
+
+.pipeline-flow__step:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* The input is hidden, so its focus ring is drawn on the box instead. */
+.pipeline-flow__step:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+.pipeline-flow__name {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pipeline-flow__step:has(:checked) .pipeline-flow__name > :first-child {
+  color: var(--accent);
+}
+
+.pipeline-flow__step:has(:checked) .pipeline-flow__name > :first-child::before {
+  content: "> " / "";
+  white-space: pre;
+}
+
+.pipeline-flow__num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.pipeline-flow__figs {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 0.1rem 0.9rem;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.pipeline-flow__figs b {
+  display: block;
+  font-size: var(--font-size-md);
+  color: var(--text);
+}
+
+.pipeline-flow__fig--due b {
+  color: var(--diff-removed);
+}
+
+.pipeline-flow__edge {
+  display: block;
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  line-height: 0;
+  color: var(--border);
+}
+}

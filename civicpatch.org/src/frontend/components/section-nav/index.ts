@@ -58,10 +58,10 @@ export function SectionNavGroup(
 }
 
 export type RailFilter = {
-  label: string;
+  label: string | TemplateResult;
   count?: number;
-  pressed: boolean;
-  onToggle: () => void;
+  checked: boolean;
+  onChange: () => void;
 };
 
 // Filters under the rail's links: buttons, not links, because they change this page's view in place.
@@ -75,17 +75,29 @@ export function RailFilterGroup(label: string, body: TemplateResult | TemplateRe
   `;
 }
 
-export function RailFilterButton(filter: RailFilter): TemplateResult {
-  return html`<button
-    type="button"
-    class="rail-filters__item"
-    aria-pressed=${filter.pressed ? "true" : "false"}
-    @click=${filter.onToggle}
-  >
-    <span>${filter.label}</span>${filter.count
+function renderRailFilter(type: "radio" | "checkbox", name: string, filter: RailFilter): TemplateResult {
+  return html`<label class="rail-filters__item rail-filters__item--${type}">
+    <input
+      type=${type}
+      class="rail-filters__input"
+      name=${name}
+      .checked=${filter.checked}
+      @change=${filter.onChange}
+    />
+    <span class="rail-filters__text">${filter.label}</span>${filter.count
       ? html`<span class="rail-filters__count">${filter.count}</span>`
       : ""}
-  </button>`;
+  </label>`;
+}
+
+// One of a set: radios sharing `name`, so the browser keeps one picked and arrow keys move the pick.
+export function RailFilterChoice(name: string, filter: RailFilter): TemplateResult {
+  return renderRailFilter("radio", name, filter);
+}
+
+// Any of a set: a checkbox each.
+export function RailFilterCheck(name: string, filter: RailFilter): TemplateResult {
+  return renderRailFilter("checkbox", name, filter);
 }
 
 export const CALENDAR_PATH = "/activity/calendar";
@@ -121,14 +133,6 @@ export function manageSection(permissions: object, openPrCount?: number): Sectio
   return items;
 }
 
-export function settingsSection(permissions: object): SectionNavItem[] {
-  const items: SectionNavItem[] = [{ label: "settings", href: "/settings" }];
-  if (perm(permissions, "can_write_config")) {
-    items.push({ label: "api keys", href: "/settings/api-keys" });
-  }
-  return items;
-}
-
 // `activityCount` null until the user's changesets have loaded.
 export function userSection(username: string, activityCount: number | null): SectionNavItem[] {
   return [
@@ -141,14 +145,6 @@ export function jurisdictionSection(jurisdictionPath: string, activityHref: stri
   return [
     { label: "details", href: `/${jurisdictionPath}` },
     { label: "activity", href: activityHref },
-  ];
-}
-
-// API keys is deliberately not here: it lives under Settings (settingsSection), not in the navbar.
-export function overviewSection(): SectionNavItem[] {
-  return [
-    { label: "review", href: "/review" },
-    { label: "settings", href: "/settings" },
   ];
 }
 
