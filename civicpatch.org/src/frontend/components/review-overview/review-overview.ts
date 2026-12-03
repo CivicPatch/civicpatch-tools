@@ -55,8 +55,8 @@ export interface ReviewOverviewProps {
 }
 
 const UNMATCHED_SECTION_LABEL = "Unmatched role";
-const DEPARTING_SECTION_LABEL = "Not found or removed";
-const UNPLACED_SECTION_LABEL = "No office yet";
+export const DEPARTING_SECTION_LABEL = "Not found or removed";
+export const UNPLACED_SECTION_LABEL = "No office yet";
 // How many departing cards show in full before the rest collapse to name chips — the same
 // "less detail up front, not click-through-first" idea `runsOf`'s fold already uses for a
 // long run of unchanged people, applied to a long run of dropped ones instead.

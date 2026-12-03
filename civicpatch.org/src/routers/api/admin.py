@@ -71,6 +71,8 @@ def get_router() -> APIRouter:
         user_id_str = str(user_id)
         if identity.user_id and identity.user_id == user_id_str:
             raise HTTPException(status_code=403, detail="Cannot modify your own role")
+        if user_id_str == users_db.SYSTEM_USER_ID:
+            raise HTTPException(status_code=403, detail="The system account holds no role")
         user = await users_db.get_user_by_id(user_id_str)
         if not user:
             raise HTTPException(status_code=404, detail="User not found")

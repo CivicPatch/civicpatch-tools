@@ -37,7 +37,7 @@ function editOnReviewPage(card: ReviewCard) {
   window.open(url, "_blank", "noopener");
 }
 
-function postsOf(card: ReviewCard): Post[] {
+export function postsOf(card: ReviewCard): Post[] {
   return card.organizations
     .flatMap((organization) => organization.posts)
     .sort((a, b) => a.label.localeCompare(b.label));

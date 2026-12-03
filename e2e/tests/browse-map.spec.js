@@ -62,7 +62,7 @@ test.describe("Browse map", () => {
     await expect(page.locator(".map-reset-btn")).toBeVisible();
     const summary = page.locator(".state-summary");
     await expect(summary.getByRole("heading", { level: 1 })).toHaveText("new jersey");
-    await expect(summary.getByRole("link", { name: "open the new jersey page" })).toHaveAttribute("href", "/nj");
+    await expect(summary.getByRole("heading", { level: 1 }).getByRole("link", { name: "new jersey" })).toHaveAttribute("href", "/nj");
     await expect(summary.getByRole("button", { name: /^review new jersey \(\d+\)$/ })).toBeVisible();
   });
 

@@ -6,13 +6,9 @@
   flex-direction: column;
 }
 
-/* ── Hero: breadcrumb, name and summary left; status and actions right, as the home's ── */
+/* ── Hero: breadcrumb, name and summary; the status and actions sit in the rail ── */
 
 .jurisdiction-page__hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem 2rem;
-  align-items: end;
   padding: 0.75rem 0 1.25rem;
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
@@ -43,11 +39,13 @@
   text-transform: lowercase;
 }
 
-.jurisdiction-page__hero-side {
+/* Under the rail's "actions" label, inset as its links are. */
+.jurisdiction-page__rail-actions {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 0.6rem;
+  padding: 0.3rem 0.85rem 0.75rem;
 }
 
 .jurisdiction-page__status {
@@ -64,7 +62,6 @@
 .jurisdiction-page__actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.6rem;
 }
@@ -73,20 +70,6 @@
   font-size: var(--font-size-sm);
   color: var(--text-muted);
   white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .jurisdiction-page__hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .jurisdiction-page__hero-side {
-    align-items: flex-start;
-  }
-
-  .jurisdiction-page__actions {
-    justify-content: flex-start;
-  }
 }
 
 /* ── Status pill ──────────────────────────────────────────────────────────── */
@@ -181,9 +164,10 @@
   min-width: 0;
 }
 
-/* Multiplexer: the roster is the main pane and leads. From 1680px, details and pending reviews sit
-   beside it; below, they move under it and wrap in columns of at least 440px (the demo's
-   mux--side-below). */
+/* Multiplexer: the roster leads, capped so a row's right-aligned figures and buttons stay within
+   reach of its name. Below 1280px the rail leaves too little for two columns, so details, pending
+   reviews and governing law go under the roster, in columns of at least 440px; from 1280px they
+   sit beside it. */
 @media (min-width: 901px) and (min-height: 900px) {
   main[data-layout="mux"] .jurisdiction-page__col-main {
     order: -1;
@@ -201,13 +185,18 @@
   }
 }
 
-@media (min-width: 1680px) and (min-height: 900px) {
-  main[data-layout="mux"] .jurisdiction-page__cols {
-    grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 520px);
-  }
-
+@media (min-width: 1280px) and (min-height: 900px) {
   main[data-layout="mux"] .jurisdiction-page__cols > :not(.jurisdiction-page__col-main) {
     display: block;
+  }
+
+  main[data-layout="mux"] .jurisdiction-page__cols,
+  main[data-layout="mux"] .jurisdiction-page__hero {
+    max-width: calc(60rem + clamp(340px, 24vw, 520px) + 1.5rem);
+  }
+
+  main[data-layout="mux"] .jurisdiction-page__cols {
+    grid-template-columns: minmax(0, 60rem) clamp(340px, 24vw, 520px);
   }
 }
 
@@ -221,6 +210,13 @@
 }
 
 /* ── Roster: one heading per organization, inside the one roster pane ──── */
+
+/* Discard / Publish cover the whole roster, so they stand clear of the first organization's Add */
+.roster-pane > .pane__toolbar {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
 
 .org-roster + .org-roster {
   margin-top: 1rem;

@@ -13,7 +13,7 @@
   nav.nav--logged-out .nav-brand:hover {
     color: var(--header-ink);
   }
-  /* Plaintext header: the wordmark in the accent, links as mono underlined links. */
+  /* Plaintext header: the wordmark in the accent, links as underlined sans links. */
   civ-navbar nav .nav-brand,
   civ-navbar nav .nav-brand:hover,
   nav.nav--logged-out .nav-brand,
@@ -23,7 +23,7 @@
   civ-navbar nav :is(.nav-link, .login-link, .nav-logout, .user-name),
   nav.nav--logged-out :is(.nav-link, .login-link) {
     color: var(--link);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     text-decoration: underline;
     text-underline-offset: var(--underline-offset);
   }

@@ -9,10 +9,6 @@ import { useOrganizations } from "../../hooks/use-organizations.js";
 import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
 import { jurisdictionOcdidToPath, jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { activityUrl } from "./activity/activity-routes.js";
-import {
-  PageLinks,
-  jurisdictionSection,
-} from "../../components/section-nav/index.js";
 import { pipelineRunStatusChannel } from "../../schemas/pubsub-channels.js";
 
 import "../../components/panel/panel.css";
@@ -29,11 +25,12 @@ import {
   setGovernmentForm,
   fetchMunicipalityList,
 } from "../../api.js";
-import { renderJurisdictionHeader } from "./jurisdiction-header.js";
+import { renderJurisdictionActions, renderJurisdictionHeader } from "./jurisdiction-header.js";
+import { renderJurisdictionRail } from "./jurisdiction-rail.js";
+import { PageLinks, jurisdictionSection } from "../../components/section-nav/index.js";
 import { buildPersonCards } from "../../components/people/person-cards.js";
 import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
 import { rosterLede } from "./jurisdiction-lede.js";
-import { PeopleRail } from "./people-rail.js";
 import { renderGoverningLaw } from "./governing-law/governing-law.js";
 import { renderVisitorPlace } from "./visitor-place.js";
 import { renderCountyLocalities } from "./county-localities.js";
@@ -255,7 +252,6 @@ function JurisdictionPage({
     .filter((group) => group.cards.length)
     .map((group) => group.organization.name);
 
-  const peopleRail = PeopleRail(publishedGroups, roles);
   const lede =
     peopleLoading || !jurisdictionData?.data?.name
       ? nothing
@@ -288,19 +284,14 @@ function JurisdictionPage({
     <main class="jurisdiction-page page-content" data-layout="mux">
       ${PageLinks(
         "jurisdiction",
-        jurisdictionSection(
-          jurisdictionOcdidToPath(jurisdiction_ocdid),
-          activityHref,
-        ),
+        jurisdictionSection(jurisdictionOcdidToPath(jurisdiction_ocdid), activityHref),
         `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
       )}
       <div class="sectioned">
-        ${peopleRail === nothing ? nothing : html`<div class="sectioned__rail">${peopleRail}</div>`}
-        <div class="secbody">
-          ${renderJurisdictionHeader({
+        ${renderJurisdictionRail({
+          actions: renderJurisdictionActions({
             name: jurisdictionData?.data?.name,
             ocdid: jurisdiction_ocdid,
-            lede,
             isScraped: people?.length > 0,
             hasUrl: !!jurisdictionData?.data?.url,
             publishedAt: publishedAtDate,
@@ -311,6 +302,13 @@ function JurisdictionPage({
             onScrapeClick: () => setScrapeModalOpen(true),
             canManageOrganizations: !!permissions.can_manage_organizations,
             onManageOrganizationsClick: () => setManageOrgsOpen(true),
+          }),
+        })}
+        <div class="secbody">
+          ${renderJurisdictionHeader({
+            name: jurisdictionData?.data?.name,
+            ocdid: jurisdiction_ocdid,
+            lede,
           })}
           ${renderDataFlag(jurisdictionData?.data)}
           ${scrapeError
@@ -330,13 +328,13 @@ function JurisdictionPage({
                 jurisdiction_ocdid,
                 isSignedIn,
               )}
-            </div>
-            <div class="jurisdiction-page__col-main">
               ${renderGoverningLaw(
                 jurisdictionData?.extras_governing_law ?? null,
                 jurisdictionData?.extras_organizations ?? null,
                 publishedGroups,
               )}
+            </div>
+            <div class="jurisdiction-page__col-main">
               <civ-roster-editor
                 .people=${people}
                 .jurisdictionOcdid=${jurisdiction_ocdid}

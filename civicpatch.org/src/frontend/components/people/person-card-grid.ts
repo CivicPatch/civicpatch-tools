@@ -170,7 +170,7 @@ function renderPerson(
   // The group heading names the office, so the row carries only the membership's own label.
   const nameBlock = html`<h4 class="pc-name">${name}</h4>
     ${member
-      ? html`<span class="pc-sub"><span class="pvk">member</span>${member}</span>`
+      ? html`<span class="pc-sub"><span class="pvk">member</span> ${member}</span>`
       : nothing}`;
   return renderCardShell(
     {

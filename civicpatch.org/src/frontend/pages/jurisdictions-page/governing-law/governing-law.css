@@ -33,9 +33,10 @@
   color: var(--text-muted);
 }
 
+/* The review tally's "not in scrape" red: the same meaning, someone expected is missing. */
 .governing-law__fig--short {
-  color: var(--diff-removed);
-  font-weight: 600;
+  color: var(--badge-cleared);
+  font-weight: 500;
 }
 
 .governing-law__quote {

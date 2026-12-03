@@ -223,13 +223,16 @@ _DOCS = "FastAPI's docs: lists only the public contract (test_openapi_surface)"
 
 DELIBERATELY_OPEN: dict[tuple[str, str], str] = {
     ("GET", "/"): "home page, public",
-    ("GET", "/activity"): "redirect to /activity/all-activity, which is gated",
+    ("GET", "/activity"): "old URL, redirects to /activities, which is gated",
+    ("GET", "/activity/all-activity"): "old URL, redirects to /activities, which is gated",
+    ("GET", "/activity/calendar"): "old URL, redirects to /activities/calendar, which is gated",
+    ("GET", "/issues"): "old URL, redirects to /issues/pipeline, which is gated",
     ("GET", "/review"): "old URL, redirects to /overview, which is gated",
     ("GET", "/settings"): "old URL, redirects to /overview, which is gated",
     ("GET", "/settings/api-keys"): "old URL, redirects to /connect, which is gated",
     ("GET", "/api/permissions"): "the caller's own permission flags, all false when signed out",
     ("GET", "/api/v1/me"): "the caller's own identity, or none",
-    ("GET", "/api/v1/change_logs/recent-publications"): "public per README",
+    ("GET", "/api/v1/activities/recent-publications"): "public per README",
     ("GET", "/api/v1/memberships/{jurisdiction_ocdid:path}"): "public per README",
     ("GET", "/api/v1/organizations/{jurisdiction_ocdid:path}"): "public per README",
     ("GET", "/api/v1/roles"): "public per README",

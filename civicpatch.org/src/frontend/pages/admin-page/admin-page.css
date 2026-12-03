@@ -19,13 +19,20 @@
   margin: 0 0 0.85rem;
 }
 .admin-table-scroll {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   overflow-x: auto;
 }
-/* Size, padding, rules and hover come from the base table (styles.css). */
+/* Size, padding, rules and hover come from the base table (styles.css); columns fit their text. */
 .admin-users-table {
   width: 100%;
+  table-layout: auto;
+}
+.admin-users-table th {
+  font-weight: 400;
+  color: var(--text-muted);
+  text-transform: lowercase;
+}
+.admin-users-table__muted {
+  color: var(--text-muted);
 }
 .admin-users-table th:nth-child(1),
 .admin-users-table th:nth-child(2),
@@ -40,13 +47,6 @@
 .admin-users-table td:nth-child(3),
 .admin-users-table td:nth-child(4) {
   white-space: nowrap;
-}
-/* The role control stays on one line; its column is sized to it */
-.admin-users-table th:nth-child(5) {
-  width: 17rem;
-}
-.admin-users-table .segmented {
-  flex-wrap: nowrap;
 }
 /* Your own row, as the demo's `.is-self` */
 .admin-users-table__row--self td {

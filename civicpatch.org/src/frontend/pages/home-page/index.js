@@ -22,6 +22,7 @@ import { useBlogUpdates } from "./use-blog-updates.ts";
 import { renderBlogUpdates } from "./blog-updates.ts";
 import { renderHero, renderPublicHome } from "./public-home.ts";
 import { renderStateSummary } from "./state-summary.ts";
+import { renderStateRegions } from "./state-regions.ts";
 
 // A handful of recognizable towns across different states, each confirmed to already
 // have a published roster — a chip that returns nothing undercuts the point of showing one.
@@ -151,11 +152,11 @@ function HomePage() {
                       statesData: dashboardData?.states ?? {},
                       toReview: reviewStats?.available_count ?? 0,
                       hasActiveSession: activeSession != null,
-                      onClear: () => handleCoverageStateSelect(""),
                     })
                   : renderHero(publicSearch)}
                 ${map}
                 ${renderBlogUpdates({ updates: blogUpdates })}
+                ${selectedState ? "" : renderStateRegions(dashboardData?.states ?? {})}
               </div>
 
               <div class="home-page__third-col">

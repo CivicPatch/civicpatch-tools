@@ -1,77 +1,133 @@
 @layer components {
-.connect-page {
-  margin-inline: auto;
-  max-width: 36rem;
+/* Text */
+
+.connect-hint {
+  margin: 0.3rem 0 0.8rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
 }
 
-.connect-page .pane {
-  border-top-left-radius: 0;
+.connect-error {
+  margin: 0.3rem 0 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 3px solid var(--diff-removed);
 }
 
-/* API keys */
+/* Steps: numbered, spaced apart, no rule between them */
 
-api-keys,
-connected-apps {
-  display: block;
+.connect-steps {
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
-.api-keys__subtitle {
-  margin: 0.75rem 0 0.4rem;
+.connect-steps > li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0 0.6rem;
+  margin: 0;
+  padding: 0.4rem 0 1.1rem;
+  counter-increment: step;
+}
+
+.connect-steps > li::before {
+  content: counter(step) / "";
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   font-weight: 600;
+  color: var(--accent);
+}
+
+.connect-steps p {
+  margin: 0 0 0.4rem;
+}
+
+/* A value to copy: as wide as its text, "copy" beside its label */
+
+.connect-field {
+  margin: 0.35rem 0 0;
+}
+
+.connect-field__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
-.api-keys__hint {
-  color: var(--text-muted);
-  font-size: var(--font-size-md);
-  margin: 0 0 1rem;
+.connect-field__copy {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-.api-keys__error {
-  border-left: 3px solid var(--diff-removed);
-  padding: 0.5rem 0.75rem;
-  margin: 0 0 1rem;
-}
-
-.api-keys__created p {
-  margin: 0 0 0.5rem;
-}
-
-.api-keys__command {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
+.connect-field__value {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.15rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-subtle);
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: all;
 }
 
+/* The key form: one line */
 
-.api-keys__field-head {
+.connect-key-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.5rem 1rem;
 }
 
-.api-keys__field-label {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
+.connect-key-form input[type="text"] {
+  width: 18rem;
+  margin: 0;
 }
+
+.connect-key-form .btn-sm {
+  width: auto;
+  margin: 0;
+}
+
+/* The rail's one link: it leaves the page, so it is a link, not a pick */
+
+.connect-docs {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* Keys and apps tables */
 
 .api-keys__scroll {
-  max-width: 100%;
+  max-width: 52rem;
   overflow-x: auto;
 }
 
 .api-keys__table {
-  margin: 0 0 1rem;
-  table-layout: auto;
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  margin: 0 0 0.6rem;
+  font-size: var(--font-size-sm);
+}
+
+.api-keys__table th {
+  font-weight: 400;
+  color: var(--text-muted);
+  text-transform: lowercase;
 }
 
 .api-keys__table th,
@@ -85,36 +141,13 @@ connected-apps {
 
 .api-key__actions {
   display: flex;
-  gap: 0.75rem;
   justify-content: flex-end;
+  gap: 0.75rem;
 }
 
-.api-keys__create {
-  margin: 0;
-  width: auto;
-}
-
-/* Create form */
-
-.api-keys__form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.api-keys__form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: var(--font-size-md);
-}
-
-.api-keys__form-field input,
-.api-keys__form-field select {
-  margin: 0;
-}
-
-.api-keys__form .api-keys__create {
-  align-self: flex-start;
+.api-keys__hint {
+  margin: 0 0 0.8rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
 }
 }

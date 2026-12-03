@@ -21,6 +21,8 @@ import { describeFilled, holderCount, postsByOrganization, quotedUrls } from "./
 
 const SCHEME = /^https?:\/\//;
 
+export const GOVERNING_LAW_ANCHOR = "governing-law";
+
 function renderField(label: string, control: unknown) {
   return html`<div class="person-editor__field">
     <div class="person-editor__label">${label}</div>
@@ -104,5 +106,7 @@ export function renderGoverningLaw(
             )}
           </div>`
         : nothing}`,
+    undefined,
+    GOVERNING_LAW_ANCHOR,
   );
 }

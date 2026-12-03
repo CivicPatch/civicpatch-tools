@@ -36,10 +36,9 @@
   left: 0;
   min-width: 10rem;
   max-width: calc(100vw - 2rem);
-  padding: 0.35rem;
-  background: var(--surface);
+  padding: 0.3rem 0;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
   z-index: 200;
 }
 
@@ -56,17 +55,15 @@
   }
 }
 
+/* Items read as the page links under the navbar: lowercase, underlined */
 .nav-group__menu-item {
-  padding: 0.4rem 0.6rem;
-  font-size: var(--font-size-md);
-  color: var(--text-muted);
-  text-decoration: none;
-  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  color: var(--link);
+  text-transform: lowercase;
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
   white-space: nowrap;
-}
-
-.nav-group__menu-item:hover {
-  color: var(--text);
-  background: var(--surface-2);
 }
 }

@@ -1,32 +1,13 @@
 @layer components {
-  /* The picked state: back to all states, its name, its numbers, then review and its page */
+  /* The picked state: its name (a link to its page), its numbers, then review */
 
   .state-summary {
     padding: 0.5rem 0 1.25rem;
     border-bottom: 1px solid var(--border-subtle);
   }
 
-  /* A button, since it clears the pick in place, that reads as the mono links around it. */
-  .state-summary__clear {
-    width: auto;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
-    color: var(--link);
-    text-decoration: underline;
-    text-underline-offset: var(--underline-offset);
-  }
-
-  .state-summary__clear:hover {
-    --control-bg: transparent;
-    --control-text: var(--link);
-  }
-
   .state-summary h1 {
-    margin: 0.4rem 0 0;
+    margin: 0;
     font-size: var(--font-size-2xl);
     font-weight: 600;
     letter-spacing: -0.025em;

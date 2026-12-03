@@ -5,15 +5,10 @@ import { html } from "lit-html";
 import { component } from "haunted";
 import { ref } from "lit/directives/ref.js";
 import "../../components/panel/panel.css";
-import { personCardsOf } from "../../components/review-card-body/review-card-body.js";
 import { Pagination } from "../../components/pagination/index.js";
-import {
-  jurisdictionOcdidToPath,
-  jurisdictionOcdidToState,
-} from "../../components/ocdid-utils.js";
 import { PersonStatus } from "../../components/people/person-cards.js";
-import { tallyOf, type TallyEntry } from "../../components/review-overview/overview-model.js";
-import { reviewSessionUrl } from "../review-routes.js";
+import { type TallyEntry } from "../../components/review-overview/overview-model.js";
+import { renderBulkReviewCard, tallyOfRow } from "./bulk-review-card.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
 import { useEveryRole } from "../../hooks/use-jurisdiction-roles.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
@@ -45,8 +40,6 @@ type BulkReviewListHost = HTMLElement & {
   onPerPageChange: (perPage: number) => void;
 };
 
-const tallyOfRow = (row: QueueRow) => tallyOf(personCardsOf(row));
-
 const countOf = (tallies: TallyEntry[][], keep: (entry: TallyEntry) => boolean) =>
   tallies.flat().filter(keep).reduce((sum, entry) => sum + entry.count, 0);
 
@@ -60,27 +53,15 @@ function renderFacts(rows: QueueRow[]) {
   return html`
     <p class="bulk-review__facts">
       ${facts.map(
-        (fact) => html`<span><span class="bulk-review__n">${fact.n}</span> ${fact.label}</span>`,
-      )}
-    </p>
-    <p class="bulk-review__note">
-      Publish sends every selected card live at once. A card with an issue should be opened in
-      review first.
+    (fact) => html`<span><span class="bulk-review__n">${fact.n}</span> ${fact.label}</span>`,
+  )}
     </p>
   `;
 }
 
-function renderTally(tally: TallyEntry[]) {
-  return tally.map(
-    (entry) => html`<span class="review-row__badge review-row__badge--${entry.status}"
-      >${entry.count} ${entry.label}</span
-    >`,
-  );
-}
-
 function BulkReviewList(host: BulkReviewListHost) {
   const { listRef, scrollToTop } = usePagerRef();
-  const roles = useEveryRole();
+  const roleOrder = useEveryRole().map((role) => role.id);
 
   if (host.loading) return html`<div>Loading...</div>`;
   if (host.error) return html`<div>Error: ${host.error}</div>`;
@@ -117,6 +98,7 @@ function BulkReviewList(host: BulkReviewListHost) {
     <div class="bulk-review__actions">
       <label class="bulk-review__pick">
         <input
+          class="bulk-review__input"
           type="checkbox"
           .checked=${allSelected}
           ?disabled=${host.busy || !everything.length}
@@ -143,46 +125,14 @@ function BulkReviewList(host: BulkReviewListHost) {
     </div>
   `;
 
-  const card = (row: QueueRow) => html`
-    <section class="bulk-review__card">
-      <header class="bulk-review__card-header">
-        <label class="bulk-review__pick">
-          <input
-            type="checkbox"
-            aria-label=${`Select ${row.jurisdiction.name ?? row.jurisdiction.ocdid}`}
-            .checked=${host.selected.includes(row.changeset_id)}
-            ?disabled=${host.busy}
-            @change=${() => select(toggleSelection(host.selected, row.changeset_id))}
-          />
-        </label>
-        <a
-          class="bulk-review__place"
-          href="/${jurisdictionOcdidToPath(row.jurisdiction.path)}"
-          target="_blank"
-          rel="noopener"
-          >${row.jurisdiction.name ?? row.jurisdiction.ocdid}</a
-        >
-        ${renderTally(tallyOfRow(row))}
-        ${row.issue_count
-          ? html`<span class="bulk-review__issues">
-              ${row.issue_count} ${row.issue_count === 1 ? "issue" : "issues"}
-            </span>`
-          : null}
-        <span class="bulk-review__links">
-          ${row.pr.url
-            ? html`<a href=${row.pr.url} target="_blank" rel="noopener">published data</a>`
-            : null}
-          <a
-            href=${reviewSessionUrl(jurisdictionOcdidToState(row.jurisdiction_ocdid), row.changeset_id)}
-            target="_blank"
-            rel="noopener"
-            >open in review</a
-          >
-        </span>
-      </header>
-      <civ-review-card-body .card=${row} .roles=${roles}></civ-review-card-body>
-    </section>
-  `;
+  const card = (row: QueueRow) =>
+    renderBulkReviewCard({
+      row,
+      roleOrder,
+      selected: host.selected.includes(row.changeset_id),
+      busy: host.busy,
+      onToggle: () => select(toggleSelection(host.selected, row.changeset_id)),
+    });
 
   if (host.rows.length === 0) return html`<p class="bulk-review__note">Nothing awaiting review.</p>`;
   return html`<div class="bulk-review__list" ${ref(listRef)}>

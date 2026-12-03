@@ -3,24 +3,6 @@
     margin-bottom: 2rem;
 }
 /* A button that keeps the pane caption's look: only the caption's own bottom rule stays. */
-.issues-page__cap {
-    width: 100%;
-    border-top: none;
-    border-right: none;
-    border-left: none;
-    border-radius: 0;
-    font-weight: inherit;
-    line-height: inherit;
-    text-align: left;
-    cursor: pointer;
-    user-select: none;
-}
-.issues-page__cap:hover {
-    background-image: linear-gradient(
-        color-mix(in srgb, var(--accent) 8%, transparent),
-        color-mix(in srgb, var(--accent) 8%, transparent)
-    );
-}
 .issues-page__issues-table {
     width: 100%;
     margin-bottom: 0;

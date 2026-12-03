@@ -24,11 +24,21 @@ export const fetchIssueCounts = async (stateCode, kind, pipelineKind = null) => 
   return res.json();
 };
 
-export const fetchChangeLogs = async (authors, page = 1, perPage = 20) => {
-  const params = new URLSearchParams({ authors, page, per_page: perPage });
-  const res = await fetch(`/api/v1/change_logs?${params}`, {
+// `kinds` repeats in the query, one per kind; none sent means every kind.
+export const fetchActivities = async ({ who, kinds = [], page = 1, perPage = 20 }) => {
+  const params = new URLSearchParams({ who, page, per_page: perPage });
+  kinds.forEach((kind) => params.append("kinds", kind));
+  const res = await fetch(`/api/v1/activities?${params}`, {
     credentials: "include",
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+export const fetchActivityCounts = async ({ who, kinds = [] }) => {
+  const params = new URLSearchParams({ who });
+  kinds.forEach((kind) => params.append("kinds", kind));
+  const res = await fetch(`/api/v1/activities/counts?${params}`, { credentials: "include" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
@@ -530,7 +540,7 @@ export const fetchMapsCoverage = async () => {
 export const fetchRecentPublications = async (limit = 10) => {
   const params = new URLSearchParams({ limit });
   const res = await fetch(
-    `/api/v1/change_logs/recent-publications?${params}`,
+    `/api/v1/activities/recent-publications?${params}`,
     {
       credentials: "include",
     },

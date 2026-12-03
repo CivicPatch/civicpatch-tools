@@ -20,7 +20,7 @@ DOCUMENTED_ROUTES = {
     ("GET", "/api/v1/memberships/{jurisdiction_ocdid}"),
     ("GET", "/api/v1/organizations/{jurisdiction_ocdid}"),
     ("GET", "/api/v1/roles"),
-    ("GET", "/api/v1/change_logs/recent-publications"),
+    ("GET", "/api/v1/activities/recent-publications"),
     ("GET", "/api/v1/data/dashboard"),
     ("GET", "/api/v1/leaderboard"),
     ("GET", "/api/v1/coverage"),

@@ -55,7 +55,7 @@ export function rowLabel(card: PersonCard): string {
   return parts.join(", ");
 }
 
-function renderSources(card: PersonCard, sources: SourceMap) {
+export function renderSources(card: PersonCard, sources: SourceMap) {
   const urls = (card.newRecord?.source_urls ?? []).filter(Boolean);
   return urls.map((url: string) => {
     const entry = sources.get(url);
@@ -70,7 +70,7 @@ function renderSources(card: PersonCard, sources: SourceMap) {
   });
 }
 
-function renderAttention(card: PersonCard) {
+export function renderAttention(card: PersonCard) {
   const isBlocking = attentionOf(card) === "error";
   const { icon, label } = ATTENTION_COPY.error;
   return html`${isBlocking

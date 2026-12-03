@@ -1,4 +1,4 @@
-// Breadcrumb, name and summary, then the scrape status and the page's actions: the home's hero.
+// Breadcrumb, name and summary; and, for the rail, the scrape status and the page's actions.
 //
 // Pure render — every piece of state arrives as a prop, and the one action the
 // header owns (re-scrape) is a callback the page supplies.
@@ -41,6 +41,11 @@ export interface JurisdictionHeaderProps {
   name: string;
   ocdid: string;
   lede: string | typeof nothing;
+}
+
+export interface JurisdictionActionsProps {
+  name: string;
+  ocdid: string;
   isScraped: boolean;
   hasUrl: boolean;
   publishedAt?: string | null;
@@ -73,11 +78,18 @@ function renderBreadcrumb(name: string, ocdid: string) {
   `;
 }
 
-export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
+export function renderJurisdictionHeader({ name, ocdid, lede }: JurisdictionHeaderProps) {
+  return html`<div class="jurisdiction-page__hero">
+    ${renderBreadcrumb(name, ocdid)}
+    <h1 class="jurisdiction-page__h1">${name}</h1>
+    ${lede === nothing ? nothing : html`<p class="jurisdiction-page__lede">${lede}</p>`}
+  </div>`;
+}
+
+export function renderJurisdictionActions(props: JurisdictionActionsProps) {
   const {
     name,
     ocdid,
-    lede,
     isScraped,
     hasUrl,
     publishedAt,
@@ -92,14 +104,7 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
 
   const status = statusOf(hasUrl, isScraped, publishedAt);
 
-  return html`<div class="jurisdiction-page__hero">
-    <div>
-      ${renderBreadcrumb(name, ocdid)}
-      <h1 class="jurisdiction-page__h1">${name}</h1>
-      ${lede === nothing ? nothing : html`<p class="jurisdiction-page__lede">${lede}</p>`}
-    </div>
-
-    <div class="jurisdiction-page__hero-side">
+  return html`<div class="jurisdiction-page__rail-actions">
       <p class="jurisdiction-page__status">
         ${statusChip(status.key)}${publishedAt
           ? html`<span class="jurisdiction-page__status-date">published ${dateStringToFriendly(publishedAt)}</span>`
@@ -142,6 +147,5 @@ export function renderJurisdictionHeader(props: JurisdictionHeaderProps) {
             >`
           : nothing}
       </div>
-    </div>
   </div>`;
 }

@@ -338,20 +338,18 @@ def _maintainer() -> Identity:
 
 
 @pytest.mark.unit
-def test_activity_redirects_to_the_change_log(permissions_client):
+def test_the_activities_page_renders_for_a_maintainer(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = _maintainer
-    client = TestClient(permissions_client, follow_redirects=False)
-    response = client.get("/activity")
+    response = TestClient(permissions_client).get("/activities")
 
-    assert response.status_code == 303
-    assert response.headers["location"] == "/activity/all-activity"
+    assert response.status_code == 200
 
 
 @pytest.mark.unit
 def test_the_changesets_page_renders_for_a_maintainer(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = _maintainer
     client = TestClient(permissions_client)
-    response = client.get("/activity/calendar")
+    response = client.get("/activities/calendar")
 
     assert response.status_code == 200
     assert "civ-changeset-summaries" in response.text
@@ -369,7 +367,7 @@ def test_the_changesets_page_is_open_to_any_signed_in_user(permissions_client):
         user_id="user-d1",
     )
     client = TestClient(permissions_client)
-    response = client.get("/activity/calendar")
+    response = client.get("/activities/calendar")
 
     assert response.status_code == 200
 
@@ -378,7 +376,7 @@ def test_the_changesets_page_is_open_to_any_signed_in_user(permissions_client):
 def test_the_changesets_page_is_closed_to_signed_out_visitors(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client, follow_redirects=False)
-    response = client.get("/activity/calendar")
+    response = client.get("/activities/calendar")
 
     assert response.status_code == 303
     assert response.headers["location"] == "/"
@@ -671,9 +669,24 @@ def test_connect_page_sends_the_signed_out_home(permissions_client):
         ("/settings/api-keys", "/connect"),
         ("/review", "/overview"),
         ("/review?state=nj", "/overview?state=nj"),
+        ("/issues", "/issues/pipeline"),
+        ("/issues?state=nj", "/issues/pipeline?state=nj"),
+        ("/activity", "/activities"),
+        ("/activity/all-activity", "/activities"),
+        ("/activity/calendar?month=2026-11", "/activities/calendar?month=2026-11"),
     ],
 )
 def test_old_page_urls_redirect(permissions_client, path, location):
     response = TestClient(permissions_client, follow_redirects=False).get(path)
 
     assert (response.status_code, response.headers["location"]) == (301, location)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("path", ["/issues/pipeline", "/issues/reported"])
+def test_both_issues_pages_render_for_an_admin(permissions_client, path):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: ADMIN
+    response = TestClient(permissions_client).get(path)
+
+    assert response.status_code == 200
+    assert "<issues-page>" in response.text

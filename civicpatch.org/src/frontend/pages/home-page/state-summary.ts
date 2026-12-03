@@ -10,7 +10,6 @@ interface StateSummaryProps {
   statesData: Record<string, DashboardState>;
   toReview: number;
   hasActiveSession: boolean;
-  onClear: () => void;
 }
 
 const SEGMENTS = [
@@ -33,13 +32,12 @@ function renderBar(summary: RegionState) {
 }
 
 // The picked state in the home's centre: the same numbers as the signed-out home's percent popup,
-// then review for it and the way to its own page. The home lists no places; the state page does.
-export function renderStateSummary({ state, statesData, toReview, hasActiveSession, onClear }: StateSummaryProps) {
+// then review for it. Its name links to its own page: the home lists no places; the state page does.
+export function renderStateSummary({ state, statesData, toReview, hasActiveSession }: StateSummaryProps) {
   const summary = regionState(state, statesData);
   const name = summary.name.toLowerCase();
   return html`<section class="state-summary" aria-labelledby="state-summary-title">
-    <button type="button" class="state-summary__clear" @click=${onClear}>all states</button>
-    <h1 id="state-summary-title">${name}</h1>
+    <h1 id="state-summary-title"><a href=${municipalitiesUrl(state)}>${name}</a></h1>
     <dl>
       <dt>places</dt><dd>${summary.known}</dd>
       ${SEGMENTS.map(
@@ -50,7 +48,6 @@ export function renderStateSummary({ state, statesData, toReview, hasActiveSessi
     ${renderBar(summary)}
     <div class="state-summary__actions">
       <civ-verify-cta .toReviewCount=${toReview} .state=${state} .hasActiveSession=${hasActiveSession}></civ-verify-cta>
-      <a href=${municipalitiesUrl(state)}>${name}</a>
     </div>
   </section>`;
 }
