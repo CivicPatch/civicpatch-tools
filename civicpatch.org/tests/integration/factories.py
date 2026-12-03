@@ -28,9 +28,10 @@ from database.changesets import create_roster_edit_changeset, register_scrape_ch
 from database.database import get_pool
 from database.pipeline_runs import register_run, update_pipeline_run_status
 from database.source_records import insert_source_records
-from core.pipeline_run_issues.issue import CostCapIssue, MissIssue, PipelineErrorIssue
+from core.pipeline_run_issues.issue import CostCapIssue, PipelineErrorIssue, RosterMissIssue, SourceBlockedIssue
 from shared.utils.run_reports import CostCapDetail, FailureDetail, MissDetail, Missing, TriedReason, TriedUrl
-from shared.utils.statuses import PipelineIssueType, PipelineRunErrorType, PipelineRunKind, PipelineRunStatus
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
 
 class SeededMembership(BaseModel):
@@ -290,10 +291,10 @@ def cost_cap_issue() -> CostCapIssue:
     return CostCapIssue(data=CostCapDetail(spent_usd=Decimal("0.5000"), cap_usd=Decimal("0.5000")))
 
 
-def source_blocked_issue(url: str = "https://law") -> MissIssue:
+def source_blocked_issue(url: str = "https://law") -> SourceBlockedIssue:
     tried = [TriedUrl(url=url, reason=TriedReason.REFUSED)]
-    return MissIssue(issue_type=PipelineIssueType.SOURCE_BLOCKED, data=MissDetail(missing=Missing.CHARTER, tried=tried, skipped_urls=[]))
+    return SourceBlockedIssue(data=MissDetail(missing=Missing.CHARTER, tried=tried, skipped_urls=[]))
 
 
-def no_roster_found_issue() -> MissIssue:
-    return MissIssue(issue_type=PipelineRunErrorType.NO_ROSTER_FOUND, data=MissDetail(missing=Missing.ROSTER, tried=[], skipped_urls=[]))
+def no_roster_found_issue() -> RosterMissIssue:
+    return RosterMissIssue(issue_type=IssueType.NO_ROSTER_FOUND, data=MissDetail(missing=Missing.ROSTER, tried=[], skipped_urls=[]))

@@ -1,3 +1,5 @@
+import { PipelineKind } from "./pipeline-kinds.js";
+
 export const ISSUE_TYPE = {
   PIPELINE_ERROR: "pipeline_error",
   NO_ROSTER_FOUND: "no_roster_found",
@@ -14,12 +16,29 @@ export type IssueType = (typeof ISSUE_TYPE)[keyof typeof ISSUE_TYPE];
 
 export const KNOWN_ISSUE_TYPES = [
   { value: ISSUE_TYPE.PIPELINE_ERROR, label: "Pipeline error" },
-  { value: ISSUE_TYPE.NO_ROSTER_FOUND, label: "No roster found" },
-  { value: ISSUE_TYPE.DOMAIN_INACTIVE, label: "Domain inactive" },
-  { value: ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR, label: "Navigation error" },
-  { value: ISSUE_TYPE.USER_REPORTED, label: "User reported" },
-  { value: ISSUE_TYPE.COST_CAP_REACHED, label: "Cost cap reached" },
   { value: ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND, label: "Governing law not found" },
   { value: ISSUE_TYPE.SOURCE_BLOCKED, label: "Source blocked" },
   { value: ISSUE_TYPE.NO_GOVERNING_LAW, label: "No governing law" },
+  { value: ISSUE_TYPE.COST_CAP_REACHED, label: "Cost cap reached" },
+  { value: ISSUE_TYPE.NO_ROSTER_FOUND, label: "No roster found" },
+  { value: ISSUE_TYPE.DOMAIN_INACTIVE, label: "Domain inactive" },
+  { value: ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR, label: "Navigation error" },
+  { value: ISSUE_TYPE.FEWER_THAN_EXPECTED, label: "Fewer than expected" },
+  { value: ISSUE_TYPE.USER_REPORTED, label: "User reported" },
 ];
+
+export const REVIEWER = "reviewer";
+
+// Mirrors ISSUE_TYPES' filed_by in shared/utils/issue_types.py.
+export const ISSUE_TYPE_FILED_BY: Record<IssueType, PipelineKind[] | typeof REVIEWER> = {
+  [ISSUE_TYPE.PIPELINE_ERROR]: [PipelineKind.GOVERNING_LAW, PipelineKind.ORGANIZATIONS, PipelineKind.PEOPLE],
+  [ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND]: [PipelineKind.GOVERNING_LAW, PipelineKind.ORGANIZATIONS],
+  [ISSUE_TYPE.SOURCE_BLOCKED]: [PipelineKind.GOVERNING_LAW, PipelineKind.PEOPLE],
+  [ISSUE_TYPE.NO_GOVERNING_LAW]: [PipelineKind.ORGANIZATIONS],
+  [ISSUE_TYPE.COST_CAP_REACHED]: [PipelineKind.ORGANIZATIONS, PipelineKind.PEOPLE],
+  [ISSUE_TYPE.NO_ROSTER_FOUND]: [PipelineKind.PEOPLE],
+  [ISSUE_TYPE.DOMAIN_INACTIVE]: [PipelineKind.PEOPLE],
+  [ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR]: [PipelineKind.PEOPLE],
+  [ISSUE_TYPE.FEWER_THAN_EXPECTED]: [PipelineKind.PEOPLE],
+  [ISSUE_TYPE.USER_REPORTED]: REVIEWER,
+};

@@ -15,8 +15,8 @@ import {
   RailFilterCheck,
   REPORTED_ISSUES_PATH,
 } from "../../components/section-nav/index.ts";
-import { KNOWN_ISSUE_TYPES } from "../../schemas/issue-types.ts";
-import { PIPELINE_KINDS, PIPELINE_LABELS } from "../../schemas/pipeline-kinds.ts";
+import { PIPELINE_KINDS } from "../../schemas/pipeline-kinds.ts";
+import { issueTypeGroups, pipelineLabel } from "./utils.js";
 import "../../components/rail-states/rail-states.ts";
 
 // Issues span every state, so no fallback to the navbar's stored state: empty means all states.
@@ -28,9 +28,9 @@ const PIPELINE_QUERY_KEY = "pipeline";
 const PAGE_TITLES = { [PIPELINE_RUN_ISSUES]: "Pipeline issues", [CHANGESET_ISSUES]: "Reported issues" };
 
 // With a pipeline picked, only the types it has raised, plus any already ticked so they can be unticked.
-function typesShown(pipelineKind, counts, tags) {
-  if (!pipelineKind) return KNOWN_ISSUE_TYPES;
-  return KNOWN_ISSUE_TYPES.filter(({ value }) => counts[value] || tags.includes(value));
+function typesShown(types, pipelineKind, counts, tags) {
+  if (!pipelineKind) return types;
+  return types.filter(({ value }) => counts[value] || tags.includes(value));
 }
 
 function IssuesPage() {
@@ -82,25 +82,29 @@ function IssuesPage() {
         checked: !pipelineKind,
         onChange: () => pickPipeline(""),
       }),
-      ...PIPELINE_KINDS.map((pipeline, index) =>
+      ...PIPELINE_KINDS.map((pipeline) =>
         RailFilterChoice("issues-pipeline", {
-          label: `${index + 1} ${PIPELINE_LABELS[pipeline].toLowerCase()}`,
+          label: pipelineLabel(pipeline),
           checked: pipelineKind === pipeline,
           onChange: () => pickPipeline(pipeline),
         }),
       ),
     ])}
-    ${RailFilterGroup(
-      "type",
-      typesShown(pipelineKind, counts, tags).map(({ value, label }) =>
-        RailFilterCheck("issues-type", {
-          label,
-          count: counts[value],
-          checked: tags.includes(value),
-          onChange: () => toggleTag(value),
-        }),
-      ),
-    )}
+    ${issueTypeGroups(pipelineKind).map(({ label, types }) => {
+      const shown = typesShown(types, pipelineKind, counts, tags);
+      if (!shown.length) return "";
+      return RailFilterGroup(
+        label,
+        shown.map(({ value, label: typeLabel }) =>
+          RailFilterCheck("issues-type", {
+            label: typeLabel,
+            count: counts[value],
+            checked: tags.includes(value),
+            onChange: () => toggleTag(value),
+          }),
+        ),
+      );
+    })}
   `;
   const isPipeline = kind === PIPELINE_RUN_ISSUES;
 

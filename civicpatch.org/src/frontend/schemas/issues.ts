@@ -45,12 +45,29 @@ export interface PipelineErrorIssue {
   data: FailureDetail;
 }
 
-export interface MissIssue {
-  issue_type:
-    | typeof ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND
-    | typeof ISSUE_TYPE.SOURCE_BLOCKED
-    | typeof ISSUE_TYPE.NO_ROSTER_FOUND
-    | typeof ISSUE_TYPE.DOMAIN_INACTIVE;
+export interface LawMissIssue {
+  issue_type: typeof ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND;
+  data: MissDetail;
+}
+
+export interface SourceBlockedIssue {
+  issue_type: typeof ISSUE_TYPE.SOURCE_BLOCKED;
+  data: MissDetail;
+}
+
+export interface NoDetailIssue {
+  issue_type: typeof ISSUE_TYPE.NO_GOVERNING_LAW;
+  data: IssueDetail;
+}
+
+// No cap on rows pipeline 3 filed before it reported one.
+export interface CostCapIssue {
+  issue_type: typeof ISSUE_TYPE.COST_CAP_REACHED;
+  data: CostCapDetail | IssueDetail;
+}
+
+export interface RosterMissIssue {
+  issue_type: typeof ISSUE_TYPE.NO_ROSTER_FOUND | typeof ISSUE_TYPE.DOMAIN_INACTIVE;
   data: MissDetail;
 }
 
@@ -64,24 +81,15 @@ export interface ShortfallIssue {
   data: Shortfall;
 }
 
-// No cap on rows pipeline 3 filed before it reported one.
-export interface CostCapIssue {
-  issue_type: typeof ISSUE_TYPE.COST_CAP_REACHED;
-  data: CostCapDetail | IssueDetail;
-}
-
-export interface NoDetailIssue {
-  issue_type: typeof ISSUE_TYPE.NO_GOVERNING_LAW;
-  data: IssueDetail;
-}
-
 export type RunIssue =
   | PipelineErrorIssue
-  | MissIssue
-  | NavigationErrorIssue
-  | ShortfallIssue
+  | LawMissIssue
+  | SourceBlockedIssue
+  | NoDetailIssue
   | CostCapIssue
-  | NoDetailIssue;
+  | RosterMissIssue
+  | NavigationErrorIssue
+  | ShortfallIssue;
 
 export interface UserReportedIssue {
   issue_type: typeof ISSUE_TYPE.USER_REPORTED;

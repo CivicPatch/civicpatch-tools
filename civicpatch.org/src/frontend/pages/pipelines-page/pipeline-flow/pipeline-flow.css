@@ -1,12 +1,13 @@
 @layer components {
-/* Each step is a box around a hidden radio; the picked one takes the accent border and "> ". */
+/* Each step is a card on the rail's panel around a hidden radio: the page colour, no border; the
+   picked one takes the editing tint and "> ". */
 .pipeline-flow__step {
   display: block;
   width: 100%;
   margin: 0;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 0;
+  border-radius: var(--rail-radius);
   background: var(--bg);
   cursor: pointer;
 }
@@ -16,8 +17,7 @@
 }
 
 .pipeline-flow__step:has(:checked) {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--editing-tint);
 }
 
 /* The input is hidden, so its focus ring is drawn on the box instead. */

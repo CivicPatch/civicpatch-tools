@@ -79,7 +79,7 @@ function RosterComparisonsPage() {
   return html`<main class="page-content rc-page" data-layout="mux">
     ${PageLinks("manage", manageSection(permissions), PAGE_PATH)}
     <div class="sectioned">
-      ${SectionNav("manage", runsRailGroup(page?.data ?? [], ""))}
+      <div class="sectioned__rail">${SectionNav("manage", runsRailGroup(page?.data ?? [], ""))}</div>
       <div class="secbody">
         <div class="page-head">
           <h1 class="page-head__title">Roster comparisons</h1>

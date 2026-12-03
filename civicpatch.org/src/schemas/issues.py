@@ -2,7 +2,8 @@ from typing import Literal, Optional, Union
 
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineIssueStatus
 
 
 class UserReportedDetail(BaseModel):
@@ -14,7 +15,7 @@ class UserReportedDetail(BaseModel):
 
 
 class UserReportedIssue(BaseModel):
-    issue_type: Literal[PipelineIssueType.USER_REPORTED] = PipelineIssueType.USER_REPORTED
+    issue_type: Literal[IssueType.USER_REPORTED] = IssueType.USER_REPORTED
     data: UserReportedDetail
 
 

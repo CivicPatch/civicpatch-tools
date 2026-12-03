@@ -25,11 +25,8 @@ from services import publish, roster_ingest
 from services import pipeline_runs as pipeline_run_service
 from services.jurisdiction_url import record_resolved_url, resolved_url
 from services.review_summary import review_summary_for_changeset
-from shared.utils.statuses import (
-    PipelineIssueType,
-    PipelineRunKind,
-    PipelineRunStatus,
-)
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, RunFailure
 from shared.utils.taxonomy import Taxonomy
@@ -260,7 +257,7 @@ async def _record_pipeline_error(pipeline_run_id: str, workflow_context: dict) -
     if failure is None and reported and run_level_type(reported) is None:
         logger.warning(
             f"[{pipeline_run_id}] Unrecognised error_step {reported!r}; filing as "
-            f"{PipelineIssueType.PIPELINE_ERROR}"
+            f"{IssueType.PIPELINE_ERROR}"
         )
     raw_detail = context_data.get("error_detail")
     error_detail = ERROR_DETAIL_ADAPTER.validate_python(raw_detail) if raw_detail else None

@@ -9,7 +9,8 @@ import shared.utils.id_utils
 from database.database import get_pool
 from psycopg import sql
 from schemas.issues import ChangesetIssueRow, RunIssueRow
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType, PipelineRunKind
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 
 
 def _jurisdiction_entry(ocdid: str | None, name: str | None) -> list[dict]:
@@ -263,7 +264,7 @@ async def count_cost_cap_hits_this_month(state: str, kind: PipelineRunKind) -> i
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             COST_CAP_HITS_SQL,
-            {"issue_type": PipelineIssueType.COST_CAP_REACHED, "state": state, "kind": kind},
+            {"issue_type": IssueType.COST_CAP_REACHED, "state": state, "kind": kind},
         )
         row = await cur.fetchone()
     assert row, "count(*) always returns a row"

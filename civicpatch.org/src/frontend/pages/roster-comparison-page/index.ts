@@ -149,11 +149,13 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
   return html`<main class="page-content rc-page" data-layout="mux">
     ${PageLinks("manage", manageSection(permissions), LIST_PATH)}
     <div class="sectioned">
+    <div class="sectioned__rail">
     ${SectionNav(
       "manage",
       // A run's page_url is absolute, so the open run is found by id.
       runsRailGroup(runs?.data ?? [], runs?.data.find((item) => item.id === runId)?.page_url ?? ""),
     )}
+    </div>
     <div class="secbody">
     <div class="page-head">
       <h1 class="page-head__title">${run.state.toUpperCase()} roster comparison</h1>

@@ -22,7 +22,8 @@ from runners.pipeline03_people_collector.transitions.crawl_page_transition impor
 )
 from shared.schemas import PipelineRunLimits
 from shared.utils.run_reports import CostCapDetail, MissDetail, Missing, Shortfall
-from shared.utils.statuses import PipelineRunErrorType, PipelineRunStatus
+from shared.utils.issue_types import IssueType
+from shared.utils.statuses import PipelineRunStatus
 from tests.factories.pipeline_run_context import pipeline_run_context_factory
 
 pytestmark = pytest.mark.unit
@@ -68,7 +69,7 @@ async def test_an_empty_roster_is_an_error_and_reports_neither_cap_nor_shortfall
     next_context, next_state = await review_output_transition(MagicMock(), MagicMock(), context, AsyncMock())
 
     assert next_state == PipelineRunStatus.SEND_ERROR
-    assert next_context.data.error_step == PipelineRunErrorType.NO_ROSTER_FOUND
+    assert next_context.data.error_step == IssueType.NO_ROSTER_FOUND
     assert (next_context.data.stopped_at_cost_cap, next_context.data.shortfall) == (False, None)
 
 

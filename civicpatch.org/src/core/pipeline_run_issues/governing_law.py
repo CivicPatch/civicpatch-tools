@@ -5,8 +5,7 @@ from typing import Any, Optional
 from shared.schemas import FoundBy
 from shared.utils.layered_config import GovernedBy
 from shared.utils.run_reports import GoverningLawReport, MissDetail, Missing
-from shared.utils.statuses import PipelineIssueType
-from .issue import MissIssue, Issue
+from .issue import Issue, LawMissIssue, SourceBlockedIssue
 
 
 def governing_law_issue(report: GoverningLawReport) -> Optional[Issue]:
@@ -42,6 +41,8 @@ def _missed_charter(report: GoverningLawReport) -> bool:
 
 
 def _miss(report: GoverningLawReport, missing: Missing) -> Issue:
-    issue_type = PipelineIssueType.SOURCE_BLOCKED if report.blocked else PipelineIssueType.GOVERNING_LAW_NOT_FOUND
     tried = report.answer.tried if report.answer else []
-    return MissIssue(issue_type=issue_type, data=MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls))
+    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls)
+    if report.blocked:
+        return SourceBlockedIssue(data=detail)
+    return LawMissIssue(data=detail)

@@ -21,7 +21,8 @@ with workflow.unsafe.imports_passed_through():
         trigger_people_collector_local,
         update_pipeline_run_status,
     )
-    from shared.utils.statuses import PipelineIssueType, PipelineRunStatus
+    from shared.utils.issue_types import IssueType
+    from shared.utils.statuses import PipelineRunStatus
 
     from lib.temporal.types import (
         PEOPLE_COLLECTOR_EXECUTION_TIMEOUT,
@@ -83,7 +84,7 @@ class PeopleCollectorWorkflow:
                     pipeline_run_id,
                     PipelineRunStatus.ERROR,
                     None,
-                    PipelineIssueType.PIPELINE_ERROR.value,
+                    IssueType.PIPELINE_ERROR.value,
                     {"error": str(exc)},
                 ],
                 start_to_close_timeout=timedelta(seconds=30),

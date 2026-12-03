@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 from temporalio.testing import ActivityEnvironment
 
 from schemas.pipeline_runs import ExpiredRun
-from shared.utils.statuses import PipelineIssueType
+from shared.utils.issue_types import IssueType
 
 from routers.temporal.cleanup_activities import (
     _STALE_RUN_ISSUE,

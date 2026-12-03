@@ -41,60 +41,6 @@ TERMINAL_PIPELINE_ISSUE_STATUSES = (
 )
 
 
-class PipelineRunErrorType(StrEnum):
-    # pipeline_error is the server-side fallback; the pipeline never sets it explicitly
-    #
-    # Not a fault in the source, unlike its two neighbours: the domain resolved and the pages
-    # read, there was simply no roster to find. It reads on a jurisdiction's timeline as an
-    # outcome a maintainer can act on, not as the pipeline breaking.
-    NO_ROSTER_FOUND = "no_roster_found"
-    DOMAIN_INACTIVE = "domain_inactive"
-    # Domain resolved but navigation failed (timeout, DNS failure, HTTP error, etc.)
-    DOMAIN_NAVIGATION_ERROR = "domain_navigation_error"
-
-
-class PipelineIssueType(StrEnum):
-    # Generic pipeline failure (run errored, or timed out and was expired) — the default
-    # issue type when a run has no more specific error_step.
-    PIPELINE_ERROR = "pipeline_error"
-    # Filed manually by a reviewer from the review page (not pipeline-detected), but follows
-    # the identical issues lifecycle above, including scrape-candidate exclusion while pending.
-    USER_REPORTED = "user_reported"
-    # The run stopped at its spend ceiling before it had the roster it was looking for, so the
-    # proposal is partial. Deliberately NOT in `PipelineRunErrorType`: the run succeeded and
-    # minted a changeset, and this hangs off that changeset because the reviewer reading the
-    # roster is who needs to know it is short. Without it the cap was invisible outside the
-    # container log — a capped run and a jurisdiction with no officials looked identical.
-    COST_CAP_REACHED = "cost_cap_reached"
-    # The crawl finished but found fewer people than the roster we hold (or than research
-    # named) led it to expect. Short by more than the crawler's own tolerance, so a run that
-    # stopped because it had enough never files this.
-    FEWER_THAN_EXPECTED = "fewer_than_expected"
-    # Pipeline 1 could not store what the classification says governs the place: no charter
-    # confirmed where one is possible, or no page at all. The run still succeeds with what it
-    # stored; the detail lists every url tried and why, for the human who finds the right one.
-    # Pipeline 2 files it too, for a stored charter no post quotes.
-    GOVERNING_LAW_NOT_FOUND = "governing_law_not_found"
-    # The same miss, where a host refused us, challenged us or its robots.txt kept us out, so the
-    # law may be there. Left for a person: the browser retry did not get through either.
-    SOURCE_BLOCKED = "source_blocked"
-    # Pipeline 2 had no law to read: pipeline 1 has stored none for the place.
-    NO_GOVERNING_LAW = "no_governing_law"
-
-
-# Issue types a run can produce, as opposed to ones about a proposal. These are keyed on the
-# run rather than a changeset, because a run that fails mints no changeset — so the issues page
-# renders the key bare. Defined once: it is both what cp.org accepts from the pipeline and what
-# the issues endpoint treats as run-shaped, and those two drifting is how a raw exception string
-# became an issue type.
-RUN_LEVEL_ISSUE_TYPES = frozenset(PipelineRunErrorType) | {
-    PipelineIssueType.PIPELINE_ERROR,
-    PipelineIssueType.GOVERNING_LAW_NOT_FOUND,
-    PipelineIssueType.SOURCE_BLOCKED,
-    PipelineIssueType.NO_GOVERNING_LAW,
-}
-
-
 class ChangesetKind(StrEnum):
     """Which producer made this changeset. The discriminator, mandatory and exact.
 
