@@ -34,9 +34,7 @@
 }
 
 .blog-updates__row:hover {
-  /* --accent (the app's actual blue), not --action (a near-black text/link color in
-     the light theme) — --action here would tint the row grey, not blue. */
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--hover-tint);
 }
 
 .blog-updates__row:has(.blog-updates__title:focus-visible) {

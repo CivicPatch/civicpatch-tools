@@ -275,7 +275,7 @@ export function organizationMeta(
   if (organizationsRead.includes(organizationId)) return count;
   const cachedAt = newestCachedAt(entries, sources);
   if (!cachedAt) return count;
-  return `no page found this scrape — people from the ${dateStringToFriendly(cachedAt)} copy`;
+  return `no page found this scrape, people from the ${dateStringToFriendly(cachedAt)} copy`;
 }
 
 /** What a row proposes in its own body, or what it is losing — which is what the section shows

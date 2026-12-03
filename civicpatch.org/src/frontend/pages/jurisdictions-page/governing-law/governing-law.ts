@@ -17,9 +17,7 @@ import {
 import { SOURCE_LINK_TARGET } from "../../../utils/source-links.js";
 import { formatUsd } from "../../pipelines-page/pipeline-settings.js";
 import { type OrganizationGroup } from "../roster-organization-grouping.js";
-import { describeFilled, holderCount, postsByOrganization, quotedUrls } from "./governing-law-model.js";
-
-const SCHEME = /^https?:\/\//;
+import { describeFilled, holderCount, postsByOrganization, quotedUrls, siteOf } from "./governing-law-model.js";
 
 export const GOVERNING_LAW_ANCHOR = "governing-law";
 
@@ -53,7 +51,7 @@ function renderLawFields(law: GoverningLaw, urls: string[]) {
           "Sources",
           urls.map(
             (url) => html`<div>
-              <a class="person-editor__readonly" href=${url} target=${SOURCE_LINK_TARGET}>${url.replace(SCHEME, "")}</a>
+              <a class="person-editor__readonly" href=${url} target=${SOURCE_LINK_TARGET} title=${url}>${siteOf(url)}</a>
             </div>`,
           ),
         )

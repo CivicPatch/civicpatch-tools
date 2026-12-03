@@ -122,16 +122,18 @@
   padding: 0.85rem;
 }
 
+/* A link that looks like the app's button (controls.css), which sets its colours only on button elements */
 a.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  font-family: var(--font-mono);
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--control-text);
+  font-weight: 500;
+  color: var(--accent);
   background: transparent;
-  border: 1.5px solid var(--border);
+  border: var(--border-width) solid var(--accent);
   border-radius: var(--radius);
   padding: 0.4rem 1.1rem;
   cursor: pointer;
@@ -143,9 +145,9 @@ a.btn {
 }
 
 a.btn:hover {
-  border-color: var(--control-text);
-  background: transparent;
-  color: var(--control-text);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 

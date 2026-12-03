@@ -10,7 +10,7 @@
 .connect-error {
   margin: 0.3rem 0 0.8rem;
   padding: 0.4rem 0.7rem;
-  border-left: 3px solid var(--diff-removed);
+  background: var(--disp-tint);
 }
 
 /* Steps: numbered, spaced apart, no rule between them */

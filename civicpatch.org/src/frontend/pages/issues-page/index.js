@@ -1,4 +1,3 @@
-import "../../components/action-btn/action-btn.css";
 import { html } from "lit-html";
 import { component, useState, useEffect } from "haunted";
 import { keyed } from "lit-html/directives/keyed.js";
@@ -108,10 +107,6 @@ function IssuesPage() {
   return html`
     <main class="issues-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), window.location.pathname)}
-      <div class="page-head">
-        <h1 class="page-head__title">${PAGE_TITLES[kind]}</h1>
-      </div>
-
       <div class="sectioned">
       <div class="sectioned__rail">
         <div class="rail-filters">
@@ -124,6 +119,9 @@ function IssuesPage() {
         </div>
       </div>
       <div class="secbody">
+      <div class="page-head">
+        <h1 class="page-head__title">${PAGE_TITLES[kind]}</h1>
+      </div>
 
       <!-- Keyed: a new filter starts the list afresh, on page 1 with nothing selected. -->
       ${keyed(`${archived}|${pipelineKind}|${tags.join(",")}`, html`<issues-section

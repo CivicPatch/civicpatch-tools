@@ -5,6 +5,7 @@ import {
   holderCount,
   postsByOrganization,
   quotedUrls,
+  siteOf,
 } from "../pages/jurisdictions-page/governing-law/governing-law-model.js";
 import { type GoverningLawPost } from "../schemas/governing-law.js";
 import { type OrganizationGroup } from "../pages/jurisdictions-page/roster-organization-grouping.js";
@@ -77,5 +78,15 @@ describe("quotedUrls", () => {
       "https://u/1",
       "https://u/2",
     ]);
+  });
+});
+
+describe("siteOf", () => {
+  it("shows a link's site without www", () => {
+    expect(siteOf("https://www.codepublishing.com/CA/NevadaCity/#!/html/NevadaCity02.html")).toBe("codepublishing.com");
+  });
+
+  it("keeps text that is not a url as it is", () => {
+    expect(siteOf("not a url")).toBe("not a url");
   });
 });

@@ -8,9 +8,9 @@
 
   .state-summary h1 {
     margin: 0;
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-title);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
 
   .state-summary dl {

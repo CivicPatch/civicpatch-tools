@@ -37,11 +37,14 @@
     gap: 1.5rem;
     width: 100%;
     padding: 0.6rem 1rem;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid var(--border);
-    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  /* A decided session's outcome, settled, so a muted word at the start of the header line. */
+  .review-session__status-banner {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
   }
   .review-session__step-nav {
     flex: 1;
@@ -69,7 +72,7 @@
   }
   .review-session__jurisdiction {
     font-size: var(--font-size-title);
-    font-weight: 800;
+    font-weight: 600;
     color: var(--text);
     text-decoration: none;
     letter-spacing: -0.02em;
@@ -163,22 +166,17 @@
   /* The session's banners, as the demo's notice and notice--bad. The save one is persistent on
      purpose: a timed toast is a time limit on reading (WCAG 2.2.1); the next keystroke removes it. */
   .review-session__saved,
-  .review-session__status-banner,
   .review-session__baseline-banner,
   .review-session__duplicate-banner,
   .review-session__error {
     padding: 0.4rem 0.7rem;
     font-size: var(--font-size-sm);
     color: var(--text-default);
-    background: color-mix(in srgb, var(--warning) 9%, var(--surface));
-    border: var(--border-width) solid var(--warning);
-    border-radius: var(--radius);
+    background: var(--diff-tint);
   }
-  .review-session__status-banner--dismissed,
   .review-session__duplicate-banner,
   .review-session__error {
-    background: color-mix(in srgb, var(--diff-removed) 6%, var(--surface));
-    border-color: var(--diff-removed);
+    background: var(--disp-tint);
   }
   .review-session__info-row {
     display: flex;

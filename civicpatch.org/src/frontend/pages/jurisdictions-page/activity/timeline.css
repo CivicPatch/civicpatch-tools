@@ -48,7 +48,7 @@
 }
 
 .tl-entry__summary:hover {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--hover-tint);
 }
 
 /* Fixed widths so the columns line up into lanes a reader can scan down without reading any

@@ -74,7 +74,7 @@
 }
 
 .activity-row:has(.activity-row__stretch):hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  background: var(--hover-tint);
 }
 
 /* ── Tones ── */

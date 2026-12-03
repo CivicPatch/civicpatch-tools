@@ -32,75 +32,10 @@ details.config-editor__aliases > summary::after {
     flex-direction: column;
     gap: 0.75rem;
 }
-.config-editor__section {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin: 0;
-}
-details.config-editor__section {
-    margin-bottom: 0;
-    padding: 0;
-}
-details.config-editor__section > summary {
-    display: flex;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-details.config-editor__section > summary:not([role]),
-details.config-editor__section[open] > summary:not([role]):not(:focus) {
-    color: var(--text);
-}
-details.config-editor__section > summary::-webkit-details-marker { display: none; }
-details.config-editor__section > summary::marker { display: none; }
-details.config-editor__section > summary::after { display: none; }
-summary.config-editor__section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 0.85rem;
-    margin: 0;
-    width: 100%;
-    font-size: var(--font-size-md);
-    font-weight: 500;
-    cursor: pointer;
-    background: var(--surface-2);
-    border-bottom: 1px solid transparent;
-    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-    transition: background 0.1s;
-    user-select: none;
-    line-height: normal;
-}
-details.config-editor__section[open] > summary.config-editor__section-title {
-    border-bottom-color: var(--border);
-}
-summary.config-editor__section-title:hover {
-    background: color-mix(in srgb, var(--border) 40%, var(--surface-2));
-}
-.config-editor__section-label {
-    color: var(--text-muted);
-    font-size: var(--font-size-sm);
-    font-weight: 400;
-}
-.config-editor__chevron {
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    transition: transform 0.15s;
-    flex-shrink: 0;
-}
-details.config-editor__section[open] > summary .config-editor__chevron {
-    transform: rotate(180deg);
-}
 .config-editor__section-body {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-}
-.config-editor__section button {
-    font-weight: 400;
-}
-summary.config-editor__section-title + .config-editor__section-body {
-    padding-top: 0.85rem;
 }
 /* Level and state, inline on one row as the demo's `.role-filters` */
 .config-editor__layer {
@@ -127,12 +62,6 @@ summary.config-editor__section-title + .config-editor__section-body {
 .config-editor__layer input {
     width: 3.5rem;
     font-family: var(--font-mono);
-}
-.config-editor__readonly {
-    color: var(--text-muted);
-    font-size: var(--font-size-xs);
-    font-weight: 400;
-    font-style: italic;
 }
 civ-role-table {
     display: block;

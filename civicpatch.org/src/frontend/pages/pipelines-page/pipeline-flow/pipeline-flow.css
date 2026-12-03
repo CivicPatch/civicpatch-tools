@@ -12,7 +12,7 @@
 }
 
 .pipeline-flow__step:hover {
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  background: var(--hover-tint);
 }
 
 .pipeline-flow__step:has(:checked) {

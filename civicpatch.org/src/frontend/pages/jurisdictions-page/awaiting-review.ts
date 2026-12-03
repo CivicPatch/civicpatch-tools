@@ -10,6 +10,7 @@ import { dateStringToFriendly } from "../../utils/date-utils.js";
 import { jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { LOGIN_PATH, reviewSessionUrl } from "../review-routes.js";
 import { pane } from "../../components/panel/pane.js";
+import "../../components/status-badge.js";
 
 // Mirrors shared/utils/statuses.py ChangesetKind — which producer made the changeset.
 // Only SCRAPE has a pipeline run behind it. JURISDICTION_EDIT is here only while those edits
@@ -116,7 +117,13 @@ function renderRow(entry: InFlightEntry, ocdid: string, isSignedIn: boolean) {
           ${dateStringToFriendly(entry.created_at)}
         </span>
         <span class="pr-row__sub">
-          ${manualEdit ? "Did not auto-merge, needs attention" : "Awaiting review"}
+          ${manualEdit
+            ? "Did not auto-merge, needs attention"
+            : html`<civ-status-badge
+                label="Awaiting review"
+                bg="var(--badge-warning-fill)"
+                color="var(--badge-warning-ink)"
+              ></civ-status-badge>`}
         </span>
       </div>
       <span class="pr-row__actions">

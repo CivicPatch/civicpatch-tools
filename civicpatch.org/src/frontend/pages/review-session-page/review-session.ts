@@ -289,6 +289,13 @@ function ReviewSession(host: ReviewSessionHost) {
   return html`
     <main class="review-session page-content" data-layout="mux" @post-created=${reloadPosts}>
       <div class="review-session__header">
+        ${is_read_only
+          ? html`<span
+              class="review-session__status-banner review-session__status-banner--${reviewStatus}"
+            >
+              ${reviewStatus}
+            </span>`
+          : nothing}
         <review-session-controls
           .progress=${progress}
           .hasSession=${hasSession}
@@ -328,13 +335,6 @@ function ReviewSession(host: ReviewSessionHost) {
             ${SAVED_MESSAGE}
           </p>`
         : ""}
-      ${is_read_only
-        ? html`<div
-            class="review-session__status-banner review-session__status-banner--${reviewStatus}"
-          >
-            ${reviewStatus}
-          </div>`
-        : ""}
       ${duplicateIds.length
         ? html`<div class="review-session__duplicate-banner">
             <strong>
@@ -352,7 +352,7 @@ function ReviewSession(host: ReviewSessionHost) {
               >First capture for
               ${jurisdictionName ?? "this jurisdiction"}.</strong
             >
-            Nothing to compare against yet — publishing creates these records
+            Nothing to compare against yet. Publishing creates these records
             for the first time.
           </div>`
         : ""}

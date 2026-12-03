@@ -175,13 +175,16 @@ function IssuesSection(host: SectionHost) {
       <thead>
         <tr>
           <th class="issues-page__issue-select">
-            <input
-              type="checkbox"
-              .checked=${allSelected}
-              ?disabled=${selectable.length === 0}
-              @change=${() => setSelected(allSelected ? [] : selectable.map((i) => i.id))}
-              aria-label="Select every issue on this page"
-            />
+            <label class="issues-page__pick">
+              <input
+                class="visually-hidden"
+                type="checkbox"
+                .checked=${allSelected}
+                ?disabled=${selectable.length === 0}
+                @change=${() => setSelected(allSelected ? [] : selectable.map((i) => i.id))}
+                aria-label="Select every issue on this page"
+              />
+            </label>
           </th>
           ${config.columns.map((c) => html`<th>${c}</th>`)}
           <th>Jurisdiction</th>

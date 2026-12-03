@@ -170,7 +170,7 @@ function OfficePicker(host: OfficePickerHost) {
       // normal, already-established option instead of an error with no way forward.
       if (message === "That role and division already has a post.") {
         hostDispatch(host, POST_CREATED_EVENT);
-        setCreateError("That combination was just added — pick it again.");
+        setCreateError("That combination was just added. Pick it again.");
       } else {
         setCreateError(message);
       }

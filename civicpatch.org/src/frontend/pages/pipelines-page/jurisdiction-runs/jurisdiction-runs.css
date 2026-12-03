@@ -20,7 +20,7 @@
 }
 
 .jurisdiction-runs__row:not(.jurisdiction-runs__row--head):hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  background: var(--hover-tint);
 }
 
 .jurisdiction-runs__row--head {

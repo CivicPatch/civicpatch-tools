@@ -32,9 +32,9 @@
 
 .jurisdiction-page__h1 {
   margin: 0 0 0.6rem;
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-title);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--text-default);
   text-transform: lowercase;
 }
@@ -50,13 +50,17 @@
 
 .jurisdiction-page__status {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
+}
+
+.jurisdiction-page__status-date {
+  font-family: var(--font-sans);
 }
 
 .jurisdiction-page__actions {
@@ -72,37 +76,17 @@
   white-space: nowrap;
 }
 
-/* ── Status pill ──────────────────────────────────────────────────────────── */
+/* ── Badges ───────────────────────────────────────────────────────────────── */
 
+/* A running scrape links to the activity page's In progress section, so cancelling lives in one place. */
 .jurisdiction-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  white-space: nowrap;
-  background: var(--surface-2);
-  color: var(--text-muted);
-}
-
-.jurisdiction-status__dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-/* A scrape is running: a link to the activity page's In progress section rather than the
-   progress bar itself, so cancelling lives in one place and this page has no live state to
-   tear down mid-click. Wears the status pill's shape because it sits beside it. */
-
-.jurisdiction-status--running {
-  background: var(--info-tint);
-  color: var(--info);
   text-decoration: none;
+}
+
+.jurisdiction-status,
+.pr-row__sub {
+  --badge-font-size: var(--font-size-xs);
+  --badge-padding: 0.1rem 0.4rem;
 }
 
 /* ── Data-quality callout ─────────────────────────────────────────────────── */
@@ -113,11 +97,6 @@
   gap: 0.7rem;
   padding: 0.75rem 1rem;
   margin-bottom: 1.5rem;
-  
-  border: 1px solid var(--accent-border);
-  border-left-width: 3px;
-  border-radius: var(--radius);
-  
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
@@ -305,6 +284,7 @@
 }
 
 .pr-row__sub {
+  align-self: flex-start;
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }

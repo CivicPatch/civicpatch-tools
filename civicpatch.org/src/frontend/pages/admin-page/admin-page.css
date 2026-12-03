@@ -59,10 +59,6 @@
   font-weight: 400;
   text-transform: lowercase;
   color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.1em 0.4em;
-  vertical-align: middle;
 }
 .admin-users-table__actions {
   white-space: nowrap;

@@ -253,19 +253,16 @@
     display: inline-block;
     margin: 0.1rem 0.25rem 0.1rem 0;
     padding: 0.05rem 0.35rem;
-    border-left: 3px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    background: var(--surface-2);
     font-family: var(--font-mono);
     font-size: var(--font-size-sm);
 }
 
 .rc-value--uploaded-only {
-    border-left-color: var(--side-uploaded);
     background: color-mix(in srgb, var(--side-uploaded) 15%, transparent);
 }
 
 .rc-value--civicpatch-only {
-    border-left-color: var(--side-civicpatch);
     background: color-mix(in srgb, var(--side-civicpatch) 15%, transparent);
 }
 

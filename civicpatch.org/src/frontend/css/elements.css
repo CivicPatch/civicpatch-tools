@@ -60,7 +60,7 @@ th {
 
 tr.row-link:hover td,
 div.row-link:hover {
-  background-color: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  background-color: var(--hover-tint);
 }
 
 /* ── Links ───────────────────────────────────────────────────────────────────

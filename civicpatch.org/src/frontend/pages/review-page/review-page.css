@@ -58,20 +58,6 @@
   .review-page__streak-card .streak-graph__day {
     border-radius: var(--radius-sm);
   }
-  .review-page__streak-label {
-    font-size: var(--font-size-md);
-    color: var(--text-muted);
-  }
-  .review-page__streak-value {
-    font-size: var(--font-size-2xl);
-    font-weight: 600;
-    color: var(--action);
-    line-height: 1.1;
-  }
-  .review-page__streak-sub {
-    font-size: var(--font-size-md);
-    color: var(--text-muted);
-  }
   .review-page__ready-card {
     display: flex;
     flex-direction: column;
@@ -95,45 +81,34 @@
     gap: 0.25rem;
     color: var(--text-muted);
   }
-  .review-page__setup-card {
-    width: 100%;
-    max-width: 600px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-  }
-  .review-page__setup-title {
-    font-size: var(--font-size-xl);
-    font-weight: 800;
-    margin: 0;
-  }
+  /* One of many, so the section nav's "> " pick marker, not boxed chips. */
   .review-page__goal-chips {
     display: flex;
-    gap: 0.5rem;
+    gap: 1rem;
   }
   .review-page__goal-chip {
-    --control-text: var(--contrast);
+    --control-text: var(--text-muted);
     --control-bg: transparent;
-    min-width: 3rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 600;
+    --control-border: transparent;
+    width: auto;
+    margin: 0;
+    padding: 0.2rem 0;
     font-size: var(--font-size-md);
-    cursor: pointer;
-    transition:
-      border-color 0.15s,
-      background-color 0.15s,
-      color 0.15s;
+    font-weight: 600;
   }
-  .review-page__goal-chip--active {
+  .review-page__goal-chip:is(:hover, :active, :focus) {
+    --control-bg: transparent;
+    --control-border: transparent;
+  }
+  .review-page__goal-chip:hover:not(:disabled) {
+    --control-text: var(--text-default);
+  }
+  .review-page__goal-chip--active,
+  .review-page__goal-chip--active:hover {
     --control-text: var(--accent);
-    --control-bg: color-mix(in srgb, var(--accent) 12%, transparent);
-    border-color: var(--accent);
+  }
+  .review-page__goal-chip--active::before {
+    content: "> " / "";
   }
   .review-page__goal-chip:disabled {
     opacity: 0.4;
@@ -147,33 +122,9 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .review-page__publish-btn {
-    border: none;
-  }
   .review-page__error {
     font-size: var(--font-size-md);
     color: var(--diff-removed);
-  }
-  .review-page__review-state {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    padding: 0.15em 0.5em;
-    border-radius: var(--radius);
-    width: fit-content;
-  }
-  .review-page__review-state--approved {
-    background: var(--diff-added);
-    color: var(--action-text);
-  }
-  .review-page__review-state--changes_requested {
-    background: var(--diff-removed);
-    color: var(--action-text);
-  }
-  .review-page__left-col {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    min-width: 0;
   }
   .review-page__recent-card {
     display: flex;
