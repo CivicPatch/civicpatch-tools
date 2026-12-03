@@ -29,7 +29,8 @@ async def _file(**data):
 
 @pytest.mark.asyncio
 async def test_a_recognised_error_type_is_filed_as_itself():
-    run_id, issue = await _file(error_step=PipelineRunErrorType.NO_ROSTER_FOUND)
+    roster_miss = {"missing": "roster", "tried": [], "skipped_urls": []}
+    run_id, issue = await _file(error_step=PipelineRunErrorType.NO_ROSTER_FOUND, error_detail=roster_miss)
     assert (run_id, issue.issue_type) == (_RUN, PipelineRunErrorType.NO_ROSTER_FOUND)
 
 

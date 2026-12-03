@@ -4,7 +4,7 @@ from typing import Any, Optional
 
 from shared.utils.run_reports import MissDetail, Missing, NoDetail, OrganizationsRunReport, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineIssueType
-from .issue import CostCapIssue, GoverningLawMissIssue, Issue, NoDetailIssue
+from .issue import CostCapIssue, MissIssue, Issue, NoDetailIssue
 
 
 def organizations_issue(report: OrganizationsRunReport) -> Optional[Issue]:
@@ -17,7 +17,7 @@ def organizations_issue(report: OrganizationsRunReport) -> Optional[Issue]:
     if report.unquoted_charter_urls:
         tried = [TriedUrl(url=url, reason=TriedReason.NOT_THE_TARGET) for url in report.unquoted_charter_urls]
         detail = MissDetail(missing=Missing.CHARTER, tried=tried, skipped_urls=[])
-        return GoverningLawMissIssue(issue_type=PipelineIssueType.GOVERNING_LAW_NOT_FOUND, data=detail)
+        return MissIssue(issue_type=PipelineIssueType.GOVERNING_LAW_NOT_FOUND, data=detail)
     return None
 
 

@@ -176,7 +176,21 @@ def _all_failed_detail(error_type: PipelineRunErrorType | PipelineIssueType, fro
         return MissDetail(missing=Missing.ROSTER, tried=tried, skipped_urls=[])
     if error_type == PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR and error_links:
         return _navigation_failure(error_links[0])
+    if error_type == PipelineRunErrorType.DOMAIN_INACTIVE:
+        return roster_miss(frontier)
     return None
+
+
+def roster_miss(frontier: LinkFrontier) -> MissDetail:
+    """Each url the crawl reached and how it ended; a pending one was never read."""
+    links = list(frontier.links.values())
+    tried = [
+        TriedUrl(url=link.url, reason=TriedReason.FAILED if link.status == LinkStatus.ERROR.value else TriedReason.NOT_THE_TARGET)
+        for link in links
+        if link.status != LinkStatus.PENDING.value
+    ]
+    skipped = [link.url for link in links if link.status == LinkStatus.PENDING.value]
+    return MissDetail(missing=Missing.ROSTER, tried=tried, skipped_urls=skipped)
 
 
 def _navigation_failure(link: Link) -> Optional[NavigationFailureDetail]:
@@ -265,6 +279,7 @@ async def review_output_transition(
         return _next_context(
             context,
             error_step=PipelineRunErrorType.NO_ROSTER_FOUND,
+            error_detail=roster_miss(context.data.frontier),
         ), PipelineRunStatus.SEND_ERROR
 
     report = run_report(context.data.stop_reason, context.data.process_page_content_step.progress)
@@ -363,7 +378,7 @@ async def find_jurisdiction_url_transition(
     # No URL found at all — domain is inactive
     if discovered is None:
         return _next_context(
-            next_context, error_step=PipelineRunErrorType.DOMAIN_INACTIVE
+            next_context, error_step=PipelineRunErrorType.DOMAIN_INACTIVE, error_detail=roster_miss(context.data.frontier)
         ), PipelineRunStatus.SEND_ERROR
 
     # Found a URL on the same domain — retry review with what we have

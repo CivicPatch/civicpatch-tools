@@ -45,8 +45,12 @@ export interface PipelineErrorIssue {
   data: FailureDetail;
 }
 
-export interface GoverningLawMissIssue {
-  issue_type: typeof ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND | typeof ISSUE_TYPE.SOURCE_BLOCKED;
+export interface MissIssue {
+  issue_type:
+    | typeof ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND
+    | typeof ISSUE_TYPE.SOURCE_BLOCKED
+    | typeof ISSUE_TYPE.NO_ROSTER_FOUND
+    | typeof ISSUE_TYPE.DOMAIN_INACTIVE;
   data: MissDetail;
 }
 
@@ -67,13 +71,13 @@ export interface CostCapIssue {
 }
 
 export interface NoDetailIssue {
-  issue_type: typeof ISSUE_TYPE.NO_ROSTER_FOUND | typeof ISSUE_TYPE.DOMAIN_INACTIVE | typeof ISSUE_TYPE.NO_GOVERNING_LAW;
+  issue_type: typeof ISSUE_TYPE.NO_GOVERNING_LAW;
   data: IssueDetail;
 }
 
 export type RunIssue =
   | PipelineErrorIssue
-  | GoverningLawMissIssue
+  | MissIssue
   | NavigationErrorIssue
   | ShortfallIssue
   | CostCapIssue

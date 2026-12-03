@@ -20,10 +20,15 @@ class PipelineErrorIssue(BaseModel):
     data: FailureDetail
 
 
-class GoverningLawMissIssue(BaseModel):
-    """Pipeline 1 or 2 missed the law; pipeline 3's `source_blocked` is the roster kept out by robots.txt."""
+class MissIssue(BaseModel):
+    """Pipelines 1 and 2 miss the law, pipeline 3 the roster."""
 
-    issue_type: Literal[PipelineIssueType.GOVERNING_LAW_NOT_FOUND, PipelineIssueType.SOURCE_BLOCKED]
+    issue_type: Literal[
+        PipelineIssueType.GOVERNING_LAW_NOT_FOUND,
+        PipelineIssueType.SOURCE_BLOCKED,
+        PipelineRunErrorType.NO_ROSTER_FOUND,
+        PipelineRunErrorType.DOMAIN_INACTIVE,
+    ]
     data: MissDetail
 
 
@@ -44,16 +49,12 @@ class CostCapIssue(BaseModel):
 
 
 class NoDetailIssue(BaseModel):
-    issue_type: Literal[
-        PipelineRunErrorType.NO_ROSTER_FOUND,
-        PipelineRunErrorType.DOMAIN_INACTIVE,
-        PipelineIssueType.NO_GOVERNING_LAW,
-    ]
+    issue_type: Literal[PipelineIssueType.NO_GOVERNING_LAW]
     data: NoDetail = NoDetail()
 
 
 Issue = Annotated[
-    Union[PipelineErrorIssue, GoverningLawMissIssue, NavigationErrorIssue, ShortfallIssue, CostCapIssue, NoDetailIssue],
+    Union[PipelineErrorIssue, MissIssue, NavigationErrorIssue, ShortfallIssue, CostCapIssue, NoDetailIssue],
     Field(discriminator="issue_type"),
 ]
 ISSUE_ADAPTER: TypeAdapter[Issue] = TypeAdapter(Issue)

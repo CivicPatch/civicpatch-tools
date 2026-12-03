@@ -12,8 +12,8 @@ from decimal import Decimal
 
 from core.pipeline_run_issues import ISSUE_READERS, run_issue
 from core.pipeline_run_issues.failures import crash_issue, settled_run_issue
-from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, NoDetailIssue, PipelineErrorIssue, issue_of
-from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, NavigationFailureDetail, NavigationFailureReason, NoDetail
+from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, MissIssue, PipelineErrorIssue, issue_of
+from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, MissDetail, NavigationFailureDetail, NavigationFailureReason
 from shared.utils.statuses import PipelineRunErrorType
 from core.pipeline_run_issues.governing_law import governing_law_issue
 from shared.utils.run_reports import Missing
@@ -244,9 +244,11 @@ def test_a_detail_that_is_not_its_types_is_filed_as_a_pipeline_error_that_says_s
 
 
 def test_a_settled_run_keeps_where_it_was_last_seen_on_its_own_type():
-    issue = settled_run_issue(PipelineRunErrorType.NO_ROSTER_FOUND, None, LastSeen(status="SCRAPE_PAGE", progress=90))
+    miss = MissDetail(missing=Missing.ROSTER, tried=[], skipped_urls=[])
+    issue = settled_run_issue(PipelineRunErrorType.NO_ROSTER_FOUND, miss, LastSeen(status="SCRAPE_PAGE", progress=90))
 
-    assert issue == NoDetailIssue(issue_type=PipelineRunErrorType.NO_ROSTER_FOUND, data=NoDetail(last_seen=LastSeen(status="SCRAPE_PAGE", progress=90)))
+    expected = miss.model_copy(update={"last_seen": LastSeen(status="SCRAPE_PAGE", progress=90)})
+    assert issue == MissIssue(issue_type=PipelineRunErrorType.NO_ROSTER_FOUND, data=expected)
 
 
 def test_a_status_reports_navigation_detail_is_read_as_one():
