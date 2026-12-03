@@ -1,6 +1,6 @@
 import pytest
 from runners.pipeline03_people_collector.schemas import Link, LinkFrontier, LinkStatus
-from runners.pipeline03_people_collector.transitions.main import _all_failed_detail, _all_failed_error_type
+from runners.pipeline03_people_collector.transitions.main import _all_failed_detail, _all_failed_error_type, roster_miss
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import NavigationFailureReason
 from shared.utils.run_reports import MissDetail, Missing, NavigationFailureDetail, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineIssueType, PipelineRunErrorType
@@ -90,3 +90,28 @@ def test_a_navigation_error_carries_its_first_links_failure():
     frontier = _frontier(_error_link(NavigationFailureReason.NET_TIMEOUT, "https://example.com/a"))
     detail = _all_failed_detail(PipelineRunErrorType.DOMAIN_NAVIGATION_ERROR, frontier)
     assert detail == NavigationFailureDetail(failure_reason=NavigationFailureReason.NET_TIMEOUT)
+
+
+@pytest.mark.unit
+def test_an_inactive_domain_names_each_url_and_how_it_ended():
+    frontier = _frontier(
+        _error_link(url="https://example.com/a"),
+        Link(url="https://example.com/b", status=LinkStatus.PREPROCESSED_NO_CONTENT.value),
+    )
+    tried = [
+        TriedUrl(url="https://example.com/a", reason=TriedReason.FAILED),
+        TriedUrl(url="https://example.com/b", reason=TriedReason.NOT_THE_TARGET),
+    ]
+    detail = _all_failed_detail(PipelineRunErrorType.DOMAIN_INACTIVE, frontier)
+    assert detail == MissDetail(missing=Missing.ROSTER, tried=tried, skipped_urls=[])
+
+
+@pytest.mark.unit
+def test_a_roster_miss_counts_a_pending_url_as_skipped_not_tried():
+    frontier = _frontier(
+        Link(url="https://example.com/read", status=LinkStatus.DONE.value),
+        Link(url="https://example.com/later", status=LinkStatus.PENDING.value),
+    )
+    detail = roster_miss(frontier)
+    assert detail.tried == [TriedUrl(url="https://example.com/read", reason=TriedReason.NOT_THE_TARGET)]
+    assert detail.skipped_urls == ["https://example.com/later"]

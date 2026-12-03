@@ -21,7 +21,7 @@ from runners.pipeline03_people_collector.transitions.crawl_page_transition impor
     run_report,
 )
 from shared.schemas import PipelineRunLimits
-from shared.utils.run_reports import CostCapDetail, Shortfall
+from shared.utils.run_reports import CostCapDetail, MissDetail, Missing, Shortfall
 from shared.utils.statuses import PipelineRunErrorType, PipelineRunStatus
 from tests.factories.pipeline_run_context import pipeline_run_context_factory
 
@@ -70,6 +70,19 @@ async def test_an_empty_roster_is_an_error_and_reports_neither_cap_nor_shortfall
     assert next_state == PipelineRunStatus.SEND_ERROR
     assert next_context.data.error_step == PipelineRunErrorType.NO_ROSTER_FOUND
     assert (next_context.data.stopped_at_cost_cap, next_context.data.shortfall) == (False, None)
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_an_empty_roster_reports_the_roster_missing():
+    context = pipeline_run_context_factory(steps={})
+    context = context.model_copy(update={"data": context.data.model_copy(update={"find_jurisdiction_url_step": FindJurisdictionUrlStep()})})
+
+    next_context, _ = await review_output_transition(MagicMock(), MagicMock(), context, AsyncMock())
+
+    detail = next_context.data.error_detail
+    assert isinstance(detail, MissDetail)
+    assert detail.missing == Missing.ROSTER
 
 
 def test_a_cost_cap_stop_reports_the_spend_and_the_pages_left_unread():

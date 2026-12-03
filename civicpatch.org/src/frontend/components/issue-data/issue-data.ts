@@ -45,9 +45,12 @@ function typeRows(issue: RunIssue): IssueDataRow[] {
       ];
     case ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND:
     case ISSUE_TYPE.SOURCE_BLOCKED:
+    case ISSUE_TYPE.NO_ROSTER_FOUND:
+    case ISSUE_TYPE.DOMAIN_INACTIVE:
       return [
         ["missing", issue.data.missing],
         ...(issue.data.tried.length ? [["tried", triedList(issue.data.tried)] as IssueDataRow] : []),
+        ...(issue.data.skipped_urls.length ? [["skipped", urlList(issue.data.skipped_urls)] as IssueDataRow] : []),
       ];
     case ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR:
       return [["failure", code(issue.data.failure_reason)], ...optional("failure source", issue.data.failure_source)];
@@ -55,8 +58,6 @@ function typeRows(issue: RunIssue): IssueDataRow[] {
       return [["found", `${issue.data.found} of ${issue.data.expected}`]];
     case ISSUE_TYPE.COST_CAP_REACHED:
       return costCapRows(issue);
-    case ISSUE_TYPE.NO_ROSTER_FOUND:
-    case ISSUE_TYPE.DOMAIN_INACTIVE:
     case ISSUE_TYPE.NO_GOVERNING_LAW:
       return [];
   }
