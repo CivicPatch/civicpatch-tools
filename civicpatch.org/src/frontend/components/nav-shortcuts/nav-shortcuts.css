@@ -1,22 +1,8 @@
 @layer components {
-/* Wider than the shared default (32rem) — three columns of pages need more room
-   than the base size gives before auto-fit has anything to distribute into. A
-   command-menu also reads better with some presence rather than hugging its own
-   content tightly, so it gets its own height floor too, with the content centered
-   in the extra room rather than left pinned to the top.  */
+/* Wider than the shared default (32rem): three columns of pages need the room. */
 dialog[open]:has(.nav-shortcuts-list) {
   width: min(92vw, 40rem);
   max-width: min(92vw, 40rem);
-}
-
-dialog[open]:has(.nav-shortcuts-list) > article {
-  min-height: min(60vh, 22rem);
-}
-
-dialog[open]:has(.nav-shortcuts-list) > article > section {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
 .nav-shortcuts-hint {
@@ -57,31 +43,30 @@ dialog[open]:has(.nav-shortcuts-list) > article > section {
 .nav-shortcuts-section-label {
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: lowercase;
   color: var(--text-muted);
   padding: 0 0.5rem 0.4rem;
 }
 
+/* As the side nav's .secnav__item: muted text that lifts to full colour on hover. */
 .nav-shortcuts-row {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.4rem 0.5rem;
-  font-size: var(--font-size-sm);
-  color: var(--text);
+  padding: 0.3rem 0.5rem;
+  font-size: var(--font-size-md);
+  color: var(--text-muted);
   text-decoration: none;
+  text-transform: lowercase;
   border-radius: var(--radius-sm);
 }
 
-/* The demo switcher's selected row: a solid fill with inverted text. The focus ring stays. */
 .nav-shortcuts-row:hover,
 .nav-shortcuts-row:focus-visible {
-  background: var(--accent-fill);
-  color: var(--accent-text);
+  color: var(--text);
 }
 
-.nav-shortcuts-row civ-badge {
+.nav-shortcuts-row .nav-shortcuts-hint-key {
   flex: none;
 }
 }

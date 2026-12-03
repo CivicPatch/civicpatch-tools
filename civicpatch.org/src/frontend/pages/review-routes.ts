@@ -1,4 +1,4 @@
-// Shared route + query-param constants for the review landing (/review) and the
+// Shared route + query-param constants for the overview page (/overview) and the
 // review session (/review/session). Imported by both pages and the navbar so the
 // URLs are built in exactly one place.
 
@@ -13,14 +13,14 @@ export const CHANGESET_ID_PARAM = "changeset_id";
 // instead. No return-to param: /login does not support one, and promising a bounce-back it
 // will not honour is worse than landing them on the review list.
 export const LOGIN_PATH = "/login";
-export const REVIEW_PATH = "/review";
+export const OVERVIEW_PATH = "/overview";
 export const REVIEW_SESSION_PATH = "/review/session";
 
-// Shared by anywhere that can start a review session (the /review landing page,
+// Shared by anywhere that can start a review session (the /overview page,
 // and the homepage's Verify CTA). The key itself lives in STORAGE_KEYS.
 export const DEFAULT_SESSION_LENGTH = 10;
 
-export const landingUrl = (stateCode: string) => `${REVIEW_PATH}?${STATE_PARAM}=${encodeURIComponent(stateCode)}`;
+export const landingUrl = (stateCode: string) => `${OVERVIEW_PATH}?${STATE_PARAM}=${encodeURIComponent(stateCode)}`;
 export const sessionUrl = (stateCode: string) => `${REVIEW_SESSION_PATH}?${STATE_PARAM}=${encodeURIComponent(stateCode)}`;
 
 // One card, no session. What the jurisdiction page's Review button links to.

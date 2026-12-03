@@ -1,0 +1,35 @@
+@layer components {
+username-form {
+  display: block;
+}
+
+.username-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.username-form__label {
+  font-weight: 600;
+  font-size: var(--font-size-md);
+}
+
+.username-form__input {
+  font-family: var(--font-mono);
+}
+
+.username-form__error {
+  color: var(--error);
+  font-size: var(--font-size-md);
+}
+
+.username-form__saved {
+  margin: 0;
+  color: var(--success);
+  font-size: var(--font-size-md);
+}
+
+.username-form__submit {
+  align-self: flex-start;
+}
+}

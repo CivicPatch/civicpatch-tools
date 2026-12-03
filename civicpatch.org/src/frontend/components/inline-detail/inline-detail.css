@@ -1,17 +1,17 @@
 @layer components {
-/* Owner row: the row too, so a grid row's gaps take the tint. */
+/* Owner row and its detail share the editing tint, as an open person row and its editor do, so the
+   two read as one block. The row's children too, so a grid row's gaps take the tint. */
 .inline-detail-owner,
 .inline-detail-owner > * {
-    background: color-mix(in srgb, var(--action) 14%, var(--surface));
+    background: var(--editing-tint);
 }
 
 /* Detail */
 .inline-detail {
     padding: 0.5rem 0.75rem 0.65rem;
     margin-bottom: 0.5rem;
-    background: var(--surface);
-    border: 1px solid var(--border-subtle);
-    border-top: 0;
+    background: var(--editing-tint);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .inline-detail__head {

@@ -533,16 +533,15 @@ def get_router(api_key_header):
     async def get_issue_counts_endpoint(
         state_code: Optional[str] = None,
         kind: str = PIPELINE_RUN_ISSUES,
+        # Run issues only: a changeset's issues belong to no one pipeline.
+        pipeline_kind: Optional[PipelineRunKind] = None,
         _: Identity = Depends(
             require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
         ),
     ):
-        counts_for = (
-            get_pipeline_run_issue_counts
-            if kind == PIPELINE_RUN_ISSUES
-            else get_changeset_issue_counts
-        )
-        return {"data": await counts_for(state_code=state_code)}
+        if kind == PIPELINE_RUN_ISSUES:
+            return {"data": await get_pipeline_run_issue_counts(state_code=state_code, pipeline_kind=pipeline_kind)}
+        return {"data": await get_changeset_issue_counts(state_code=state_code)}
 
     @router.get(
         "/issues",
@@ -556,25 +555,27 @@ def get_router(api_key_header):
         state_code: Optional[str] = None,
         show_archived: bool = False,
         kind: str = PIPELINE_RUN_ISSUES,
+        pipeline_kind: Optional[PipelineRunKind] = None,
         _: Identity = Depends(
             require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
         ),
     ):
         issue_types = [t.strip() for t in tags.split(",")] if tags else []
         sort_desc = sort != "asc"
-        page_of = (
-            get_pipeline_run_issues_page
-            if kind == PIPELINE_RUN_ISSUES
-            else get_changeset_issues_page
-        )
-        rows, total = await page_of(
-            issue_types,
-            page,
-            per_page,
-            sort_desc,
-            state_code=state_code,
-            show_archived=show_archived,
-        )
+        if kind == PIPELINE_RUN_ISSUES:
+            rows, total = await get_pipeline_run_issues_page(
+                issue_types,
+                page,
+                per_page,
+                sort_desc,
+                state_code=state_code,
+                show_archived=show_archived,
+                pipeline_kind=pipeline_kind,
+            )
+        else:
+            rows, total = await get_changeset_issues_page(
+                issue_types, page, per_page, sort_desc, state_code=state_code, show_archived=show_archived
+            )
         return {"data": rows, "total": total}
 
     @router.post(

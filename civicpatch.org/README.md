@@ -150,7 +150,7 @@ A key acts as its owner, at its owner's level, but only as far as its access all
 - **Full**: every route its owner can reach, for a script or scheduled job. Keys made before
   agent keys existed are full.
 
-A key is revoked, never deleted, so a leaked key stays on record. Settings → API keys shows each
+A key is revoked, never deleted, so a leaked key stays on record. The Connect page, `/connect`, shows each
 key's label, access and when it was last used (written at most once a minute). Calling `/logout`
 with a key does not end its owner's browser session.
 
@@ -158,13 +158,13 @@ with a key does not end its owner's browser session.
 
 An app that takes no API key (ChatGPT) signs in through Supabase's OAuth server and our consent
 page, which only a maintainer can approve. Its token is limited exactly like an agent key, by the
-same checks; `test_route_gates.py` runs the agent sweep for both. Settings → API keys lists the
+same checks; `test_route_gates.py` runs the agent sweep for both. The Connect page, `/connect`, lists the
 apps a maintainer approved (`/api/v1/connected-apps`). Disconnecting one ends its sessions and
 refresh tokens; a token it already holds works until it expires, within the hour.
 
 ### Username
 
-Every account has a `username`, chosen once at sign-up: the email-OTP form (`components/email-login`) asks for one alongside the verification code, and `POST /api/v1/auth/supabase/verify-otp` passes it to `upsert_user`, which only writes it on the row's first INSERT — a later login never overwrites it. This is what the activity feed and any other surface that shows authorship renders instead of falling back to the user's email. Usernames must be unique, and can be changed later from `/settings` (`POST /api/v1/user/username`).
+Every account has a `username`, chosen once at sign-up: the email-OTP form (`components/email-login`) asks for one alongside the verification code, and `POST /api/v1/auth/supabase/verify-otp` passes it to `upsert_user`, which only writes it on the row's first INSERT — a later login never overwrites it. This is what the activity feed and any other surface that shows authorship renders instead of falling back to the user's email. Usernames must be unique, and can be changed later from the overview page, `/overview` (`POST /api/v1/user/username`).
 
 ### Bootstrapping the first admin
 
@@ -195,10 +195,10 @@ The session picks up the new role on the next request — no logout required.
 Maintainers can let their own agent compare a list of officials with civicpatch's, a whole
 state at a time. Any agent that takes an API key works: Claude Code, Codex CLI, Gemini CLI,
 VS Code, and Claude.ai in the browser. ChatGPT accepts only OAuth: it signs in instead of
-taking a key (Settings → API keys shows its steps; see "Connected apps"). The Gemini app in the
+taking a key (the Connect page shows its steps; see "Connected apps"). The Gemini app in the
 browser accepts only OAuth too, and has not been tried.
 
-1. Create an agent key (the default access) on Settings → API keys. The page shows the key
+1. Create an agent key (the default access) on the Connect page, `/connect`. The page shows the key
    once, with the setup for each agent. A full key works too, but reaches everything you can.
 2. Put `export CIVICPATCH_API_KEY=…` in your shell profile. Never paste the key into a chat.
 3. Add the server with your agent's setup from that page. For Claude Code:

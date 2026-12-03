@@ -48,6 +48,14 @@ def needs_username(user: dict) -> bool:
     return bool(user["authenticated"] and user["user_id"] and user["username"] == user["user_id"])
 
 
+OVERVIEW_PATH = "/overview"
+CONNECT_PATH = "/connect"
+
+
+def _with_query(path: str, request: Request) -> str:
+    return f"{path}?{request.url.query}" if request.url.query else path
+
+
 def build_permissions(identity: Optional[Identity]) -> dict:
     role = identity.role if identity else None
     return {
@@ -174,11 +182,15 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     ):
         return templates.TemplateResponse("pages/bulk-review.html", {"request": request, "user": user})
 
-    @router.get("/review", response_class=HTMLResponse, include_in_schema=False)
-    async def review_page(
+    @router.get(OVERVIEW_PATH, response_class=HTMLResponse, include_in_schema=False)
+    async def overview_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_reviews_page"))
     ):
         return templates.TemplateResponse("pages/review.html", {"request": request, "user": user})
+
+    @router.get("/review", include_in_schema=False)
+    async def review_redirect(request: Request):
+        return RedirectResponse(_with_query(OVERVIEW_PATH, request), status_code=301)
 
     @router.get("/review/session", response_class=HTMLResponse, include_in_schema=False)
     async def review_session_page(
@@ -303,13 +315,17 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
             },
         )
 
-    @router.get("/settings", response_class=HTMLResponse, include_in_schema=False)
-    async def settings_page(request: Request, user: dict = Depends(require_page_auth)):
-        return templates.TemplateResponse("pages/settings.html", {"request": request, "user": user})
+    @router.get(CONNECT_PATH, response_class=HTMLResponse, include_in_schema=False)
+    async def connect_page(request: Request, user: dict = Depends(require_page_auth)):
+        return templates.TemplateResponse("pages/connect.html", {"request": request, "user": user})
 
-    @router.get("/settings/api-keys", response_class=HTMLResponse, include_in_schema=False)
-    async def settings_api_keys_page(request: Request, user: dict = Depends(require_page_auth)):
-        return templates.TemplateResponse("pages/settings-api-keys.html", {"request": request, "user": user})
+    @router.get("/settings", include_in_schema=False)
+    async def settings_redirect():
+        return RedirectResponse(OVERVIEW_PATH, status_code=301)
+
+    @router.get("/settings/api-keys", include_in_schema=False)
+    async def settings_api_keys_redirect():
+        return RedirectResponse(CONNECT_PATH, status_code=301)
 
     @router.get("/blog", response_class=HTMLResponse, include_in_schema=False)
     async def blog_list(request: Request, user: dict = Depends(get_page_user)):

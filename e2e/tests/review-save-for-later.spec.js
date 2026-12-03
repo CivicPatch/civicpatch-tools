@@ -22,7 +22,7 @@ const SAVE_ENDPOINT = "**/api/v1/reviews/*/save";
 // The first NJ card is the only seeded card carrying people, so it is the only
 // one that can be made dirty.
 async function openFirstCardAndEdit(page) {
-  await page.goto("/review");
+  await page.goto("/overview");
   await page.locator(".review-page__start-btn").click();
   await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 

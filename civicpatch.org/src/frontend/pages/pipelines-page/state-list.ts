@@ -16,9 +16,6 @@ import {
 import { INLINE_DETAIL_OWNER } from "../../components/inline-detail/inline-detail.js";
 import { openRowLink } from "../../utils/row-link.js";
 
-// The rail's states link here.
-export const stateRowId = (state: string) => `pipelines-state-${state}`;
-
 const COLS = [
   { key: "cadence", label: "cadence" },
   { key: "next-run", label: "next run" },
@@ -93,7 +90,6 @@ export function renderRow(
   return html`
     <div
       class="pipelines-page__row row-link ${editing ? INLINE_DETAIL_OWNER : ""}"
-      id=${stateRowId(panel.state)}
       @click=${openRowLink}
     >
       <span class="pipelines-page__row-state">${panel.state}</span>

@@ -87,7 +87,7 @@
 }
 
 .secnav__item--on::before {
-  content: "> ";
+  content: "> " / "";
 }
 
 /* A long name truncates so its count stays on the line, as the demo's `.ch`. */
@@ -136,21 +136,18 @@
   padding: 0.75rem 0.85rem 0.2rem;
 }
 
+/* A real radio or checkbox inside each label, visually hidden; the label draws the app's own marker:
+   "> " before the picked one of a set, as the section nav does, and "[x]" / "[ ]" for a checkbox. */
 .rail-filters__item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.4rem;
   width: 100%;
   margin: 0;
   padding: 0.3rem 0.65rem;
-  border: 0;
   border-radius: var(--radius-sm);
-  background: none;
   color: var(--text-muted);
-  font: inherit;
   font-size: var(--font-size-md);
-  text-align: left;
   cursor: pointer;
 }
 
@@ -158,9 +155,46 @@
   color: var(--text);
 }
 
-.rail-filters__item[aria-pressed="true"] {
+.rail-filters__item:has(:checked) {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* The input is hidden, so its focus ring is drawn on the label instead. */
+.rail-filters__item:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+.rail-filters__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  white-space: nowrap;
+}
+
+.rail-filters__item--radio:has(:checked)::before {
+  content: "> " / "";
+  white-space: pre;
+}
+
+.rail-filters__item--checkbox::before {
+  content: "[ ]" / "";
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.rail-filters__item--checkbox:has(:checked)::before {
+  content: "[x]" / "";
+}
+
+.rail-filters__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
 }
 
 .rail-filters__count {

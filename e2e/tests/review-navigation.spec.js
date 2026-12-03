@@ -15,7 +15,7 @@ test.describe("Review navigation", () => {
     authenticatedPage: page,
   }) => {
     // State is pre-set to 'ca' via localStorage in the authenticatedPage fixture
-    await page.goto("/review");
+    await page.goto("/overview");
 
     // Wait for the review landing to render with available cards
     const startButton = page.locator(".review-page__start-btn");
@@ -32,7 +32,7 @@ test.describe("Review navigation", () => {
   test("reviewer sees proposed people on first card", async ({
     authenticatedPage: page,
   }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -41,7 +41,7 @@ test.describe("Review navigation", () => {
   });
 
   test("next advances to second card", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -51,7 +51,7 @@ test.describe("Review navigation", () => {
   });
 
   test("back returns to previous card after next", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 

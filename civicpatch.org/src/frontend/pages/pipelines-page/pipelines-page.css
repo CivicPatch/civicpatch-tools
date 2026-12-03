@@ -83,10 +83,6 @@
   overflow-x: auto;
 }
 
-.pipelines-page__switch {
-  margin-bottom: 0.75rem;
-}
-
 .pipelines-page__row {
   display: grid;
   grid-column: 1 / -1;
@@ -228,12 +224,34 @@
 
 .cs-settings-form__actions {
   display: flex;
-  justify-content: flex-end;
 }
 
 .pipelines-page__list > .inline-detail {
   grid-column: 1 / -1;
   white-space: normal;
+}
+
+/* The rail holds the pipeline boxes, wider than the site's 9rem link rail; above the width where rails
+   stack (section-nav.css). */
+@media (min-width: 821px) {
+  .pipelines-page .sectioned {
+    grid-template-columns: clamp(15rem, 17vw, 22rem) minmax(0, 1fr);
+  }
+}
+
+.pipelines-page__filter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--accent);
+}
+
+/* No rule between an open row and its settings: the two are one block. */
+.pipelines-page__row.inline-detail-owner {
+  border-bottom-color: transparent;
 }
 
 /* The pinned state cell keeps the row's tint while its settings are open. */

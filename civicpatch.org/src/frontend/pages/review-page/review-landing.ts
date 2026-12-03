@@ -7,9 +7,10 @@ import {
   LEADERBOARD_PERIOD_ALL_TIME,
 } from "../../components/leaderboard/index.js";
 import { formatDateTime } from "../../utils/date-utils.js";
-import { PageLinks, overviewSection } from "../../components/section-nav/index.js";
 import { sessionCountsFor } from "./session-counts.js";
 import { pane } from "../../components/panel/pane.js";
+import { RailFilterGroup, RailFilterChoice } from "../../components/section-nav/index.js";
+import "../../components/username-form/username-form.js";
 
 function formatDuration(seconds) {
   if (seconds == null) return "—";
@@ -35,8 +36,24 @@ function ReviewLanding({
   const canStart = resumable || (stateCode && available > 0);
   return html`
     <main class="review-page page-content" data-layout="mux">
-      ${PageLinks("overview", overviewSection(), "/review")}
       <div class="sectioned">
+        ${availableStates.length
+          ? html`<div class="sectioned__rail">
+              <div class="rail-filters">
+                ${RailFilterGroup(
+                  "states",
+                  availableStates.map((s) =>
+                    RailFilterChoice("review-state", {
+                      label: s.state_name,
+                      count: s.available_count,
+                      checked: s.state_code === stateCode,
+                      onChange: () => onPickState(s.state_code),
+                    }),
+                  ),
+                )}
+              </div>
+            </div>`
+          : ""}
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Overview</h1>
@@ -46,36 +63,12 @@ function ReviewLanding({
               ${pane(
                 html`<b>Ready for review</b>`,
                 null,
-                html`${availableStates.length
-                  ? html`
-                      <div class="review-page__state-chips">
-                        ${availableStates.map(
-                          (s) => html`
-                            <button
-                              class="review-page__state-chip ${s.state_code ===
-                              stateCode
-                                ? "review-page__state-chip--active"
-                                : ""}"
-                              @click=${() => onPickState(s.state_code)}
-                            >
-                              <span class="review-page__state-chip-name"
-                                >${s.state_name}</span
-                              >
-                              <span class="review-page__state-chip-count"
-                                >${s.available_count}</span
-                              >
-                            </button>
-                          `,
-                        )}
-                      </div>
-                    `
-                  : ""}
-                ${!stateCode
+                html`${!stateCode
                   ? html`
                       <div class="review-page__ready-empty">
                         <span class="review-page__ready-empty-title"
                           >${availableStates.length
-                            ? "Pick a state above to begin"
+                            ? "Pick a state to begin"
                             : "Nothing to review"}</span
                         >
                         ${availableStates.length
@@ -215,6 +208,7 @@ function ReviewLanding({
                   period=${LEADERBOARD_PERIOD_ALL_TIME}
                 ></civ-leaderboard>
               </div>
+              ${pane(html`<b>settings</b>`, null, html`<username-form></username-form>`)}
             </div>
           </div>
         </div>

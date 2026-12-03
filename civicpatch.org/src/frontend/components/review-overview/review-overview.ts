@@ -1,6 +1,7 @@
 import { html, nothing } from "lit-html";
 import { component } from "haunted";
 import "../person-image.js";
+import "../panel/panel.css";
 import "../people/person-card-grid.css";
 import "./review-overview.css";
 import { type PersonEditorProps } from "../person-editor/person-editor.js";

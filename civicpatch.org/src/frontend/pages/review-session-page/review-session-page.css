@@ -10,6 +10,8 @@
     max-width: var(--page-width);
     margin: 0 auto;
   }
+  /* review-session sits between the page host and the mux main, so it must pass the window's height through. */
+  review-session,
   review-session-controls,
   review-session-actions {
     display: contents;

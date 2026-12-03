@@ -17,7 +17,7 @@ import { test, expect } from "../fixtures/index.js";
 test.describe("Review session — rapid state switch", () => {
   test("switching state from within a session never shows the previous state's card", async ({ authenticatedPage: page }) => {
     // Start NJ and advance so the session sits at a non-trivial position.
-    await page.goto("/review?state=nj");
+    await page.goto("/overview?state=nj");
     await page.locator(".review-page__start-btn").click();
     await expect(page).toHaveURL(/\/review\/session/);
     // One of the seeded NJ jurisdictions — which one is first depends on issue weighting, and
@@ -27,7 +27,7 @@ test.describe("Review session — rapid state switch", () => {
     await expect(page.locator(".review-session__progress")).toContainText("2");
 
     // Look at TX — a full nav to the TX landing. No NJ card.
-    await page.goto("/review?state=tx");
+    await page.goto("/overview?state=tx");
     await expect(page).toHaveURL(/\/review(\?|$)/);
     await expect(
       page.locator(".review-session__jurisdiction").filter({ hasText: /E2E Test City/ }),
@@ -42,7 +42,7 @@ test.describe("Review session — rapid state switch", () => {
     ).toHaveCount(0);
 
     // Switch back to NJ — the TX card is gone and the NJ landing offers Resume.
-    await page.goto("/review?state=nj");
+    await page.goto("/overview?state=nj");
     await expect(page).toHaveURL(/\/review(\?|$)/);
     await expect(
       page.locator(".review-session__jurisdiction").filter({ hasText: "E2E TX City" }),

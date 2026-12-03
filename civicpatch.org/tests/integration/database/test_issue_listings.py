@@ -13,7 +13,7 @@ import pytest_asyncio
 import database.issue_listings as listings_db
 import database.issues as issues_db
 from database.database import get_pool
-from shared.utils.statuses import PipelineIssueType
+from shared.utils.statuses import PipelineIssueType, PipelineRunKind
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_listings/government"
@@ -165,3 +165,24 @@ async def test_the_counts_agree_with_the_listing():
     assert counts.get(PipelineIssueType.PIPELINE_ERROR) == len(
         [r for r in rows if r["issue_type"] == PipelineIssueType.PIPELINE_ERROR]
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_pipeline_filter_keeps_only_that_pipelines_issues():
+    """The issues page narrows to one pipeline through the run each issue hangs off."""
+    people_run, _ = await _seed_both()
+    law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    await issues_db.upsert_issue(law_run, PipelineIssueType.SOURCE_BLOCKED, [{"url": "https://law"}])
+
+    rows, _ = await listings_db.get_pipeline_run_issues_page(
+        [], page=1, per_page=200, state_code=_STATE, pipeline_kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR
+    )
+    counts = await listings_db.get_pipeline_run_issue_counts(
+        state_code=_STATE, pipeline_kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR
+    )
+
+    run_ids = {r["pipeline_run_id"] for r in rows}
+    assert law_run in run_ids
+    assert people_run not in run_ids
+    assert counts.get(PipelineIssueType.SOURCE_BLOCKED, 0) >= 1

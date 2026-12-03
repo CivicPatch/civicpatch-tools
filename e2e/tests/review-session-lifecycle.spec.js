@@ -10,7 +10,7 @@ import { test as base } from "@playwright/test";
 
 test.describe("Review session lifecycle", () => {
   test("end session returns to landing page", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -21,7 +21,7 @@ test.describe("Review session lifecycle", () => {
   });
 
   test("restarting a session after ending shows a card", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -35,7 +35,7 @@ test.describe("Review session lifecycle", () => {
   });
 
   test("session progress dots are visible during review", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -69,7 +69,7 @@ test.describe("Review session lifecycle", () => {
   });
 
   test("refreshing mid-session resumes at the correct position", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -84,7 +84,7 @@ test.describe("Review session lifecycle", () => {
   });
 
   test("back button is disabled on first card", async ({ authenticatedPage: page }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 

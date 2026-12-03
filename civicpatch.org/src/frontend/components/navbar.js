@@ -7,9 +7,9 @@ import "./theme-toggle/theme-toggle.ts";
 import {
   manageSection,
   adminSection,
-  overviewSection,
   ACTIVITY_SECTION,
 } from "./section-nav/index.ts";
+import { OVERVIEW_PATH } from "../pages/review-routes.ts";
 import "./nav-group/index.js";
 import "./navbar.css";
 // Font Awesome, self-hosted. It was a CDN kit until that kit started returning
@@ -21,6 +21,8 @@ import "./navbar.css";
 // for the fifty the app uses, and woff2 is already compressed so nothing downstream can
 // recover that. Vite rebuilds the subset itself (scripts/icons-vite-plugin.mjs).
 import "../generated/fontawesome/icons.css";
+
+const CONNECT_PATH = "/connect";
 
 function getRoleTooltip(role) {
   if (!role) return "No role assigned";
@@ -49,34 +51,33 @@ function directNavItems(permissions) {
     { label: "blog", href: "/blog" },
   ];
   if (permissions?.can_view_reviews_page)
-    items.push({ label: "overview", href: "/review" });
+    items.push({ label: "overview", href: OVERVIEW_PATH });
   if (permissions?.can_view_activity_page)
     items.push({ label: "activity", href: "/activity/all-activity" });
   if (permissions?.can_view_queue_page)
     items.push({ label: "manage", href: "/bulk-review" });
   if (permissions?.can_manage_roles)
     items.push({ label: "admin", href: "/admin/users" });
+  if (permissions?.can_write_config)
+    items.push({ label: "connect", href: CONNECT_PATH });
   return items;
 }
 
 // Everything the ? menu can jump to: the direct links plus each group's real pages,
-// same grouping as the nav bar (Overview/Activity/Manage/Admin land on the group's
-// first page; this is where their siblings show up).
+// same grouping as the nav bar (Activity/Manage/Admin land on the group's first page;
+// this is where their siblings show up).
 function shortcutSections(permissions) {
   const sections = [
     {
       label: "pages",
       items: directNavItems(permissions).filter(
         (i) =>
-          i.label !== "overview" &&
           i.label !== "activity" &&
           i.label !== "manage" &&
           i.label !== "admin",
       ),
     },
   ];
-  if (permissions?.can_view_reviews_page)
-    sections.push({ label: "overview", items: overviewSection() });
   if (permissions?.can_view_activity_page)
     sections.push({ label: "activity", items: ACTIVITY_SECTION });
   if (permissions?.can_view_queue_page)
@@ -95,12 +96,7 @@ function renderAuthedLinks(user, currentPath) {
   return html`
     <a href="/" class="${active("/")}">home</a>
     ${user.permissions?.can_view_reviews_page
-      ? html`<civ-nav-group
-          .label=${"overview"}
-          .href=${"/review"}
-          .active=${isActivePath(currentPath, "/review")}
-          .items=${overviewSection()}
-        ></civ-nav-group>`
+      ? html`<a href=${OVERVIEW_PATH} class="${active(OVERVIEW_PATH)}">overview</a>`
       : ""}
     ${user.permissions?.can_view_activity_page
       ? html`<civ-nav-group
@@ -125,6 +121,9 @@ function renderAuthedLinks(user, currentPath) {
           .active=${isActivePath(currentPath, "/admin/users")}
           .items=${adminSection(user.permissions)}
         ></civ-nav-group>`
+      : ""}
+    ${user.permissions?.can_write_config
+      ? html`<a href=${CONNECT_PATH} class="${active(CONNECT_PATH)}">connect</a>`
       : ""}
     <a href="/blog" class="${active("/blog")}">blog</a>
   `;

@@ -15,7 +15,7 @@ test.describe("Review session — Next button disabled", () => {
     // `.nav-state-selector` in the nav; that control is gone, and the landing page reads the
     // state from its own `?state=` parameter (`review-routes.ts`'s `landingUrl`), falling back
     // to the stored default.
-    await page.goto("/review?state=tx");
+    await page.goto("/overview?state=tx");
 
     // Start the session and confirm the lone TX card loaded
     await page.locator(".review-page__start-btn").click();

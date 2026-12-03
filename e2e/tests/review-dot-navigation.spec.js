@@ -20,7 +20,7 @@ test.describe("Review progress dots", () => {
   test("dots for unreached cards are disabled on the first card", async ({
     authenticatedPage: page,
   }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -36,7 +36,7 @@ test.describe("Review progress dots", () => {
   test("clicking an earlier dot jumps back to that card", async ({
     authenticatedPage: page,
   }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 
@@ -56,7 +56,7 @@ test.describe("Review progress dots", () => {
   test("visited cards become reachable dots once passed", async ({
     authenticatedPage: page,
   }) => {
-    await page.goto("/review");
+    await page.goto("/overview");
     await page.locator(".review-page__start-btn").click();
     await expect(page.locator(".review-session__jurisdiction")).toContainText("E2E Test City");
 

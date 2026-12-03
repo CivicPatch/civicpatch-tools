@@ -47,6 +47,22 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
     else if (!open && dialogEl.open) dialogEl.close();
   }, [open]);
 
+  // A Tab stop only while the body scrolls: arrow keys scroll only a focused element, and a body
+  // that fits would be a stop that does nothing. Every render, since the content may have changed.
+  const sectionRef = useRef(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const update = () => {
+      if (section.scrollHeight > section.clientHeight) section.setAttribute("tabindex", "0");
+      else section.removeAttribute("tabindex");
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(section);
+    for (const child of section.children) observer.observe(child);
+    return () => observer.disconnect();
+  });
+
   // Escape arrives as `cancel`; prevent the default close so the parent stays the
   // single source of truth for `open`.
   // Escape only: the browser's cancel targets the dialog, while a form inside that emits its
@@ -89,9 +105,7 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
             `
           : null}
 
-        <!-- tabindex so the scrolling region is keyboard-reachable: arrow keys only
-             scroll a focused element, and a bare <section> cannot take focus. -->
-        <section tabindex="0">${content}</section>
+        <section ${ref((el) => (sectionRef.current = el))}>${content}</section>
 
         ${footer
           ? html` <footer>${footer}</footer> `

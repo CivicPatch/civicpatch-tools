@@ -34,6 +34,7 @@ import { buildPersonCards } from "../../components/people/person-cards.js";
 import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
 import { rosterLede } from "./jurisdiction-lede.js";
 import { PeopleRail } from "./people-rail.js";
+import { renderGoverningLaw } from "./governing-law/governing-law.js";
 import { renderVisitorPlace } from "./visitor-place.js";
 import { renderCountyLocalities } from "./county-localities.js";
 import { isCountyOcdid, localitiesInCounty } from "./county-localities-model.js";
@@ -331,6 +332,11 @@ function JurisdictionPage({
               )}
             </div>
             <div class="jurisdiction-page__col-main">
+              ${renderGoverningLaw(
+                jurisdictionData?.extras_governing_law ?? null,
+                jurisdictionData?.extras_organizations ?? null,
+                publishedGroups,
+              )}
               <civ-roster-editor
                 .people=${people}
                 .jurisdictionOcdid=${jurisdiction_ocdid}

@@ -649,13 +649,31 @@ def test_index_redirects_an_account_awaiting_a_username(permissions_client):
     assert response.headers["location"] == "/login/username"
 
 
-# ── /settings: signed-in users only ─────────────────────────────────────────
+# ── /connect: signed-in users only ──────────────────────────────────────────
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("path", ["/settings", "/settings/api-keys"])
-def test_settings_pages_send_the_signed_out_home(permissions_client, path):
+def test_connect_page_sends_the_signed_out_home(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
-    response = TestClient(permissions_client, follow_redirects=False).get(path)
+    response = TestClient(permissions_client, follow_redirects=False).get("/connect")
 
     assert (response.status_code, response.headers["location"]) == (303, "/")
+
+
+# ── Old page urls point at their new homes ──────────────────────────────────
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("path", "location"),
+    [
+        ("/settings", "/overview"),
+        ("/settings/api-keys", "/connect"),
+        ("/review", "/overview"),
+        ("/review?state=nj", "/overview?state=nj"),
+    ],
+)
+def test_old_page_urls_redirect(permissions_client, path, location):
+    response = TestClient(permissions_client, follow_redirects=False).get(path)
+
+    assert (response.status_code, response.headers["location"]) == (301, location)

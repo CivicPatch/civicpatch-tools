@@ -26,6 +26,15 @@ _RUN_JURISDICTION = sql.SQL("run.jurisdiction_ocdid")
 _CHANGESET_JURISDICTION = sql.SQL("changesets.jurisdiction_ocdid")
 
 
+def _with_pipeline(
+    where: sql.Composable, params: list[Any], pipeline_kind: PipelineRunKind | None
+) -> tuple[sql.Composable, list[Any]]:
+    """Narrows a run listing to one pipeline's runs; it joins `pipeline_runs` as `run`."""
+    if pipeline_kind is None:
+        return where, params
+    return where + sql.SQL(" AND run.kind = %s"), [*params, pipeline_kind]
+
+
 def _listing_filters(
     issue_types: list[str],
     state_code: str | None,
@@ -86,11 +95,12 @@ async def get_pipeline_run_issues_page(
     sort_desc: bool = True,
     state_code: str | None = None,
     show_archived: bool = False,
+    pipeline_kind: PipelineRunKind | None = None,
 ) -> tuple[list[dict], int]:
     """What the scrapes reported. Keyed on the run's own jurisdiction, so a run that died
     before ingest still appears."""
-    where, params = _listing_filters(
-        issue_types, state_code, show_archived, _RUN_JURISDICTION
+    where, params = _with_pipeline(
+        *_listing_filters(issue_types, state_code, show_archived, _RUN_JURISDICTION), pipeline_kind
     )
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -165,8 +175,12 @@ async def get_changeset_issues_page(
     return [{**_row(row, row[9]), "changeset_id": row[8]} for row in rows], total
 
 
-async def get_pipeline_run_issue_counts(state_code: str | None = None) -> dict[str, int]:
-    where, params = _listing_filters([], state_code, False, _RUN_JURISDICTION)
+async def get_pipeline_run_issue_counts(
+    state_code: str | None = None, pipeline_kind: PipelineRunKind | None = None
+) -> dict[str, int]:
+    where, params = _with_pipeline(
+        *_listing_filters([], state_code, False, _RUN_JURISDICTION), pipeline_kind
+    )
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(

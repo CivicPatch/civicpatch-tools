@@ -21,15 +21,20 @@
     color: var(--text-muted);
     font-style: italic;
   }
-  /* The demo's row tints (its tokens.css `--tint-self`, `--tint-diff`, `--tint-disp`) */
-  .review-overview .review-row--added {
+  /* The demo's row tints (its tokens.css `--tint-self`, `--tint-diff`, `--tint-disp`). An open row
+     keeps its tint and passes it to the editor after it, so the two read as one block. */
+  .review-overview .review-row--added,
+  .review-overview .review-row--added + .rgrid__editor .person-editor-inline__inner {
     background-color: var(--self-tint);
   }
-  .review-overview .review-row--changed {
+  .review-overview .review-row--changed,
+  .review-overview .review-row--changed + .rgrid__editor .person-editor-inline__inner {
     background-color: var(--diff-tint);
   }
   .review-overview .review-row--removed,
-  .review-overview .review-row--deleted {
+  .review-overview .review-row--deleted,
+  .review-overview .review-row--removed + .rgrid__editor .person-editor-inline__inner,
+  .review-overview .review-row--deleted + .rgrid__editor .person-editor-inline__inner {
     background-color: var(--disp-tint);
   }
   /* The status as a tag in the card's bottom right, in its kind's colour: the tint alone is too faint
@@ -42,11 +47,6 @@
     border: 1px solid currentColor;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
-  }
-  /* Open for editing, a row takes the editor's tint so the two read as one block; the status
-     word under the name still says what changed. */
-  .review-overview .rperson--open {
-    background: var(--editing-tint);
   }
   .review-overview .review-row--removed .pc-name,
   .review-overview .review-row--deleted .pc-name {
