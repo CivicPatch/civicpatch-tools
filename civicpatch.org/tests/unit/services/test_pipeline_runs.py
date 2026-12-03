@@ -8,6 +8,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from services import pipeline_runs as run_lifecycle
+from core.pipeline_run_issues.issue import PipelineErrorIssue
+from shared.utils.run_reports import FailureDetail, LastSeen
 from shared.utils.statuses import DismissalReason
 
 TEST_CHANGESET_ID = "test-request-id-123"
@@ -180,18 +182,18 @@ async def test_a_run_killed_before_reporting_files_its_own_issue():
             None,
             TEST_OCDID,
             "pipeline_error",
-            {"error": "Pipeline run reported nothing new for 0:30:00"},
+            FailureDetail(error="Pipeline run reported nothing new for 0:30:00"),
         )
 
-    mock_issue.assert_awaited_once()
-    assert mock_issue.await_args.args[:2] == (TEST_CHANGESET_ID, "pipeline_error")
-    assert mock_issue.await_args.args[2] == [
-        {
-            "error": "Pipeline run reported nothing new for 0:30:00",
-            "last_status": "SCRAPE_PAGE",
-            "last_progress": 90,
-        }
-    ]
+    mock_issue.assert_awaited_once_with(
+        TEST_CHANGESET_ID,
+        PipelineErrorIssue(
+            data=FailureDetail(
+                error="Pipeline run reported nothing new for 0:30:00",
+                last_seen=LastSeen(status="SCRAPE_PAGE", progress=90),
+            )
+        ),
+    )
 
 
 @pytest.mark.unit

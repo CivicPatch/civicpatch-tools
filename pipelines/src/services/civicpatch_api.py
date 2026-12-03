@@ -9,6 +9,7 @@ from shared.utils.config_utils import (
     RoleConfig,
 )
 from shared.utils.id_utils import parse_jurisdiction_ocdid
+from shared.utils.run_reports import ErrorDetail
 from utils.request_utils import with_retry
 
 SERVER_SOURCE = os.getenv("CIVICPATCH_SERVER_SOURCE")
@@ -79,7 +80,7 @@ async def update_pipeline_run_status(
     status: str,
     progress: int,
     error_type: Optional[str] = None,
-    error_detail: Optional[dict] = None,
+    error_detail: Optional[ErrorDetail] = None,
 ):
     async def _update():
         env = get_env_vars()
@@ -88,7 +89,7 @@ async def update_pipeline_run_status(
             "progress": progress,
             "jurisdiction_ocdid": jurisdiction_ocdid,
             "error_type": error_type,
-            "error_detail": error_detail,
+            "error_detail": error_detail.model_dump(mode="json") if error_detail else None,
         }
 
         response = await client.patch(

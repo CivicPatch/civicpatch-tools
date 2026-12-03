@@ -1,6 +1,7 @@
 import { html, TemplateResult } from "lit-html";
 import type { Issue } from "./issue-row.js";
-import { formatIssueType, getIssueDetail } from "./utils.js";
+import { ISSUE_TYPE } from "../../schemas/issue-types.js";
+import { formatIssueType } from "./utils.js";
 
 // Two sections over the same table machinery — a run's failure is dismissed and re-scraped, a
 // person's report is read — so one component, two configurations.
@@ -30,11 +31,13 @@ export const SECTIONS: Record<string, SectionConfig> = {
     columns: ["Type", "Detail"],
     cells: (issue) => html`
       <td>
-        <span class="issues-page__issue-type-chip issues-page__issue-type-chip--${issue.issue_type.replace(/_/g, "-")}">
-          ${formatIssueType(issue.issue_type)}
+        <span class="issues-page__issue-type-chip issues-page__issue-type-chip--${issue.issue.issue_type.replace(/_/g, "-")}">
+          ${formatIssueType(issue.issue.issue_type)}
         </span>
       </td>
-      <td class="issues-page__issue-detail">${getIssueDetail(issue.data)}</td>
+      <td class="issues-page__issue-detail">
+        ${issue.issue.issue_type === ISSUE_TYPE.PIPELINE_ERROR ? issue.issue.data.error : ""}
+      </td>
     `,
   },
   [CHANGESET_ISSUES]: {
@@ -44,13 +47,16 @@ export const SECTIONS: Record<string, SectionConfig> = {
     urlPrefix: "reported",
     consequence: "Their changesets go back into the review queue.",
     columns: ["Report"],
-    cells: (issue) => html`
-      <td class="issues-page__issue-report">
-        <span class="issues-page__issue-report-title">${issue.data?.title ?? ""}</span>
-        ${issue.data?.body
-          ? html`<span class="issues-page__issue-report-body">${issue.data.body}</span>`
-          : null}
-      </td>
-    `,
+    cells: (issue) =>
+      issue.issue.issue_type === ISSUE_TYPE.USER_REPORTED
+        ? html`
+          <td class="issues-page__issue-report">
+            <span class="issues-page__issue-report-title">${issue.issue.data.title}</span>
+            ${issue.issue.data.body
+              ? html`<span class="issues-page__issue-report-body">${issue.issue.data.body}</span>`
+              : null}
+          </td>
+        `
+        : html`<td class="issues-page__issue-report"></td>`,
   },
 };

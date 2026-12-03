@@ -1,0 +1,68 @@
+import { html, type TemplateResult } from "lit-html";
+import { ISSUE_TYPE } from "../../schemas/issue-types.js";
+import { TRIED_REASON_LABEL, type TriedUrl } from "../../schemas/governing-law.js";
+import type { CostCapIssue, LastSeen, RunIssue } from "../../schemas/issues.js";
+import "./issue-data.css";
+
+export type IssueDataRow = [label: string, value: string | TemplateResult];
+
+const code = (text: string) => html`<code>${text}</code>`;
+
+const link = (url: string) => html`<a href=${url} target="_blank" rel="noopener noreferrer">${url}</a>`;
+
+const triedList = (tried: TriedUrl[]) =>
+  html`<ul class="issue-data__urls">
+    ${tried.map((attempt) => html`<li>${link(attempt.url)} ${TRIED_REASON_LABEL[attempt.reason]}</li>`)}
+  </ul>`;
+
+const urlList = (urls: string[]) =>
+  html`<ul class="issue-data__urls">${urls.map((url) => html`<li>${link(url)}</li>`)}</ul>`;
+
+const optional = (label: string, value: string | null | undefined): IssueDataRow[] =>
+  value ? [[label, code(value)]] : [];
+
+const lastSeenRows = (lastSeen: LastSeen | null | undefined): IssueDataRow[] =>
+  lastSeen
+    ? [["last seen", lastSeen.progress == null ? lastSeen.status : `${lastSeen.status}, ${lastSeen.progress}%`]]
+    : [];
+
+function costCapRows(issue: CostCapIssue): IssueDataRow[] {
+  if (!("cap_usd" in issue.data)) return [];
+  const { spent_usd, cap_usd, unfinished } = issue.data;
+  return [
+    ["spent", `$${spent_usd} of $${cap_usd}`],
+    ...(unfinished.length ? [["unread pages", urlList(unfinished)] as IssueDataRow] : []),
+  ];
+}
+
+function typeRows(issue: RunIssue): IssueDataRow[] {
+  switch (issue.issue_type) {
+    case ISSUE_TYPE.PIPELINE_ERROR:
+      return [
+        ["error", code(issue.data.error)],
+        ...optional("failed state", issue.data.failed_state),
+        ...optional("reported step", issue.data.reported_error_step),
+      ];
+    case ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND:
+    case ISSUE_TYPE.SOURCE_BLOCKED:
+      return [
+        ["missing", issue.data.missing],
+        ...(issue.data.tried.length ? [["tried", triedList(issue.data.tried)] as IssueDataRow] : []),
+      ];
+    case ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR:
+      return [["failure", code(issue.data.failure_reason)], ...optional("failure source", issue.data.failure_source)];
+    case ISSUE_TYPE.FEWER_THAN_EXPECTED:
+      return [["found", `${issue.data.found} of ${issue.data.expected}`]];
+    case ISSUE_TYPE.COST_CAP_REACHED:
+      return costCapRows(issue);
+    case ISSUE_TYPE.NO_ROSTER_FOUND:
+    case ISSUE_TYPE.DOMAIN_INACTIVE:
+    case ISSUE_TYPE.NO_GOVERNING_LAW:
+      return [];
+  }
+}
+
+export const issueDataRows = (issue: RunIssue): IssueDataRow[] => [
+  ...typeRows(issue),
+  ...lastSeenRows(issue.data.last_seen),
+];

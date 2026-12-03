@@ -17,6 +17,7 @@ from database.database import get_pool
 from database.changesets import live_roster_changeset
 from database.publications import dismiss_changeset
 from database.users import SYSTEM_USER_ID
+from shared.utils.run_reports import FailureDetail
 from shared.utils.statuses import ActivityType, DismissalReason
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_history/government"
@@ -500,7 +501,7 @@ async def test_an_entry_carries_what_the_run_reported():
     _total, entries = await db_jurisdictions.get_jurisdiction_activity(_OCDID)
     entry = next(e for e in entries if e.changeset_id == changeset_id)
 
-    assert [(i.issue_type, i.status) for i in entry.issues] == [
+    assert [(i.issue.issue_type, i.status) for i in entry.issues] == [
         ("cost_cap_reached", "pending")
     ]
 
@@ -638,7 +639,7 @@ async def test_a_settled_issue_still_appears_on_the_entry():
     assert len(entry.issues) == 1
     assert entry.issues[0].status == "superseded"
     # The payload, not just the type: `pipeline_error` alone says nothing.
-    assert entry.issues[0].data == {"error": "OPEN_ROUTER_TOKEN is not set"}
+    assert entry.issues[0].issue.data == FailureDetail(error="OPEN_ROUTER_TOKEN is not set")
 
 
 @pytest.mark.asyncio

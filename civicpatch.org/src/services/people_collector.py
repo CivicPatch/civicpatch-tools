@@ -7,6 +7,7 @@ import lib.storage as storage_service
 from core.images import cdn_urls, records_with_images, resolve_images
 from core.pipeline_run_issues import run_issue
 from core.pipeline_run_issues.failures import reported_failure_issue, run_level_type
+from core.pipeline_run_issues.issue import PipelineErrorIssue
 from core.pipeline_run_summary import pipeline_run_summary, summary_log_line
 from core.source_pages import frontier_links, source_page_rows
 from database.changesets import register_scrape_changeset
@@ -30,7 +31,7 @@ from shared.utils.statuses import (
     PipelineRunStatus,
 )
 from shared.utils.id_utils import parse_jurisdiction_ocdid
-from shared.utils.run_reports import RunFailure
+from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, RunFailure
 from shared.utils.taxonomy import Taxonomy
 from shared.utils.yaml_utils import yaml_dump, yaml_load
 
@@ -63,11 +64,7 @@ async def handle_submit_pipeline_run_artifacts(
         # else on the run, which the issues page falls back to rendering.
         # Keyed on the run, always: a scrape that never reached ingest minted no changeset,
         # and the run is the one thing every failure has.
-        await upsert_issue(
-            request.pipeline_run_id,
-            PipelineIssueType.PIPELINE_ERROR,
-            [{"error": str(e)}],
-        )
+        await upsert_issue(request.pipeline_run_id, PipelineErrorIssue(data=FailureDetail(error=str(e))))
         raise
 
 
@@ -222,7 +219,7 @@ async def _ingest_roster(
     # asks about, and filing them afterwards meant they never gated anything.
     issue = run_issue(PipelineRunKind.PEOPLE_COLLECTOR, workflow_context)
     if issue is not None:
-        await upsert_issue(request.pipeline_run_id, issue.issue_type, [issue.data])
+        await upsert_issue(request.pipeline_run_id, issue)
 
     await _apply_scrape_changes(changeset_id, request.jurisdiction_ocdid)
     await _record_resolved_url(
@@ -265,8 +262,10 @@ async def _record_pipeline_error(pipeline_run_id: str, workflow_context: dict) -
             f"[{pipeline_run_id}] Unrecognised error_step {reported!r}; filing as "
             f"{PipelineIssueType.PIPELINE_ERROR}"
         )
-    issue = reported_failure_issue(failure, reported, context_data.get("error_detail") or {})
-    await upsert_issue(pipeline_run_id, issue.issue_type, [issue.data])
+    raw_detail = context_data.get("error_detail")
+    error_detail = ERROR_DETAIL_ADAPTER.validate_python(raw_detail) if raw_detail else None
+    issue = reported_failure_issue(failure, reported, error_detail)
+    await upsert_issue(pipeline_run_id, issue)
 
 
 async def _log_run_summary(

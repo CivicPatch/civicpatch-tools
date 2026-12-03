@@ -16,7 +16,7 @@ import {
   RailFilterCheck,
   REPORTED_ISSUES_PATH,
 } from "../../components/section-nav/index.ts";
-import { KNOWN_ISSUE_TYPES } from "../../schemas/issue-types.js";
+import { KNOWN_ISSUE_TYPES } from "../../schemas/issue-types.ts";
 import { PIPELINE_KINDS, PIPELINE_LABELS } from "../../schemas/pipeline-kinds.ts";
 import "../../components/rail-states/rail-states.ts";
 

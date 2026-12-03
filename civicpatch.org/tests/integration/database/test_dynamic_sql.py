@@ -21,6 +21,7 @@ import database.issue_listings as db_issue_listings
 import database.issues as db_issues
 import database.summary as db_summary
 import database.users as db_users
+from tests.integration import factories
 
 _FAKE_UUID = "00000000-0000-0000-0000-000000000000"
 _FAKE_OCDID = "ocd-jurisdiction/country:us/state:zz/place:nowhere/government"
@@ -390,8 +391,8 @@ async def test_upsert_issue_refreshes_rather_than_duplicating():
         run_id = (await cur.fetchone())[0]
         await conn.commit()
 
-    await db_issues.upsert_issue(run_id, "pipeline_error", [{"error": "first"}])
-    await db_issues.upsert_issue(run_id, "pipeline_error", [{"error": "second"}])
+    await db_issues.upsert_issue(run_id, factories.pipeline_error_issue("first"))
+    await db_issues.upsert_issue(run_id, factories.pipeline_error_issue("second"))
 
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(

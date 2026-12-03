@@ -12,7 +12,7 @@ from database.issues import upsert_issue
 from database.jurisdiction_pipelines import get_jurisdictions_with_runs_in_flight, get_run_facts
 from database.pipeline_flow import count_open_issues_by_kind, count_runs_in_flight_by_kind
 from database.pipeline_runs import update_pipeline_run_status
-from shared.utils.statuses import PipelineIssueType, PipelineRunKind, PipelineRunStatus
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 from tests.integration import factories
 
 _STATE = "zp"
@@ -98,7 +98,7 @@ async def test_flow_counts_runs_in_flight_and_open_issues_by_pipeline():
     await factories.start_run(_BUSY, kind=PEOPLE)
     await factories.start_run(_IDLE, kind=PEOPLE)
     failed = await _finished_run(_IDLE, LAW, PipelineRunStatus.ERROR)
-    await upsert_issue(failed, PipelineIssueType.COST_CAP_REACHED, [{"spent_usd": "0.5000"}])
+    await upsert_issue(failed, factories.cost_cap_issue())
 
     running = await count_runs_in_flight_by_kind(_STATE)
     issues = await count_open_issues_by_kind(_STATE)

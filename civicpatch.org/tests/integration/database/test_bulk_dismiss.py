@@ -12,7 +12,7 @@ from psycopg import sql
 
 import database.issues as issues_db
 from database.database import get_pool
-from shared.utils.statuses import PipelineIssueStatus, PipelineIssueType
+from shared.utils.statuses import PipelineIssueStatus
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_bulk/government"
@@ -45,9 +45,7 @@ async def _one_of_each() -> tuple[str, str]:
     """One of each, so both statements have something to match."""
     run_id = await factories.start_run(_OCDID)
     changeset_id = await factories.complete_run(run_id)
-    await issues_db.upsert_issue(
-        run_id, PipelineIssueType.PIPELINE_ERROR, [{"error": "boom"}]
-    )
+    await issues_db.upsert_issue(run_id, factories.pipeline_error_issue())
     reported_id = await issues_db.create_user_reported_issue(
         changeset_id, "wrong seat", "not on the council", "", 0, "someone"
     )

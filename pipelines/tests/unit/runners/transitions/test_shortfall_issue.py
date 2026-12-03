@@ -12,11 +12,16 @@ import pytest
 
 from runners.pipeline03_people_collector.schemas import FindJurisdictionUrlStep, ProgressState
 from runners.pipeline03_people_collector.transitions.main import review_output_transition
+from decimal import Decimal
+
+from runners.pipeline03_people_collector.schemas import Link, LinkFrontier, LinkStatus
 from runners.pipeline03_people_collector.transitions.crawl_page_transition import (
     STOP_COST_CAP,
+    cost_cap_detail,
     run_report,
 )
-from shared.utils.run_reports import Shortfall
+from shared.schemas import PipelineRunLimits
+from shared.utils.run_reports import CostCapDetail, Shortfall
 from shared.utils.statuses import PipelineRunErrorType, PipelineRunStatus
 from tests.factories.pipeline_run_context import pipeline_run_context_factory
 
@@ -65,3 +70,17 @@ async def test_an_empty_roster_is_an_error_and_reports_neither_cap_nor_shortfall
     assert next_state == PipelineRunStatus.SEND_ERROR
     assert next_context.data.error_step == PipelineRunErrorType.NO_ROSTER_FOUND
     assert (next_context.data.stopped_at_cost_cap, next_context.data.shortfall) == (False, None)
+
+
+def test_a_cost_cap_stop_reports_the_spend_and_the_pages_left_unread():
+    frontier = LinkFrontier(
+        links={
+            "a": Link(url="https://example.com/a", status=LinkStatus.DONE.value),
+            "b": Link(url="https://example.com/b", status=LinkStatus.PENDING.value),
+        }
+    )
+    limits = PipelineRunLimits(max_pages=10, pipeline_run_cap_usd=Decimal("0.50"))
+
+    detail = cost_cap_detail(Decimal("0.51"), limits, frontier)
+
+    assert detail == CostCapDetail(spent_usd=Decimal("0.51"), cap_usd=Decimal("0.50"), unfinished=["https://example.com/b"])

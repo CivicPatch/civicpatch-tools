@@ -27,7 +27,7 @@ async def handle_pipeline_run_submission(kind: PipelineRunKind, pipeline_run_id:
         logger.info(f"[{pipeline_run_id}] Recorded {recorded} LLM call(s)")
         issue = run_issue(kind, context)
         if issue is not None:
-            await upsert_issue(pipeline_run_id, issue.issue_type, [issue.data])
+            await upsert_issue(pipeline_run_id, issue)
     except Exception:
         logger.exception(f"[{pipeline_run_id}] {kind} submission failed")
     finally:

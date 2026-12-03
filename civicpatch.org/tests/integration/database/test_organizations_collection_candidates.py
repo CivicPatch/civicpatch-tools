@@ -13,7 +13,7 @@ from database.database import get_pool
 from database.governing_law import get_organizations_collection_candidates
 from database.issues import upsert_issue
 from database.pipeline_runs import has_unfinished_run
-from shared.utils.statuses import PipelineIssueType, PipelineRunKind
+from shared.utils.statuses import PipelineRunKind
 
 from tests.integration import factories
 
@@ -132,7 +132,7 @@ async def test_a_place_whose_governing_law_issue_waits_is_still_a_candidate():
     """Pipeline 2 reads the law pipeline 1 stored; the issue waits for a person."""
     run_id = await factories.start_run(_NEVER_ORG, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     await factories.fail_run(run_id)
-    await upsert_issue(run_id, PipelineIssueType.SOURCE_BLOCKED, [{"missing": "charter"}])
+    await upsert_issue(run_id, factories.source_blocked_issue())
 
     assert [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)] == [_NEVER_ORG, _STALE_ORG]
 

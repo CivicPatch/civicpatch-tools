@@ -7,11 +7,12 @@ from runners.pipeline03_people_collector.constants import (
 )
 from shared.schemas import PipelineRunLimits
 from shared.utils import url_utils
-from shared.utils.run_reports import PeopleRunReport, Shortfall
+from shared.utils.run_reports import CostCapDetail, PeopleRunReport, Shortfall
 from shared.utils.statuses import PipelineIssueType
 
 from ..schemas import (
     Link,
+    LinkFrontier,
     LinkStatus,
     PeopleCollectorState,
     PeopleCollectorStep,
@@ -20,6 +21,7 @@ from ..schemas import (
 from ..steps.step_02_crawl_page.step_02c_process_page_content.organization_progress import (
     is_done,
 )
+from ..utils.links import get_links_with_status
 
 # Why the crawl stopped, when it stopped early. `None` is "it did not" and the fourth case —
 # having found what it came for — is a *good* stop and needs no reason.
@@ -90,6 +92,12 @@ def is_short_of_expected(progress: ProgressState) -> bool:
 def run_report(stop_reason: str | None, progress: ProgressState) -> PeopleRunReport:
     shortfall = Shortfall(found=progress.current_data, expected=progress.required_data) if is_short_of_expected(progress) else None
     return PeopleRunReport(stopped_at_cost_cap=stop_reason == STOP_COST_CAP, shortfall=shortfall)
+
+
+def cost_cap_detail(current_cost: Decimal, limits: PipelineRunLimits, frontier: LinkFrontier) -> CostCapDetail:
+    """The spend against the cap, and the pages left unread when it was reached."""
+    unread = [link.url for link in get_links_with_status(frontier, [LinkStatus.PENDING])]
+    return CostCapDetail(spent_usd=current_cost, cap_usd=limits.pipeline_run_cap_usd, unfinished=unread)
 
 
 def should_stop_for_max_pages(

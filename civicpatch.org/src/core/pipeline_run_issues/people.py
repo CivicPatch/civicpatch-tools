@@ -2,16 +2,15 @@
 
 from typing import Any, Optional
 
-from shared.utils.run_reports import PeopleRunReport
-from shared.utils.statuses import PipelineIssueType
-from .issue import Issue
+from shared.utils.run_reports import NoDetail, PeopleRunReport
+from .issue import CostCapIssue, Issue, ShortfallIssue
 
 
 def people_issue(report: PeopleRunReport) -> Optional[Issue]:
     if report.stopped_at_cost_cap:
-        return Issue(issue_type=PipelineIssueType.COST_CAP_REACHED)
+        return CostCapIssue(data=report.cost_cap or NoDetail())
     if report.shortfall is not None:
-        return Issue(issue_type=PipelineIssueType.FEWER_THAN_EXPECTED, data=report.shortfall.model_dump(mode="json"))
+        return ShortfallIssue(data=report.shortfall)
     return None
 
 

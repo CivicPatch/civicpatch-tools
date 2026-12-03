@@ -1,22 +1,13 @@
 """The issue any run files when it ended in error, whatever its kind."""
 
-from typing import Any, Optional
+from typing import Optional
 
-from pydantic import BaseModel
-from shared.utils.run_reports import RunFailure, RunOutcome
+from shared.utils.run_reports import ErrorDetail, FailureDetail, LastSeen, NoDetail, RunFailure, RunOutcome
 from shared.utils.statuses import RUN_LEVEL_ISSUE_TYPES, PipelineIssueType, PipelineRunErrorType, PipelineRunStatus
-from .issue import Issue
+from .issue import Issue, PipelineErrorIssue, issue_of
 
 
 UNKNOWN_FAILURE = "the run ended in error without saying why"
-# Where an error step that is no known type goes, so the detail keeps it.
-REPORTED_ERROR_STEP = "reported_error_step"
-
-
-class FailureDetail(BaseModel):
-    # `error` is what the issues page shows for a run-level issue.
-    error: str
-    failed_state: Optional[str] = None
 
 
 def crash_issue(failure: Optional[RunFailure]) -> Optional[Issue]:
@@ -24,13 +15,11 @@ def crash_issue(failure: Optional[RunFailure]) -> Optional[Issue]:
     before its context says ERROR, so this reads the failure alone; None when nothing raised."""
     if failure is None:
         return None
-    detail = FailureDetail(error=failure.error, failed_state=failure.failed_state)
-    return Issue(issue_type=PipelineIssueType.PIPELINE_ERROR, data=detail.model_dump(mode="json"))
+    return PipelineErrorIssue(data=FailureDetail(error=failure.error, failed_state=failure.failed_state))
 
 
 def unknown_failure_issue() -> Issue:
-    detail = FailureDetail(error=UNKNOWN_FAILURE)
-    return Issue(issue_type=PipelineIssueType.PIPELINE_ERROR, data=detail.model_dump(mode="json"))
+    return PipelineErrorIssue(data=FailureDetail(error=UNKNOWN_FAILURE))
 
 
 def failure_issue(outcome: RunOutcome) -> Optional[Issue]:
@@ -49,23 +38,22 @@ def run_level_type(error_type: Optional[str]) -> PipelineIssueType | PipelineRun
     return next((known for known in RUN_LEVEL_ISSUE_TYPES if known == error_type), None)
 
 
-def reported_failure_issue(failure: Optional[RunFailure], error_step: Optional[str], error_detail: dict[str, Any]) -> Issue:
+def reported_failure_issue(failure: Optional[RunFailure], error_step: Optional[str], error_detail: Optional[ErrorDetail]) -> Issue:
     """People collector's error path: the engine's crash wins over any error step the context also has."""
     crash = crash_issue(failure)
     if crash is not None:
         return crash
     known = run_level_type(error_step)
-    if error_step and known is None:
-        return Issue(issue_type=PipelineIssueType.PIPELINE_ERROR, data={**error_detail, REPORTED_ERROR_STEP: error_step})
-    if not error_step and not error_detail:
-        return unknown_failure_issue()
-    return Issue(issue_type=known or PipelineIssueType.PIPELINE_ERROR, data=error_detail)
+    if known is not None:
+        return issue_of(known, error_detail)
+    failure_detail = error_detail if isinstance(error_detail, FailureDetail) else FailureDetail(error=UNKNOWN_FAILURE)
+    return PipelineErrorIssue(data=failure_detail.model_copy(update={"reported_error_step": error_step}))
 
 
-def settled_run_issue(error_type: str, error_detail: Optional[dict[str, Any]], last_seen: Optional[dict[str, Any]]) -> Issue:
+def settled_run_issue(error_type: str, error_detail: Optional[ErrorDetail], last_seen: Optional[LastSeen]) -> Issue:
     """A run that reached no report: the workflow settled it, with the last status it was seen in."""
-    detail = dict(error_detail or {})
-    if last_seen is not None:
-        detail.setdefault("last_status", last_seen["status"])
-        detail.setdefault("last_progress", last_seen["progress"])
-    return Issue(issue_type=run_level_type(error_type) or PipelineIssueType.PIPELINE_ERROR, data=detail)
+    issue_type = run_level_type(error_type) or PipelineIssueType.PIPELINE_ERROR
+    if error_detail is None and issue_type == PipelineIssueType.PIPELINE_ERROR:
+        return PipelineErrorIssue(data=FailureDetail(error=UNKNOWN_FAILURE, last_seen=last_seen))
+    detail = error_detail.model_copy(update={"last_seen": last_seen}) if error_detail else NoDetail(last_seen=last_seen)
+    return issue_of(issue_type, detail)

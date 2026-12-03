@@ -13,6 +13,7 @@ from database.database import get_pool
 from database.issues import create_user_reported_issue, upsert_issue
 from database.pipeline_runs import get_pipeline_runs_for_jurisdiction
 from shared.utils.statuses import PipelineRunErrorType
+from core.pipeline_run_issues.issue import NoDetailIssue
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_runs/government"
@@ -66,7 +67,7 @@ async def test_a_run_that_proposed_nothing_is_still_this_jurisdictions_run():
 async def test_the_reason_it_ended_comes_back_with_it():
     run_id = await factories.start_run(_OCDID)
     await factories.fail_run(run_id)
-    await upsert_issue(run_id, PipelineRunErrorType.NO_ROSTER_FOUND, [{}])
+    await upsert_issue(run_id, NoDetailIssue(issue_type=PipelineRunErrorType.NO_ROSTER_FOUND))
 
     runs = await get_pipeline_runs_for_jurisdiction(_OCDID)
 

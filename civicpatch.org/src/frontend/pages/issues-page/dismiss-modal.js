@@ -44,7 +44,7 @@ function DismissModal(host) {
 
   return html`
     <civ-modal
-      .title=${"Dismiss — " + formatIssueType(issue.issue_type)}
+      .title=${"Dismiss — " + formatIssueType(issue.issue.issue_type)}
       .content=${content}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleClose }}
