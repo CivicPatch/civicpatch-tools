@@ -1,5 +1,5 @@
 """The state's own list of charters decides: listed means a charter at its link, not listed means
-the classification's general law. How a state words and links its list is config, not code."""
+the classification's general law. How a state words and links its list is its `charter_links` file, not code."""
 
 import re
 from urllib.parse import urljoin
@@ -9,12 +9,11 @@ from ..fetchers import plain
 from ..schemas import FinderAnswer, LawKind, as_law_urls
 from shared.schemas import FoundBy
 from shared.utils.government_forms import name_suffix
-from shared.utils.layered_config import PLACE_PLACEHOLDER, CharterLinkList, GoverningLawConfig, resolve_classification
+from shared.utils.layered_config import GoverningLawConfig, resolve_classification
+from ..charter_links import PLACE_PLACEHOLDER, CharterLinkList
 
 
-async def find(governing_law: GoverningLawConfig, name: str) -> FinderAnswer:
-    charter_link_list = governing_law.charter_link_list
-    assert charter_link_list is not None, "finders.find calls this only for a state with a link list"
+async def find(charter_link_list: CharterLinkList, governing_law: GoverningLawConfig, name: str) -> FinderAnswer:
     index = await plain.fetch(charter_link_list.url)
     classification_id = resolve_classification(governing_law, name, None)
     general_law = governing_law.classifications[classification_id].general_law if classification_id else []

@@ -18,10 +18,16 @@ let closeTimer: number | undefined;
 
 const popoverId = (code: string) => `state-numbers-${code}`;
 
-function openNumbers(code: string) {
+function cancelClose() {
   window.clearTimeout(closeTimer);
+}
+
+// `source` makes the button the popover's anchor, as a click through popovertarget does; without it
+// position-area has nothing to place against and the popover lands at the window's edge.
+function openNumbers(code: string, source: HTMLElement) {
+  cancelClose();
   const popover = document.getElementById(popoverId(code));
-  if (popover && !popover.matches(":popover-open")) popover.showPopover();
+  if (popover && !popover.matches(":popover-open")) popover.showPopover({ source });
 }
 
 function closeNumbersSoon(code: string) {
@@ -41,7 +47,7 @@ function renderTracked(state: RegionState) {
       popovertarget=${popoverId(state.code)}
       popovertargetaction="show"
       aria-label="${state.name}: ${checkedShare(state)} of places checked, show the numbers"
-      @mouseenter=${() => openNumbers(state.code)}
+      @mouseenter=${(e: MouseEvent) => openNumbers(state.code, e.currentTarget as HTMLElement)}
       @mouseleave=${() => closeNumbersSoon(state.code)}
     >
       ${checkedShare(state)}
@@ -50,7 +56,7 @@ function renderTracked(state: RegionState) {
       popover
       id=${popoverId(state.code)}
       class="state-regions__numbers"
-      @mouseenter=${() => openNumbers(state.code)}
+      @mouseenter=${cancelClose}
       @mouseleave=${() => closeNumbersSoon(state.code)}
     >
       <b>${state.name}</b>

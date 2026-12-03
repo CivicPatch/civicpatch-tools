@@ -33,12 +33,12 @@ def _kept(found) -> list[tuple[str, LawKind]]:
     return [(law_url.url, law_url.kind) for law_url in found.law_urls]
 
 
-async def _run(answer, fetch, url: str | None = "https://www.lanecountyor.gov", target=_TARGET, page_test=_is_charter_page):
+async def _run(answer, fetch, url: str | None = "https://www.lanecountyor.gov", target=_TARGET, page_test=_is_charter_page, listed: tuple[str, ...] = ()):
     # The browser a 403 goes to meets the same answers as the plain fetch.
     with patch(f"{SEARCH}.gemini.run_prompt", new=AsyncMock(side_effect=answer)), patch(f"{FETCHERS}.plain.fetch", new=fetch), patch(
         f"{FETCHERS}.browser.fetch", new=fetch
     ):
-        return await search.find(target, page_test, "Lane County", url, "run-1", _OCDID, MagicMock())
+        return await search.find(target, page_test, list(listed), "Lane County", url, "run-1", _OCDID, MagicMock())
 
 
 @pytest.mark.asyncio
@@ -87,6 +87,30 @@ async def test_a_refused_or_wrong_url_falls_through_to_the_crawl():
 
 
 @pytest.mark.asyncio
+async def test_a_listed_url_is_read_though_the_model_names_nothing():
+    fetch = AsyncMock(side_effect=lambda url: _html(_FINAL, CHARTER_TEXT) if url == _FINAL else None)
+
+    found = await _run([{"urls": []}], fetch, url=None, listed=(_FINAL,))
+
+    assert _kept(found) == [(_FINAL, LawKind.CHARTER)]
+
+
+@pytest.mark.asyncio
+async def test_a_listed_url_the_host_refuses_is_among_the_urls_tried():
+    listed = "https://library.municode.com/or/lane/codes/code_of_ordinances"
+
+    async def fetch(url: str):
+        if url == listed:
+            raise RefusedByHost(url, 403, challenged=True)
+        return None
+
+    found = await _run([{"urls": []}], AsyncMock(side_effect=fetch), url=None, listed=(listed,))
+
+    assert found.law_urls == []
+    assert [tried.url for tried in found.tried] == [listed]
+
+
+@pytest.mark.asyncio
 async def test_a_host_that_challenges_the_crawl_is_among_the_urls_tried():
     async def fetch(url):
         if url == "https://www.lanecountyor.gov":
@@ -121,7 +145,7 @@ async def test_with_nothing_confirmed_and_no_site_nothing_is_found():
 async def test_a_target_with_no_terms_asks_no_model_and_crawls_nothing():
     no_terms = _TARGET.model_copy(update={"terms": []})
     with patch(f"{SEARCH}.gemini.run_prompt", new=AsyncMock()) as asked, patch(f"{FETCHERS}.plain.fetch", new=AsyncMock()) as fetched:
-        found = await search.find(no_terms, _is_charter_page, "Lane County", "https://www.lanecountyor.gov", "run-1", _OCDID, MagicMock())
+        found = await search.find(no_terms, _is_charter_page, [], "Lane County", "https://www.lanecountyor.gov", "run-1", _OCDID, MagicMock())
 
     asked.assert_not_awaited()
     fetched.assert_not_awaited()

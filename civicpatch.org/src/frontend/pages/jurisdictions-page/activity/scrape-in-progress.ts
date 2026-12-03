@@ -136,8 +136,8 @@ function ScrapeInProgress({ scrape, canCancel, canViewTemporalWorkflowState, onC
           : nothing}
         <civ-status-badge
           label="${scrape.pipeline_run_status}"
-          bg="var(--info-bg)"
-          color="var(--info)"
+          bg="var(--badge-info-fill)"
+          color="var(--badge-info-ink)"
         ></civ-status-badge>
         <span class="sip-timing">
           started ${dateStringToFriendly(scrape.created_at)}, running

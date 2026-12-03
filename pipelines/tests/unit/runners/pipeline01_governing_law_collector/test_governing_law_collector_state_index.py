@@ -1,12 +1,12 @@
 """Vermont's index decides: listed is a charter at its full text, not listed is general law.
-The wording and the link rewrite come from config, as Vermont's file gives them."""
+The wording and the link rewrite come from Vermont's charter links file, as it gives them."""
 
 from pathlib import Path
 
 import pytest
 
 from runners.pipeline01_governing_law_collector.finders.state_index import charter_links, charter_title_matches
-from shared.utils.layered_config import CharterLinkList, TextLink
+from runners.pipeline01_governing_law_collector.charter_links import CharterLinkList, TextLink
 
 pytestmark = pytest.mark.unit
 

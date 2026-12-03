@@ -4,7 +4,12 @@ as open-data's Vermont config has them."""
 
 import pytest
 
-from core.organization_placement import PlaceableOrganization, placed_organization_id, role_ids_of
+from core.organization_placement import (
+    PlaceableOrganization,
+    placed_organization_id,
+    role_ids_of,
+    without_default_if_placed_elsewhere,
+)
 from shared.schemas import Role, RoleConfig, SelectionMethod
 from shared.utils.taxonomy import build_taxonomy
 
@@ -104,3 +109,25 @@ def test_a_role_two_organizations_list_goes_to_the_default_when_the_person_sits_
     both = [*BRATTLEBORO, _organization("other-clerks", "Town Clerk")]
 
     assert placed_organization_id("Town Clerk", None, both, "town-officers", NOBODY, _TOWN, TAXONOMY) == "town-officers"
+
+
+def _records(*organization_ids: str) -> list[dict]:
+    return [{"label": "Commissioner", "organization_id": organization_id} for organization_id in organization_ids]
+
+
+@pytest.mark.unit
+def test_a_person_placed_in_one_body_has_their_default_records_moved_there():
+    placed = without_default_if_placed_elsewhere(_records("county-officers", "board", "county-officers"), "county-officers")
+    assert placed == _records("board", "board", "board")
+
+
+@pytest.mark.unit
+def test_a_person_placed_in_two_bodies_keeps_their_default_records():
+    records = _records("county-officers", "board", "library")
+    assert without_default_if_placed_elsewhere(records, "county-officers") == records
+
+
+@pytest.mark.unit
+def test_a_person_placed_nowhere_else_stays_in_the_default():
+    records = _records("county-officers", "county-officers")
+    assert without_default_if_placed_elsewhere(records, "county-officers") == records

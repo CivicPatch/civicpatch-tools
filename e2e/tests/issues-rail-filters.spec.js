@@ -7,12 +7,14 @@
  * And a pipeline, or a state, picked in the rail narrows the pipeline issues and is kept in the URL
  * And newest/oldest on a section's bulk row sorts that section and is kept in the URL
  * And a click anywhere on an issue's row toggles its details, as its Details button does
+ * And a blocked charter's details name what is missing and each url tried, with why it was not read
  *
  * Runs against the seeded issues and the real endpoints, so it also catches the list API
  * changing shape.
  */
 
 import { test, expect } from "../fixtures/index.js";
+import { BLOCKED_CHARTER_URL } from "../fixtures/db.js";
 
 const SEEDED_PIPELINE_ISSUE = "Navigation timed out";
 
@@ -150,4 +152,20 @@ test("a click anywhere on an issue's row toggles its details", async ({ adminPag
 
   await row.locator(".issues-page__issue-date").click();
   await expect(details).toHaveAttribute("aria-expanded", "false");
+});
+
+
+test("a blocked charter's details show what is missing and each url tried", async ({ adminPage: page }) => {
+  await page.goto("/issues");
+  await page.locator(".rail-filters__item", { hasText: "Source blocked" }).click();
+
+  await pipelineSection(page).getByRole("button", { name: "Details" }).first().click();
+
+  const details = page.locator("issue-details");
+  await expect(details.locator("dt", { hasText: "missing" })).toBeVisible();
+  await expect(details.locator("dd", { hasText: "charter" }).first()).toBeVisible();
+  const tried = details.locator(".issues-page__details-tried li");
+  await expect(tried).toHaveCount(1);
+  await expect(tried.getByRole("link", { name: BLOCKED_CHARTER_URL })).toHaveAttribute("href", BLOCKED_CHARTER_URL);
+  await expect(tried).toContainText("refused us");
 });

@@ -8,6 +8,7 @@ from typing import List, Optional
 import httpx
 import services.civicpatch_api as civicpatch_api
 from runners.pipeline01_governing_law_collector import converters, fetchers, finders
+from ..charter_links import read_charter_links
 from ..schemas import FinderAnswer, GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawKind, LawUrl
 from shared.schemas import GoverningLaw, GoverningLawKind, JurisdictionExtras, PipelineRunLimits
 from shared.utils.layered_config import GovernedBy
@@ -32,7 +33,8 @@ async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context:
 
 
 async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, _client: httpx.AsyncClient) -> Step:
-    answer = await finders.find(context.data.config, context.pipeline_run_id, context.data.jurisdiction_ocdid, logger)
+    jurisdiction_ocdid = context.data.jurisdiction_ocdid
+    answer = await finders.find(context.data.config, read_charter_links(jurisdiction_ocdid), context.pipeline_run_id, jurisdiction_ocdid, logger)
     logger.info(f"{answer.found_by}: {len(answer.urls_of(LawKind.CHARTER))} charter url(s), {len(answer.urls_of(LawKind.STATUTE))} general law url(s)")
     return _next(context, answer=answer, governed_by=_governed_by(context, answer)), GoverningLawCollectorStep.STORE_SOURCES
 

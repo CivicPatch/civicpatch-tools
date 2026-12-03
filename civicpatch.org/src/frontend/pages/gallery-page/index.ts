@@ -99,9 +99,9 @@ function renderStatusBadges() {
     "Status badges",
     html`
       <div class="gallery-page__row">
-        <civ-status-badge label="3 to review" bg="var(--warning-tint)" color="var(--warning)"></civ-status-badge>
-        <civ-status-badge label="2 dismissed" bg="var(--diff-removed-bg)" color="var(--diff-removed)"></civ-status-badge>
-        <civ-status-badge label="5 published" bg="var(--diff-added-bg)" color="var(--diff-added)"></civ-status-badge>
+        <civ-status-badge label="3 to review" bg="var(--badge-warning-fill)" color="var(--badge-warning-ink)"></civ-status-badge>
+        <civ-status-badge label="2 dismissed" bg="var(--badge-error-fill)" color="var(--badge-error-ink)"></civ-status-badge>
+        <civ-status-badge label="5 published" bg="var(--badge-success-fill)" color="var(--badge-success-ink)"></civ-status-badge>
         <civ-status-badge label="1 roster edit" bg="var(--surface-2)" color="var(--text-muted)"></civ-status-badge>
       </div>
     `,
