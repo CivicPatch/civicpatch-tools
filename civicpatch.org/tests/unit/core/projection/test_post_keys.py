@@ -9,6 +9,7 @@ from shared.utils.taxonomy import build_taxonomy
 
 from core.projection.facts import PostKey, SourceRecord
 from core.projection.posts import post_keys
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -57,7 +58,7 @@ def record(
 
 
 def keys(*records: SourceRecord) -> tuple[PostKey, ...]:
-    return post_keys(records, JURISDICTION, TAXONOMY)
+    return post_keys(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
 
 @pytest.mark.unit

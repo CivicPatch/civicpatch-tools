@@ -6,6 +6,8 @@ config files: a level's, with a state's additions when one is named.
 
 Run with: mise run tcp-integration
 """
+import json
+
 import pytest
 import pytest_asyncio
 from fastapi import FastAPI
@@ -137,3 +139,48 @@ async def test_no_level_is_every_role_with_every_files_aliases(client):
     by_id = {r["id"]: r for r in response.json()["data"]["roles"]}
     assert "zz-route-mayor" in by_id
     assert "zz route alderperson" in by_id["member"]["aliases"]
+
+
+_LAWFUL_TOWN = "ocd-jurisdiction/country:us/state:zz/place:route_lawful_town/government"
+_LAWLESS_TOWN = "ocd-jurisdiction/country:us/state:zz/place:route_lawless_town/government"
+# Its law has the clerk appointed; the config says voters elect one.
+_APPOINTED_CLERK = json.dumps({
+    "posts": [{"role": "zz-route-clerk", "label": "Town Clerk", "organization_id": "Town Officers",
+               "sources": [{"url": "https://example.gov/clerk", "note": "the board appoints a clerk",
+                            "extras": {"source_page_id": "p1", "matched_in": "sentence"}}],
+               "extras": {"selection_method": "appointed"}}],
+    "extras": {"governing_law_collected_at": "2026-12-04T00:00:00Z"},
+})
+
+
+@pytest_asyncio.fixture
+async def towns():
+    pool = await get_pool()
+
+    async def wipe():
+        async with pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = ANY(%s)", ([_LAWFUL_TOWN, _LAWLESS_TOWN],))
+            await conn.commit()
+
+    await wipe()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        for ocdid, organizations in [(_LAWFUL_TOWN, _APPOINTED_CLERK), (_LAWLESS_TOWN, None)]:
+            await cur.execute(
+                "INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data, extras_organizations, updated_at)"
+                " VALUES (%s, 'zz', 'active', %s, %s::jsonb, now())",
+                (ocdid, json.dumps({"name": ocdid}), organizations),
+            )
+        await conn.commit()
+    yield
+    await wipe()
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_place_s_law_says_how_its_roles_are_filled_over_the_config(client, towns):
+    def clerk(ocdid: str) -> str:
+        roles = client.get(_PREFIX, params={"jurisdiction_ocdid": ocdid}).json()["data"]["roles"]
+        return next(role["selection_method"] for role in roles if role["id"] == "zz-route-clerk")
+
+    assert clerk(_LAWFUL_TOWN) == "appointed"
+    assert clerk(_LAWLESS_TOWN) == "elected_by_voters"

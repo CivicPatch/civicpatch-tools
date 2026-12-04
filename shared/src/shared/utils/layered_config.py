@@ -158,6 +158,14 @@ def jurisdiction_roles(configs: dict[str, ConfigFile], jurisdiction_ocdid: str) 
     return layer_roles(configs, parsed.level, parsed.state)
 
 
+def with_law_selection_methods(roles: list[Role], methods_by_role_id: dict[str, SelectionMethod]) -> list[Role]:
+    """One jurisdiction's roles as its law fills them: the law's method over the config's, for its roles only."""
+    return [
+        role.model_copy(update={"selection_method": methods_by_role_id[role.id]}) if role.id in methods_by_role_id else role
+        for role in roles
+    ]
+
+
 def every_role(configs: dict[str, ConfigFile]) -> list[Role]:
     """One role per id across every level and state, with every alias any file gives it: for a
     reader that has no jurisdiction (the roles list, unmatched-term triage)."""

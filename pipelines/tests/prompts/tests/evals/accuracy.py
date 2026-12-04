@@ -103,12 +103,16 @@ def build_eval_taxonomy() -> Taxonomy:
     same taxonomy it does — an audit using different normalization reports differences that
     the scorer would never have counted.
     """
+    return build_taxonomy(RoleConfig(roles=eval_roles()))
+
+
+def eval_roles() -> list[Role]:
+    """The fixture's roles, for a caller that sets how some are filled before building a taxonomy."""
     data = yaml.safe_load(ROLE_ALIASES_PATH.read_text(encoding="utf-8")) or {}
-    roles = [
+    return [
         Role(id=label.lower().replace(" ", "-"), label=label, aliases=list(aliases or []))
         for label, aliases in (data.get("roles") or {}).items()
     ]
-    return build_taxonomy(RoleConfig(roles=roles))
 
 
 # The app's own normalizers, so the eval cannot fail a value the pipeline would have

@@ -40,6 +40,22 @@ async def get_extras_organizations(cur, jurisdiction_ocdid: str) -> GoverningLaw
     return _parsed(row[0]) if row else None
 
 
+async def get_extras_organizations_for(jurisdiction_ocdids: list[str]) -> dict[str, GoverningLawOrganizations]:
+    """The law answers these jurisdictions have; one without an answer is left out."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
+            SELECT jurisdiction_ocdid, extras_organizations
+            FROM jurisdictions
+            WHERE jurisdiction_ocdid = ANY(%s) AND extras_organizations IS NOT NULL
+            """,
+            (jurisdiction_ocdids,),
+        )
+        rows = await cur.fetchall()
+    return {jurisdiction_ocdid: GoverningLawOrganizations.model_validate(value) for jurisdiction_ocdid, value in rows}
+
+
 async def get_extras_organizations_by_input_hash(input_hash: str) -> GoverningLawOrganizations | None:
     """The newest answer, from any active jurisdiction, read from the same inputs."""
     pool = await get_pool()

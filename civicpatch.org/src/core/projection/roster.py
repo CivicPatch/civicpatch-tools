@@ -6,11 +6,11 @@ Each step is a resolver with its own module and tests; this only chains them:
 """
 
 from pydantic import BaseModel
-from shared.utils.taxonomy import Taxonomy
 
 from core.images import published_image_url
 from core.projection.canonical_ids import SAME_AS, canonical_ids
 from core.projection.facts import ClaimKind, EntityType, Facts
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.field_value import NAME, overridden_source_values
 from core.projection.live_facts import live_facts
 from core.projection.partial_records import with_inherited_blanks
@@ -24,7 +24,7 @@ class Roster(BaseModel, frozen=True):
     people: tuple[Person, ...] = ()
 
 
-def derive_roster(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> Roster:
+def derive_roster(facts: Facts, context: JurisdictionContext) -> Roster:
     """`facts` is what the loader returned: published, cut at as-of, withdraws not yet applied.
 
     People come back sorted by id so two rebuilds of the same facts agree (R6).
@@ -32,8 +32,7 @@ def derive_roster(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> 
 
     live = with_post_merges(
         with_inherited_blanks(with_person_ids(live_facts(facts))),
-        jurisdiction_ocdid,
-        taxonomy,
+        context,
     )
     clusters = person_clusters(live)
     people = [
@@ -41,8 +40,7 @@ def derive_roster(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> 
             root_id,
             clusters[root_id],
             without_stale_claims(clusters[root_id], live),
-            jurisdiction_ocdid,
-            taxonomy,
+            context,
         )
         for root_id in sorted(clusters.keys())
     ]

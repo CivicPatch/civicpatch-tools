@@ -5,15 +5,16 @@ import pathlib
 
 import pytest
 import yaml
-from accuracy import build_eval_taxonomy
+from accuracy import eval_roles
 
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.organization_match import (
     match_by_words,
     place_words,
     with_role_aliases,
 )
-from shared.schemas import KnownOrganization, SelectionMethod
-from shared.utils.taxonomy import with_selection_methods
+from shared.schemas import KnownOrganization, RoleConfig, SelectionMethod
+from shared.utils.layered_config import with_law_selection_methods
+from shared.utils.taxonomy import build_taxonomy
 
 pytestmark = pytest.mark.unit
 
@@ -27,9 +28,8 @@ RIGHT_SHARE_FLOOR = 0.844
 
 def _answers() -> list[tuple[str, str, str]]:
     data = yaml.safe_load(CASES.read_text())
-    taxonomy = with_selection_methods(
-        build_eval_taxonomy(), {role_id: SelectionMethod.ELECTED_BY_MEMBERS for role_id in _FILLED_BY_MEMBERS}
-    )
+    roles = with_law_selection_methods(eval_roles(), {role_id: SelectionMethod.ELECTED_BY_MEMBERS for role_id in _FILLED_BY_MEMBERS})
+    taxonomy = build_taxonomy(RoleConfig(roles=roles))
     organizations_by_place = {
         slug: with_role_aliases(
             [KnownOrganization(id=entry["name"], **entry) for entry in data["organization_sets"][place["organizations"]]], taxonomy

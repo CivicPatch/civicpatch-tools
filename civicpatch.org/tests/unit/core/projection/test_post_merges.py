@@ -13,6 +13,7 @@ from core.projection.facts import Claim, ClaimKind, EntityType, Facts, PostKey, 
 from core.projection.memberships import MEMBERSHIP_LABEL_FIELD, MEMBERSHIP_START_DATE_FIELD
 from core.projection.post_merges import post_merges, with_post_merges
 from core.projection.roster import derive_roster
+from core.projection.jurisdiction_context import JurisdictionContext
 
 pytestmark = pytest.mark.unit
 
@@ -68,13 +69,13 @@ def merge(id: str, post: PostKey, into: PostKey) -> Claim:
 
 
 def posts_of(facts: Facts) -> list[PostKey]:
-    roster = derive_roster(facts, JURISDICTION, TAXONOMY)
+    roster = derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
     return [membership.post for person in roster.people for membership in person.memberships]
 
 
 def test_without_a_merge_the_facts_are_untouched():
     facts = Facts(records=(record("r1", "katie"),))
-    assert with_post_merges(facts, JURISDICTION, TAXONOMY) is facts
+    assert with_post_merges(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={})) is facts
 
 
 def test_the_mayor_read_under_council_is_held_in_the_mayors_office():
@@ -104,7 +105,7 @@ def test_a_membership_label_moves_with_the_membership():
     )
     facts = Facts(records=(record("r1", "katie"),), claims=(merge("m1", COUNCIL_MAYOR, OFFICE_MAYOR), label))
 
-    merged = with_post_merges(facts, JURISDICTION, TAXONOMY)
+    merged = with_post_merges(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
     [moved] = [c for c in merged.claims if c.id == "l1"]
     assert moved.entity_id == membership_id("katie", OFFICE_MAYOR.post_id)
@@ -116,7 +117,7 @@ def test_a_hand_placement_on_the_old_post_names_the_new_one():
     )
     facts = Facts(claims=(merge("m1", COUNCIL_MAYOR, OFFICE_MAYOR), placed))
 
-    merged = with_post_merges(facts, JURISDICTION, TAXONOMY)
+    merged = with_post_merges(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
     [moved] = [c for c in merged.claims if c.id == "p1"]
     assert (moved.post, moved.value) == (OFFICE_MAYOR, OFFICE_MAYOR.post_id)
@@ -127,7 +128,7 @@ def test_a_post_merged_twice_ends_where_the_chain_ends():
         records=(record("r1", "katie"),),
         claims=(merge("m1", COUNCIL_MAYOR, OFFICE_MAYOR), merge("m2", OFFICE_MAYOR, EXECUTIVE_MAYOR)),
     )
-    assert post_merges(facts, JURISDICTION, TAXONOMY) == {
+    assert post_merges(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={})) == {
         COUNCIL_MAYOR: EXECUTIVE_MAYOR,
         OFFICE_MAYOR: EXECUTIVE_MAYOR,
     }
@@ -163,6 +164,6 @@ def test_dates_on_both_memberships_combine_and_the_newest_stands():
         claims=(merge("m1", COUNCIL_MAYOR, OFFICE_MAYOR), on_council, in_office),
     )
 
-    [person] = derive_roster(facts, JURISDICTION, TAXONOMY).people
+    [person] = derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={})).people
     [membership] = person.memberships
     assert (membership.post, membership.start_date) == (OFFICE_MAYOR, "2026-01-01")

@@ -13,6 +13,7 @@ from shared.utils.taxonomy import build_taxonomy
 
 from core.projection.facts import PostKey, SourceRecord
 from core.projection.posts import records_by_post
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -60,7 +61,7 @@ def record(
 
 
 def grouped(records):
-    return records_by_post(records, JURISDICTION, TAXONOMY)
+    return records_by_post(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
 
 def ids_in(result, post: PostKey) -> list[str]:

@@ -14,6 +14,7 @@ from shared.utils.taxonomy import build_taxonomy
 
 from core.projection.facts import Claim, ClaimKind, EntityType, Facts, PostKey, SourceRecord
 from core.projection.people import derive_person
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -112,7 +113,7 @@ def membership_claim(
 
 
 def derive(members, facts, person_id="alice"):
-    return derive_person(person_id, members, facts, JURISDICTION, TAXONOMY)
+    return derive_person(person_id, members, facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
 
 @pytest.mark.unit

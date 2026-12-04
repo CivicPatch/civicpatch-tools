@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from shared.schemas import GovernmentForm, JurisdictionLevel, SelectionMethod
+from shared.schemas import GovernmentForm, JurisdictionLevel, Role, SelectionMethod
 from shared.utils.government_forms import DerivedOrganization, default_organization_name
 from shared.utils.layered_config import (
     Classification,
@@ -18,6 +18,7 @@ from shared.utils.layered_config import (
     government_form_organizations,
     jurisdiction_config,
     level_government_forms,
+    with_law_selection_methods,
     merged_config,
     resolve_classification,
     resolve_government_form,
@@ -513,3 +514,18 @@ def test_a_forms_role_label_may_be_an_alias_of_a_role():
 )
 def test_a_config_path_names_the_state_and_level_it_governs(path, layer):
     assert config_path_layer(path) == layer
+
+
+def test_a_jurisdictions_law_replaces_the_configs_methods_for_its_roles_only():
+    roles = [
+        Role(id="vice-mayor", label="Vice Mayor", selection_method=SelectionMethod.ELECTED_BY_MEMBERS),
+        Role(id="chair", label="Chair", selection_method=SelectionMethod.ELECTED_BY_MEMBERS),
+    ]
+
+    nashville = with_law_selection_methods(roles, {"vice-mayor": SelectionMethod.ELECTED_BY_VOTERS, "no-such-role": SelectionMethod.APPOINTED})
+
+    assert [(role.id, role.selection_method) for role in nashville] == [
+        ("vice-mayor", SelectionMethod.ELECTED_BY_VOTERS),
+        ("chair", SelectionMethod.ELECTED_BY_MEMBERS),
+    ]
+    assert roles[0].selection_method == SelectionMethod.ELECTED_BY_MEMBERS

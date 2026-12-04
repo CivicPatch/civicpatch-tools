@@ -14,6 +14,7 @@ from shared.utils.taxonomy import build_taxonomy
 from core.people_edits import POSTS_FIELD
 from core.projection.facts import Claim, ClaimKind, EntityType, Facts, PostKey, SourceRecord
 from core.projection.roster import derive_roster
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -72,7 +73,7 @@ def withdraw(id: str, target: str, entity_type: EntityType) -> Claim:
 
 
 def derive(facts: Facts):
-    return derive_roster(facts, JURISDICTION, TAXONOMY)
+    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
 
 def ids(roster):

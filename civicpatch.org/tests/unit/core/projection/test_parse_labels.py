@@ -15,6 +15,7 @@ from shared.utils.taxonomy import UNMATCHED_ROLE_ID, build_taxonomy
 from core.projection.facts import PostKey, SourceRecord
 from core.projection.membership_details import LabelDetails
 from core.projection.posts import parse_labels
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -59,12 +60,12 @@ def key(role_id: str, division: str = BASE) -> PostKey:
 
 
 def post_for(records) -> PostKey:
-    return parse_labels(records, JURISDICTION, TAXONOMY)[0]
+    return parse_labels(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))[0]
 
 
 def details(*labels: str) -> LabelDetails:
     records = [record(f"r{i}", label, minutes=i) for i, label in enumerate(labels)]
-    return parse_labels(records, JURISDICTION, TAXONOMY)[1]
+    return parse_labels(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))[1]
 
 
 @pytest.mark.unit
@@ -219,7 +220,7 @@ def test_every_losing_role_is_kept_in_rank_order():
         record("r3", "Council Member", minutes=3),
     ]
 
-    post, found = parse_labels(records, JURISDICTION, build_taxonomy(RoleConfig(roles=roles)))
+    post, found = parse_labels(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=build_taxonomy(RoleConfig(roles=roles)), organization_role_ids={}))
 
     assert post == key("chair")
     assert found.extra_roles == ("vice-chair", "council-member")
@@ -250,7 +251,7 @@ _LABEL_ROLES = [
 def _label(*labels: str) -> str | None:
     records = [record(f"r{i}", label, minutes=i) for i, label in enumerate(labels)]
     taxonomy = build_taxonomy(RoleConfig(roles=_LABEL_ROLES))
-    return parse_labels(records, JURISDICTION, taxonomy)[1].derived_membership_label
+    return parse_labels(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_ids={}))[1].derived_membership_label
 
 
 @pytest.mark.unit

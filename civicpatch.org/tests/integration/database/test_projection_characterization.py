@@ -37,7 +37,7 @@ from core.projection.roster import derive_roster
 from database import claims, divisions
 from database.database import get_pool
 from database.facts import load_facts
-from database.projection import stored_roster
+from database.projection import jurisdiction_context, stored_roster
 from database.publications import publish_changeset
 from database.roles import get_taxonomy_for
 from database.source_records import insert_source_records
@@ -265,7 +265,8 @@ async def _projection_diff() -> RosterDiff:
     async with pool.connection() as conn, conn.cursor() as cur:
         stored = await stored_roster(cur, _OCDID)
         facts = await load_facts(cur, _OCDID, datetime.datetime.now(datetime.timezone.utc))
-    derived = derive_roster(facts, _OCDID, taxonomy)
+        context = await jurisdiction_context(cur, _OCDID, taxonomy)
+    derived = derive_roster(facts, context)
     return roster_diff(stored, derived)
 
 

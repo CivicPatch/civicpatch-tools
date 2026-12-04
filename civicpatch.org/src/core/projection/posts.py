@@ -7,30 +7,32 @@ A post is `(organization, role, division)`. One read of the labels answers both 
 
 from collections.abc import Sequence
 
-from shared.utils.taxonomy import MEMBER_ROLE_ID, UNMATCHED_ROLE_ID, Taxonomy
+from shared.utils.taxonomy import UNMATCHED_ROLE_ID
 
 from core.membership_label import MembershipLabel, render
-from core.people_roles import derive_roles, holds_a_member_post
+from core.people_roles import derive_roles, holds_a_member_post, organization_post_role_id
 from core.projection.facts import PostKey, SourceRecord, latest_first
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.membership_details import LabelDetails, MembershipRecords
 
 
 def parse_labels(
-    records: Sequence[SourceRecord], jurisdiction_ocdid: str, taxonomy: Taxonomy
+    records: Sequence[SourceRecord], context: JurisdictionContext
 ) -> tuple[PostKey, LabelDetails]:
     """One batch's labels, read once: the post they put their person in, and everything else
     they said. Both answers come out of the same parse, which is why they are one call.
 
     A role the organization's members elect ("Vice Mayor", "Chair"), or an office with one holder
     named with a division ("Mayor District 5"), is held by a member: its post is the
-    organization's Member post at the division the label names."""
+    organization's own post role (`organization_post_role_id`) at the division the label names."""
     labels = list(
         dict.fromkeys(record.label for record in sorted(records, key=latest_first))
     )
-    parsed = derive_roles(labels, jurisdiction_ocdid, taxonomy)
-    ids_by_label = taxonomy.role_ids
-    if holds_a_member_post(parsed, taxonomy):
-        winner_id = MEMBER_ROLE_ID
+    parsed = derive_roles(labels, context.jurisdiction_ocdid, context.taxonomy)
+    ids_by_label = context.taxonomy.role_ids
+    if holds_a_member_post(parsed, context.taxonomy):
+        role_ids = context.organization_role_ids.get(records[0].organization_id, [])
+        winner_id = organization_post_role_id(role_ids, context.taxonomy)
     else:
         winner_id = ids_by_label.get(parsed.role) if parsed.role else None
 
@@ -70,7 +72,7 @@ def parse_labels(
 
 
 def post_keys(
-    records: Sequence[SourceRecord], jurisdiction_ocdid: str, taxonomy: Taxonomy
+    records: Sequence[SourceRecord], context: JurisdictionContext
 ) -> tuple[PostKey, ...]:
     """Distinct posts the records derive, batched per person as `records_by_post` does, sorted
     by `post_id` so rebuilds agree (R6)."""
@@ -82,14 +84,14 @@ def post_keys(
 
     by_post_id: dict[str, PostKey] = {}
     for batch in batches.values():
-        key, _ = parse_labels(batch, jurisdiction_ocdid, taxonomy)
+        key, _ = parse_labels(batch, context)
         by_post_id[key.post_id] = key
 
     return tuple(sorted(by_post_id.values(), key=lambda post: post.post_id))
 
 
 def records_by_post(
-    records: Sequence[SourceRecord], jurisdiction_ocdid: str, taxonomy: Taxonomy
+    records: Sequence[SourceRecord], context: JurisdictionContext
 ) -> dict[PostKey, MembershipRecords]:
     """One cluster's live records, bucketed by the post each one landed in, each bucket
     carrying the parse of the newest read that put them there.
@@ -106,7 +108,7 @@ def records_by_post(
 
     by_post: dict[PostKey, MembershipRecords] = {}
     for batch in batches.values():
-        post, details = parse_labels(batch, jurisdiction_ocdid, taxonomy)
+        post, details = parse_labels(batch, context)
         earlier_records = by_post[post].records if post in by_post else ()
         by_post[post] = MembershipRecords(
             records=(*earlier_records, *batch), details=details

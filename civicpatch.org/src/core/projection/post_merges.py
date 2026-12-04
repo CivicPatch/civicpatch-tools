@@ -8,27 +8,27 @@ and membership claims are read as the target's, in memory only: facts stay appen
 from collections.abc import Iterable
 
 from shared.utils.membership_ids import membership_id
-from shared.utils.taxonomy import Taxonomy
 
 from core.people_edits import POSTS_FIELD
 from core.projection.canonical_ids import SAME_AS, canonical_ids
 from core.projection.facts import Claim, EntityType, Facts, PostKey, SourceRecord
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.posts import parse_labels, post_keys
 
 
-def with_post_merges(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> Facts:
-    merged_into = post_merges(facts, jurisdiction_ocdid, taxonomy)
+def with_post_merges(facts: Facts, context: JurisdictionContext) -> Facts:
+    merged_into = post_merges(facts, context)
     if not merged_into:
         return facts
     return facts.model_copy(
         update={
-            "records": _records_merged(facts.records, merged_into, jurisdiction_ocdid, taxonomy),
+            "records": _records_merged(facts.records, merged_into, context),
             "claims": _claims_merged(facts, merged_into),
         }
     )
 
 
-def post_merges(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> dict[PostKey, PostKey]:
+def post_merges(facts: Facts, context: JurisdictionContext) -> dict[PostKey, PostKey]:
     """Every deleted post's key, mapped to the post it reads as. A chain resolves to its end."""
     merges: list[tuple[Claim, PostKey]] = []
     for claim in facts.claims:
@@ -36,7 +36,7 @@ def post_merges(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> di
             merges.append((claim, claim.post))
     if not merges:
         return {}
-    keys_by_id = {key.post_id: key for key in _known_keys(facts, jurisdiction_ocdid, taxonomy)}
+    keys_by_id = {key.post_id: key for key in _known_keys(facts, context)}
     for _, target in merges:
         keys_by_id[target.post_id] = target
     # Only a same office in another organization: records are re-read by organization alone.
@@ -53,8 +53,8 @@ def _same_office(old: PostKey, target: PostKey) -> bool:
     return (old.role_id, old.division_ocdid) == (target.role_id, target.division_ocdid)
 
 
-def _known_keys(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> set[PostKey]:
-    from_records = set(post_keys(facts.records, jurisdiction_ocdid, taxonomy))
+def _known_keys(facts: Facts, context: JurisdictionContext) -> set[PostKey]:
+    from_records = set(post_keys(facts.records, context))
     from_claims = {claim.post for claim in facts.claims if claim.post is not None}
     return from_records | from_claims
 
@@ -62,8 +62,7 @@ def _known_keys(facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> se
 def _records_merged(
     records: tuple[SourceRecord, ...],
     merged_into: dict[PostKey, PostKey],
-    jurisdiction_ocdid: str,
-    taxonomy: Taxonomy,
+    context: JurisdictionContext,
 ) -> tuple[SourceRecord, ...]:
     """Batched as `post_keys` batches: one person's records from one read of one organization."""
     batches: dict[tuple[str, str, str], list[SourceRecord]] = {}
@@ -71,7 +70,7 @@ def _records_merged(
         batches.setdefault((record.changeset_id, record.organization_id, record.person_id), []).append(record)
     organization_by_record: dict[str, str] = {}
     for batch in batches.values():
-        key, _ = parse_labels(batch, jurisdiction_ocdid, taxonomy)
+        key, _ = parse_labels(batch, context)
         if key in merged_into:
             for record in batch:
                 organization_by_record[record.id] = merged_into[key].organization_id

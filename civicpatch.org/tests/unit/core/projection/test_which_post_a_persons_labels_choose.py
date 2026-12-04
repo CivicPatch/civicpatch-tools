@@ -1,7 +1,7 @@
 """Which post a person's labels choose (plan 2's 2.5, 2.6d, 2.7b): a role elected by voters wins
 the post; a role the members elect ("Vice Mayor") or a one-holder office named with a division
-("Mayor District 5") puts the person on the organization's Member post at that division; an
-appointed role keeps its own post.
+("Mayor District 5") puts the person on the organization's own post role at that division (Member
+unless it lists one other role its members don't elect); an appointed role keeps its own post.
 
 Labels are the dry run's real ones (Alameda, Bakersfield, Antioch).
 """
@@ -14,6 +14,7 @@ from shared.utils.taxonomy import MEMBER_ROLE_ID, build_taxonomy
 
 from core.projection.facts import PostKey, SourceRecord
 from core.projection.posts import parse_labels, post_keys
+from core.projection.jurisdiction_context import JurisdictionContext
 
 pytestmark = pytest.mark.unit
 
@@ -69,7 +70,7 @@ def _post(role_id: str, division: str = BASE) -> PostKey:
 
 
 def _posts(*labels: str) -> set[PostKey]:
-    return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], JURISDICTION, TAXONOMY))
+    return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={})))
 
 
 def test_a_label_naming_both_roles_is_on_the_post_elected_by_voters():
@@ -77,7 +78,7 @@ def test_a_label_naming_both_roles_is_on_the_post_elected_by_voters():
 
 
 def test_the_role_elected_by_members_stays_on_the_membership():
-    _, details = parse_labels([_record("p0", "Mayor Pro Tem, District 3 Council Member")], JURISDICTION, TAXONOMY)
+    _, details = parse_labels([_record("p0", "Mayor Pro Tem, District 3 Council Member")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
 
     assert details.extra_roles == ("mayor-pro-tempore",)
 
@@ -108,7 +109,7 @@ def test_a_role_elected_by_members_wins_over_an_appointed_one_whatever_the_confi
         )
     )
 
-    post, _ = parse_labels([_record("p0", "Vice Mayor and City Manager")], JURISDICTION, taxonomy)
+    post, _ = parse_labels([_record("p0", "Vice Mayor and City Manager")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_ids={}))
 
     assert post == _post(MEMBER_ROLE_ID)
 
@@ -123,7 +124,7 @@ def test_a_mayor_naming_a_district_is_that_districts_member():
 
 def test_a_mayor_named_on_one_page_and_by_district_on_another_is_that_districts_member():
     post, details = parse_labels(
-        [_record("p0", "Mayor"), _record("p0", "Council Member District 5")], JURISDICTION, TAXONOMY
+        [_record("p0", "Mayor"), _record("p0", "Council Member District 5")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={})
     )
 
     assert post == _post(MEMBER_ROLE_ID, BASE + "/council_district:5")
@@ -136,3 +137,49 @@ def test_an_appointed_deputy_mayor_naming_a_district_is_that_districts_member():
 
 def test_a_bare_deputy_mayor_keeps_its_own_post():
     assert _posts("Deputy Mayor") == {_post("deputy-mayor")}
+
+
+_COUNTY_TAXONOMY = build_taxonomy(
+    RoleConfig(
+        roles=[
+            _role("supervisor", "Supervisor", 0, SelectionMethod.ELECTED_BY_VOTERS),
+            _role(MEMBER_ROLE_ID, "Member", 1, SelectionMethod.ELECTED_BY_VOTERS),
+            _role("chair", "Chair", 2, SelectionMethod.ELECTED_BY_MEMBERS),
+            _role("vice-chair", "Vice Chair", 3, SelectionMethod.ELECTED_BY_MEMBERS),
+        ]
+    )
+)
+
+
+def _board_posts(organization_role_ids: list[str], taxonomy=_COUNTY_TAXONOMY) -> set[PostKey]:
+    labels = ["Supervisor, District 1", "Chair, District 3", "Vice Chair, District 5"]
+    context = JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_ids={COUNCIL: organization_role_ids})
+    return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], context))
+
+
+def test_a_board_of_supervisors_chair_holds_a_supervisor_post_not_a_member_one():
+    """Sierra County CA: one board's chairs went to new member posts beside the law's supervisor posts."""
+    posts = _board_posts(["supervisor", "chair"])
+
+    assert {post.role_id for post in posts} == {"supervisor"}
+    assert len(posts) == 3
+
+
+def test_a_council_chair_still_holds_a_member_post():
+    assert {post.role_id for post in _board_posts([MEMBER_ROLE_ID, "chair"])} == {"supervisor", MEMBER_ROLE_ID}
+
+
+def test_a_chair_the_law_has_voters_elect_holds_a_chair_post_of_its_own():
+    voters_elect_the_chair = build_taxonomy(
+        RoleConfig(
+            roles=[
+                _role("supervisor", "Supervisor", 0, SelectionMethod.ELECTED_BY_VOTERS),
+                _role("chair", "Chair", 2, SelectionMethod.ELECTED_BY_VOTERS),
+                _role("vice-chair", "Vice Chair", 3, SelectionMethod.ELECTED_BY_MEMBERS),
+            ]
+        )
+    )
+
+    posts = _board_posts(["supervisor", "chair"], voters_elect_the_chair)
+
+    assert _post("chair", BASE + "/council_district:3") in posts
