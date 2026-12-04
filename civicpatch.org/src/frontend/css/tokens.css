@@ -149,6 +149,8 @@
   --rail-radius: 6px;
   /* Between a sidebar's section panels: the page shows through, so sections read apart. */
   --rail-section-gap: 0.75rem;
+  /* Between a page's columns (rail, body, side column): tighter as the window narrows. */
+  --column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
 
   --focus-ring: var(--accent);
   --focus-ring-soft: var(--info);

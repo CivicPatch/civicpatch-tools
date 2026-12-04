@@ -154,8 +154,10 @@ function HomePage() {
               </div>
 
               <div class="secbody home-page__main">
-                ${map}
-                ${renderBlogUpdates({ updates: blogUpdates })}
+                <div class="home-page__map-row">
+                  ${map}
+                  ${renderBlogUpdates({ updates: blogUpdates })}
+                </div>
                 ${selectedState
                   ? renderStateSummary({
                       state: selectedState,

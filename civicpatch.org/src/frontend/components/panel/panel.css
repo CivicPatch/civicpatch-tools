@@ -5,7 +5,8 @@
 .pane {
     border: var(--pane-border);
     border-radius: var(--pane-radius);
-    padding: 0 0.65rem 0.65rem;
+    /* No inline padding: panes have no border, so it only widened the gap between columns. */
+    padding: 0 0 0.65rem;
     margin-bottom: var(--pane-gap);
 }
 

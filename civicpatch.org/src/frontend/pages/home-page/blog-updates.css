@@ -18,10 +18,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Padding-top only, not both sides — symmetric padding on every row doubles the
-     gap at each boundary (this row's bottom padding plus the next row's top). One
-     side plus the border is the whole gap. */
-  padding-top: 0.75rem;
+  /* Block padding only: the base article's inline padding indents rows past the pane title. */
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -30,6 +28,7 @@
 }
 
 .blog-updates__row:last-child {
+  padding-bottom: 0;
   border-bottom: none;
 }
 
@@ -47,7 +46,7 @@
   /* Flex items stretch to fill the cross axis by default — without this, the anchor's
      hit box covers the row's full width, not just the visible title text. */
   align-self: flex-start;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   color: var(--text-default);
   text-decoration: none;
 }
@@ -77,12 +76,12 @@
   color: var(--text-muted);
   font-size: var(--font-size-xs);
   font-family: var(--font-mono);
-  margin-top: 0.3rem;
+  margin-top: 0.15rem;
 }
 
 .blog-updates__desc {
   color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  margin: 0.4rem 0 0;
+  font-size: var(--font-size-xs);
+  margin: 0.25rem 0 0;
 }
 }
