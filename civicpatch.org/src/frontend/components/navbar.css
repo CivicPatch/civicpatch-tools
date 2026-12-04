@@ -308,17 +308,16 @@
     .user-info {
       display: none;
     }
-    nav {
+    civ-navbar nav,
+    nav.nav--logged-out {
       flex-wrap: wrap;
       gap: 0.75rem;
       padding-top: 1rem;
       padding-bottom: 1rem;
-      padding-inline: 0.5rem;
     }
     civ-navbar nav:not(.nav--logged-out) {
       flex-wrap: nowrap;
       padding-block: 0.2rem;
-      padding-inline: 0.75rem;
     }
     nav.nav--logged-out {
       padding-top: 1rem;

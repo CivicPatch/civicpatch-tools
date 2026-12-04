@@ -163,7 +163,7 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
   };
 
   return html`
-    <main class="user-profile-page page-content" data-layout="mux">
+    <div class="user-profile-page page-content" data-layout="mux">
       ${PageLinks(
         "user",
         userSection(username, candidatesLoading ? null : candidates.length),
@@ -286,7 +286,7 @@ function UserActivityPage({ target_user_id, username }: UserActivityPageProps) {
             : null}
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

@@ -5,7 +5,8 @@
 
 .sectioned {
   display: grid;
-  grid-template-columns: 9rem 1fr;
+  /* Wide enough for the home page's activity rows, which split the rail into three columns. */
+  grid-template-columns: clamp(11rem, 24vw, 280px) minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
 }

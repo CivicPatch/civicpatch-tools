@@ -109,7 +109,7 @@ function IssuesPage() {
   const isPipeline = kind === PIPELINE_RUN_ISSUES;
 
   return html`
-    <main class="issues-page page-content" data-layout="mux">
+    <div class="issues-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), window.location.pathname)}
       <div class="sectioned">
       <div class="sectioned__rail">
@@ -137,7 +137,7 @@ function IssuesPage() {
       ></issues-section>`)}
       </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

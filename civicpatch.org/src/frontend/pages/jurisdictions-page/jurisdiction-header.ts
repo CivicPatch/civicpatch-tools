@@ -79,7 +79,7 @@ function renderBreadcrumb(name: string, ocdid: string) {
   const state = jurisdictionOcdidToState(ocdid);
   if (!state) return nothing;
   return html`
-    <nav class="jurisdiction-page__breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="${municipalitiesUrl(state)}">${stateLabelForCode(state)}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">${name}</span>

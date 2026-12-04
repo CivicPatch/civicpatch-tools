@@ -14,21 +14,6 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-/* navbar.css styles the bare `nav` selector (centred, a 3px rule) and elements.css spaces it
-   between; undo both for this breadcrumb. */
-.jurisdiction-page__breadcrumb {
-  display: flex;
-  justify-content: flex-start;
-  gap: 0.4rem;
-  max-width: none;
-  margin: 0 0 0.4rem;
-  padding: 0;
-  border-bottom: none;
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-  text-transform: lowercase;
-}
-
 .jurisdiction-page__h1 {
   margin: 0 0 0.6rem;
   font-size: var(--font-size-title);

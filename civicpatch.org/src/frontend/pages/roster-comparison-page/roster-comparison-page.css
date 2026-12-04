@@ -326,11 +326,11 @@
 
 /* Multiplexer: the organizations list leads; the panels below scroll inside the page, under the sticky title bars. */
 @media (min-width: 901px) and (min-height: 900px) {
-    main[data-layout="mux"] {
+    [data-layout="mux"] {
         overflow: hidden;
     }
 
-    main[data-layout="mux"] .rc-body {
+    [data-layout="mux"] .rc-body {
         flex: 1;
         min-height: 0;
         overflow-y: auto;

@@ -188,10 +188,10 @@ function PipelinesPage() {
       .finally(() => setStarting(null));
   };
 
-  if (error) return html`<main class="pipelines-page page-content"><p class="pipelines-page__empty">${error}</p></main>`;
+  if (error) return html`<div class="pipelines-page page-content"><p class="pipelines-page__empty">${error}</p></div>`;
 
   return html`
-    <main class="pipelines-page page-content" data-layout="mux">
+    <div class="pipelines-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), "/pipelines")}
       <div class="sectioned">
       <div class="sectioned__rail">
@@ -265,7 +265,7 @@ function PipelinesPage() {
         : nothing}
       </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

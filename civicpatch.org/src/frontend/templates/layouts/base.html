@@ -44,7 +44,7 @@
     </head>
     <body>
         {% block header %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% endblock %}
-        <main class="container-fluid {% block main_class %}{% endblock %}">
+        <main class="container-fluid">
             {% block content %}{% endblock %}
         </main>
 

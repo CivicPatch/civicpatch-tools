@@ -162,7 +162,7 @@ function BulkReviewPage() {
   const failed = results.filter((result) => !result.published);
 
   return html`
-    <main class="bulk-review page-content" data-layout="mux">
+    <div class="bulk-review page-content" data-layout="mux">
       ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), PAGE_PATH)}
       <div class="sectioned">
         <div class="sectioned__rail">${SectionNav("manage", stateRail(waiting, stateCode))}</div>
@@ -198,7 +198,7 @@ function BulkReviewPage() {
           ></bulk-review-list>
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

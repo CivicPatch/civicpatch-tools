@@ -114,8 +114,8 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
   };
 
   const shownError = error ?? summaryError;
-  if (shownError) return html`<main class="page-content rc-page"><p class="rc-error">${shownError}</p></main>`;
-  if (!summary) return html`<main class="page-content rc-page"><p class="rc-note">Loading…</p></main>`;
+  if (shownError) return html`<div class="page-content rc-page"><p class="rc-error">${shownError}</p></div>`;
+  if (!summary) return html`<div class="page-content rc-page"><p class="rc-note">Loading…</p></div>`;
   const { run } = summary;
   const jurisdictions = nothingTicked
     ? null
@@ -146,7 +146,7 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
             })
           : null}`;
 
-  return html`<main class="page-content rc-page" data-layout="mux">
+  return html`<div class="page-content rc-page" data-layout="mux">
     ${PageLinks("manage", manageSection(permissions), LIST_PATH)}
     <div class="sectioned">
     <div class="sectioned__rail">
@@ -174,7 +174,7 @@ function RosterComparisonPage({ run_id: runId }: RosterComparisonPageProps) {
     </div>
     </div>
     </div>
-  </main>`;
+  </div>`;
 }
 
 // Who ran it links to their profile for the same viewers the list of runs links it for.

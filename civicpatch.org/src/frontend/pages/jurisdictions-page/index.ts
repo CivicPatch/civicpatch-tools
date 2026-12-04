@@ -286,7 +286,7 @@ function JurisdictionPage({
   // Nothing until sign-in is known, so a maintainer never sees the visitor page first.
   if (authLoading) return nothing;
   return html`
-    <main class="jurisdiction-page page-content" data-layout="mux">
+    <div class="jurisdiction-page page-content" data-layout="mux">
       ${isSignedIn
         ? PageLinks(
             "jurisdiction",
@@ -379,7 +379,7 @@ function JurisdictionPage({
           size: MODAL_SIZE_WIDE,
         }}
       ></civ-modal>
-    </main>
+    </div>
   `;
 }
 

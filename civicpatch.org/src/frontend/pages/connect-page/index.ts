@@ -100,7 +100,7 @@ function ConnectPage({ user }: { user: string }) {
   </div>`;
 
   return html`
-    <main class="connect-page page-content" data-layout="mux">
+    <div class="connect-page page-content" data-layout="mux">
       <div class="sectioned">
         ${canHoldKeys ? rail : nothing}
         <div class="secbody">
@@ -111,7 +111,7 @@ function ConnectPage({ user }: { user: string }) {
           ${canHoldKeys ? body : nothing}
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 
