@@ -1,5 +1,4 @@
 import { html, nothing } from "lit-html";
-import "../../components/panel/panel.css";
 import "./recent-activity.css";
 import {
   jurisdictionOcdidToPath,
@@ -7,7 +6,6 @@ import {
 } from "../../components/ocdid-utils.js";
 import type { RecentActivityEntry } from "./use-recent-activity.ts";
 import { ActivityKind, type ActivityKindKey } from "../../schemas/activity-line.js";
-import { pane } from "../../components/panel/pane.js";
 import { ACTIVITIES_PATH } from "../../components/section-nav/index.js";
 import { activityRow, type ActivityRowTone } from "../../components/activity-row/activity-row.js";
 
@@ -122,16 +120,12 @@ export function renderRecentActivity({
   if (entries.length === 0) return "";
 
   return html`
-    ${pane(
-      html`<b>activity</b>
-        <a class="pane__title-right" href=${ACTIVITIES_PATH}>all activities</a>`,
-      null,
-      html`<div class="activity-row-list recent-activity__list">
-        ${entries.map((entry) => renderEntry(entry, canViewProfiles))}
-      </div>`,
-      undefined,
-      undefined,
-      "recent-activity",
-    )}
+    <h2 class="rail-filters__label">
+      activity
+      <a class="recent-activity__all" href=${ACTIVITIES_PATH}>all activities</a>
+    </h2>
+    <div class="activity-row-list recent-activity__list">
+      ${entries.map((entry) => renderEntry(entry, canViewProfiles))}
+    </div>
   `;
 }

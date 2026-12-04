@@ -84,8 +84,8 @@
   align-items: center;
   gap: 0.3rem;
   font-size: var(--font-size-xs);
+  font-weight: 400;
   color: var(--text-muted);
-  text-transform: none;
 }
 
 .coverage-by-state__swatch {

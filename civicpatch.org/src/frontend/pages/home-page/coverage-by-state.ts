@@ -1,10 +1,8 @@
 import { html } from "lit-html";
-import "../../components/panel/panel.css";
 import "./coverage-by-state.css";
 import { stateNameForCode } from "../../components/ocdid-utils.js";
 import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 import { sortedRows } from "./coverage-by-state-model.js";
-import { pane } from "../../components/panel/pane.js";
 
 // The list's first row: picking it clears the state, as the map's reset does.
 const ALL_STATES = "";
@@ -24,14 +22,14 @@ export function renderCoverageByState({
   if (rows.length === 0) return "";
 
   return html`
-    ${pane(
-      html`<b>coverage by state</b>
-        <span class="coverage-by-state__legend">
-          <span class="coverage-by-state__swatch coverage-by-state__swatch--fresh"></span>fresh
-          <span class="coverage-by-state__swatch coverage-by-state__swatch--stale"></span>stale
-        </span>`,
-      null,
-      html`<div class="coverage-by-state__list">
+    <h2 class="rail-filters__label">
+      coverage by state
+      <span class="coverage-by-state__legend">
+        <span class="coverage-by-state__swatch coverage-by-state__swatch--fresh"></span>fresh
+        <span class="coverage-by-state__swatch coverage-by-state__swatch--stale"></span>stale
+      </span>
+    </h2>
+    <div class="coverage-by-state__list">
         <button
           type="button"
           class="coverage-by-state__row ${selectedState === ALL_STATES
@@ -73,10 +71,6 @@ export function renderCoverageByState({
             </button>
           `,
         )}
-      </div>`,
-      undefined,
-      undefined,
-      "coverage-by-state",
-    )}
+    </div>
   `;
 }
