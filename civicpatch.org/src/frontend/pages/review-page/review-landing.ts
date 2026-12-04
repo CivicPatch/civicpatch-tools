@@ -55,7 +55,7 @@ function ReviewLanding({
               </div>
             </div>`
           : ""}
-        <div class="secbody">
+        <div class="secbody review-page__body">
           <div class="page-head">
             <h1 class="page-head__title">Overview</h1>
           </div>
@@ -144,6 +144,7 @@ function ReviewLanding({
                 undefined,
                 "review-page__recent-card",
               )}
+              ${pane(html`<b>settings</b>`, null, html`<username-form></username-form>`)}
             </div>
             <div class="review-page__sidebar">
               ${pane(
@@ -203,7 +204,6 @@ function ReviewLanding({
                   period=${LEADERBOARD_PERIOD_ALL_TIME}
                 ></civ-leaderboard>
               </div>
-              ${pane(html`<b>settings</b>`, null, html`<username-form></username-form>`)}
             </div>
           </div>
         </div>

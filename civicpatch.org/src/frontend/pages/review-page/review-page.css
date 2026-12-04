@@ -15,7 +15,7 @@
   .review-page__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 520px);
-    gap: 1.5rem;
+    gap: var(--column-gap);
     align-items: start;
   }
   .review-page__main {
@@ -29,11 +29,15 @@
     gap: 1.5rem;
     order: -1;
   }
+  /* The columns stack on the body's own width: a rail beside it narrows it well before the viewport does. */
+  .review-page__body {
+    container-type: inline-size;
+  }
   /* In the multiplexer, "Ready for review" is the main pane and leads. */
   [data-layout="mux"] .review-page__sidebar {
     order: 0;
   }
-  @media (max-width: 768px) {
+  @container (max-width: 56rem) {
     .review-page__layout {
       /* Not bare 1fr — its implicit minimum is the min-content size of the widest child
          (the streak graph's 16-week row), which still forces this track wider than the
