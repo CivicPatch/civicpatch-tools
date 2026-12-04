@@ -166,7 +166,7 @@ function PipelinesPage() {
   const renderSettings = (panel: PipelinePanel) =>
     renderInlineDetail(
       pipelineSettingsTitle(panel),
-      "cancel",
+      "close",
       () => setEditingState(null),
       html`<civ-pipeline-settings-form
         .panel=${panel}
@@ -218,7 +218,7 @@ function PipelinesPage() {
       ${editingBudget && budget
         ? renderInlineDetail(
             "Scrape budget",
-            "cancel",
+            "close",
             () => setEditingBudget(false),
             html`<civ-global-budget-form
               .panel=${budget}

@@ -156,6 +156,16 @@
   color: var(--accent);
 }
 
+/* The row opens its settings below it; the caret says so, and turns when they are open. */
+.pipelines-page__caret {
+  font-size: 0.6em;
+  transition: transform var(--transition);
+}
+
+[aria-expanded="true"] > .pipelines-page__caret {
+  transform: rotate(180deg);
+}
+
 .pipelines-page__scrape {
   display: flex;
   align-items: baseline;
