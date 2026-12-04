@@ -43,10 +43,16 @@ RUN_ACTIVITY_TYPES = frozenset({ActivityType.PIPELINE_RUN_START, ActivityType.PI
 # The row a changeset's line is named after, when it has one.
 _CLOSING_TYPES = (ActivityType.PUBLISH_REVIEW, ActivityType.DISMISS_REVIEW)
 
-_RUN_SUMMARY: dict[PipelineRunKind, str] = {
-    PipelineRunKind.PEOPLE_COLLECTOR: "Scraped people",
-    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "Read the governing law",
-    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "Read the organizations",
+_PIPELINE_NAMES: dict[PipelineRunKind, str] = {
+    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "pipeline 1: governing law",
+    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "pipeline 2: organizations",
+    PipelineRunKind.PEOPLE_COLLECTOR: "pipeline 3: people",
+}
+
+_PIPELINE_PURPOSES: dict[PipelineRunKind, str] = {
+    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "Finds the law that governs the place.",
+    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "Reads the posts that law sets up.",
+    PipelineRunKind.PEOPLE_COLLECTOR: "Finds who holds each post.",
 }
 
 # How a folded row is counted under its publish: (one, many).
@@ -85,10 +91,17 @@ def _counts(entries: list[ActivityEntry]) -> str:
     )
 
 
+def _run_summary(run: RunEntry) -> str:
+    name = _PIPELINE_NAMES[run.kind]
+    if run.finished_at is None:
+        return f"Started {name}. {_PIPELINE_PURPOSES[run.kind]}"
+    if run.status != PipelineRunStatus.SUCCESS:
+        return f"Ran {name}. Failed."
+    return f"Ran {name}. {_PIPELINE_PURPOSES[run.kind]}"
+
+
 def _run_line(run: RunEntry) -> ActivityLine:
-    summary = _RUN_SUMMARY[run.kind]
-    if run.status and run.status != PipelineRunStatus.SUCCESS:
-        summary = f"{summary}, {run.status.lower()}"
+    summary = _run_summary(run)
     return ActivityLine(
         id=run.id,
         kind=ActivityKind.SCRAPES,

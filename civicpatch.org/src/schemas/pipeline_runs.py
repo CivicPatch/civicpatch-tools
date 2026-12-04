@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -128,3 +129,11 @@ class ExpiredRun(BaseModel):
 
     pipeline_run_id: str
     changeset_id: Optional[str]
+
+
+# ── A review card's run ───────────────────────────────────────────────────────
+
+class PipelineRun(BaseModel):
+    id: str
+    created_at: datetime
+    finished_at: Optional[datetime]

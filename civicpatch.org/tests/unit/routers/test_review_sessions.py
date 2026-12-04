@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -5,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 from services.roster import CardSides
 from schemas.common import Identity, UserRole
+from schemas.pipeline_runs import PipelineRun
 from lib.auth import get_optional_user
 from routers.api import review_sessions as review_sessions_router
 
@@ -190,7 +193,9 @@ def test_navigate_to_open_entry_returns_card(client):
             new_callable=AsyncMock,
             return_value={
                 "changeset_id": test_changeset_id,
-                "pipeline_run_id": "run-1",
+                "pipeline_run": PipelineRun(
+                    id="run-1", created_at=datetime(2026, 12, 1, tzinfo=timezone.utc), finished_at=None
+                ),
                 "jurisdiction": {
                     "ocdid": test_ocdid,
                     "name": "Oakland",

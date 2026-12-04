@@ -8,7 +8,7 @@ import database.dismissals as dismissals_db
 from database.activity import create_activity_row
 from database.database import get_pool, to_iso
 from psycopg import sql
-from schemas.pipeline_runs import ExpiredRun
+from schemas.pipeline_runs import ExpiredRun, PipelineRun
 from schemas.pipeline_settings import DEFAULT_RUN_CAP_USD
 from shared.utils.statuses import (
     ActivityType,
@@ -133,7 +133,7 @@ async def get_pipeline_run(run_id: str):
         return None
 
 
-async def pipeline_run_ids_for_changesets(changeset_ids: list[str]) -> dict[str, str]:
+async def pipeline_runs_for_changesets(changeset_ids: list[str]) -> dict[str, PipelineRun]:
     """Which run minted each changeset. A changeset that came from an import has none."""
     if not changeset_ids:
         return {}
@@ -141,13 +141,16 @@ async def pipeline_run_ids_for_changesets(changeset_ids: list[str]) -> dict[str,
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             """
-            SELECT changeset_id::text, id::text
+            SELECT changeset_id::text, id::text, created_at, finished_at
             FROM pipeline_runs
             WHERE changeset_id::text = ANY(%s)
             """,
             (changeset_ids,),
         )
-        return {changeset_id: run_id for changeset_id, run_id in await cur.fetchall()}
+        return {
+            changeset_id: PipelineRun(id=run_id, created_at=created_at, finished_at=finished_at)
+            for changeset_id, run_id, created_at, finished_at in await cur.fetchall()
+        }
 
 
 async def has_unfinished_run(jurisdiction_ocdid: str, kind: PipelineRunKind) -> bool:

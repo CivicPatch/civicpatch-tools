@@ -363,8 +363,8 @@ async def test_get_issue_changeset_details_unknown_id():
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_pipeline_run_ids_for_changesets_unknown_id():
-    result = await db_jobs.pipeline_run_ids_for_changesets([_FAKE_UUID])
+async def test_pipeline_runs_for_changesets_unknown_id():
+    result = await db_jobs.pipeline_runs_for_changesets([_FAKE_UUID])
     assert result == {}
 
 

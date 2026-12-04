@@ -82,6 +82,7 @@ export async function buildEntry(
     review_data: review?.data ?? null,
     source_content_urls: data.sources ?? [],
     organizations_read: data.organizations_read ?? [],
+    pipeline_run: data.pipeline_run,
     is_read_only: isTerminalStatus(data.pr?.status),
     has_next: data.has_next ?? false,
   };

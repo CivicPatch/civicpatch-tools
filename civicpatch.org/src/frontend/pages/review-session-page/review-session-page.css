@@ -83,6 +83,10 @@
     color: var(--action);
     text-decoration: underline;
   }
+  .review-session__scraped {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+  }
   .review-session__dots {
     display: flex;
     flex-wrap: wrap;

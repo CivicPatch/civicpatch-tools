@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from core.review_summary import ReviewSummary
+from schemas.pipeline_runs import PipelineRun
 
 
 # `services.review_sources.build_sources` returns these.
@@ -27,6 +28,8 @@ class ReviewCard(BaseModel):
     # Keyed by person id, then field: what the source said where a claim changed it.
     overridden_source_values: dict[str, dict]
     review: ReviewSummary
+    # None for a changeset that came from an import rather than a scrape.
+    pipeline_run: PipelineRun | None
     # The jurisdiction's organizations, each with its posts — `GET /organizations/{ocdid}`'s shape.
     organizations: list[dict]
     # Which of them this changeset read a page for; the rest of the card's people are older evidence.

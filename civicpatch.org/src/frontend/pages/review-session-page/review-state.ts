@@ -37,7 +37,7 @@ export const ReviewMode = {
 export type ReviewModeValue = typeof ReviewMode[keyof typeof ReviewMode];
 
 // The data for the entry currently displayed in the review card.
-import { type ReviewSource } from "../../schemas/review-card.js";
+import { type PipelineRun, type ReviewSource } from "../../schemas/review-card.js";
 import type { PersonClaim } from "../../components/person-editor/field-provenance.js";
 
 export type CurrentEntry = {
@@ -51,6 +51,7 @@ export type CurrentEntry = {
   review_data: any;
   source_content_urls: ReviewSource[];
   organizations_read: string[];
+  pipeline_run: PipelineRun | null;
   is_read_only: boolean;
   has_next: boolean;
 };

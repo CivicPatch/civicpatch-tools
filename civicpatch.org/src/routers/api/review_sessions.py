@@ -158,8 +158,9 @@ async def _navigate_response(session_id: str, entry_number: int, viewer_role: st
     unique_source_urls = list(
         {url for person in proposed for url in (person.get("source_urls") or [])}
     )
+    pipeline_run = pr_meta["pipeline_run"]
     sources = await sources_for_card(
-        jurisdiction_ocdid, pr_meta["pipeline_run_id"], unique_source_urls
+        jurisdiction_ocdid, pipeline_run.id if pipeline_run else None, unique_source_urls
     )
     if not has_at_least(viewer_role, UserRole.ADMINS):
         sources = without_debug_links(sources)
@@ -194,5 +195,6 @@ async def _navigate_response(session_id: str, entry_number: int, viewer_role: st
             "overridden_source_values": overridden,
             "sources": sources,
             "organizations_read": organizations_read.get(changeset_id, []),
+            "pipeline_run": pipeline_run,
         }
     }

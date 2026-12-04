@@ -13,7 +13,8 @@ import { renderSessionTools } from "./review-session-tools.js";
 import { useReviewPeople } from "./use-review-people.js";
 import { updateParams } from "./use-review-session.js";
 import { useLocalStorage } from "../../hooks/use-local-storage.js";
-import { type ReviewSource } from "../../schemas/review-card.js";
+import { type PipelineRun, type ReviewSource } from "../../schemas/review-card.js";
+import { dateStringToFriendly } from "../../utils/date-utils.js";
 import {
   issueChecksKey,
   toggleCheck,
@@ -73,6 +74,7 @@ type CurrentEntry = {
   review_data: any;
   source_content_urls: ReviewSource[];
   organizations_read: string[];
+  pipeline_run: PipelineRun | null;
   is_read_only: boolean;
   has_next: boolean;
 };
@@ -112,6 +114,7 @@ function ReviewSession(host: ReviewSessionHost) {
     overriddenSourceValues,
     review_data,
     source_content_urls,
+    pipeline_run,
     is_read_only,
     has_next,
   } = currentEntry ?? ({} as Partial<CurrentEntry>);
@@ -340,6 +343,9 @@ function ReviewSession(host: ReviewSessionHost) {
                     ${jurisdictionWebsiteUrl}
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                   </a>`
+                : nothing}
+              ${pipeline_run
+                ? html`<span class="review-session__scraped">scraped ${dateStringToFriendly(pipeline_run.created_at)}</span>`
                 : nothing}
               ${publishedUrl
                 ? html`<a class="review-session__published" href=${publishedUrl} target="_blank" rel="noopener"
