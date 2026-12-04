@@ -86,27 +86,40 @@ def new_post_issues_from_roster(
     role_labels: Mapping[str, str],
     organization_names: Mapping[str, str],
 ) -> list[Issue]:
-    """Each post the proposed roster fills that does not exist yet, on each person filling it, and
+    """Each post the proposed roster fills that does not exist yet, once, on everyone filling it, and
     whether the place's law or config gives its organization that role."""
-    issues = []
+    holders: dict[str, list[str]] = {}
+    posts: dict[str, PostKey] = {}
     for person in proposed.people:
         for membership in person.memberships:
             post = membership.post
             if post.post_id in existing_post_ids:
                 continue
-            known = organization_role_labels.get(post.organization_id, {})
-            name = _post_name_from_key(post, {**role_labels, **known})
-            organization = organization_names.get(post.organization_id) or "one organization"
-            unknown = "" if post.role_id in known else ", not in this place's law or config"
-            issues.append(
-                Issue(
-                    code=IssueCode.NEW_POST,
-                    message=f"New post{unknown}: {name}, {organization}",
-                    person_ids=[person.id],
-                    field=POST_FIELD,
-                )
-            )
-    return issues
+            posts.setdefault(post.post_id, post)
+            holders.setdefault(post.post_id, []).append(person.id)
+    return [
+        _new_post_issue(post, holders[post_id], organization_role_labels, role_labels, organization_names)
+        for post_id, post in posts.items()
+    ]
+
+
+def _new_post_issue(
+    post: PostKey,
+    person_ids: list[str],
+    organization_role_labels: Mapping[str, Mapping[str, str]],
+    role_labels: Mapping[str, str],
+    organization_names: Mapping[str, str],
+) -> Issue:
+    known = organization_role_labels.get(post.organization_id, {})
+    name = _post_name_from_key(post, {**role_labels, **known})
+    organization = organization_names.get(post.organization_id) or "one organization"
+    unknown = "" if post.role_id in known else ", not in this place's law or config"
+    return Issue(
+        code=IssueCode.NEW_POST,
+        message=f"New post{unknown}: {name}, {organization}",
+        person_ids=person_ids,
+        field=POST_FIELD,
+    )
 
 
 def uncertain_organization_issues_from_records(

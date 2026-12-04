@@ -154,6 +154,15 @@ def test_a_post_the_scrape_fills_that_does_not_exist_yet_is_marked_new_on_the_pe
 
 
 @pytest.mark.unit
+def test_a_new_post_several_people_fill_is_one_issue_on_all_of_them():
+    proposed = _roster(_person("p1"), _person("p2"))
+
+    issues = _new_post_issues(proposed, set(), {"council-member": "Councilor"})
+
+    assert [(issue.code, issue.person_ids) for issue in issues] == [(IssueCode.NEW_POST, ["p1", "p2"])]
+
+
+@pytest.mark.unit
 def test_a_new_post_whose_role_the_place_does_not_give_the_organization_says_so():
     proposed = _roster(_person("p1", role_id="mayor", division=_BASE))
 
