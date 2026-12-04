@@ -9,7 +9,7 @@ export const DANGER_VARIANT = "danger";
 
 type ConfirmModalHost = HTMLElement & {
   message?: string;
-  title?: string;
+  heading?: string;
   confirmLabel?: string;
   variant?: "default" | typeof DANGER_VARIANT;
   mode?: "confirm" | typeof ALERT_MODE;
@@ -22,7 +22,7 @@ type ConfirmModalHost = HTMLElement & {
 function ConfirmModal(host: ConfirmModalHost) {
   const {
     message = "",
-    title = "",
+    heading = "",
     confirmLabel = "Confirm",
     variant = "default",
     mode = "confirm",
@@ -41,7 +41,7 @@ function ConfirmModal(host: ConfirmModalHost) {
 
   return html`
     <civ-modal
-      .heading=${title}
+      .heading=${heading}
       .content=${html`<p>${message}</p>`}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleCancel }}

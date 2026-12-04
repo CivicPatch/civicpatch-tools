@@ -157,6 +157,16 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+
+  /* The lanes don't fit a phone: the changes take their own line, after the chevron's row. */
+  .tl-entry__summary {
+    flex-wrap: wrap;
+  }
+
+  .tl-entry__changes {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 .tl-page__organizations {

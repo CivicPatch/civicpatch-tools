@@ -79,7 +79,7 @@ const renderMoveTo = (
 // stopPropagation: the list's own `@cancel` closes whatever form is open.
 const renderDeleteEmptyConfirm = (post: OrganizationPost, actions: PostActions) => html`
   <civ-confirm-modal
-    .title=${`Delete ${post.label}?`}
+    .heading=${`Delete ${post.label}?`}
     .message=${"Nobody holds this post. Deleting it cannot be undone from here."}
     .confirmLabel=${"Delete"}
     .variant=${DANGER_VARIANT}

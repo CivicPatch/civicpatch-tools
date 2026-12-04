@@ -255,7 +255,7 @@ function PipelinesPage() {
 
       ${confirmingState
         ? html`<civ-confirm-modal
-            .title=${`Run ${PIPELINE_LABELS[pipeline].toLowerCase()} for ${confirmingState.toUpperCase()}?`}
+            .heading=${`Run ${PIPELINE_LABELS[pipeline].toLowerCase()} for ${confirmingState.toUpperCase()}?`}
             .message=${`Runs every jurisdiction in ${confirmingState.toUpperCase()} that is due, however many that is. They cost money to run and cannot be stopped once started.`}
             .confirmLabel=${"Start"}
             .variant=${"danger"}

@@ -68,11 +68,12 @@
     padding: 0;
     border: 0;
     background: none;
-    font-family: var(--font-mono);
-    font-size: var(--font-size-xs);
-    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
     text-decoration: underline dotted;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
 
   .state-regions__share:hover {

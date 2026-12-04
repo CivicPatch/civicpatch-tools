@@ -74,8 +74,12 @@ const REDUNDANT_ISSUE_CODES = new Set<string>([
 
 const issueLabel = (code: string) => REVIEW_ISSUE_CHIP_LABEL[code] ?? code.replace(/_/g, " ");
 
+// Once per type: a person in two organizations carries one issue per organization.
 export function issueTypesOf(card: PersonCard): string[] {
-  return card.issues.filter((issue) => !REDUNDANT_ISSUE_CODES.has(issue.code)).map((issue) => issueLabel(issue.code));
+  const labels = card.issues
+    .filter((issue) => !REDUNDANT_ISSUE_CODES.has(issue.code))
+    .map((issue) => issueLabel(issue.code));
+  return [...new Set(labels)];
 }
 
 export interface TallyEntry {

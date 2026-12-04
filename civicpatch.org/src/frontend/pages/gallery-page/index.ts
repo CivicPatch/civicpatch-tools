@@ -159,7 +159,7 @@ function renderConfirmModal() {
       <button class="btn btn-sm" @click=${() => setOpen(true)}>Open confirm modal</button>
       ${open
         ? html`<civ-confirm-modal
-            .title=${"Scrape WA?"}
+            .heading=${"Scrape WA?"}
             .message=${"Scrapes every jurisdiction in WA that is due. This is example copy, not a real action."}
             .confirmLabel=${"Start scraping"}
             .variant=${"danger"}

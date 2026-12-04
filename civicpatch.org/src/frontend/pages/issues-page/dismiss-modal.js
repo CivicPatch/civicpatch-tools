@@ -46,7 +46,7 @@ function DismissModal(host) {
       .heading=${"Dismiss — " + formatIssueType(issue.issue.issue_type)}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleClose }}
+      .modalProps=${{ open: true, onClose: handleClose, busy: dismissLoading }}
     ></civ-modal>
   `;
 }

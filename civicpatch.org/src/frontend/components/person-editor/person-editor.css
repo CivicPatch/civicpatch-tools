@@ -404,9 +404,19 @@ civ-claims-popover {
     grid-template-columns: 1fr;
     gap: 0.15rem;
   }
+  /* Label above the value; the lock keeps its own narrow column beside the value. */
+  .person-editor__fields .person-editor__field {
+    grid-template-columns: minmax(0, 1fr) 1.5rem;
+  }
+  .person-editor__label,
+  .person-editor__was,
   .person-editor__error,
   .person-editor__issue {
-    grid-column: 1;
+    grid-column: 1 / -1;
+  }
+  .person-editor__lock,
+  .person-editor__claims {
+    grid-column: 2;
   }
 }
 .person-editor__issue--row {

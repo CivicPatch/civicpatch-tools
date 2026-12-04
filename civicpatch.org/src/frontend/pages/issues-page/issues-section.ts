@@ -233,7 +233,7 @@ function IssuesSection(host: SectionHost) {
       : null}
     ${confirmingBulk
       ? html`<civ-confirm-modal
-          .title=${`Dismiss ${selected.length} issues`}
+          .heading=${`Dismiss ${selected.length} issues`}
           .message=${`${config.consequence} This cannot be undone from here.`}
           .confirmLabel=${bulkPending ? "Dismissing…" : `Dismiss ${selected.length}`}
           .variant=${DANGER_VARIANT}
@@ -249,7 +249,7 @@ function IssuesSection(host: SectionHost) {
         <b>${showArchived ? config.archivedTitle : config.title}</b>
         <span>${total || ""}</span>
       </div>
-      ${bulkBar}${loading ? html`<div>Loading…</div>` : table}
+      ${bulkBar}${loading ? html`<div>Loading…</div>` : html`<div class="issues-page__table-scroll">${table}</div>`}
     </section>
     ${modals}
   `;

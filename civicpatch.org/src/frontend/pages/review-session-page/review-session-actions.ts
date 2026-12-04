@@ -115,7 +115,7 @@ function ReviewSessionActions(host: ReviewSessionActionsHost) {
     </div>
     ${confirmingReject
       ? html`<civ-confirm-modal
-          .title=${"Reject this scrape?"}
+          .heading=${"Reject this scrape?"}
           .message=${"None of its proposed people will be published. This cannot be undone from here."}
           .confirmLabel=${"Reject scrape"}
           .variant=${DANGER_VARIANT}

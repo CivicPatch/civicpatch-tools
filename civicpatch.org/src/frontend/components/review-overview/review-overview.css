@@ -144,6 +144,18 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
+  /* New-post badges are long sentences: they wrap below the name, not past the page edge. */
+  .review-overview__organization > .pane__title {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+  .review-overview__organization > .pane__title > :is(b, .jurisdiction-section__meta) {
+    white-space: nowrap;
+  }
+  .review-overview__organization > .pane__title > .review-row__attn {
+    flex: 0 1 auto;
+    white-space: normal;
+  }
   .review-row__attn {
     display: inline-flex;
     align-items: center;
