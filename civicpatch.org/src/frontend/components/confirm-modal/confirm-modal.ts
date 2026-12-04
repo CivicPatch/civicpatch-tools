@@ -11,13 +11,12 @@ type ConfirmModalHost = HTMLElement & {
   message?: string;
   title?: string;
   confirmLabel?: string;
-  cancelLabel?: string;
   variant?: "default" | typeof DANGER_VARIANT;
   mode?: "confirm" | typeof ALERT_MODE;
 };
 
 // Reusable replacement for native confirm()/alert(). In "confirm" mode it shows
-// Cancel + a confirm button and dispatches `confirm`/`cancel`; in "alert" mode
+// a confirm button and dispatches `confirm`/`cancel`; in "alert" mode
 // it shows a single OK button. The parent owns the open/close lifecycle by
 // rendering this only while a decision is pending.
 function ConfirmModal(host: ConfirmModalHost) {
@@ -25,7 +24,6 @@ function ConfirmModal(host: ConfirmModalHost) {
     message = "",
     title = "",
     confirmLabel = "Confirm",
-    cancelLabel = "Cancel",
     variant = "default",
     mode = "confirm",
   } = host;
@@ -39,14 +37,11 @@ function ConfirmModal(host: ConfirmModalHost) {
 
   const footer = mode === ALERT_MODE
     ? html`<button class="btn btn-sm" @click=${handleConfirm}>OK</button>`
-    : html`
-        <button class="btn btn-sm secondary" @click=${handleCancel}>${cancelLabel}</button>
-        <button class=${confirmClass} @click=${handleConfirm}>${confirmLabel}</button>
-      `;
+    : html`<button class=${confirmClass} @click=${handleConfirm}>${confirmLabel}</button>`;
 
   return html`
     <civ-modal
-      .title=${title}
+      .heading=${title}
       .content=${html`<p>${message}</p>`}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleCancel }}

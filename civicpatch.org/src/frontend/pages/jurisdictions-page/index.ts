@@ -1,6 +1,6 @@
 import { component, useState, useEffect } from "haunted";
 import "../../components/organizations-list/organizations-list.js";
-import { MODAL_KIND_WORK } from "../../components/basic/modal.js";
+import { MODAL_SIZE_WIDE } from "../../components/basic/modal.js";
 import { html, nothing } from "lit-html";
 import { useWebSocket } from "../../hooks/use-websocket.js";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -368,7 +368,7 @@ function JurisdictionPage({
         : nothing}
 
       <civ-modal
-        .title=${"Manage organizations"}
+        .heading=${"Manage organizations"}
         .content=${html`<civ-organizations-list
           .jurisdictionOcdid=${jurisdiction_ocdid}
           .canManage=${!!permissions.can_manage_organizations}
@@ -376,7 +376,7 @@ function JurisdictionPage({
         .modalProps=${{
           open: manageOrgsOpen,
           onClose: () => setManageOrgsOpen(false),
-          kind: MODAL_KIND_WORK,
+          size: MODAL_SIZE_WIDE,
         }}
       ></civ-modal>
     </main>

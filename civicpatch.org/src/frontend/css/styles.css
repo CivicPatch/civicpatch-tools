@@ -115,11 +115,7 @@ del {
 
 /* ── Dialog / modal ─────────────────────────────────────────────────────────── */
 
-/* A real default width, not a shrink-to-fit one: `width: max-content` looked fine for
-   a one-line confirm dialog but left every richer modal (a form, a multi-column list)
-   fighting for room — four separate `dialog[open]:has(...)` overrides already existed
-   just to undo it. Modals that genuinely need more still override width/max-width the
-   same way; this just means "just some text and two buttons" no longer needs one. */
+/* Two sizes only (modal.js MODAL_SIZE_WIDE); both grow with their content up to one cap. */
 dialog[open] {
   z-index: 9999 !important;
   position: fixed !important;
@@ -128,33 +124,17 @@ dialog[open] {
   border: none;
   padding: 0;
   background: transparent;
-  width: min(90vw, 32rem);
-  max-width: min(90vw, 32rem);
-  max-height: 90vh;
+  width: var(--modal-width);
+  max-width: var(--modal-width);
+  max-height: var(--modal-max-height);
 }
 
 dialog[open].modal--wide {
   width: var(--modal-width-wide);
   max-width: var(--modal-width-wide);
-  height: var(--modal-height-tall);
 }
 
-dialog[open].modal--wide > article {
-  height: 100%;
-}
-
-/* The demo's work popup (components.css `.work-pop`): wider than a confirm, as tall as its content. */
-dialog[open].modal--work {
-  width: min(70rem, calc(100vw - 2rem));
-  max-width: min(70rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 4rem);
-}
-
-dialog[open].modal--work > article {
-  max-height: calc(100dvh - 4rem);
-}
-
-dialog[open].modal--work > article > header {
+dialog[open] > article > header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -213,7 +193,7 @@ body:has(dialog[open]) {
 dialog[open] > article {
   margin: 0;
   width: 100%;
-  max-height: 90vh;
+  max-height: var(--modal-max-height);
   display: flex;
   flex-direction: column;
   overflow: hidden;

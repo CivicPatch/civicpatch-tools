@@ -59,10 +59,9 @@
      and page content align on the same gutters. */
   --page-width: 1560px;
 
-  /* For a modal holding a list or a long field; the default dialog is 32rem. */
-  --modal-width-wide: min(92vw, 44rem);
-  /* A fixed height, so a form opening inside scrolls the body rather than growing the modal. */
-  --modal-height-tall: min(85vh, 44rem);
+  --modal-width: min(calc(100vw - 2rem), 32rem);
+  --modal-width-wide: min(calc(100vw - 2rem), 70rem);
+  --modal-max-height: calc(100dvh - 4rem);
 }
 
 :root,

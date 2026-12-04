@@ -141,8 +141,11 @@ test.describe("User activity page rollback", () => {
     await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
     expect(rollbackCalled).toBe(false);
 
-    // Cancel — still nothing sent.
-    await page.getByRole("button", { name: "Cancel" }).click();
+    // Closed without confirming: still nothing sent.
+    await page
+      .getByRole("dialog", { name: "Are you sure?" })
+      .getByRole("button", { name: "close" })
+      .click();
     await expect(page.locator("confirm-rollback-modal")).toHaveCount(0);
     expect(rollbackCalled).toBe(false);
   });

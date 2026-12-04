@@ -157,7 +157,10 @@ test.describe("Reject", () => {
 
     await openFirstCard(page);
     await page.getByRole("button", { name: "Reject", exact: true }).click();
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page
+      .getByRole("dialog", { name: "Reject this scrape?" })
+      .getByRole("button", { name: "close" })
+      .click();
 
     await expect(page.getByRole("button", { name: "Reject scrape" })).toHaveCount(0);
     await expect(page.locator(".review-session__progress")).toContainText("1 of");

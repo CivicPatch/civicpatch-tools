@@ -57,7 +57,7 @@ function NavShortcuts({ sections }) {
       <kbd class="nav-shortcuts-hint-key">?</kbd><span class="nav-shortcuts-hint-menu">menu</span>
     </button>
     <civ-modal
-      .title=${"Jump to a page"}
+      .heading=${"Jump to a page"}
       .content=${content}
       .modalProps=${{ open, onClose: () => setOpen(false), closeOnBackdropClick: true }}
     ></civ-modal>

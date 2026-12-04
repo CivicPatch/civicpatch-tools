@@ -1,6 +1,6 @@
 import { html } from "lit-html";
 import { component, useState } from "haunted";
-import { MODAL_KIND_WORK } from "../../components/basic/modal.js";
+import "../../components/basic/modal.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
 
 type ReportIssueModalHost = HTMLElement & {
@@ -46,9 +46,6 @@ function ReportIssueModal(host: ReportIssueModalHost) {
   `;
 
   const footer = html`
-    <button class="btn btn-sm secondary" @click=${handleCancel} ?disabled=${submitting}>
-      Cancel
-    </button>
     <button class="btn btn-sm" @click=${handleSubmit} ?disabled=${submitting || !description.trim()}>
       ${submitting ? "Filing…" : "File issue"}
     </button>
@@ -56,10 +53,10 @@ function ReportIssueModal(host: ReportIssueModalHost) {
 
   return html`
     <civ-modal
-      .title=${"Report an issue"}
+      .heading=${"Report an issue"}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleCancel, kind: MODAL_KIND_WORK }}
+      .modalProps=${{ open: true, onClose: handleCancel }}
     ></civ-modal>
   `;
 }

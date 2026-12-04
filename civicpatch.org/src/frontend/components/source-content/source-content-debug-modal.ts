@@ -115,7 +115,7 @@ function SourceContentDebugModal(host: SourceContentDebugModalHost) {
 
   return html`
     <civ-modal
-      .title=${"Source content"}
+      .heading=${"Source content"}
       .content=${content}
       .modalProps=${{ open: true, onClose: handleClose, size: MODAL_SIZE_WIDE }}
     ></civ-modal>

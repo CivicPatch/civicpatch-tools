@@ -2,7 +2,7 @@
 import { html, nothing } from "lit-html";
 import { component, useState, useEffect, useCallback } from "haunted";
 import { ref } from "lit-html/directives/ref.js";
-import "../basic/modal.js";
+import { MODAL_SIZE_WIDE } from "../basic/modal.js";
 import { renderMergeConfirm } from "./merge-confirm.js";
 import { chooseSurvivor, mergeCards } from "./merge-model.js";
 import "./review-modal.css";
@@ -198,6 +198,7 @@ function ReviewModal(props: ReviewModalProps) {
           onClose,
           closeOnBackdropClick: true,
           ariaLabel: `Editing ${name}`,
+          size: MODAL_SIZE_WIDE,
         }}
       ></civ-modal>
       <p class="visually-hidden" role="status" aria-live="polite">
