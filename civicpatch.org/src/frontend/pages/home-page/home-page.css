@@ -20,6 +20,13 @@
     gap: 1.25rem;
   }
 
+  /* A section's heading keeps its legend or link on the right, as the review sidebar's does. */
+  .home-page__rail .rail-filters__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
   /* The map, with blog updates on its right; flex so no updates leaves no gap. */
   .home-page__map-row {
     display: flex;

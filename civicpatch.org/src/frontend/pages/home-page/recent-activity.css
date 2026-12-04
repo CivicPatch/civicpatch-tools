@@ -4,6 +4,16 @@
   --activity-row-columns: 3.4rem minmax(0, 1fr) 3.4rem 1.6rem;
 }
 
+/* On the rail's inset, level with its heading and the coverage rows. */
+.recent-activity__list .activity-row {
+  padding-inline: 0.85rem;
+}
+
+.recent-activity__all {
+  margin-left: auto;
+  font-weight: 400;
+}
+
 .recent-activity__list .activity-row__cell {
   text-align: right;
   color: var(--text-muted);
