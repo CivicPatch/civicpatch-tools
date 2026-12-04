@@ -23,7 +23,6 @@
     text-transform: lowercase;
     padding-bottom: 0.286rem; /* 4px */
     margin-bottom: 0.357rem; /* 5px */
-    border-bottom: 1px solid var(--border-subtle);
   }
 
   .rgrouphead .sub {
@@ -55,6 +54,11 @@
     border-radius: 0;
     padding: 0.8rem 1rem;
     position: relative;
+  }
+
+  /* Rules sit between people, not under the last: the next heading already starts a new group. */
+  .rgrid > .rperson:last-child {
+    border-bottom: none;
   }
 
   /* The whole card opens the editor — `.rperson--interactive` only, so a read-only card (no
