@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:van_buren/government
+name: Van Buren town
+bodies:
+- Town Council
+- Select Board
+governing_body: Town Council
+source: https://vanburenmaine.com/
+thoughts: The town's site headed its people under the Town Council (latest scrape);
+  stored form council_manager.

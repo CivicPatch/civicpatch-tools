@@ -17,7 +17,7 @@ import time
 import pytest
 import yaml
 from accuracy import build_eval_taxonomy
-from eval_utils import record_history, record_run, write_pass_fail_report
+from eval_utils import gemini_model_fallbacks, record_history, record_run, write_pass_fail_report
 
 import services.google_gemini.llm as gemini_llm
 import services.google_gemini.prompts as gemini_prompts
@@ -156,11 +156,13 @@ async def run_eval(case):
         jurisdiction_ocdid=expected["jurisdiction_ocdid"],
         prompt=_prompt(expected),
         prompt_name="research_municipality",
+        model_fallbacks=gemini_model_fallbacks(gemini_llm.MODEL_FALLBACKS),
     )
     actual = {"people": (response or {}).get("people", [])}
     actual_path = f"{case['case_path']}/{MODEL_NAME}-actual.yml"
     with open(actual_path, "w", encoding="utf-8") as f:
         yaml.safe_dump(actual, f, sort_keys=False)
+    print(f"{case['id']}: {len(actual['people'])} people", flush=True)
     return score_case(actual, expected), actual
 
 

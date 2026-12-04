@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:long_island/government
+name: Long Island town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: https://townoflongisland.us/wp/
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form open_town_meeting.

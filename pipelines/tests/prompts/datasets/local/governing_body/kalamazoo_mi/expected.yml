@@ -1,0 +1,11 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:mi/place:kalamazoo/government
+name: Kalamazoo city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Commission
+source: https://www.kalamazoocity.org/
+thoughts: 'The city''s own site, read 2026-12-04: "Kalamazoo''s City Commissioners
+  are the elected representatives of the people of Kalamazoo."'

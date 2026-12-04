@@ -1,0 +1,10 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:mi/place:grand_rapids/government
+name: Grand Rapids city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Commission
+source: https://www.grandrapidsmi.gov/
+thoughts: 'The city''s own site, read 2026-12-04: "City Commission Meeting"'

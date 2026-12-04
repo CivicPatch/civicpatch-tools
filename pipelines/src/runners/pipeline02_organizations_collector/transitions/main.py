@@ -58,7 +58,13 @@ async def start(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: 
     if not config.government_form_choices:
         return context, OrganizationsCollectorStep.SELECT_SECTIONS
     chosen = await government_form.request_government_form(
-        context.pipeline_run_id, context.data.jurisdiction_ocdid, config.name, config.government_form_choices, client, logger
+        context.pipeline_run_id,
+        context.data.jurisdiction_ocdid,
+        config.name,
+        config.government_form_choices,
+        config.jurisdiction_config,
+        client,
+        logger,
     )
     if chosen is None:
         return context, OrganizationsCollectorStep.SELECT_SECTIONS

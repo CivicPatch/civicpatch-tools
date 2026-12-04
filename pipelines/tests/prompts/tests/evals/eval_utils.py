@@ -47,6 +47,13 @@ PROVIDERS_BY_MODEL = {
 }
 EVAL_MODEL = os.environ.get("EVAL_MODEL", MODELS_BY_TYPE["STANDARD"]["model"])
 PROVIDER_COMPARISON = PROVIDERS_BY_MODEL[EVAL_MODEL]
+EVAL_GEMINI_MODEL_ENV = "EVAL_GEMINI_MODEL"
+
+
+def gemini_model_fallbacks(production: list[str]) -> list[str]:
+    """EVAL_GEMINI_MODEL=<model id> runs a Gemini eval on that model alone; production keeps llm.py's lists."""
+    model = os.environ.get(EVAL_GEMINI_MODEL_ENV)
+    return [model] if model else production
 
 
 # Pinned so a re-run measures the prompt, not the sampler. Two runs of the identical

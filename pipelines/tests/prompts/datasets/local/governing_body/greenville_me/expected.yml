@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:greenville/government
+name: Greenville town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: https://greenvilleme.gov/
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form council_manager.

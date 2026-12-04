@@ -1,0 +1,11 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:mi/place:ann_arbor/government
+name: Ann Arbor city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Council
+source: https://www.a2gov.org/city-council/
+thoughts: 'The city''s own site, read 2026-12-04: "The City Council consists of the
+  mayor and 10 Council members, two from each of Ann Arbor''s five wards."'

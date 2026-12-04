@@ -150,6 +150,28 @@ def county_government_form_prompt(
     )
 
 
+NO_GOVERNING_BODY = "none"
+
+
+# bodies: the governing body of each form config allows here ("Select Board", "Town Council"), so the answer is one
+def governing_body_prompt(jurisdiction_ocdid: str, name: str, bodies: list[str]) -> str:
+    choices = " or ".join(f'"{body}"' for body in bodies)
+    return f"""
+    Which of these elected bodies governs {_location(jurisdiction_ocdid, name)}: {choices}?
+    A place may call its body by another name (a select board may be "Selectboard", "Selectmen" or "Board of
+    Selectmen"; a council may be "Councilors"; a commission may be "City Commissioners"). Find a page, preferably
+    the place's own site, that names it.
+
+    Return a JSON object:
+    ```json
+    {{ "body": "<one of the bodies above, or {NO_GOVERNING_BODY}>", "url": "<the page's url>", "quote": "<words copied exactly from that page that name the body>" }}
+    ```
+    Answer "{NO_GOVERNING_BODY}" with an empty url and quote when no page names any of them.
+
+    IMPORTANT: Return only valid JSON. Do not include any other text.
+    """
+
+
 # kind: the law searched for, in a word ("charter").
 # description: the same at length ("municipal or county charter").
 # terms: what the state calls it ("Charter", "Home Rule Charter"), so the question names the

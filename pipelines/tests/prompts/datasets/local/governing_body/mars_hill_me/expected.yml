@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:mars_hill/government
+name: Mars Hill town
+bodies:
+- Town Council
+- Select Board
+governing_body: Town Council
+source: http://www.marshillmaine.org
+thoughts: The town's site headed its people under the Town Council (latest scrape);
+  stored form council_manager.

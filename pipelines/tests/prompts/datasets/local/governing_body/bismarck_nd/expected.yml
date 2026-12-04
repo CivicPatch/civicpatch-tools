@@ -1,0 +1,11 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nd/place:bismarck/government
+name: Bismarck city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Commission
+source: https://bismarcknd.gov/
+thoughts: 'The city''s own site, read 2026-12-04: "Don''t have time to watch Bismarck
+  City Commission meetings?"'

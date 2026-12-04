@@ -1,0 +1,10 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nd/place:fargo/government
+name: Fargo city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Commission
+source: https://www.fargond.gov/
+thoughts: 'The city''s own site, read 2026-12-04: "Fargo City Commission"'

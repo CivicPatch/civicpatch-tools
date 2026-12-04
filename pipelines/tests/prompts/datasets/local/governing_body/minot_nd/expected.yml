@@ -1,0 +1,11 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nd/place:minot/government
+name: Minot city
+bodies:
+- Council
+- Commission
+- Board
+- Select Board
+governing_body: Council
+source: https://www.minotnd.gov/
+thoughts: 'The city''s own site, read 2026-12-04: "Minot City Council meets each month
+  on the first and third Mondays at 5:30 p.m."'

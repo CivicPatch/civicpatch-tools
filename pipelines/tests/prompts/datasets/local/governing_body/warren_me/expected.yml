@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:warren/government
+name: Warren town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: https://warrenmaine.org/
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form council_manager.
