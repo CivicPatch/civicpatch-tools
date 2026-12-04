@@ -1,7 +1,7 @@
 import "./scrape-modal.css";
 import { component, useState, useEffect } from "haunted";
 import { html } from "lit-html";
-import { MODAL_KIND_WORK } from "../../../components/basic/modal.js";
+import "../../../components/basic/modal.js";
 import { flattenSourceUrls } from "./roster-source-urls.ts";
 
 const TOP_LEVEL_SCOPE = "top-level-url";
@@ -116,10 +116,11 @@ function ScrapeModal({
 
   const content = html`
     <div class="scrape-modal__body">
-      <fieldset class="scrape-modal__radio-group">
+      <fieldset class="scrape-modal__group">
         <legend>Scope</legend>
-        <label class="scrape-modal__radio-label">
+        <label class="rail-filters__item rail-filters__item--radio">
           <input
+            class="rail-filters__input"
             type="radio"
             name="scrape-scope"
             value=${TOP_LEVEL_SCOPE}
@@ -128,8 +129,9 @@ function ScrapeModal({
           />
           Top-level URL only
         </label>
-        <label class="scrape-modal__radio-label">
+        <label class="rail-filters__item rail-filters__item--radio">
           <input
+            class="rail-filters__input"
             type="radio"
             name="scrape-scope"
             value=${SPECIFIC_URLS_SCOPE}
@@ -179,6 +181,7 @@ function ScrapeModal({
                     `,
                   )}
                   <button
+                    type="button"
                     class="btn-ghost scrape-modal__add-url"
                     @click=${() => addSourceUrl(groupIndex)}
                   >
@@ -192,9 +195,6 @@ function ScrapeModal({
   `;
 
   const footer = html`
-    <button @click=${modalProps.onClose} class="secondary btn-sm">
-      Cancel
-    </button>
     <button
       @click=${() => {
         submitScrape();
@@ -209,10 +209,10 @@ function ScrapeModal({
 
   return html`
     <civ-modal
-      .title=${"URLs to Scrape"}
+      .heading=${"URLs to Scrape"}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ ...modalProps, kind: MODAL_KIND_WORK }}
+      .modalProps=${modalProps}
     ></civ-modal>
   `;
 }

@@ -2,17 +2,12 @@ import { component, useState, useEffect, useRef } from "haunted";
 import { html } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
 
-// `modalProps.size`. Unset: content height, for a confirm or a short form. Wide: a fixed size
-// whose body scrolls, for a list or a long form.
+// `modalProps.size`. Unset: narrow, for a confirm or a short form. Wide: for columns or a list.
 export const MODAL_SIZE_WIDE = "wide";
-
-// `modalProps.kind`. Work: a short task started from a button (the demo's workPopup), sized to
-// its content, closed by a "cancel" link in its header; a footer only when the caller has actions.
-export const MODAL_KIND_WORK = "work";
 
 // Opened via showModal(), not the `open` attribute: the attribute form is not
 // modal — no ::backdrop, no focus trap, no Escape, and nothing "outside" to click.
-function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
+function Modal({ heading = "", content = null, footer = null, modalProps = {} }) {
   const [open, setOpen] = useState(Boolean(modalProps.open));
   useEffect(() => {
     setOpen(Boolean(modalProps.open));
@@ -80,42 +75,30 @@ function Modal({ title = "", content = null, footer = null, modalProps = {} }) {
     }
   };
 
-  const isWork = modalProps.kind === MODAL_KIND_WORK;
-
   return html`
     <!-- autofocus: opening focuses the dialog, not the body, which drew a keyboard focus ring
          on every mouse-opened modal. Tab still reaches the body and its ring. -->
     <dialog
       autofocus
-      class=${isWork ? "modal--work" : modalProps.size === MODAL_SIZE_WIDE ? "modal--wide" : ""}
-      aria-label=${modalProps.ariaLabel || title || "Modal"}
+      class=${modalProps.size === MODAL_SIZE_WIDE ? "modal--wide" : ""}
+      aria-label=${modalProps.ariaLabel || heading || "Modal"}
       @click=${backdropClick}
       @cancel=${onCancel}
       ${ref(setDialogRef)}
     >
       <article @click=${(e) => e.stopPropagation()}>
-        ${title
+        ${heading
           ? html`
               <header>
-                <h2>${title}</h2>
-                ${isWork
-                  ? html`<button type="button" class="modal__cancel" @click=${handleClose}>cancel</button>`
-                  : null}
+                <h2>${heading}</h2>
+                <button type="button" class="modal__cancel" @click=${handleClose}>close</button>
               </header>
             `
           : null}
 
         <section ${ref((el) => (sectionRef.current = el))}>${content}</section>
 
-        ${footer
-          ? html` <footer>${footer}</footer> `
-          : isWork
-          ? null
-          : html`
-              <footer>
-                <button @click=${handleClose} class="btn btn-sm secondary">Close</button>
-              </footer>
-            `}
+        ${footer ? html`<footer>${footer}</footer>` : null}
       </article>
     </dialog>
   `;

@@ -36,7 +36,6 @@ function DismissModal(host) {
   `;
 
   const footer = html`
-    <button class="btn btn-sm secondary" @click=${handleClose} ?disabled=${dismissLoading}>Cancel</button>
     <button class="btn btn-sm" @click=${handleConfirm} ?disabled=${dismissLoading}>
       ${dismissLoading ? "Dismissing…" : "Confirm"}
     </button>
@@ -44,7 +43,7 @@ function DismissModal(host) {
 
   return html`
     <civ-modal
-      .title=${"Dismiss — " + formatIssueType(issue.issue.issue_type)}
+      .heading=${"Dismiss — " + formatIssueType(issue.issue.issue_type)}
       .content=${content}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleClose }}

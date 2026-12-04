@@ -31,13 +31,6 @@ function ConfirmRollbackModal(host: ConfirmRollbackModalHost) {
 
   const footer = html`
     <button
-      class="btn btn-sm secondary"
-      @click=${handleCancel}
-      ?disabled=${submitting}
-    >
-      Cancel
-    </button>
-    <button
       class="btn btn-sm destructive"
       @click=${handleConfirm}
       ?disabled=${submitting}
@@ -48,7 +41,7 @@ function ConfirmRollbackModal(host: ConfirmRollbackModalHost) {
 
   return html`
     <civ-modal
-      .title=${"Are you sure?"}
+      .heading=${"Are you sure?"}
       .content=${content}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleCancel }}

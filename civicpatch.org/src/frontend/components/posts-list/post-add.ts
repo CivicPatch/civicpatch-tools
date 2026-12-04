@@ -28,9 +28,8 @@ function PostAdd(host: PostAddHost) {
 
   return html`
     <civ-modal
-      .title=${"Add a post"}
+      .heading=${"Add a post"}
       .content=${form}
-      .footer=${html``}
       .modalProps=${{ open: true, onClose: handleClose }}
     ></civ-modal>
   `;

@@ -60,13 +60,12 @@ function ConfirmRoleModal(host: ConfirmRoleModalHost) {
   `;
 
   const footer = html`
-    <button class="btn btn-sm secondary" @click=${handleCancel}>Cancel</button>
     <button class=${confirmClass} @click=${handleConfirm}>${confirmLabel}</button>
   `;
 
   return html`
     <civ-modal
-      .title=${title}
+      .heading=${title}
       .content=${content}
       .footer=${footer}
       .modalProps=${{ open: true, onClose: handleCancel }}

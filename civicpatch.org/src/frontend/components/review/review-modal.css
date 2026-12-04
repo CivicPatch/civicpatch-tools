@@ -1,12 +1,7 @@
 @layer components {
-.review-modal dialog {
-  width: min(76rem, calc(100vw - 2rem));
-  max-width: none;
-}
+/* A fixed height: the people list and the editor scroll on their own. */
 .review-modal dialog article {
   height: min(78vh, 42rem);
-  width: min(76rem, calc(100vw - 2rem));
-  max-width: none;
   display: flex;
   flex-direction: column;
   padding: 0;
