@@ -30,6 +30,8 @@ const CONTACT_SCHEME: Record<string, string> = {
   phones: "tel:",
 };
 
+const URLS_KEY = "urls";
+
 export interface PersonCardGridOptions {
   onOpenPerson?: ((card: PersonCard) => void) | null;
   openCardKey?: string | null;
@@ -100,22 +102,18 @@ export function renderCardShell(
 }
 
 function renderFieldValue(field: FieldSpec, list: string[]) {
-  if (field.key === "urls")
-    return list.map((url) =>
-      renderLink(url, url, PERSON_LINK_TARGET, "pc-url"),
+  const scheme = CONTACT_SCHEME[field.key];
+  if (scheme)
+    return list.map(
+      (value) => html`<a class="pc-link pc-contact" href="${scheme}${value}">${value}</a>`,
     );
+  if (field.key === URLS_KEY)
+    return list.map((url) => renderLink(url, url, PERSON_LINK_TARGET, "pc-url"));
   return list.join(", ");
 }
 
-// A phone or an email says what it is, so it goes unlabelled, one per line.
-function renderContacts(scheme: string, list: string[]) {
-  return list.map(
-    (value) => html`<a class="pc-link pc-contact" href="${scheme}${value}">${value}</a>`,
-  );
-}
-
 function renderFieldRow(field: FieldSpec, list: string[]) {
-  return html`<span class="pv pv--inline">
+  return html`<span class="pv">
     <span class="pvk">${field.label.toLowerCase()}</span>
     <span class="pvv">${renderFieldValue(field, list)}</span>
   </span>`;
@@ -125,11 +123,8 @@ function renderFields(record: DiffRecord, sources: SourceMap) {
   const populated = DETAIL_FIELDS.filter((field) => field.key !== SOURCES_KEY)
     .map((field) => [field, values(record, field)] as const)
     .filter(([, list]) => list.length > 0);
-  const contacts = populated.filter(([field]) => CONTACT_SCHEME[field.key]);
-  const labelled = populated.filter(([field]) => !CONTACT_SCHEME[field.key]);
   return html`<span class="pc-vals">
-      ${contacts.map(([field, list]) => renderContacts(CONTACT_SCHEME[field.key], list))}
-      ${labelled.map(([field, list]) => renderFieldRow(field, list))}
+      ${populated.map(([field, list]) => renderFieldRow(field, list))}
     </span>
     <span class="pc-srcs">${renderSources(record, sources)}</span>`;
 }

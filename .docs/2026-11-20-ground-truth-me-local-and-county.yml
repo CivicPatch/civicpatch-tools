@@ -69,6 +69,18 @@ plantations:
       source: "https://monheganplantation.gov/officers-and-contact/"
       as_of: "2026-11-20"
 
+  ocd-jurisdiction/country:us/state:me/place:baring/government:
+    - office: select-board-member
+      holders: [Mark Hornbrook, Ray Faulkner, Crystal McLellan]
+      method: E
+      source: "https://baringplantation.gov/boards/plantation-board/"
+      as_of: "2026-12-03"
+    - office: chair
+      holders: [Mark Hornbrook]
+      method: A
+      source: "https://baringplantation.gov/boards/plantation-board/"
+      as_of: "2026-12-03"
+
 counties:
   ocd-jurisdiction/country:us/state:me/county:cumberland/government:
     - office: commissioner

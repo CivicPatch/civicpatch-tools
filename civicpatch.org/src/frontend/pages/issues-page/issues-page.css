@@ -3,8 +3,13 @@
     margin-bottom: 2rem;
 }
 /* A button that keeps the pane caption's look: only the caption's own bottom rule stays. */
+/* Scrolls sideways on a phone rather than squeezing each column to a word. */
+.issues-page__table-scroll {
+    overflow-x: auto;
+}
 .issues-page__issues-table {
     width: 100%;
+    min-width: 40rem;
     margin-bottom: 0;
 }
 .issues-page__issue-detail {
@@ -97,8 +102,6 @@
     font-weight: 500;
     background: none;
     color: var(--text-muted);
-    word-break: break-all;
-    overflow-wrap: anywhere;
 }
 .issues-page__state-badge {
     display: inline-block;

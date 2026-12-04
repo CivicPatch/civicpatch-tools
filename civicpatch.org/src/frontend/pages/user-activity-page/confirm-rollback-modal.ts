@@ -44,7 +44,7 @@ function ConfirmRollbackModal(host: ConfirmRollbackModalHost) {
       .heading=${"Are you sure?"}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleCancel }}
+      .modalProps=${{ open: true, onClose: handleCancel, busy: submitting }}
     ></civ-modal>
   `;
 }

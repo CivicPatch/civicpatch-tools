@@ -1,4 +1,9 @@
 @layer components {
+/* In its own modal the header's close link cancels; the form's Cancel is for inline use. */
+civ-post-add .post-edit__actions .secondary {
+    display: none;
+}
+
 /* The roster by post: every office a jurisdiction has, grouped under its role. */
 
 .posts-list {

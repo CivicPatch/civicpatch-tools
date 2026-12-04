@@ -205,11 +205,6 @@
     transform: rotate(0deg);
   }
 
-  /* Its label only as wide as itself: the unlabelled contacts above set the values' left edge. */
-  .pv--inline {
-    grid-template-columns: max-content minmax(0, 1fr);
-  }
-
   .pc-contact {
     display: block;
     width: fit-content;

@@ -116,6 +116,18 @@ describe("issueTypesOf — what an issue is, in short", () => {
       issueTypesOf(card({ issues: [{ code: "new_post", message: "New post: Councilor, City Council", field: "post_id" }] })),
     ).toEqual(["new post"]);
   });
+  it("names a type once when the person has it in two organizations", () => {
+    expect(
+      issueTypesOf(
+        card({
+          issues: [
+            { code: "new_post", message: "New post: Member, Council", field: "post_id" },
+            { code: "new_post", message: "New post: Member, School Board", field: "post_id" },
+          ],
+        }),
+      ),
+    ).toEqual(["new post"]);
+  });
   it("drops a code the status badge already says, so it isn't shown twice", () => {
     expect(
       issueTypesOf(card({ issues: [{ code: "moved_person", message: "" }] })),

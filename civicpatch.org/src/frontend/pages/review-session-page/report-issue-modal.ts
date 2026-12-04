@@ -56,7 +56,7 @@ function ReportIssueModal(host: ReportIssueModalHost) {
       .heading=${"Report an issue"}
       .content=${content}
       .footer=${footer}
-      .modalProps=${{ open: true, onClose: handleCancel }}
+      .modalProps=${{ open: true, onClose: handleCancel, busy: submitting }}
     ></civ-modal>
   `;
 }

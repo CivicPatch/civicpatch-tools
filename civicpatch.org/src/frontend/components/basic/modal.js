@@ -5,6 +5,8 @@ import { ref } from "lit-html/directives/ref.js";
 // `modalProps.size`. Unset: narrow, for a confirm or a short form. Wide: for columns or a list.
 export const MODAL_SIZE_WIDE = "wide";
 
+// `modalProps.busy`: a request is in flight, so close, Escape and the backdrop do nothing.
+
 // Opened via showModal(), not the `open` attribute: the attribute form is not
 // modal — no ::backdrop, no focus trap, no Escape, and nothing "outside" to click.
 function Modal({ heading = "", content = null, footer = null, modalProps = {} }) {
@@ -65,10 +67,12 @@ function Modal({ heading = "", content = null, footer = null, modalProps = {} })
   const onCancel = (e) => {
     if (e.target !== e.currentTarget) return;
     e.preventDefault();
+    if (modalProps.busy) return;
     handleClose(e);
   };
 
   const backdropClick = (e) => {
+    if (modalProps.busy) return;
     if (!modalProps.closeOnBackdropClick && modalProps.closeOnBackdropClick !== undefined) return;
     if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === "dialog") {
       handleClose(e);
@@ -91,7 +95,14 @@ function Modal({ heading = "", content = null, footer = null, modalProps = {} })
           ? html`
               <header>
                 <h2>${heading}</h2>
-                <button type="button" class="modal__cancel" @click=${handleClose}>close</button>
+                <button
+                  type="button"
+                  class="modal__cancel"
+                  ?disabled=${modalProps.busy}
+                  @click=${handleClose}
+                >
+                  close
+                </button>
               </header>
             `
           : null}

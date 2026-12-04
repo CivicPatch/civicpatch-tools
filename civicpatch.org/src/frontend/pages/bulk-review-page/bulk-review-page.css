@@ -136,8 +136,9 @@
     padding-bottom: 0.2rem;
     border-bottom: 1px solid var(--border-subtle);
     font-family: inherit;
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     font-weight: 600;
+    letter-spacing: normal;
     color: var(--text-muted);
     text-transform: lowercase;
 }
@@ -205,6 +206,10 @@
 }
 
 .bulk-person__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem;
     font-weight: 600;
 }
 
