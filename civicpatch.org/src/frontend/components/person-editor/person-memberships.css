@@ -26,7 +26,6 @@
 }
 .person-memberships__meta {
   flex: 1 1 100%;
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   overflow-wrap: anywhere;

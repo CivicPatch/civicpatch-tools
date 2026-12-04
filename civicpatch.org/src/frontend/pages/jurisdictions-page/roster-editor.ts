@@ -28,8 +28,11 @@ import type { RoleOption } from "../../components/posts-list/posts-model.js";
 import { useRosterMemberships } from "../../hooks/use-roster-memberships.js";
 import { officeEditsIn } from "../../components/person-editor/office-edits.js";
 import { groupCardsByOrganization } from "./roster-organization-grouping.js";
+import { hostDispatch } from "../../utils/host-dispatch.js";
 
 export const ROSTER_ANCHOR = "roster";
+// The page holds edit mode open while this is true, so unpublished edits are never hidden.
+const DIRTY_CHANGE_EVENT = "roster-dirty-change";
 
 interface RosterEditorProps {
   people: any[];
@@ -52,18 +55,19 @@ function publishLabel(blockerCount: number, stage: PublishStage): string {
   return "Publish changes";
 }
 
-function RosterEditor({
-  people,
-  jurisdictionOcdid,
-  canEdit,
-  canAssignMembership,
-  isLoading,
-  blockedReason,
-  onPublished,
-  organizations,
-  onOrganizationsChanged,
-  roles,
-}: RosterEditorProps) {
+function RosterEditor(host: RosterEditorProps & HTMLElement) {
+  const {
+    people,
+    jurisdictionOcdid,
+    canEdit,
+    canAssignMembership,
+    isLoading,
+    blockedReason,
+    onPublished,
+    organizations,
+    onOrganizationsChanged,
+    roles,
+  } = host;
   // No changeset: this page edits live data, so a claim applies to the published roster as soon
   // as the next publish re-derives it.
   const { memberships } = useRosterMemberships(jurisdictionOcdid);
@@ -103,6 +107,9 @@ function RosterEditor({
   useEffect(() => {
     assignPeople(published);
   }, [people]);
+  useEffect(() => {
+    hostDispatch(host, DIRTY_CHANGE_EVENT, dirty);
+  }, [dirty]);
   const [claims, setClaims] = useState<Record<string, any[]>>({});
   useEffect(() => {
     if (!canEdit || !jurisdictionOcdid) return;
@@ -242,19 +249,19 @@ function RosterEditor({
               ></status-toast>`
             : nothing}
           <button
-            class="btn-quiet"
-            ?disabled=${!dirty || isPublishing}
-            @click=${handleResetAll}
-          >
-            Discard
-          </button>
-          <button
             class="btn-primary"
             ?disabled=${!dirty || isPublishing || blockers.length > 0}
             title=${blockers.length ? blockerTitle : ""}
             @click=${handlePublish}
           >
             ${publishLabel(blockers.length, publishStage)}
+          </button>
+          <button
+            class="btn-quiet"
+            ?disabled=${!dirty || isPublishing}
+            @click=${handleResetAll}
+          >
+            Discard
           </button>
         </div>
         ${dirty ? renderBlockerList(blockers, "publishing") : nothing}

@@ -159,7 +159,7 @@ function CivChangesetSummaries() {
         <h1 class="page-head__title">Changesets</h1>
       </div>
       <div class="sectioned">
-        ${rail}
+        <div class="sectioned__rail">${rail}</div>
         <div class="secbody">${body}</div>
       </div>
     </main>

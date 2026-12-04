@@ -79,14 +79,16 @@ function RosterComparisonsPage() {
   return html`<main class="page-content rc-page" data-layout="mux">
     ${PageLinks("manage", manageSection(permissions), PAGE_PATH)}
     <div class="sectioned">
-      <div class="sectioned__rail">${SectionNav("manage", runsRailGroup(page?.data ?? [], ""))}</div>
+      ${page?.data.length
+        ? html`<div class="sectioned__rail">${SectionNav("manage", runsRailGroup(page.data, ""))}</div>`
+        : ""}
       <div class="secbody">
         <div class="page-head">
           <h1 class="page-head__title">Roster comparisons</h1>
           <span class="page-head__desc">a roster from outside, compared with ours</span>
         </div>
         ${pane(
-          html`<b>runs</b><span class="pane__title-right">newest first</span>`,
+          html`<b>runs</b><span class="pane__title-right rc-sort-note">newest first</span>`,
           null,
           html`${error ? html`<p class="rc-error">${error}</p>` : null}
           ${page

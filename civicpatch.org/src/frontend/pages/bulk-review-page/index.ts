@@ -165,7 +165,7 @@ function BulkReviewPage() {
     <main class="bulk-review page-content" data-layout="mux">
       ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), PAGE_PATH)}
       <div class="sectioned">
-        ${SectionNav("manage", stateRail(waiting, stateCode))}
+        <div class="sectioned__rail">${SectionNav("manage", stateRail(waiting, stateCode))}</div>
         <div class="secbody">
           <div class="page-head">
             <h1 class="page-head__title">Bulk review</h1>

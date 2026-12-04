@@ -57,7 +57,7 @@ export function renderSources(record: DiffRecord, sources: SourceMap) {
   const urls = (record?.source_urls ?? []).filter(Boolean);
   if (!urls.length) return nothing;
   return html`<span class="pc-value pc-value--sources">
-    <span class="pc-sources-label">Sources</span>
+    <span class="visually-hidden">sources</span>
     ${urls.map((url: string) => {
       const entry = sources.get(url);
       return entry

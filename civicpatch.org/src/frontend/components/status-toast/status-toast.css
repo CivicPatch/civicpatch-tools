@@ -16,7 +16,6 @@ status-toast {
   padding: 0.214rem 0.857rem;
   background: var(--accent-fill);
   color: var(--accent-text);
-  font-family: var(--font-mono);
   font-size: var(--font-size-md);
 }
 

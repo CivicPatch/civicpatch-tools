@@ -63,6 +63,11 @@
   line-height: 1.2;
   box-sizing: border-box;
 }
+/* Unfilled, so a row's tint shows through; focus brings the base fill back (controls.css). */
+:is(.field-control__input, .office-picker .picker__button, .field-control__date-year, .field-control__date select):not(:focus) {
+  --control-bg: transparent;
+}
+
 /* A field with no control behind it — read-only mode, and fields shown but never
    edited. The box matches an input exactly, minus a visible border, so plaintext
    rows and editable rows sit at the same height and their text starts on the same
@@ -120,16 +125,24 @@
   color: var(--text-muted);
 }
 
-/* An addition to the field, so the added green rather than the accent. */
+/* A way to add, as the empty rows' "+ add phone" reads: accent text, no box. */
 .office-picker__add {
-  --control-border: var(--diff-added);
-  --control-text: var(--diff-added);
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-text: var(--accent);
+  align-self: flex-start;
+  width: auto;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  text-align: left;
 }
 
 .office-picker__add:not(:disabled):hover {
-  --control-bg: var(--diff-added);
-  --control-border: var(--diff-added);
-  --control-text: var(--bg);
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-text: var(--accent);
+  text-decoration: underline;
 }
 
 .office-picker__error {
@@ -245,26 +258,15 @@ span.field-control__input s {
   flex: none;
   min-width: 1.5rem;
 }
-/* The empty row every list ends in — where a new value is typed. It has to read
-   as a slot rather than as a value someone blanked, so it is inset instead of
-   raised. Not dashed: dashed already means the source stopped listing it. */
-.field-control__input--draft {
-  /* Muted, not absent: the fill alone is 1.06:1 against the card, so a
-     transparent border left the control with no discernible boundary. */
-  border-color: var(--text-muted);
-  background: var(--surface-2);
-  color: var(--text-muted);
+/* The empty row every list ends in reads as an accent "+ add phone" until focused, then as an input. */
+.field-control__input--draft:not(:focus) {
+  border-color: transparent;
+  color: var(--accent);
 }
 
 .field-control__input--draft::placeholder {
   color: inherit;
   opacity: 1;
-}
-
-.field-control__input--draft:focus {
-  border-color: var(--field-border);
-  background: var(--surface);
-  color: var(--text-default);
 }
 
 /* Date — a year box plus optional month/day, since partial dates are the norm */

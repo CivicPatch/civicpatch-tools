@@ -47,6 +47,7 @@ test.describe("Publish gating", () => {
     const people = page.waitForResponse(/\/api\/v1\/people\?/);
     await page.goto(`/${TWO_BODY_JURISDICTION_OCDID}`);
     await people;
+    await page.locator(".rail-actions").getByRole("button", { name: "edit", exact: true }).click();
     await page.locator(".rperson").filter({ hasText: "Bo Council-Only" }).click();
     // The roster opens with every field showing; the expander would collapse them.
     const editor = page.locator(".person-editor-inline");

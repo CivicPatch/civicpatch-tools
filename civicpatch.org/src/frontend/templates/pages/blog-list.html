@@ -6,14 +6,8 @@
 {% block header %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="blog-list page-content">
-    <nav class="blog-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-            <li><a href="/">Home</a></li>
-            <li aria-current="page">Blog</li>
-        </ol>
-    </nav>
     <div class="page-head">
-        <h1 class="page-head__title">Blog.</h1>
+        <h1 class="page-head__title">Blog</h1>
     </div>
     {% if posts %}
         <div class="blog-list__index">

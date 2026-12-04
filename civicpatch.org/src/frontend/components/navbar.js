@@ -37,6 +37,10 @@ function isActivePath(currentPath, href) {
   return href === "/" ? currentPath === "/" : currentPath.startsWith(href);
 }
 
+function isActiveGroup(currentPath, items) {
+  return items.some((item) => isActivePath(currentPath, item.href));
+}
+
 function activeClass(currentPath, href) {
   return isActivePath(currentPath, href)
     ? "nav-link nav-link--active"
@@ -106,7 +110,7 @@ function renderAuthedLinks(user, currentPath) {
       ? html`<civ-nav-group
           .label=${ACTIVITIES_LABEL}
           .href=${ACTIVITIES_PATH}
-          .active=${isActivePath(currentPath, ACTIVITIES_PATH)}
+          .active=${isActiveGroup(currentPath, ACTIVITY_SECTION)}
           .items=${ACTIVITY_SECTION}
         ></civ-nav-group>`
       : ""}
@@ -114,7 +118,7 @@ function renderAuthedLinks(user, currentPath) {
       ? html`<civ-nav-group
           .label=${"manage"}
           .href=${"/bulk-review"}
-          .active=${isActivePath(currentPath, "/bulk-review")}
+          .active=${isActiveGroup(currentPath, manageSection(user.permissions))}
           .items=${manageSection(user.permissions)}
         ></civ-nav-group>`
       : ""}
@@ -122,7 +126,7 @@ function renderAuthedLinks(user, currentPath) {
       ? html`<civ-nav-group
           .label=${"admin"}
           .href=${"/admin/users"}
-          .active=${isActivePath(currentPath, "/admin/users")}
+          .active=${isActiveGroup(currentPath, adminSection(user.permissions))}
           .items=${adminSection(user.permissions)}
         ></civ-nav-group>`
       : ""}

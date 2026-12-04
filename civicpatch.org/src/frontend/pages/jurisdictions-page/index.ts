@@ -16,6 +16,8 @@ import "./jurisdiction-page.css";
 import "./jurisdiction-details.js";
 import "./scrape-modal/scrape-modal.js";
 import "./scrape-modal/name-config-form.js";
+// Registered here, not in the render modules that use it, so those stay importable in tests without haunted.
+import "../../components/status-badge.js";
 
 import {
   triggerPipelineRun,
@@ -25,20 +27,23 @@ import {
   setGovernmentForm,
   fetchMunicipalityList,
 } from "../../api.js";
-import { renderJurisdictionActions, renderJurisdictionHeader } from "./jurisdiction-header.js";
-import { renderJurisdictionRail } from "./jurisdiction-rail.js";
+import {
+  renderJurisdictionActions,
+  renderJurisdictionHeader,
+  renderJurisdictionStatus,
+} from "./jurisdiction-header.js";
+import { renderJurisdictionRail, renderVisitorRail } from "./jurisdiction-rail.js";
 import { PageLinks, jurisdictionSection } from "../../components/section-nav/index.js";
 import { buildPersonCards } from "../../components/people/person-cards.js";
 import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
 import { rosterLede } from "./jurisdiction-lede.js";
 import { renderGoverningLaw } from "./governing-law/governing-law.js";
-import { renderVisitorPlace } from "./visitor-place.js";
+import { renderRosterDisplay } from "./roster-section.js";
 import { renderCountyLocalities } from "./county-localities.js";
 import { isCountyOcdid, localitiesInCounty } from "./county-localities-model.js";
 import type { Locality } from "../municipalities-page/county-index-model.js";
-// The home page's own stylesheets: signed out, a place reads like the home.
+// The visitor rail's link lists.
 import "../home-page/public-home.css";
-import "../home-page/state-regions.css";
 import type { RosterSourceUrls } from "./scrape-modal/roster-source-urls.ts";
 import "./roster-editor.js";
 import {
@@ -140,6 +145,8 @@ function JurisdictionPage({
   const { organizations, reload: reloadOrganizations } = useOrganizations(jurisdiction_ocdid);
   const roles = useJurisdictionRoles(jurisdiction_ocdid);
   const [scrapeError, setScrapeError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isRosterDirty, setIsRosterDirty] = useState(false);
   const isCounty = isCountyOcdid(jurisdiction_ocdid ?? "");
   const [stateLocalities, setStateLocalities] = useState<Locality[] | null>(null);
 
@@ -262,94 +269,88 @@ function JurisdictionPage({
       ? renderCountyLocalities(localitiesInCounty(stateLocalities, jurisdiction_ocdid))
       : nothing;
 
+  const rosterEditor = html`<civ-roster-editor
+    @roster-dirty-change=${(e: CustomEvent<boolean>) => setIsRosterDirty(e.detail)}
+    .people=${people}
+    .jurisdictionOcdid=${jurisdiction_ocdid}
+    .canEdit=${!peopleBlockers.length}
+    .canAssignMembership=${!peopleBlockers.length}
+    .isLoading=${peopleLoading}
+    .blockedReason=${editingBlockedReason(peopleBlockers)}
+    .onPublished=${refetchPeople}
+    .organizations=${organizations}
+    .onOrganizationsChanged=${reloadOrganizations}
+    .roles=${roles}
+  ></civ-roster-editor>`;
+
   // Nothing until sign-in is known, so a maintainer never sees the visitor page first.
   if (authLoading) return nothing;
-  if (!user) {
-    return html`<main class="jurisdiction-page page-content">
-      ${renderVisitorPlace({
-        ocdid: jurisdiction_ocdid,
-        name: jurisdictionData?.data?.name ?? "",
-        lede,
-        groups: publishedGroups,
-        roles,
-        website: jurisdictionData?.data?.url || null,
-        population: jurisdictionData?.data?.population ?? null,
-        governmentForm: jurisdictionData?.government_form?.name ?? null,
-        activityHref,
-        countyLocalities,
-      })}
-    </main>`;
-  }
   return html`
     <main class="jurisdiction-page page-content" data-layout="mux">
-      ${PageLinks(
-        "jurisdiction",
-        jurisdictionSection(jurisdictionOcdidToPath(jurisdiction_ocdid), activityHref),
-        `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
-      )}
+      ${isSignedIn
+        ? PageLinks(
+            "jurisdiction",
+            jurisdictionSection(jurisdictionOcdidToPath(jurisdiction_ocdid), activityHref),
+            `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
+          )
+        : nothing}
       <div class="sectioned">
-        ${renderJurisdictionRail({
-          actions: renderJurisdictionActions({
-            name: jurisdictionData?.data?.name,
-            ocdid: jurisdiction_ocdid,
-            isScraped: people?.length > 0,
-            hasUrl: !!jurisdictionData?.data?.url,
-            publishedAt: publishedAtDate,
-            activityHref,
-            canStartScrape,
-            isScrapeBlocked: peopleBlockers.length > 0,
-            isRunInProgress: !!isRunInProgress || isTriggering,
-            onScrapeClick: () => setScrapeModalOpen(true),
-            canManageOrganizations: !!permissions.can_manage_organizations,
-            onManageOrganizationsClick: () => setManageOrgsOpen(true),
-          }),
-        })}
+        ${isSignedIn
+          ? renderJurisdictionRail({
+              pending: renderPendingReviews(awaitingReview, jurisdiction_ocdid),
+              actions: renderJurisdictionActions({
+                name: jurisdictionData?.data?.name,
+                ocdid: jurisdiction_ocdid,
+                canStartScrape,
+                isScrapeBlocked: peopleBlockers.length > 0,
+                isRunInProgress: !!isRunInProgress || isTriggering,
+                onScrapeClick: () => setScrapeModalOpen(true),
+                canManageOrganizations: !!permissions.can_manage_organizations,
+                onManageOrganizationsClick: () => setManageOrgsOpen(true),
+                canEdit: hasEditPermission,
+                isEditing,
+                isRosterDirty,
+                onEditClick: () => setIsEditing(!isEditing),
+              }),
+            })
+          : renderVisitorRail(jurisdiction_ocdid, activityHref)}
         <div class="secbody">
           ${renderJurisdictionHeader({
             name: jurisdictionData?.data?.name,
             ocdid: jurisdiction_ocdid,
             lede,
+            status: isSignedIn
+              ? renderJurisdictionStatus({
+                  isScraped: people?.length > 0,
+                  hasUrl: !!jurisdictionData?.data?.url,
+                  publishedAt: publishedAtDate,
+                  activityHref,
+                  isRunInProgress: !!isRunInProgress || isTriggering,
+                })
+              : nothing,
           })}
-          ${renderDataFlag(jurisdictionData?.data)}
+          ${isSignedIn ? renderDataFlag(jurisdictionData?.data) : nothing}
           ${scrapeError
             ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
             : nothing}
-          <div class="jurisdiction-page__cols">
-            <div>
-              ${renderDetailsSection(
-                jurisdictionData,
-                hasEditPermission && !jurisdictionBlockers.length,
-                handleJurisdictionSave,
-                handleGovernmentFormChange,
-                jurisdictionEditBlockedReason(jurisdictionBlockers),
-              )}
-              ${renderPendingReviews(
-                awaitingReview,
-                jurisdiction_ocdid,
-                isSignedIn,
-              )}
-              ${renderGoverningLaw(
-                jurisdictionData?.extras_governing_law ?? null,
-                jurisdictionData?.extras_organizations ?? null,
-                publishedGroups,
-              )}
-            </div>
-            <div class="jurisdiction-page__col-main">
-              <civ-roster-editor
-                .people=${people}
-                .jurisdictionOcdid=${jurisdiction_ocdid}
-                .canEdit=${hasEditPermission && !peopleBlockers.length}
-                .canAssignMembership=${hasEditPermission && !peopleBlockers.length}
-                .isLoading=${peopleLoading}
-                .blockedReason=${editingBlockedReason(peopleBlockers)}
-                .onPublished=${refetchPeople}
-                .organizations=${organizations}
-                .onOrganizationsChanged=${reloadOrganizations}
-                .roles=${roles}
-              ></civ-roster-editor>
-            </div>
+          <div class="jurisdiction-page__body">
+            ${isEditing ? rosterEditor : renderRosterDisplay(publishedGroups, roles, peopleLoading)}
+            ${renderDetailsSection(
+              jurisdictionData,
+              isEditing && !jurisdictionBlockers.length,
+              handleJurisdictionSave,
+              handleGovernmentFormChange,
+              isEditing ? jurisdictionEditBlockedReason(jurisdictionBlockers) : null,
+            )}
+            ${isSignedIn
+              ? renderGoverningLaw(
+                  jurisdictionData?.extras_governing_law ?? null,
+                  jurisdictionData?.extras_organizations ?? null,
+                  publishedGroups,
+                )
+              : nothing}
+            ${countyLocalities}
           </div>
-          ${countyLocalities}
         </div>
       </div>
 

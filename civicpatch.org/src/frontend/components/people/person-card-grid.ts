@@ -104,19 +104,18 @@ function renderFieldValue(field: FieldSpec, list: string[]) {
     return list.map((url) =>
       renderLink(url, url, PERSON_LINK_TARGET, "pc-url"),
     );
-  const scheme = CONTACT_SCHEME[field.key];
-  if (scheme)
-    return list.map(
-      (value, i) =>
-        html`${i > 0 ? ", " : ""}<a class="pc-link" href="${scheme}${value}"
-            >${value}</a
-          >`,
-    );
   return list.join(", ");
 }
 
+// A phone or an email says what it is, so it goes unlabelled, one per line.
+function renderContacts(scheme: string, list: string[]) {
+  return list.map(
+    (value) => html`<a class="pc-link pc-contact" href="${scheme}${value}">${value}</a>`,
+  );
+}
+
 function renderFieldRow(field: FieldSpec, list: string[]) {
-  return html`<span class="pv">
+  return html`<span class="pv pv--inline">
     <span class="pvk">${field.label.toLowerCase()}</span>
     <span class="pvv">${renderFieldValue(field, list)}</span>
   </span>`;
@@ -126,8 +125,11 @@ function renderFields(record: DiffRecord, sources: SourceMap) {
   const populated = DETAIL_FIELDS.filter((field) => field.key !== SOURCES_KEY)
     .map((field) => [field, values(record, field)] as const)
     .filter(([, list]) => list.length > 0);
+  const contacts = populated.filter(([field]) => CONTACT_SCHEME[field.key]);
+  const labelled = populated.filter(([field]) => !CONTACT_SCHEME[field.key]);
   return html`<span class="pc-vals">
-      ${populated.map(([field, list]) => renderFieldRow(field, list))}
+      ${contacts.map(([field, list]) => renderContacts(CONTACT_SCHEME[field.key], list))}
+      ${labelled.map(([field, list]) => renderFieldRow(field, list))}
     </span>
     <span class="pc-srcs">${renderSources(record, sources)}</span>`;
 }
@@ -153,6 +155,10 @@ function subtitleFor(record: DiffRecord): Subtitle {
   };
 }
 
+function roleOf(record: DiffRecord): string {
+  return (record?.memberships as { role_label: string }[] | undefined)?.[0]?.role_label ?? "";
+}
+
 function renderPerson(
   card: PersonCard,
   sources: SourceMap,
@@ -167,11 +173,9 @@ function renderPerson(
   const ariaSubtitle = [post && `post ${post}`, member && `member ${member}`]
     .filter(Boolean)
     .join(", ");
-  // The group heading names the office, so the row carries only the membership's own label.
+  const roles = [roleOf(record), member].filter(Boolean).join(", ");
   const nameBlock = html`<h4 class="pc-name">${name}</h4>
-    ${member
-      ? html`<span class="pc-sub"><span class="pvk">member</span> ${member}</span>`
-      : nothing}`;
+    ${roles ? html`<span class="pc-sub">${roles}</span>` : nothing}`;
   return renderCardShell(
     {
       card,

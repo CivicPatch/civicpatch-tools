@@ -27,6 +27,16 @@
     text-decoration: underline;
     text-underline-offset: var(--underline-offset);
   }
+  civ-navbar nav :is(.nav-link, .login-link, .nav-logout, .user-name):not(.nav-link--active):hover,
+  nav.nav--logged-out :is(.nav-link, .login-link):not(.nav-link--active):hover {
+    color: var(--action-hover);
+    text-decoration-color: var(--action-hover);
+  }
+  civ-navbar nav .nav-brand:hover,
+  nav.nav--logged-out .nav-brand:hover {
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
   civ-navbar nav .nav-link--active,
   nav.nav--logged-out .nav-link--active {
     color: var(--text);
@@ -43,9 +53,15 @@
   nav.nav--logged-out .nav-beta-badge {
     border: 0;
     padding: 0;
-    font-family: var(--font-mono);
+    bottom: 0;
+    font-family: var(--font-sans);
     font-weight: 400;
     color: var(--text-muted);
+  }
+  /* The wordmark and "beta" share a baseline, not a centre line. */
+  civ-navbar nav .nav-brand,
+  nav.nav--logged-out .nav-brand {
+    align-items: baseline;
   }
   /* The grey fill fails contrast with the ink, and an ink tint still does. */
   civ-navbar nav .nav-link--active,

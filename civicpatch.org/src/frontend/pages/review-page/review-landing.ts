@@ -1,4 +1,4 @@
-import { html } from "lit-html";
+import { html, nothing } from "lit-html";
 import { component } from "haunted";
 import "../../components/stat-cards/index.js";
 import "../../components/streak-graph/streak-graph.js";
@@ -11,6 +11,7 @@ import { sessionCountsFor } from "./session-counts.js";
 import { pane } from "../../components/panel/pane.js";
 import { RailFilterGroup, RailFilterChoice } from "../../components/section-nav/index.js";
 import "../../components/username-form/username-form.js";
+import { activityRow } from "../../components/activity-row/activity-row.js";
 
 function formatDuration(seconds) {
   if (seconds == null) return "—";
@@ -123,23 +124,16 @@ function ReviewLanding({
                 null,
                 html`${stats.recent_activity?.length
                   ? html`
-                      <div class="review-page__recent-list">
-                        ${stats.recent_activity.map(
-                          (entry) => html`
-                            <div class="review-page__recent-row">
-                              <span class="review-page__recent-summary"
-                                >${entry.summary}</span
-                              >
-                              <span class="review-page__recent-meta">
-                                ${entry.jurisdiction_name
-                                  ? html`<span>${entry.jurisdiction_name}</span>`
-                                  : ""}
-                                <span data-visual-volatile
-                                  >${formatDateTime(entry.created_at)}</span
-                                >
-                              </span>
-                            </div>
-                          `,
+                      <div class="activity-row-list review-page__recent-list">
+                        ${stats.recent_activity.map((entry) =>
+                          activityRow({
+                            at: formatDateTime(entry.created_at),
+                            lead: [],
+                            what: html`${entry.summary}`,
+                            trail: [html`${entry.jurisdiction_name ?? ""}`],
+                            detail: nothing,
+                            tones: [],
+                          }),
                         )}
                       </div>
                     `

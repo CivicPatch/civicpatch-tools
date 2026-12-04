@@ -72,10 +72,10 @@ const REDUNDANT_ISSUE_CODES = new Set<string>([
   REVIEW_ISSUE_CODE.CHANGED_FIELD,
 ]);
 
+const issueLabel = (code: string) => REVIEW_ISSUE_CHIP_LABEL[code] ?? code.replace(/_/g, " ");
+
 export function issueTypesOf(card: PersonCard): string[] {
-  return card.issues
-    .filter((issue) => !REDUNDANT_ISSUE_CODES.has(issue.code))
-    .map((issue) => REVIEW_ISSUE_CHIP_LABEL[issue.code] ?? issue.code.replace(/_/g, " "));
+  return card.issues.filter((issue) => !REDUNDANT_ISSUE_CODES.has(issue.code)).map((issue) => issueLabel(issue.code));
 }
 
 export interface TallyEntry {
@@ -344,4 +344,14 @@ export function sectionsByOrganization(
     });
 
   return { organizations, departing, unplaced };
+}
+
+export const NEW_POST_LABEL = issueLabel(REVIEW_ISSUE_CODE.NEW_POST);
+
+// Each new post these cards fill, once: an organization's heading names them instead of every row.
+export function newPostMessages(cards: PersonCard[]): string[] {
+  const messages = cards.flatMap((card) =>
+    card.issues.filter((issue) => issue.code === REVIEW_ISSUE_CODE.NEW_POST).map((issue) => issue.message),
+  );
+  return [...new Set(messages)];
 }

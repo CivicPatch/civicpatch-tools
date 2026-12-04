@@ -3,13 +3,12 @@
 // Pure render — every piece of state arrives as a prop, and the one action the
 // header owns (re-scrape) is a callback the page supplies.
 
-import { html, nothing } from "lit-html";
+import { html, nothing, type TemplateResult } from "lit-html";
 import { dateStringToFriendly } from "../../utils/date-utils.js";
 import { jurisdictionOcdidToState, stateLabelForCode } from "../../components/ocdid-utils.js";
 import { IN_PROGRESS_ANCHOR } from "./activity/activity-routes.js";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
 import { statusChip } from "../../components/status-chip/status-chip.js";
-import "../../components/status-badge.js";
 
 // Mirrors FRESH_SINCE_SQL in database/jurisdictions.py, which is what actually decides
 // whether a jurisdiction is offered up for re-scraping. Two copies of one number: if the
@@ -42,21 +41,30 @@ export interface JurisdictionHeaderProps {
   name: string;
   ocdid: string;
   lede: string | typeof nothing;
+  status: TemplateResult | typeof nothing;
+}
+
+export interface JurisdictionStatusProps {
+  isScraped: boolean;
+  hasUrl: boolean;
+  publishedAt?: string | null;
+  activityHref: string;
+  isRunInProgress: boolean;
 }
 
 export interface JurisdictionActionsProps {
   name: string;
   ocdid: string;
-  isScraped: boolean;
-  hasUrl: boolean;
-  publishedAt?: string | null;
-  activityHref: string;
   canStartScrape: boolean;
   isScrapeBlocked: boolean;
   isRunInProgress: boolean;
   onScrapeClick: () => void;
   canManageOrganizations: boolean;
   onManageOrganizationsClick: () => void;
+  canEdit: boolean;
+  isEditing: boolean;
+  isRosterDirty: boolean;
+  onEditClick: () => void;
 }
 
 function issueUrl(name: string, ocdid: string) {
@@ -79,74 +87,90 @@ function renderBreadcrumb(name: string, ocdid: string) {
   `;
 }
 
-export function renderJurisdictionHeader({ name, ocdid, lede }: JurisdictionHeaderProps) {
+export function renderJurisdictionHeader({ name, ocdid, lede, status }: JurisdictionHeaderProps) {
   return html`<div class="jurisdiction-page__hero">
     ${renderBreadcrumb(name, ocdid)}
     <h1 class="jurisdiction-page__h1">${name}</h1>
+    ${status}
     ${lede === nothing ? nothing : html`<p class="jurisdiction-page__lede">${lede}</p>`}
   </div>`;
 }
 
+// One line under the title: how fresh the roster is, when it was published, and a running scrape.
+export function renderJurisdictionStatus(props: JurisdictionStatusProps) {
+  const { isScraped, hasUrl, publishedAt, activityHref, isRunInProgress } = props;
+  const status = statusOf(hasUrl, isScraped, publishedAt);
+  return html`<p class="jurisdiction-page__status">
+    ${statusChip(status.key)}${publishedAt
+      ? html`<span class="jurisdiction-page__status-date">published ${dateStringToFriendly(publishedAt)}</span>`
+      : nothing}
+    ${isRunInProgress
+      ? html`<a class="jurisdiction-status" href="${activityHref}#${IN_PROGRESS_ANCHOR}"
+          ><civ-status-badge
+            label="Scrape running"
+            bg="var(--badge-info-fill)"
+            color="var(--badge-info-ink)"
+          ></civ-status-badge
+        ></a>`
+      : nothing}
+  </p>`;
+}
+
+// The rail's actions as a list of accent links, each led by its icon.
 export function renderJurisdictionActions(props: JurisdictionActionsProps) {
   const {
     name,
     ocdid,
-    isScraped,
-    hasUrl,
-    publishedAt,
-    activityHref,
     canStartScrape,
     isScrapeBlocked,
     isRunInProgress,
     onScrapeClick,
     canManageOrganizations,
     onManageOrganizationsClick,
+    canEdit,
+    isEditing,
+    isRosterDirty,
+    onEditClick,
   } = props;
+  const isLeaveBlocked = isEditing && isRosterDirty;
 
-  const status = statusOf(hasUrl, isScraped, publishedAt);
-
-  return html`<div class="jurisdiction-page__rail-actions">
-      <p class="jurisdiction-page__status">
-        ${statusChip(status.key)}${publishedAt
-          ? html`<span class="jurisdiction-page__status-date">published ${dateStringToFriendly(publishedAt)}</span>`
-          : nothing}
-        ${isRunInProgress
-          ? html`<a class="jurisdiction-status" href="${activityHref}#${IN_PROGRESS_ANCHOR}"
-              ><civ-status-badge
-                label="Scrape running"
-                bg="var(--badge-info-fill)"
-                color="var(--badge-info-ink)"
-              ></civ-status-badge
-            ></a>`
-          : nothing}
-      </p>
-
-      <div class="jurisdiction-page__actions">
-        ${canManageOrganizations
-          ? html`<button
-              class="btn-quiet"
-              @click=${onManageOrganizationsClick}
-              ><i class="fa-solid fa-sitemap"></i><span>Manage organizations</span></button
-            >`
-          : nothing}
-        ${name && ocdid
-          ? html`<a
-              class="btn-quiet"
-              href=${issueUrl(name, ocdid)}
-              target="_blank"
-              rel="noopener noreferrer"
-              ><i class="fa-solid fa-flag"></i><span>Report an issue</span></a
-            >`
-          : nothing}
-        ${canStartScrape
-          ? html`<button
-              class="btn-primary"
-              ?disabled=${isRunInProgress || isScrapeBlocked}
-              @click=${onScrapeClick}
-              ><i class="fa-solid fa-rotate ${isRunInProgress ? "fa-spin" : ""}"></i
-              ><span>${isRunInProgress ? "Scraping…" : "Re-scrape"}</span></button
-            >`
-          : nothing}
-      </div>
-  </div>`;
+  return html`<ul class="rail-actions">
+    ${canEdit
+      ? html`<li>
+          <button
+            class="rail-action"
+            ?disabled=${isLeaveBlocked}
+            title=${isLeaveBlocked ? "Publish or discard the roster's changes first" : ""}
+            @click=${onEditClick}
+            ><i class="fa-solid ${isEditing ? "fa-check" : "fa-pen-to-square"}" aria-hidden="true"></i
+            ><span>${isEditing ? "done editing" : "edit"}</span></button
+          >
+        </li>`
+      : nothing}
+    ${canManageOrganizations
+      ? html`<li>
+          <button class="rail-action" @click=${onManageOrganizationsClick}
+            ><i class="fa-solid fa-sitemap" aria-hidden="true"></i><span>manage organizations</span></button
+          >
+        </li>`
+      : nothing}
+    ${name && ocdid
+      ? html`<li>
+          <a class="rail-action" href=${issueUrl(name, ocdid)} target="_blank" rel="noopener noreferrer"
+            ><i class="fa-solid fa-flag" aria-hidden="true"></i><span>report an issue</span></a
+          >
+        </li>`
+      : nothing}
+    ${canStartScrape
+      ? html`<li>
+          <button
+            class="rail-action"
+            ?disabled=${isRunInProgress || isScrapeBlocked}
+            @click=${onScrapeClick}
+            ><i class="fa-solid fa-rotate ${isRunInProgress ? "fa-spin" : ""}" aria-hidden="true"></i
+            ><span>${isRunInProgress ? "scraping…" : "re-scrape"}</span></button
+          >
+        </li>`
+      : nothing}
+  </ul>`;
 }

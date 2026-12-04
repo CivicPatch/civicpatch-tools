@@ -45,11 +45,11 @@ test.describe("Localities page", () => {
     await expect(page.locator(".county-index__locality")).toHaveText(["E2E Map Fresh", "E2E Map Stale"]);
   });
 
-  test("signed out, the other states sit beside the index with no multiplexer", async ({ page }) => {
-    const states = page.getByRole("complementary", { name: "other states" });
-    await expect(states.getByRole("link", { name: "Texas" })).toHaveAttribute("href", "/tx");
-    await expect(states.locator('[aria-current="page"]')).toHaveText("New Jersey");
-    await expect(page.locator('[data-layout="mux"]')).toHaveCount(0);
+  test("signed out, the states rail is the one a signed-in reader sees", async ({ page }) => {
+    const states = page.locator(".secnav");
+    await expect(states.getByRole("link", { name: /Texas/ })).toHaveAttribute("href", "/tx");
+    await expect(states.getByRole("link", { name: /New Jersey/ })).toHaveAttribute("aria-current", "true");
+    await expect(page.locator('[data-layout="mux"] .county-index')).toBeVisible();
   });
 
   test("a locality opens its record", async ({ page }) => {

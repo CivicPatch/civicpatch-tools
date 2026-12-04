@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from "lit-html";
+import { html } from "lit-html";
 import { component, useEffect, useState } from "haunted";
 import { fetchDashboard, fetchMunicipalityList } from "../../api.js";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -7,7 +7,6 @@ import {
   SectionNav,
   SectionNavGroup,
   CURRENT_ITEM,
-  type SectionNavItem,
 } from "../../components/section-nav/index.js";
 import { stateRailItems, type DashboardStates } from "./state-rail.js";
 import { stateLabelForCode } from "../../components/ocdid-utils.js";
@@ -30,7 +29,6 @@ interface StateBody {
   groups: CountyGroup[];
   query: string;
   onQuery: (query: string) => void;
-  side: TemplateResult | null;
 }
 
 const countyCount = (groups: CountyGroup[]) => groups.filter((group) => group.county).length;
@@ -46,7 +44,7 @@ function renderIndex(localities: Locality[] | null, groups: CountyGroup[]) {
   </section>`;
 }
 
-function renderStateBody({ stateName, localities, groups, query, onQuery, side }: StateBody) {
+function renderStateBody({ stateName, localities, groups, query, onQuery }: StateBody) {
   return html`<div class="public-home">
     <div class="public-home__hero">
       <div>
@@ -66,26 +64,12 @@ function renderStateBody({ stateName, localities, groups, query, onQuery, side }
         />
       </div>
     </div>
-    <div class="state-page__body">${renderIndex(localities, groups)} ${side}</div>
+    <div class="state-page__body">${renderIndex(localities, groups)}</div>
   </div>`;
 }
 
-// Signed out there is no rail, so the other states sit in a column beside the index.
-function renderOtherStates(items: SectionNavItem[], currentPath: string) {
-  return html`<aside class="state-page__side" aria-labelledby="state-page-states">
-    <h2 id="state-page-states">other states</h2>
-    <ul class="state-page__states">
-      ${items.map((item) =>
-        item.href === currentPath
-          ? html`<li class="state-page__current" aria-current="page">${item.label}</li>`
-          : html`<li><a href=${item.href}>${item.label}</a></li>`,
-      )}
-    </ul>
-  </aside>`;
-}
-
 function MunicipalitiesPage({ state = "" }: MunicipalitiesPageProps) {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const [localities, setLocalities] = useState<Locality[] | null>(null);
   const [states, setStates] = useState<DashboardStates>({});
   const [query, setQuery] = useState("");
@@ -112,16 +96,14 @@ function MunicipalitiesPage({ state = "" }: MunicipalitiesPageProps) {
     onQuery: setQuery,
   };
 
-  if (!user) {
-    return html`<main class="municipalities-page page-content">
-      ${renderStateBody({ ...body, side: renderOtherStates(railStates, currentPath) })}
-    </main>`;
-  }
+  // Signed out or in, the same page: the other states are the sidebar.
   return html`
     <main class="municipalities-page page-content" data-layout="mux">
       <div class="sectioned">
-        ${SectionNav("localities", SectionNavGroup("states", railStates, currentPath, CURRENT_ITEM))}
-        <div class="secbody">${renderStateBody({ ...body, side: null })}</div>
+        <div class="sectioned__rail">
+          ${SectionNav("localities", SectionNavGroup("states", railStates, currentPath, CURRENT_ITEM))}
+        </div>
+        <div class="secbody">${renderStateBody(body)}</div>
       </div>
     </main>
   `;

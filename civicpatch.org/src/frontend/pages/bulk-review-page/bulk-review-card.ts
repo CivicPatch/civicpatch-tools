@@ -163,7 +163,7 @@ function renderPerson(
     <span class="pc-av">
       <person-image .person=${record ?? {}} .size=${AVATAR_SIZE}></person-image>
     </span>
-    <span class="bulk-person__name">${record?.name || "(unnamed)"} ${renderAttention(card)}</span>
+    <span class="bulk-person__name">${record?.name || "(unnamed)"} ${renderAttention(card, [])}</span>
     <span class="bulk-person__office">${renderOffice(card, office, posts)}</span>
     <span class="bulk-person__values">${renderValues(card)}</span>
     <span class="bulk-person__sources">${renderSources(card, sources)}</span>

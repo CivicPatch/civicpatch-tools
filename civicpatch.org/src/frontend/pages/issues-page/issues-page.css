@@ -8,7 +8,6 @@
     margin-bottom: 0;
 }
 .issues-page__issue-detail {
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     white-space: normal;
     overflow-wrap: anywhere;
@@ -210,7 +209,6 @@
 }
 .issues-page__details-source-url {
     font-size: var(--font-size-sm);
-    font-family: var(--font-mono);
     word-break: break-all;
     color: var(--action);
 }

@@ -11,14 +11,12 @@ import { type PersonCard } from "../../components/people/person-cards.js";
 // Save records corrections to people; approving decides the roster. Adding or removing
 // somebody only takes effect on approve, which is why the two are separate buttons.
 //
-// The host dissolves (`display: contents`) so .review-session__actions stays a
-// direct flex item of the header, as review-session-controls does.
+// The host dissolves (`display: contents`) so .review-session__actions is a direct flex item of
+// the title row.
 const APPROVE_EVENT = "publish";
 const SAVE_EVENT = "save";
 const REJECT_EVENT = "reject";
 
-// Removing is the exception: it changes who is on the roster, which approving decides.
-const END_SESSION_EVENT = "end-session";
 
 export interface Blocker {
   name: string;
@@ -33,7 +31,6 @@ type ReviewSessionActionsHost = HTMLElement & {
   blockers: Blocker[];
   canReject: boolean;
   isRejecting: boolean;
-  hasSession: boolean;
   officeEdits: OfficeEdit[];
   // Who the reviewer took off the roster. Carried because absence no longer means removal:
   // the edit route reads `offices`, and silence about a person leaves them as they are.
@@ -51,7 +48,6 @@ function ReviewSessionActions(host: ReviewSessionActionsHost) {
     blockers,
     canReject,
     isRejecting,
-    hasSession,
     officeEdits,
     removedIds,
     mergedInto,
@@ -92,9 +88,6 @@ function ReviewSessionActions(host: ReviewSessionActionsHost) {
     host.dispatchEvent(new CustomEvent(REJECT_EVENT, { bubbles: true, composed: true }));
   };
 
-  const handleEndSession = () =>
-    host.dispatchEvent(new CustomEvent(END_SESSION_EVENT, { bubbles: true, composed: true }));
-
   return html`
     <div class="review-session__actions">
       ${isReadOnly ? "" : html`
@@ -119,7 +112,6 @@ function ReviewSessionActions(host: ReviewSessionActionsHost) {
       </button>
       ` : ""}
       `}
-      <button class="btn-sm review-session__end-btn" @click=${handleEndSession}>${hasSession ? "End session" : "Exit"}</button>
     </div>
     ${confirmingReject
       ? html`<civ-confirm-modal

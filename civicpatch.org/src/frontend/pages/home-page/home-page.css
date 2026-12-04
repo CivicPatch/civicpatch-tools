@@ -12,42 +12,19 @@
     margin-bottom: 0;
   }
 
-  /* ── Grid (signed in): coverage left; the hero or a state's summary, then the map, centre ── */
+  /* ── Signed in: the standard rail (coverage, then recent activity) beside the map and the rest ── */
 
-  .home-page__grid {
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
-    align-items: start;
-  }
-
-  /* The demo's multiplexer widths: rail, centre, and the activity stack on the right. */
-  .home-page__grid--3col {
-    grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr) clamp(340px, 24vw, 520px);
-  }
-
-  /* Multiplexer: each column scrolls inside the window, under its own sticky pane titles. */
-  @media (min-width: 901px) and (min-height: 900px) {
-    .home-page[data-layout="mux"] .home-page__grid--3col {
-      flex: 1;
-      min-height: 0;
-      align-items: stretch;
-    }
-
-    .home-page[data-layout="mux"] .home-page__select-col,
-    .home-page[data-layout="mux"] .home-page__second-col,
-    .home-page[data-layout="mux"] .home-page__third-col {
-      min-height: 0;
-      overflow-y: auto;
-    }
-  }
-
-  .home-page__select-col,
-  .home-page__second-col,
-  .home-page__third-col {
+  .home-page__main {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+
+  /* Where rails stack (section-nav.css, 820px), the search and map come before the sidebar. */
+  @media (max-width: 820px) {
+    .home-page__rail {
+      order: 1;
+    }
   }
 
   /* ── Below grid ────────────────────────────────────────────────────────────── */
@@ -56,29 +33,6 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-  }
-
-  /* ── Responsive ────────────────────────────────────────────────────────────── */
-
-  /* Narrower: the activity stack drops under the centre column, beside the rail. */
-  @media (max-width: 1400px) {
-    .home-page__grid--3col {
-      grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr);
-    }
-
-    .home-page__grid--3col > .home-page__select-col {
-      grid-row: 1 / span 2;
-    }
-
-    .home-page__third-col {
-      grid-column: 2;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .home-page__grid {
-      grid-template-columns: 1fr;
-    }
   }
 
   .about-footer {

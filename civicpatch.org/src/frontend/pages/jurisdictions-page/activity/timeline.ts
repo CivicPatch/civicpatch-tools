@@ -11,7 +11,7 @@ import { pane } from "../../../components/panel/pane.js";
 import { useAuth } from "../../../hooks/useAuth.js";
 import { html, nothing } from "lit-html";
 import { usePagerRef } from "../../../hooks/use-pager-ref.js";
-// `.jurisdiction-section`, `.pr-row` and the page shell live there; this page reuses them
+// `.jurisdiction-section`, the `.pr-row__*` parts and the page shell live there; this page reuses them
 // rather than growing a second set that would drift from the jurisdiction page's.
 import "../jurisdiction-page.css";
 import "./timeline.css";

@@ -114,10 +114,11 @@
     font-family: var(--font-mono);
   }
 
-  /* A row: the name block, then the values, then the sources right after them, not in a far column. */
+  /* A row: the name block, the values, then the sources at the right edge.
+     The name gives way first: a value squeezed under its own width breaks a phone number per digit. */
   .pc-ident {
     display: grid;
-    grid-template-columns: 14rem minmax(0, max-content) auto;
+    grid-template-columns: minmax(8rem, 14rem) minmax(16rem, 1fr) auto;
     justify-content: start;
     gap: 0.3rem 1.5rem;
     align-items: start;
@@ -132,9 +133,11 @@
     }
   }
 
+  /* At the row's right edge, as the mock's src column. */
   .pc-srcs {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.3rem;
     font-size: var(--font-size-sm);
   }
@@ -202,6 +205,17 @@
     transform: rotate(0deg);
   }
 
+  /* Its label only as wide as itself: the unlabelled contacts above set the values' left edge. */
+  .pv--inline {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .pc-contact {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+  }
+
   .pc-vals {
     display: grid;
     gap: 0.25rem;
@@ -229,15 +243,14 @@
    refuses to shrink below its own content width and overflows the card instead of letting
    .pc-url's ellipsis do anything. A wrapping span, not raw text: the mock's fields only ever
    held one value, but phones/emails/urls here can hold several, and they need to stack as
-   one flex item rather than laying out side by side as siblings of .pvk. Mono, per Mango-chan:
-   field values (emails, phones, dates) read as data, not prose. */
+   one flex item rather than laying out side by side as siblings of .pvk. */
   .pvv {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 0.35rem;
     min-width: 0;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     color: var(--text-default);
     overflow-wrap: anywhere;
   }

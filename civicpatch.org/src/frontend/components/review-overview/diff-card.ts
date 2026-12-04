@@ -42,7 +42,7 @@ import {
   visibleFields,
   type SourceMap,
 } from "./overview-model.js";
-import { type ReviewOverviewProps } from "./review-overview.js";
+import { type CardProps, type ReviewOverviewProps } from "./review-overview.js";
 
 export function rowLabel(card: PersonCard): string {
   const parts = [
@@ -70,7 +70,7 @@ export function renderSources(card: PersonCard, sources: SourceMap) {
   });
 }
 
-export function renderAttention(card: PersonCard) {
+export function renderAttention(card: PersonCard, hiddenIssueTypes: string[]) {
   const isBlocking = attentionOf(card) === "error";
   const { icon, label } = ATTENTION_COPY.error;
   return html`${isBlocking
@@ -78,7 +78,7 @@ export function renderAttention(card: PersonCard) {
         <i class="fa-solid fa-${icon}" aria-hidden="true"></i> ${label}
       </span>`
     : nothing}
-    ${issueTypesOf(card).map(
+    ${issueTypesOf(card).filter((type) => !hiddenIssueTypes.includes(type)).map(
       (type) => html`<span class="review-row__attn review-row__attn--issue"
         >${type}</span
       >`,
@@ -162,7 +162,7 @@ function renderFieldRow(
 
 export function renderDiffCard(
   card: PersonCard,
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   const record = personOf(card);
@@ -187,7 +187,7 @@ export function renderDiffCard(
         <span class="pc-open">
           <span class="pc-name">${record?.name || "(unnamed)"}</span>
           ${renderStatusBadge(card, moved, props)}
-          ${renderAttention(card)}
+          ${renderAttention(card, props.hiddenIssueTypes)}
         </span>
         <span class="pc-vals">
           ${fields.map((field) => renderFieldRow(field, card, props))}
@@ -211,7 +211,7 @@ export function renderInlineEditor(card: PersonCard, props: ReviewOverviewProps)
   });
 }
 
-export function renderFold(card: PersonCard, props: ReviewOverviewProps) {
+export function renderFold(card: PersonCard, props: CardProps) {
   const record = personOf(card);
   const isOpen = cardKey(card) === props.openCardKey;
   return html`
@@ -232,7 +232,7 @@ export function renderFold(card: PersonCard, props: ReviewOverviewProps) {
             <span class="review-fold__sub"
               >${postsFor(card, props.posts) || nothing}</span
             >
-            ${renderAttention(card)}
+            ${renderAttention(card, props.hiddenIssueTypes)}
           </span>
         </span>
       </button>

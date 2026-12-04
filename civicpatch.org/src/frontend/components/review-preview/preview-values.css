@@ -18,19 +18,14 @@
 }
 
 .pc-link:hover {
-  text-decoration-thickness: 2px;
+  color: var(--action-hover);
+  text-decoration-color: var(--action-hover);
 }
 
 /* Provenance, not a value: a word rather than an icon, and set apart from the
    fields it stands behind. */
 .pc-value--sources {
   gap: 0.3rem;
-}
-
-.pc-sources-label {
-  text-transform: lowercase;
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
 }
 
 /* Number and colour belong to the url, so [2] is the same page on every person. */

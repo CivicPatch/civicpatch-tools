@@ -28,6 +28,12 @@
     background: var(--bg);
 }
 
+/* In the rail's tinted panel the caption neither pins nor paints the page behind it. */
+[data-layout="mux"] .sectioned__rail .pane__title {
+    position: static;
+    background: none;
+}
+
 /* The caption's own subject reads as text; everything else in it stays muted. */
 .pane__foot {
     margin-top: 0.5rem;
@@ -49,6 +55,11 @@
 .pane__title-right {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
+}
+
+/* A link there reads as text, not as a count. */
+a.pane__title-right {
+    font-family: var(--font-sans);
 }
 
 /* A section heading inside a pane's body, as the demo's `.sec`: faint, with a count on the right. */

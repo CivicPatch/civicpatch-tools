@@ -24,24 +24,35 @@
   gap: 0.25rem 1.25rem;
   align-items: baseline;
   margin-bottom: 0.75rem;
-  padding: 0.4rem 0 0.6rem;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--rail-radius);
+  background: var(--rail-tint);
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
 }
 
+/* Muted and plain, so the row reads as the children of the navbar's marked section, not a second navbar. */
 .page-links__item {
-  color: var(--link);
+  color: var(--text-muted);
   text-transform: lowercase;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: var(--underline-offset);
   white-space: nowrap;
+}
+
+.page-links__item:not(.page-links__item--on):hover {
+  color: var(--action-hover);
+  text-decoration: underline;
 }
 
 .page-links__item--on {
   color: var(--accent);
   font-weight: 600;
-  text-decoration: none;
+}
+
+.page-links__item--on::before {
+  content: "> " / "";
+  white-space: pre;
 }
 
 .page-links__count {
@@ -77,6 +88,7 @@
 
 .secnav__item--on {
   color: var(--accent);
+  background: var(--editing-tint);
 }
 
 .secnav__item--on::before {
@@ -113,8 +125,6 @@
 .sectioned__rail {
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 1rem;
   min-width: 0;
 }
 
@@ -134,6 +144,7 @@
 }
 
 .rail-filters__group:first-child .rail-filters__label,
+.rail-section > .rail-filters__label:first-child,
 .secnav__group:first-child {
   padding-top: 0.5rem;
 }
@@ -160,6 +171,7 @@
 .rail-filters__item:has(:checked) {
   color: var(--accent);
   font-weight: 600;
+  background: var(--editing-tint);
 }
 
 /* The input is hidden, so its focus ring is drawn on the label instead. */
@@ -260,7 +272,6 @@
 
   /* The filters drop to wrapped rows under the tab row, each led by its group name. */
   .sectioned__rail {
-    position: static;
     gap: 0.5rem;
   }
 
@@ -285,5 +296,55 @@
   .rail-filters__group civ-select-state {
     padding: 0;
   }
+}
+
+/* ── Rail actions: a page's verbs, as accent links led by their icons ── */
+
+.rail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.2rem 0.85rem 0.6rem;
+}
+
+/* On the item: elements.css's `ul li` square marker lands on the li, past the ul's list-style. */
+.rail-actions li {
+  list-style: none;
+}
+
+/* An action reads as an accent link led by its icon, button or anchor alike. */
+.rail-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rail-action:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+.rail-action:disabled {
+  font-weight: 400;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.rail-action i {
+  width: 1em;
+  opacity: 0.85;
 }
 }

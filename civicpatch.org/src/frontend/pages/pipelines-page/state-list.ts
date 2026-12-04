@@ -132,7 +132,7 @@ export function renderRow(
           ?disabled=${starting === panel.state}
           @click=${() => onScrapeClick(panel.state)}
         >
-          ${starting === panel.state ? "Starting…" : "Run now"}
+          ${starting === panel.state ? "starting…" : "run now"}
         </button>
         ${scrapeError ? html`<span class="pipelines-page__scrape-error">${scrapeError}</span>` : nothing}
       </span>

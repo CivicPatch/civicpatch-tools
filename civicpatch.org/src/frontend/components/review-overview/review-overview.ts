@@ -27,6 +27,8 @@ import {
   sectionsByOrganization,
   sourceMapFor,
   tallyOf,
+  newPostMessages,
+  NEW_POST_LABEL,
   type CardInOrganization,
   type SourceMap,
 } from "./overview-model.js";
@@ -54,6 +56,9 @@ export interface ReviewOverviewProps {
   mergedInto: Map<string, string>;
 }
 
+// Issue chips an organization's heading says once, so its rows leave them out.
+export type CardProps = ReviewOverviewProps & { hiddenIssueTypes: string[] };
+
 const UNMATCHED_SECTION_LABEL = "Unmatched role";
 export const DEPARTING_SECTION_LABEL = "Not found or removed";
 export const UNPLACED_SECTION_LABEL = "No office yet";
@@ -77,7 +82,7 @@ function renderTally(cards: PersonCard[]) {
   `;
 }
 
-const editorAfter = (card: PersonCard, props: ReviewOverviewProps) =>
+const editorAfter = (card: PersonCard, props: CardProps) =>
   cardKey(card) === props.openCardKey
     ? renderEditorItem(renderInlineEditor(card, props))
     : nothing;
@@ -86,7 +91,7 @@ const editorAfter = (card: PersonCard, props: ReviewOverviewProps) =>
 // follows the run.
 function renderCardRuns(
   cards: PersonCard[],
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   return runsOf(cards, props.openCardKey).map((run) => {
@@ -104,7 +109,7 @@ function renderCardRuns(
 function renderSection(
   heading: string,
   entries: CardInOrganization[],
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   return renderRoleGroup(heading, entries, (subset: CardInOrganization[]) =>
@@ -115,7 +120,7 @@ function renderSection(
 // A long "dropped" list shows the same way a long unchanged run does elsewhere — a couple in
 // full, the rest collapsed — except to name chips rather than a fold strip, since a departing
 // person has no fields left worth previewing at a glance the way an unchanged one's post does.
-function renderDepartingChips(cards: PersonCard[], props: ReviewOverviewProps) {
+function renderDepartingChips(cards: PersonCard[], props: CardProps) {
   return html`<p class="review-overview__more">
     +${cards.length} more removed —
     ${cards.map(
@@ -136,7 +141,7 @@ function renderDepartingChips(cards: PersonCard[], props: ReviewOverviewProps) {
  * A plain list of cards, so `renderRoleGroup` serves it; departing has its own shape. */
 function renderUnplacedSection(
   cards: PersonCard[],
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   return renderRoleGroup(UNPLACED_SECTION_LABEL, cards, (subset: PersonCard[]) =>
@@ -148,7 +153,7 @@ function renderUnplacedSection(
 // editor follows the chips.
 function renderDepartingSection(
   cards: PersonCard[],
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   if (!cards.length) return nothing;
@@ -176,12 +181,14 @@ function renderOrganization(
   entries: CardInOrganization[],
   ranked: { roleLabel: string; people: CardInOrganization[] }[],
   unmatched: CardInOrganization[],
-  props: ReviewOverviewProps,
+  props: CardProps,
   sources: SourceMap,
 ) {
   const name =
     props.organizations?.find((organization) => organization.id === organizationId)?.name ??
     "This jurisdiction";
+  const newPosts = newPostMessages(entries.map((entry) => entry.card));
+  const cardProps = { ...props, hiddenIssueTypes: newPosts.length ? [NEW_POST_LABEL] : [] };
   return html`
     <section class="pane review-overview__organization">
       <div class="pane__title">
@@ -194,12 +201,13 @@ function renderOrganization(
             sources,
           )}
         </span>
+        ${newPosts.map((message) => html`<span class="review-row__attn review-row__attn--issue">${message}</span>`)}
       </div>
       <div class="rgroup-list">
         ${ranked.map((group) =>
-          renderSection(group.roleLabel, group.people, props, sources),
+          renderSection(group.roleLabel, group.people, cardProps, sources),
         )}
-        ${renderSection(UNMATCHED_SECTION_LABEL, unmatched, props, sources)}
+        ${renderSection(UNMATCHED_SECTION_LABEL, unmatched, cardProps, sources)}
       </div>
     </section>
   `;
@@ -207,6 +215,7 @@ function renderOrganization(
 
 function ReviewOverview(props: ReviewOverviewProps) {
   const { cards, isReadOnly, onAdd, roles } = props;
+  const cardProps: CardProps = { ...props, hiddenIssueTypes: [] };
   const list = cards ?? [];
   const sources = sourceMapFor(list, props.sources);
   const roleOrder = roles.map((role) => role.id);
@@ -227,12 +236,12 @@ function ReviewOverview(props: ReviewOverviewProps) {
                 [...organization.ranked.flatMap((group) => group.people), ...organization.unmatched],
                 organization.ranked,
                 organization.unmatched,
-                props,
+                cardProps,
                 sources,
               ),
             )}
-            ${renderDepartingSection(sections.departing, props, sources)}
-            ${renderUnplacedSection(sections.unplaced, props, sources)}
+            ${renderDepartingSection(sections.departing, cardProps, sources)}
+            ${renderUnplacedSection(sections.unplaced, cardProps, sources)}
             ${!isReadOnly && onAdd
               ? html`<button class="review-row review-row--ghost" @click=${onAdd}>
                   <span aria-hidden="true">+</span>

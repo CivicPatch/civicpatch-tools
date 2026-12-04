@@ -62,6 +62,7 @@ test.describe("Roster editor — one person, two bodies", () => {
   test("opening one of their rows does not open the other", async ({
     maintainerPage: page,
   }) => {
+    await page.locator(".rail-actions").getByRole("button", { name: "edit", exact: true }).click();
     await row(page, TWO_BODY_COUNCIL, ADA).click();
 
     await expect(page.locator(".person-editor-inline")).toHaveCount(1);
@@ -76,6 +77,7 @@ test.describe("Roster editor — one person, two bodies", () => {
   test("removing them from one body leaves the other body's row alone", async ({
     maintainerPage: page,
   }) => {
+    await page.locator(".rail-actions").getByRole("button", { name: "edit", exact: true }).click();
     const publish = page.locator(".roster-pane .btn-primary");
     await expect(publish).toBeDisabled();
 

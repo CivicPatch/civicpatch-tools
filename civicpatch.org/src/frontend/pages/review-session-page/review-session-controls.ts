@@ -14,10 +14,6 @@ export interface Progress {
 // Where the reviewer is in the queue, and how they move around it. The actions
 // that act on the card's data (publish, save, close) belong to the card, which
 // owns that data — this is navigation only.
-//
-// The host dissolves (`display: contents`) so .review-session__step-nav is a direct
-// flex item of the header; on narrow screens the header dissolves too and the
-// step-nav is what stays sticky.
 const BACK_EVENT = "back";
 const ADVANCE_EVENT = "advance";
 const NAVIGATE_TO_EVENT = "navigate-to";
@@ -73,11 +69,8 @@ function ReviewSessionControls(host: ReviewSessionControlsHost) {
       new CustomEvent(NAVIGATE_TO_EVENT, { detail: { entry_number: entry }, bubbles: true, composed: true }),
     );
 
-  // A deeplinked card has no queue to step through, but the nav still holds the
-  // header's left column so the actions stay right-aligned.
-  if (!hasSession) {
-    return html`<div class="review-session__step-nav"></div>`;
-  }
+  // A deeplinked card has no queue to step through.
+  if (!hasSession) return nothing;
 
   return html`
     <div class="review-session__step-nav">

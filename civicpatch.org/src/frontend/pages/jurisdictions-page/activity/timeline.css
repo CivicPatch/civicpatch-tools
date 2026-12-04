@@ -10,10 +10,7 @@
   margin-bottom: 0.85rem;
 }
 
-/* A divided row, not a bordered card like .pr-row (jurisdiction-page.css) — this
-   list already sits inside the "In progress" panel's own border, so a card border
-   per row doubles up. Own class, not a .pr-row override: that class is shared with
-   the jurisdiction page's own awaiting-review widget, which keeps its card look. */
+/* A divided row: this list already sits inside the "In progress" panel's own border. */
 .tl-awaiting-row {
   display: flex;
   align-items: center;
@@ -139,12 +136,14 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+/* Start, not the grid's default stretch: the link is as wide as its text, so the gap beside it isn't a click target. */
 .tl-page__url {
+  justify-self: start;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
 }
 
 @media (max-width: 820px) {

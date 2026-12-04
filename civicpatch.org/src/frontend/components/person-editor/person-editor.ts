@@ -132,11 +132,8 @@ function renderActions(props: PersonEditorProps, departing: boolean) {
       </button>
     </div>`;
   }
+  // Undoing and removing come last, at the far right.
   return html`<div class="person-editor__actions">
-    ${onReset
-      ? html`<button class="person-editor__action-btn person-editor__reset" @click=${onReset}>Reset</button>`
-      : nothing}
-    <button class="person-editor__action-btn person-editor__delete" @click=${onRemove}>Remove</button>
     ${props.mergeCandidates.length
       ? html`<button
           class="person-editor__action-btn person-editor__merge"
@@ -146,6 +143,10 @@ function renderActions(props: PersonEditorProps, departing: boolean) {
           Merge with…
         </button>`
       : nothing}
+    ${onReset
+      ? html`<button class="person-editor__action-btn person-editor__reset" @click=${onReset}>Reset</button>`
+      : nothing}
+    <button class="person-editor__action-btn person-editor__delete destructive" @click=${onRemove}>Remove</button>
   </div>`;
 }
 

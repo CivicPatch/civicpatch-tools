@@ -35,13 +35,22 @@ const MUX_PAGES = [
   { name: "changesets", path: "/activities/calendar", admin: true },
   { name: "imports", path: "/imports", admin: true },
   { name: "issues", path: "/issues", admin: true },
-  { name: "home", path: "/" },
+  // Its panes (coverage, recent activity) are in the sidebar, whose captions do not pin.
+  { name: "home", path: "/", noPanes: true },
   { name: "gallery", path: "/gallery", admin: true },
 ];
 
 
-const noPageScroll = (page) =>
-  page.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight);
+// The frame is as wide as --page-width at most, centered in the window.
+const frameIsCappedAndCentered = (page) =>
+  page.evaluate(() => {
+    const frame = document.querySelector('[data-layout="mux"]').getBoundingClientRect();
+    const cap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--page-width"));
+    return frame.width <= cap && Math.abs(frame.left - (window.innerWidth - frame.right)) <= 1;
+  });
+
+// The sidebar's own captions sit still on its panel; every other pane title pins.
+const BODY_PANE_TITLES = ".pane__title:not(.sectioned__rail .pane__title)";
 
 const noHorizontalScroll = (page) =>
   page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth);
@@ -57,17 +66,17 @@ for (const entry of PAGES) {
 test("jurisdiction with a roster: no horizontal scroll at 390 wide", async ({ maintainerPage: page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/${TWO_BODY_JURISDICTION_OCDID}`);
-  await page.locator(".jurisdiction-page__actions").waitFor();
+  await page.locator(".rail-actions").waitFor();
   expect(await noHorizontalScroll(page)).toBe(true);
 });
 
 for (const entry of MUX_PAGES) {
   test.describe(`multiplexer: ${entry.name}`, () => {
-    test("no page scroll at 1440x900", async ({ authenticatedPage, adminPage }) => {
+    test("frame capped and centered at 1440x900", async ({ authenticatedPage, adminPage }) => {
       const page = entry.admin ? adminPage : authenticatedPage;
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(entry.path);
-      expect(await noPageScroll(page)).toBe(true);
+      expect(await frameIsCappedAndCentered(page)).toBe(true);
     });
 
     test("narrow window: no horizontal scroll at 1024x768", async ({ authenticatedPage, adminPage }) => {
@@ -81,7 +90,7 @@ for (const entry of MUX_PAGES) {
       const page = entry.admin ? adminPage : authenticatedPage;
       await page.setViewportSize({ width: 1024, height: 768 });
       await page.goto(entry.path);
-      const titles = page.locator(".pane__title");
+      const titles = page.locator(BODY_PANE_TITLES);
       await expect(titles.first()).toBeVisible();
       expect(await titles.first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
     });
@@ -90,34 +99,25 @@ for (const entry of MUX_PAGES) {
       const page = entry.admin ? adminPage : authenticatedPage;
       await page.setViewportSize({ width: 1440, height: 800 });
       await page.goto(entry.path);
-      const titles = page.locator(".pane__title");
+      const titles = page.locator(BODY_PANE_TITLES);
       await expect(titles.first()).toBeVisible();
       expect(await titles.first().evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
     });
   });
 }
 
-// Every sectioned page: in a tall window its body still reaches the foot, and a rail, where the
-// page has one, keeps its items together rather than spreading them down that height.
+// In a tall window a rail keeps its items together rather than spreading them down that height.
 const RAIL_PAGES = [
-  { name: "connect", path: "/connect", rail: true },
-  { name: "admin users", path: "/admin/users", rail: false },
-  { name: "user profile", path: "/~e2e-maintainer", rail: false },
-  { name: "user activity", path: "/~e2e-maintainer/activity", rail: false },
-  { name: "issues", path: "/issues", rail: true },
-  { name: "changesets", path: "/activities/calendar", rail: true },
-  { name: "roles", path: "/roles", rail: true },
-  { name: "jurisdiction", path: `/${TEST_JURISDICTION_OCDID}`, rail: false },
+  { name: "connect", path: "/connect" },
+  { name: "issues", path: "/issues" },
+  { name: "changesets", path: "/activities/calendar" },
+  { name: "roles", path: "/roles" },
 ];
 
 for (const entry of RAIL_PAGES) {
-  test(`rail page ${entry.name}: the body reaches the foot of a tall window`, async ({ adminPage: page }) => {
+  test(`rail page ${entry.name}: rail items stay together in a tall window`, async ({ adminPage: page }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await page.goto(entry.path);
-    const body = page.locator(".secbody");
-    await expect(body).toBeVisible();
-    expect(Math.round((await body.boundingBox()).y + (await body.boundingBox()).height)).toBe(1600);
-    if (!entry.rail) return;
     const items = page.locator(".secnav__item, .rail-filters__item");
     const first = await items.nth(0).boundingBox();
     const second = await items.nth(1).boundingBox();

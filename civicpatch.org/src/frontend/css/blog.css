@@ -66,7 +66,6 @@
 }
 
 .blog-list__meta {
-  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
   margin-top: 0.35rem;
@@ -109,9 +108,14 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
+}
+
+/* elements.css pads every nav li as a navbar item; a crumb sits tight on its "/". */
+.blog-breadcrumb li {
+  padding: 0;
 }
 
 .blog-breadcrumb li + li::before {
@@ -133,7 +137,6 @@
 }
 
 .blog-meta {
-  font-family: var(--font-mono);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   margin: 0;
@@ -145,7 +148,6 @@
   align-items: baseline;
   gap: 1rem;
   flex-wrap: wrap;
-  font-family: var(--font-mono);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   margin: 0;

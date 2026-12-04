@@ -121,29 +121,11 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 }
-:is(.review-modal__head, .person-editor-list) .person-editor__action-btn {
-  padding: 0.05rem 0.4rem;
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.02em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
+/* The app's buttons at the small size; Remove takes the destructive outline (styles.css). */
+.person-editor__action-btn {
   width: auto;
-}
-:is(.review-modal__head, .person-editor-list)
-  :is(.person-editor__reset, .person-editor__merge):hover {
-  border-color: var(--border-strong);
-  color: var(--text-default);
-}
-:is(.review-modal__head, .person-editor-list) .person-editor__delete:hover {
-  border-color: var(--diff-removed);
-  color: var(--diff-removed);
-}
-:is(.review-modal__head, .person-editor-list) .person-editor__restore-person {
-  border-color: var(--diff-removed);
-  color: var(--diff-removed);
+  padding: 0.1rem 0.6rem;
+  font-size: var(--font-size-sm);
 }
 .person-editor--ghost:hover {
   border-color: var(--text-default);
@@ -365,20 +347,23 @@ civ-claims-popover {
 .person-editor__resolved {
   color: var(--editor-added);
 }
+/* Accent text like the empty rows' "+ add phone": a way to show more, not a value. */
 .person-editor-list .person-editor__expander {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-text: var(--accent);
   align-self: flex-start;
-  background: none;
-  border: none;
   padding: 0.2rem 0.25rem;
   margin-top: 0.15rem;
+  font-family: var(--font-sans);
   font-size: var(--font-size-sm);
-  color: var(--text-muted);
-  text-decoration: underline;
-  cursor: pointer;
   width: auto;
 }
 .person-editor-list .person-editor__expander:hover {
-  color: var(--accent);
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-text: var(--accent);
+  text-decoration: underline;
 }
 
 .person-editor__banner {
@@ -487,7 +472,6 @@ civ-claims-popover {
   border-bottom: 1px solid var(--border-subtle);
 }
 .person-editor-inline__label {
-  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }

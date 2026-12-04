@@ -286,7 +286,6 @@ function JurisdictionDetails({
 
       ${canEdit && hasChanges
         ? html`<div class="jurisdiction-details__actions">
-            <button class="btn-quiet" @click=${handleDiscard}>Discard</button>
             <button
               class="btn-primary"
               ?disabled=${isSaving || !!websiteError}
@@ -295,6 +294,7 @@ function JurisdictionDetails({
             >
               ${isSaving ? "Opening PR…" : "Open pull request"}
             </button>
+            <button class="btn-quiet" @click=${handleDiscard}>Discard</button>
           </div>`
         : nothing}
 

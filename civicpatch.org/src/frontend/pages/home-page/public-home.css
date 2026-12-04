@@ -6,7 +6,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 3rem;
     align-items: end;
-    padding: 1.5rem 0 1.75rem;
+    padding-block: 1.5rem 1.75rem;
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -32,13 +32,13 @@
   }
 
   .public-home__search input {
+    width: 100%;
     border: 1px solid var(--border);
     background: var(--bg);
   }
 
   .public-home__try {
     margin: 0.5rem 0 0;
-    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     color: var(--text-muted);
   }
@@ -61,56 +61,55 @@
     --control-text: var(--link);
   }
 
-  /* Body: the states across the full width, then the other sections in a row under them */
-
-  .public-home__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-    padding: 2rem 0 3rem;
-  }
-
-  .public-home__side {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  /* The publications pane lines up with the plain sections beside it. */
-  .public-home__side .pane {
-    margin: 0;
-    padding: 0;
-  }
-
-  .public-home__side .pane__title {
-    padding-top: 0;
-    line-height: 1.15;
-  }
-
-  .public-home__side .pane__title b {
-    font-weight: 600;
-    line-height: inherit;
-  }
-
-  .public-home__links h2 {
-    margin: 0 0 0.5rem;
-    font-size: var(--font-size-md);
-    font-weight: 600;
-  }
-
+  /* Link sections in a sidebar: the rail's label (.rail-filters__label) over a list on its inset. */
   .public-home__links ul {
     margin: 0;
-    padding: 0;
+    padding: 0 0.85rem 0.6rem;
     list-style: none;
+    font-size: var(--font-size-sm);
     line-height: 1.8;
   }
 
+  /* On the item: elements.css's `ul li` square marker lands on the li, past the ul's list-style. */
+  .public-home__links li {
+    list-style: none;
+  }
+
+  /* Recently published under the states: on the page's left edge, narrow enough that each row's state stays near it */
+
+  .home-page__main .recent-publications {
+    max-width: 48rem;
+    margin-top: 1.5rem;
+    padding-inline: 0;
+  }
+
+  /* Footer: link groups side by side under the page */
+
+  .public-home__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 4rem;
+    margin-top: 3rem;
+    padding: 1.5rem 0.85rem 2.5rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--font-size-sm);
+  }
+
+  .public-home__footer section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .public-home__footer h2 {
+    margin: 0 0 0.15rem;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
   @media (max-width: 760px) {
-    .public-home__hero,
-    .public-home__body,
-    .public-home__side {
+    .public-home__hero {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.75rem;
     }

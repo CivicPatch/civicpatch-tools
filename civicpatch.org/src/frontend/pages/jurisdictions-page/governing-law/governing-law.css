@@ -27,9 +27,10 @@
   font-size: var(--font-size-sm);
 }
 
+/* Words with a count in them, so the sans; tabular digits keep the counts in line. */
 .governing-law__fig {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
