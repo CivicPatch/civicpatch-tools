@@ -230,3 +230,25 @@ async def test_needs_review_excludes_published_changesets():
 
     civicpatch = (await get_dashboard())["states"]["zt"]["civicpatch"]
     assert civicpatch["needs_review"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_last_collected_at_is_the_states_newest_collection():
+    await _insert("zt-fresh", url="https://f", collected_at=_FRESH_SCRAPE, people=True)
+    await _insert("zt-stale", url="https://s", collected_at=_STALE_SCRAPE, people=True)
+    await _insert("zt-gap", url="https://n", collected_at=None, people=False)
+
+    civicpatch = (await get_dashboard())["states"]["zt"]["civicpatch"]
+
+    assert datetime.datetime.fromisoformat(civicpatch["last_collected_at"]) == _FRESH_SCRAPE
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_last_collected_at_is_null_for_a_never_collected_state():
+    await _insert("zt-gap", url="https://n", collected_at=None, people=False)
+
+    civicpatch = (await get_dashboard())["states"]["zt"]["civicpatch"]
+
+    assert civicpatch["last_collected_at"] is None

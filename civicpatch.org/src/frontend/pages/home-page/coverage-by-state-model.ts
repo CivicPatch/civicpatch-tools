@@ -1,15 +1,4 @@
-interface StatusCounts {
-  fresh: number;
-  stale: number;
-}
-
-export interface DashboardState {
-  civicpatch: {
-    localities: { known: number };
-    status_counts: StatusCounts;
-    needs_review: number;
-  };
-}
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 
 export function sortedRows(statesData: Record<string, DashboardState>) {
   return Object.entries(statesData)

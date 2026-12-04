@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit-html";
 import "./public-home.css";
-import type { DashboardState } from "./coverage-by-state-model.js";
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 import { renderStateRegions } from "./state-regions.js";
 
 // Who we are and where the data lives, below the page.

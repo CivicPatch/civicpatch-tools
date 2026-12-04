@@ -1,10 +1,11 @@
 import { html } from "lit-html";
 import "./state-regions.css";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
-import type { DashboardState } from "./coverage-by-state-model.js";
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 import {
   checkedShare,
   isTracked,
+  lastScrapedLabel,
   neverChecked,
   regions,
   type Region,
@@ -61,10 +62,12 @@ function renderTracked(state: RegionState) {
     >
       <b>${state.name}</b>
       <dl>
-        <dt>places</dt><dd>${state.known}</dd>
+        <dt>localities</dt><dd>${state.localities}</dd>
+        <dt>counties</dt><dd>${state.counties}</dd>
         <dt>up to date</dt><dd>${state.fresh}</dd>
         <dt>stale</dt><dd>${state.stale}</dd>
         <dt>never checked</dt><dd>${neverChecked(state)}</dd>
+        <dt>last scraped</dt><dd>${lastScrapedLabel(state)}</dd>
       </dl>
       <a href=${municipalitiesUrl(state.code)}>browse ${state.name} »</a>
     </div>
