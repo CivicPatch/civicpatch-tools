@@ -9,7 +9,7 @@ import "../../components/source-content/source-content-debug-modal.js";
 import { type Progress } from "./review-session-controls.js";
 import "./review-session-controls.js";
 import "./review-session-actions.js";
-import "./report-issue-button.js";
+import { renderSessionTools } from "./review-session-tools.js";
 import { useReviewPeople } from "./use-review-people.js";
 import { updateParams } from "./use-review-session.js";
 import { useLocalStorage } from "../../hooks/use-local-storage.js";
@@ -26,6 +26,7 @@ import { useRosterMemberships } from "../../hooks/use-roster-memberships.js";
 import { ReviewMode, type ReviewModeValue } from "./review-state.js";
 
 const SAVED_MESSAGE = "Updates saved.";
+const END_SESSION_EVENT = "end-session";
 import {
   blockingErrors,
   buildPersonCards,
@@ -288,112 +289,28 @@ function ReviewSession(host: ReviewSessionHost) {
   };
   return html`
     <main class="review-session page-content" data-layout="mux" @post-created=${reloadPosts}>
-      <div class="review-session__header">
-        ${is_read_only
-          ? html`<span
-              class="review-session__status-banner review-session__status-banner--${reviewStatus}"
-            >
-              ${reviewStatus}
-            </span>`
-          : nothing}
-        <review-session-controls
-          .progress=${progress}
-          .hasSession=${hasSession}
-          .hasNext=${has_next}
-        ></review-session-controls>
-        <review-session-actions
-          .isReadOnly=${!!is_read_only}
-          .dirty=${dirty}
-          .peoplePatch=${peoplePatch}
-          .blockers=${blockers}
-          .canReject=${canReject}
-          .isRejecting=${isRejecting}
-          .hasSession=${hasSession}
-          .officeEdits=${officeEdits}
-          .removedIds=${[...removedIds]}
-          .mergedInto=${mergedInto}
-          .cards=${cards}
-        ></review-session-actions>
-        <div class="review-session__header-tools">
-          ${canViewSourceDebug && hasSourceContent
-            ? html`<button
-                class="btn btn-sm secondary"
-                @click=${() => setDebugOpen(true)}
-              >
-                Debug
-              </button>`
-            : ""}
-          <report-issue-button
-            .changesetId=${changesetId}
-          ></report-issue-button>
-        </div>
-      </div>
-      ${error ? html`<p class="review-session__error">${error}</p>` : ""}
-      ${is_read_only ? nothing : renderBlockerList(blockers, "approving")}
-      ${savedChangesetId === changesetId && !dirty
-        ? html`<p class="review-session__saved" role="status" aria-live="polite">
-            ${SAVED_MESSAGE}
-          </p>`
-        : ""}
-      ${duplicateIds.length
-        ? html`<div class="review-session__duplicate-banner">
-            <strong>
-              ${duplicateIds.length}
-              record${duplicateIds.length === 1 ? "" : "s"} share an id with
-              another on this card.
-            </strong>
-            Only one of each pair is shown, and publishing will send only that
-            one. Ids: ${duplicateIds.join(", ")}.
-          </div>`
-        : nothing}
-      ${isBaseline
-        ? html`<div class="review-session__baseline-banner">
-            <strong
-              >First capture for
-              ${jurisdictionName ?? "this jurisdiction"}.</strong
-            >
-            Nothing to compare against yet. Publishing creates these records
-            for the first time.
-          </div>`
-        : ""}
-      <div class="review-session__info-row">
-        <div class="review-session__pr-meta">
-          ${jurisdictionName
-            ? html`<a
-                class="review-session__jurisdiction"
-                href="/${jurisdictionOcdidToPath(jurisdiction?.path)}"
-                target="_blank"
-                rel="noopener"
-              >
-                ${jurisdictionTitle}
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>`
-            : ""}
-          ${jurisdictionWebsiteUrl
-            ? html`<a
-                class="review-session__jurisdiction-website"
-                href=${jurisdictionWebsiteUrl}
-                target="_blank"
-                rel="noopener"
-              >
-                ${jurisdictionWebsiteUrl}
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>`
-            : ""}
-          ${publishedUrl
-            ? html`<a
-                class="btn btn-sm"
-                href=${publishedUrl}
-                target="_blank"
-                rel="noopener"
-                >View published data
-                <i class="fa-solid fa-arrow-up-right-from-square"></i
-              ></a>`
-            : ""}
-        </div>
-      </div>
-      <div class="sectioned review-session__body">
+      <div class="sectioned">
         <div class="sectioned__rail">
+          ${hasSession
+            ? html`<section class="rail-section">
+                <div class="secnav__group">session</div>
+                <review-session-controls
+                  .progress=${progress}
+                  .hasSession=${hasSession}
+                  .hasNext=${has_next}
+                ></review-session-controls>
+              </section>`
+            : nothing}
+          <section class="rail-section">
+            <div class="secnav__group">actions</div>
+            ${renderSessionTools({
+              hasSession,
+              canDebug: canViewSourceDebug && hasSourceContent,
+              changesetId,
+              onEnd: () => host.dispatchEvent(new CustomEvent(END_SESSION_EVENT, { bubbles: true, composed: true })),
+              onDebug: () => setDebugOpen(true),
+            })}
+          </section>
           <review-sidebar
             .issues=${allIssues}
             .checks=${issueChecks}
@@ -402,6 +319,80 @@ function ReviewSession(host: ReviewSessionHost) {
           ></review-sidebar>
         </div>
         <div class="secbody">
+          <div class="review-session__head">
+            <div class="review-session__pr-meta">
+              ${jurisdictionName
+                ? html`<a
+                    class="review-session__jurisdiction"
+                    href="/${jurisdictionOcdidToPath(jurisdiction?.path)}"
+                    target="_blank"
+                    rel="noopener"
+                    >${jurisdictionTitle}</a
+                  >`
+                : nothing}
+              ${jurisdictionWebsiteUrl
+                ? html`<a
+                    class="review-session__jurisdiction-website"
+                    href=${jurisdictionWebsiteUrl}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    ${jurisdictionWebsiteUrl}
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>`
+                : nothing}
+              ${publishedUrl
+                ? html`<a class="review-session__published" href=${publishedUrl} target="_blank" rel="noopener"
+                    >View published data</a
+                  >`
+                : nothing}
+            </div>
+            ${is_read_only
+              ? html`<span class="review-session__status-banner review-session__status-banner--${reviewStatus}">
+                  ${reviewStatus}
+                </span>`
+              : nothing}
+            <review-session-actions
+              .isReadOnly=${!!is_read_only}
+              .dirty=${dirty}
+              .peoplePatch=${peoplePatch}
+              .blockers=${blockers}
+              .canReject=${canReject}
+              .isRejecting=${isRejecting}
+              .officeEdits=${officeEdits}
+              .removedIds=${[...removedIds]}
+              .mergedInto=${mergedInto}
+              .cards=${cards}
+            ></review-session-actions>
+          </div>
+          ${error ? html`<p class="review-session__error">${error}</p>` : ""}
+          ${is_read_only ? nothing : renderBlockerList(blockers, "approving")}
+          ${savedChangesetId === changesetId && !dirty
+            ? html`<p class="review-session__saved" role="status" aria-live="polite">
+                ${SAVED_MESSAGE}
+              </p>`
+            : ""}
+          ${duplicateIds.length
+            ? html`<div class="review-session__duplicate-banner">
+                <strong>
+                  ${duplicateIds.length}
+                  record${duplicateIds.length === 1 ? "" : "s"} share an id with
+                  another on this card.
+                </strong>
+                Only one of each pair is shown, and publishing will send only that
+                one. Ids: ${duplicateIds.join(", ")}.
+              </div>`
+            : nothing}
+          ${isBaseline
+            ? html`<div class="review-session__baseline-banner">
+                <strong
+                  >First capture for
+                  ${jurisdictionName ?? "this jurisdiction"}.</strong
+                >
+                Nothing to compare against yet. Publishing creates these records
+                for the first time.
+              </div>`
+            : ""}
           <review-overview
             .cards=${cards}
             .isReadOnly=${is_read_only}

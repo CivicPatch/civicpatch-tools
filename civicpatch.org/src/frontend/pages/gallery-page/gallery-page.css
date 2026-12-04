@@ -29,40 +29,4 @@
 .gallery-page__sectioned-demo {
   max-width: 24rem;
 }
-
-/* The family rail sits beside the one family on show, as the demo's components page does. */
-.gallery-page__body {
-  display: grid;
-  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.gallery-page__families {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.gallery-page__family {
-  padding: 0.25rem 0;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.gallery-page__family:hover {
-  color: var(--text-default);
-}
-
-.gallery-page__family--on {
-  color: var(--accent);
-}
-
-.gallery-page__family--on::before {
-  content: "> " / "";
-}
 }

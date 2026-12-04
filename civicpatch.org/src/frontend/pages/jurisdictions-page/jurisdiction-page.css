@@ -24,7 +24,6 @@
   margin: 0 0 0.4rem;
   padding: 0;
   border-bottom: none;
-  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
   text-transform: lowercase;
@@ -39,35 +38,23 @@
   text-transform: lowercase;
 }
 
-/* Under the rail's "actions" label, inset as its links are. */
-.jurisdiction-page__rail-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.3rem 0.85rem 0.75rem;
-}
-
+/* One line under the title: freshness, publish date, a running scrape. */
 .jurisdiction-page__status {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-  margin: 0;
-  font-family: var(--font-mono);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
-.jurisdiction-page__status-date {
-  font-family: var(--font-sans);
-}
-
-.jurisdiction-page__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+/* The rail's actions sit on its inset under their label. */
+/* The pull request behind a pending entry, after it on the same line. */
+.jurisdiction-page__pending-pr,
+.jurisdiction-page__pending-note {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
 }
 
 .jurisdiction-page__published {
@@ -118,64 +105,21 @@
   margin: 0;
 }
 
-/* ── Two-column layout ────────────────────────────────────────────────────── */
-/* Narrow side column for the record's own facts, wide main column for what
-   changes over time (awaiting review, roster, posts) — same split as the
-   demo's jz-cols, minus the map it shows there (this page has none). */
+/* ── Body: the roster, then what describes it ───────────────────────────── */
 
-.jurisdiction-page__cols {
-  display: grid;
-  grid-template-columns: 24rem minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 60rem) {
-  .jurisdiction-page__cols {
-    grid-template-columns: 1fr;
-  }
-}
-
-.jurisdiction-page__col-main {
+/* Capped so a row's figures stay within reach of its name. */
+.jurisdiction-page__body {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  max-width: 60rem;
   min-width: 0;
 }
 
-/* Multiplexer: the roster leads, capped so a row's right-aligned figures and buttons stay within
-   reach of its name. Below 1280px the rail leaves too little for two columns, so details, pending
-   reviews and governing law go under the roster, in columns of at least 440px; from 1280px they
-   sit beside it. */
-@media (min-width: 901px) and (min-height: 900px) {
-  main[data-layout="mux"] .jurisdiction-page__col-main {
-    order: -1;
-  }
-
-  main[data-layout="mux"] .jurisdiction-page__cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  main[data-layout="mux"] .jurisdiction-page__cols > :not(.jurisdiction-page__col-main) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
-    gap: 1.5rem;
-    align-items: start;
-  }
-}
-
-@media (min-width: 1280px) and (min-height: 900px) {
-  main[data-layout="mux"] .jurisdiction-page__cols > :not(.jurisdiction-page__col-main) {
-    display: block;
-  }
-
-  main[data-layout="mux"] .jurisdiction-page__cols,
-  main[data-layout="mux"] .jurisdiction-page__hero {
-    max-width: calc(60rem + clamp(340px, 24vw, 520px) + 1.5rem);
-  }
-
-  main[data-layout="mux"] .jurisdiction-page__cols {
-    grid-template-columns: minmax(0, 60rem) clamp(340px, 24vw, 520px);
+/* Where rails stack (section-nav.css), a visitor reads the people before the record links. */
+@media (max-width: 820px) {
+  .jurisdiction-page__record-rail {
+    order: 1;
   }
 }
 
@@ -218,7 +162,6 @@
 }
 
 .org-roster__url {
-  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
 }
 
@@ -256,19 +199,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.pr-row {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.pr-row:hover {
-  border-color: var(--text-default);
 }
 
 .pr-row__main {

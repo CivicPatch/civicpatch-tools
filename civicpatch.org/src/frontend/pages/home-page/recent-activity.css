@@ -10,6 +10,23 @@
   font-size: var(--font-size-xs);
 }
 
+/* In a rail the sentence needs the width: the commit link drops under it, the state stays right.
+   Cells come in activityRow's order: time, sentence, commit, state. */
+.sectioned__rail .recent-activity__list {
+  --activity-row-columns: 2.6rem minmax(0, 1fr) 1.6rem;
+}
+
+.sectioned__rail .recent-activity__list .activity-row__cell:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+  text-align: left;
+}
+
+.sectioned__rail .recent-activity__list .activity-row__cell:nth-child(4) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 /* Full-strength text, not the app's default link color. */
 .recent-activity__author,
 .recent-activity__jurisdiction {

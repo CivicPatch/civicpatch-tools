@@ -88,8 +88,8 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
-  padding: 0.6rem 0.2rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.35rem 0.2rem;
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
@@ -121,9 +121,10 @@
   background: inherit;
 }
 
+/* Words and figures alike in the sans; tabular digits keep the figures in line down a column. */
 .pipelines-page__row-fig {
-  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 

@@ -12,6 +12,11 @@
     font-size: var(--font-size-sm);
 }
 
+/* Words, not a count: the sans, not the pane caption's mono. */
+.rc-sort-note {
+    font-family: var(--font-sans);
+}
+
 .rc-error {
     color: var(--error);
 }
@@ -254,7 +259,7 @@
     margin: 0.1rem 0.25rem 0.1rem 0;
     padding: 0.05rem 0.35rem;
     background: var(--surface-2);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--font-size-sm);
 }
 

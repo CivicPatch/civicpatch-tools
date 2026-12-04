@@ -57,7 +57,8 @@ test.describe("Issue checklist", () => {
   }) => {
     await openMarkers(page);
     const first = items(page).filter({ hasText: "New person found" });
-    await first.locator("input").check();
+    // The input is visually hidden, as every rail checkbox is; its row is what a reviewer clicks.
+    await first.locator("label").click();
     await expect(first).toHaveClass(/review-sidebar__item--done/);
     await expect(count(page)).toContainText("1/4");
 
@@ -80,8 +81,8 @@ test.describe("Issue checklist", () => {
     await page.keyboard.press("Escape");
     await items(page)
       .filter({ hasText: "New person found" })
-      .locator("input")
-      .check();
+      .locator("label")
+      .click();
 
     // The tick has to reach the card the issue anchors to, not only the list it was
     // ticked from (§8.2).
@@ -108,8 +109,8 @@ test.describe("Issue checklist", () => {
 
     await items(page)
       .filter({ hasText: "marked as unique" })
-      .locator("input")
-      .check();
+      .locator("label")
+      .click();
 
     await openEditorFor(page, "Alice Mayor");
     await expect(shared).toHaveCount(0);
@@ -121,7 +122,7 @@ test.describe("Issue checklist", () => {
     authenticatedPage: page,
   }) => {
     await openMarkers(page);
-    await items(page).first().locator("input").check();
+    await items(page).first().locator("label").click();
     await expect(count(page)).toContainText("1/4");
 
     await page.goto(`/review/session?changeset_id=${READ_ONLY_CHANGESET_ID}`);

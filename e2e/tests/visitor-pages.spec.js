@@ -1,8 +1,8 @@
 /**
  * User story: a visitor with no account reads a place, what changed there, and its state.
  *
- * With no cookie, the place page, its activity and the state page each load in the home page's
- * frame, without the multiplexer or any maintainer control; the activity drops scrape page counts
+ * With no cookie, the place page, its activity and the state page each load without any
+ * maintainer control; the activity drops scrape page counts
  * (costs reach admins only, from the API itself). The signed-in twin of the activity check proves
  * the seeded entry has a page count to hide, so the signed-out half cannot pass for want of data.
  */
@@ -15,12 +15,11 @@ const ACTIVITY = `${PLACE}/activity`;
 const MAINTAINER_CONTROLS = ["Manage organizations", "Report an issue", /scrape/i];
 
 test.describe("Visitor pages", () => {
-  test("the place page loads read-only, in the home's frame", async ({ page }) => {
+  test("the place page loads read-only", async ({ page }) => {
     const response = await page.goto(PLACE);
     expect(response.status()).toBe(200);
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("e2e test city");
-    await expect(page.locator('[data-layout="mux"]')).toHaveCount(0);
     await expect(page.locator("civ-roster-editor")).toHaveCount(0);
     for (const name of MAINTAINER_CONTROLS) {
       await expect(page.getByRole("button", { name })).toHaveCount(0);
@@ -50,11 +49,10 @@ test.describe("Visitor pages", () => {
     await expect(section.getByRole("link")).toHaveText(["E2E Map Fresh", "E2E Test City"]);
   });
 
-  test("the state page loads with its counties and no multiplexer", async ({ page }) => {
+  test("the state page loads with its counties", async ({ page }) => {
     const response = await page.goto("/nj");
     expect(response.status()).toBe(200);
     await expect(page.locator(".county-index__group").first()).toBeVisible();
-    await expect(page.locator('[data-layout="mux"]')).toHaveCount(0);
   });
 });
 

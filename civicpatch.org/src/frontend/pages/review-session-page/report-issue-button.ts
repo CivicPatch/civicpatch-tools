@@ -74,7 +74,9 @@ function ReportIssueButton(host: ReportIssueButtonHost) {
   };
 
   return html`
-    <button class="btn btn-sm secondary" @click=${handleOpen}>Report issue</button>
+    <button class="rail-action" @click=${handleOpen}>
+      <i class="fa-solid fa-flag" aria-hidden="true"></i><span>Report issue</span>
+    </button>
     ${reportedIssues.length
       ? html`
           <ul class="review-session__reported-issues">

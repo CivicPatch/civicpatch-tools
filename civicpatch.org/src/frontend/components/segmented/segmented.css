@@ -28,11 +28,16 @@
     cursor: pointer;
   }
 
-  /* The slash says "one of these"; inline-block, so the underline skips it */
+  /* The slash says "one of these". Out of flow, so the button's underline never reaches it or the gaps. */
+  .segmented__option + .segmented__option {
+    position: relative;
+    margin-left: 2.2ch;
+  }
+
   .segmented__option + .segmented__option::before {
     content: "/" / "";
-    display: inline-block;
-    margin: 0 0.45rem;
+    position: absolute;
+    left: -1.6ch;
     font-weight: 400;
     color: var(--text-muted);
   }

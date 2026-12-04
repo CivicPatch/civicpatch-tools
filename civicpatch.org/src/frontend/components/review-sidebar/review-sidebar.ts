@@ -36,8 +36,13 @@ function ReviewSidebar(host: ReviewSidebarHost) {
               const ticked = isChecked(checks, issue);
               return html`
                 <li class="review-sidebar__item ${ticked ? "review-sidebar__item--done" : ""}">
-                  <label>
-                    <input type="checkbox" .checked=${ticked} @change=${() => handleToggle(issue)} />
+                  <label class="rail-filters__item rail-filters__item--checkbox">
+                    <input
+                      class="rail-filters__input"
+                      type="checkbox"
+                      .checked=${ticked}
+                      @change=${() => handleToggle(issue)}
+                    />
                     <span>${issue.message}</span>
                   </label>
                 </li>
@@ -50,22 +55,19 @@ function ReviewSidebar(host: ReviewSidebarHost) {
 
   return html`
     <aside class="review-sidebar" aria-label="Checklist">
-      <h4 class="review-sidebar__title rail-filters__label">
-        checklist <span class="review-sidebar__count">${done}/${issues.length}</span>
-      </h4>
-      <div class="review-sidebar__body">
-        <!-- The ticks are the panel's subject, so they carry no heading of
-             their own — the head names them. By source is a second thing, and
-             gets one. -->
+      <section class="rail-section">
+        <h4 class="review-sidebar__title rail-filters__label">
+          checklist <span class="review-sidebar__count">${done}/${issues.length}</span>
+        </h4>
         ${checklistSection()}
-        <section class="review-sidebar__section">
-          <h5 class="review-sidebar__section-title rail-filters__label">since last scrape</h5>
-          ${hasPriorScrape(turnover)
-            ? ""
-            : html`<p class="review-sidebar__note">No previous scrape to compare against.</p>`}
-          <civ-roster-turnover .rows=${turnover}></civ-roster-turnover>
-        </section>
-      </div>
+      </section>
+      <section class="rail-section">
+        <h5 class="review-sidebar__section-title rail-filters__label">since last scrape</h5>
+        ${hasPriorScrape(turnover)
+          ? ""
+          : html`<p class="review-sidebar__note">No previous scrape to compare against.</p>`}
+        <civ-roster-turnover .rows=${turnover}></civ-roster-turnover>
+      </section>
     </aside>
   `;
 }

@@ -1,16 +1,13 @@
-// Scrapes still awaiting review, listed above the roster.
+// Scrapes still awaiting review, listed in the page's sidebar.
 //
 // They are actionable — each one launches the review session for that request —
 // and they are also why in-place editing is off, so they carry that explanation
 // rather than leaving the disabled roster unexplained.
 
 import { html, nothing } from "lit-html";
-import "../../components/panel/panel.css";
 import { dateStringToFriendly } from "../../utils/date-utils.js";
 import { jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
-import { LOGIN_PATH, reviewSessionUrl } from "../review-routes.js";
-import { pane } from "../../components/panel/pane.js";
-import "../../components/status-badge.js";
+import { reviewSessionUrl } from "../review-routes.js";
 
 // Mirrors shared/utils/statuses.py ChangesetKind — which producer made the changeset.
 // Only SCRAPE has a pipeline run behind it. JURISDICTION_EDIT is here only while those edits
@@ -104,63 +101,34 @@ export function editingBlockedReason(open: InFlightEntry[]): string | null {
   return `${subject} is awaiting review. Publish or close it before editing directly.`;
 }
 
-function renderRow(entry: InFlightEntry, ocdid: string, isSignedIn: boolean) {
-  const state = jurisdictionOcdidToState(ocdid);
-  const manualEdit = isManualEdit(entry);
+function renderEntry(entry: InFlightEntry, ocdid: string) {
   const number = pullRequestNumber(entry.change_url);
-
-  return html`
-    <div class="pr-row">
-      <div class="pr-row__main">
-        <span class="pr-row__title">
-          ${number ? `#${number}: ` : ""}${manualEdit ? "Website edit" : "Scrape"} of
-          ${dateStringToFriendly(entry.created_at)}
-        </span>
-        <span class="pr-row__sub">
-          ${manualEdit
-            ? "Did not auto-merge, needs attention"
-            : html`<civ-status-badge
-                label="Awaiting review"
-                bg="var(--badge-warning-fill)"
-                color="var(--badge-warning-ink)"
-              ></civ-status-badge>`}
-        </span>
-      </div>
-      <span class="pr-row__actions">
-        ${manualEdit
-          ? nothing
-          : isSignedIn
-            ? html`<a class="btn-primary" href=${reviewSessionUrl(state, entry.id)}>
-                <i class="fa-solid fa-arrow-right-to-bracket"></i> Review
-              </a>`
-            : html`<a class="btn-primary" href=${LOGIN_PATH}>
-                <i class="fa-solid fa-right-to-bracket"></i> Sign in to review
-              </a>`}
-        ${entry.change_url
-          ? html`<a
-              href=${entry.change_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="View on GitHub"
-            >
-              <i class="fa-brands fa-github"></i>
-            </a>`
-          : nothing}
-      </span>
-    </div>
-  `;
+  const when = dateStringToFriendly(entry.created_at);
+  const github = entry.change_url
+    ? html` <a class="jurisdiction-page__pending-pr" href=${entry.change_url} target="_blank" rel="noopener noreferrer"
+        >#${number}</a
+      >`
+    : nothing;
+  if (isManualEdit(entry)) {
+    return html`<li>
+      <span class="jurisdiction-page__pending-note">website edit of ${when} did not auto-merge</span>${github}
+    </li>`;
+  }
+  return html`<li>
+    <a class="rail-action" href=${reviewSessionUrl(jurisdictionOcdidToState(ocdid), entry.id)}
+      ><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i><span>review scrape of ${when}</span></a
+    >${github}
+  </li>`;
 }
 
 // No cap: the guards allow at most one open scrape and one stuck jurisdiction edit,
 // so this list is structurally short.
-export function renderPendingReviews(entries: InFlightEntry[], ocdid: string, isSignedIn: boolean) {
+export function renderPendingReviews(entries: InFlightEntry[], ocdid: string) {
   if (!entries.length) return nothing;
-
-  return pane(
-    html`<b>Awaiting review</b><span class="pane__title-right">${entries.length} pending</span>`,
-    null,
-    html`<div class="pr-list">
-        ${entries.map((entry) => renderRow(entry, ocdid, isSignedIn))}
-      </div>`,
-  );
+  return html`<section class="rail-section">
+    <div class="secnav__group">awaiting review</div>
+    <ul class="rail-actions">
+      ${entries.map((entry) => renderEntry(entry, ocdid))}
+    </ul>
+  </section>`;
 }

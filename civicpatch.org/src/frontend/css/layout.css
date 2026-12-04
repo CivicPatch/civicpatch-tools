@@ -25,28 +25,34 @@
   margin-left: auto;
 }
 
-/* ── Multiplexer (large windows only; a page opts in with data-layout="mux") ── */
+/* ── Multiplexer (large windows only; a page opts in with data-layout="mux") ──
+   One frame as wide as a signed-out page, centered: page links, head, rail and body. The page
+   scrolls as a document; the rail stays beside it. */
 
 @media (min-width: 901px) and (min-height: 900px) {
-  body:has([data-layout="mux"]) {
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* The demo's frame fills the window: no page margins. */
   body:has([data-layout="mux"]) main.container-fluid {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
     padding: 0;
     gap: 0;
   }
 
+  [data-layout="mux"] {
+    /* Fixed, not a share of the window: in a capped frame a wider window must not narrow the body. */
+    --rail-width: 280px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  /* Rules and panels span the frame as the sidebar does; text sits 0.85rem in, on the wordmark's edge. */
   [data-layout="mux"] > :not(.sectioned, .page-head) {
-    margin-inline: 0.7rem;
+    box-sizing: border-box;
+    margin-inline: 0;
+    padding-inline: 0.85rem;
+  }
+
+  body:has([data-layout="mux"]) :is(civ-navbar nav, nav.nav--logged-out) {
+    padding-inline: 0.85rem;
   }
 
   [data-layout="mux"] .page-head {
@@ -61,6 +67,8 @@
 
   [data-layout="mux"] .sectioned {
     border-top: 1px solid var(--pane-line);
+    gap: 0 1.25rem;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
   }
 
   /* The page links above already draw this rule. */
@@ -68,8 +76,7 @@
     border-top: 0;
   }
 
-  /* Under a head or bar, the rule is that element's own bottom edge, so it stops where the capped
-     element does rather than running the window's width. */
+  /* Under a head or bar, the rule is that element's own bottom edge. */
   [data-layout="mux"] > :not(.page-links):has(+ .sectioned) {
     border-bottom: 1px solid var(--pane-line);
   }
@@ -89,63 +96,34 @@
     padding: 0.15rem 0.85rem;
   }
 
+  /* A tinted panel that ends with its content, set apart by space rather than a rule. */
   [data-layout="mux"] .sectioned__rail {
-    position: static;
-    min-height: 0;
-    overflow-y: auto;
+    margin-top: 0.85rem;
+    padding: 0.6rem 0;
+    border-radius: var(--rail-radius);
+    background: var(--rail-tint);
+  }
+
+  /* A sidebar split into sections draws each as its own panel instead of one tint under all. */
+  [data-layout="mux"] .sectioned__rail:has(.rail-section) {
+    gap: var(--rail-section-gap);
+    padding: 0;
+    background: none;
+  }
+
+  [data-layout="mux"] .rail-section {
+    padding: 0.6rem 0;
+    border-radius: var(--rail-radius);
+    background: var(--rail-tint);
   }
 
   [data-layout="mux"] .rail-filters__group civ-select-state {
     padding: 0 0.85rem;
   }
 
-  body:has([data-layout="mux"]) main.container-fluid > * {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  [data-layout="mux"] {
-    --rail-width: clamp(220px, 15vw, 320px);
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  [data-layout="mux"] .sectioned {
-    flex: 1;
-    min-height: 0;
-    gap: 0;
-    grid-template-columns: var(--rail-width) minmax(0, 1fr);
-  }
-
-  /* What sits above the rail and body (a page's head, a session's bar and banners) stops where the
-     body under it does. The page links stay full width: they belong to the navbar. */
-  [data-layout="mux"] > :not(.sectioned, .page-links) {
-    max-width: calc(var(--rail-width) + var(--page-width));
-  }
-
-  /* Stretched to the window's foot, so its border is too; the rail keeps its own height. */
   [data-layout="mux"] .secbody {
-    align-self: stretch;
-    min-height: 0;
-    overflow-y: auto;
-    border-left: 1px solid var(--pane-line);
+    min-width: 0;
     padding: 0.5rem 0.7rem;
-  }
-
-  /* The pane fills the window so its scrollbar sits at the edge; padding, not max-width on children,
-     stops its content at the page width, because an inline child (a custom element) ignores max-width. */
-  [data-layout="mux"] .secbody {
-    padding-inline-end: max(0.7rem, calc(100% - var(--page-width)));
-  }
-
-  /* No rail beside it, so nothing to divide it from. */
-  [data-layout="mux"] .sectioned > .secbody:only-child {
-    border-left: 0;
   }
 
   body:has([data-layout="mux"]) .about-footer {
@@ -207,9 +185,18 @@ nav.nav--logged-out {
   color: var(--header-ink);
 }
 
+/* Capped and centered as the pages under it are, so the brand and the body share a left edge. */
+civ-navbar nav,
+nav.nav--logged-out {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+}
+
 /* The signed-in nav (rendered by navbar.js inside civ-navbar) and the static signed-out
    nav (templates/partials/navbar-logged-out.html, no JS involved) share this; both sit
-   outside main (layouts/base.html), so the bar runs edge to edge like the demo's. */
+   outside main (layouts/base.html). */
 civ-navbar nav,
 nav.nav--logged-out {
   display: flex;
@@ -265,12 +252,11 @@ main.container-fluid--blog {
   gap: 0.5rem;
 }
 
-/* The one place the page's base size is set. Everything sized in rem scales from
-   here, so this is the density knob for the whole app: 17px → 14px for the redesign,
-   matching the demo's ground. */
+/* The one place the page's base size is set. Everything sized in rem scales from here, so this is the
+   density knob for the whole app. Most text is --font-size-sm, so this is what keeps it readable. */
 :root,
 :host {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 @media (max-width: 480px) {

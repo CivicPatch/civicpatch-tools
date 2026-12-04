@@ -132,20 +132,29 @@ function HomePage() {
   `;
 
   return html`
-    <div class="home-page" data-layout=${user ? "mux" : ""}>
+    <div class="home-page" data-layout="mux">
       ${user
         ? html`
-            <div class="home-page__grid home-page__grid--3col">
-              <div class="home-page__select-col">
-                ${renderCoverageByState({
-                  statesData: dashboardData?.states ?? {},
-                  onSelectState: handleCoverageStateSelect,
-                  selectedState,
-                  isLoggedIn: true,
-                })}
+            <div class="sectioned">
+              <div class="sectioned__rail home-page__rail">
+                <div class="rail-section">
+                  ${renderCoverageByState({
+                    statesData: dashboardData?.states ?? {},
+                    onSelectState: handleCoverageStateSelect,
+                    selectedState,
+                    isLoggedIn: true,
+                  })}
+                </div>
+                <div class="rail-section">
+                  ${renderRecentActivity({
+                    entries: recentActivity,
+                    canViewProfiles: !!permissions?.can_manage_roles,
+                  })}
+                </div>
               </div>
 
-              <div class="home-page__second-col">
+              <div class="secbody home-page__main">
+                ${map}
                 ${selectedState
                   ? renderStateSummary({
                       state: selectedState,
@@ -154,16 +163,8 @@ function HomePage() {
                       hasActiveSession: activeSession != null,
                     })
                   : renderHero(publicSearch)}
-                ${map}
                 ${renderBlogUpdates({ updates: blogUpdates })}
                 ${selectedState ? "" : renderStateRegions(dashboardData?.states ?? {})}
-              </div>
-
-              <div class="home-page__third-col">
-                ${renderRecentActivity({
-                  entries: recentActivity,
-                  canViewProfiles: !!permissions?.can_manage_roles,
-                })}
               </div>
             </div>
           `

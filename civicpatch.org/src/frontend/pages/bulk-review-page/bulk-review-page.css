@@ -83,20 +83,19 @@
 
 .bulk-review__card {
     position: relative;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--rail-radius);
     padding: 0.6rem 0.8rem 0.7rem;
 }
 
+/* Hover firms the frame; a wash would only reach the gutters around the tinted rows. */
 .bulk-review__card:hover {
-    background-image: linear-gradient(
-        color-mix(in srgb, var(--accent) 5%, transparent),
-        color-mix(in srgb, var(--accent) 5%, transparent)
-    );
+    border-color: var(--border);
 }
 
+/* Picked shows as the editing tint, as a picked /pipelines step card does. */
 .bulk-review__card:has(:checked) {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--editing-tint);
 }
 
 .bulk-review__card:has(.bulk-review__input:focus-visible) {
@@ -118,7 +117,6 @@
 }
 
 .bulk-review__place {
-    font-family: var(--font-mono);
     font-size: var(--font-size-md);
     font-weight: 600;
 }
@@ -228,12 +226,11 @@
     gap: 0.35rem;
     min-width: 0;
     max-width: 100%;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
 }
 
 .bulk-person__key {
-    font-family: var(--font-sans);
     color: var(--text-muted);
 }
 
@@ -248,7 +245,7 @@
     white-space: nowrap;
 }
 
-/* As the review page's rows: old muted and struck, new in the added colour */
+/* Old muted and struck, new at full text strength: the row's tint already says added or changed. */
 .bulk-person__value del,
 .bulk-person__office del {
     color: var(--text-muted);
@@ -257,7 +254,7 @@
 }
 
 .bulk-person__value ins {
-    color: var(--tile-added);
+    color: var(--text-default);
     text-decoration: none;
 }
 

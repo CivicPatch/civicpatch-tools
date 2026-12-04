@@ -57,7 +57,7 @@
 
   /* Shared max content width for the navbar + page containers, so the nav rail
      and page content align on the same gutters. */
-  --page-width: 1360px;
+  --page-width: 1560px;
 
   /* For a modal holding a list or a long field; the default dialog is 32rem. */
   --modal-width-wide: min(92vw, 44rem);
@@ -141,7 +141,13 @@
   --info-tint: color-mix(in srgb, var(--info) 15%, transparent);
   --text-muted-tint: color-mix(in srgb, var(--text-muted) 15%, transparent);
 
-  --border-subtle: color-mix(in srgb, var(--border) 55%, var(--bg));
+  /* The ink at low strength, not a mid-grey, so a rule sits under the text rather than beside it. */
+  --border-subtle: color-mix(in srgb, var(--text-default) 9%, var(--bg));
+  /* A sidebar's panel: a faint ink tint, softly rounded as a surface, though controls keep --radius 0. */
+  --rail-tint: color-mix(in srgb, var(--text-default) 3.5%, var(--bg));
+  --rail-radius: 6px;
+  /* Between a sidebar's section panels: the page shows through, so sections read apart. */
+  --rail-section-gap: 0.75rem;
 
   --focus-ring: var(--accent);
   --focus-ring-soft: var(--info);

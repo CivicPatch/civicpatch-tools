@@ -78,14 +78,14 @@ thead th {
   font-weight: 600;
   color: var(--text-muted);
   padding: 0.3rem 0.5rem 0.4rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 tbody td {
   padding: 0.28rem 0.5rem;
   vertical-align: middle;
   color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   background: transparent;
 }
 

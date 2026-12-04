@@ -66,3 +66,16 @@ export function renderRosterCards(props: RosterCardsProps) {
       : html`<p class="jurisdiction-section__meta">No one published here yet.</p>`}
   </section>`;
 }
+
+// Display mode: only organizations with people, and nothing opens.
+export function renderRosterDisplay(groups: OrganizationGroup[], roles: RoleOption[], isLoading: boolean) {
+  if (isLoading) return html`<p class="jurisdiction-section__meta">Loading…</p>`;
+  const peopled = groups.filter((group) => group.cards.length);
+  return html`<section class="pane roster-pane">
+    ${peopled.length
+      ? peopled.map((group) =>
+          renderRosterCards({ group, onOpenPerson: null, openCardKey: null, editorFor: null, roles }),
+        )
+      : html`<p class="jurisdiction-section__meta">No one published here yet.</p>`}
+  </section>`;
+}

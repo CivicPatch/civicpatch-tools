@@ -17,6 +17,8 @@ test("details read none when empty, and the website has its own edit link", asyn
   maintainerPage: page,
 }) => {
   await page.goto(`/${TEST_JURISDICTION_OCDID}`);
+  // The details are read-only until the page is in edit mode.
+  await page.locator(".rail-actions").getByRole("button", { name: "edit", exact: true }).click();
   const details = page.locator(".jurisdiction-details__fields");
   await expect(details.locator(".jurisdiction-details__none").first()).toHaveText("none");
 

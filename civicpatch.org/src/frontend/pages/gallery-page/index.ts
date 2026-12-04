@@ -12,7 +12,15 @@ import "../../components/confirm-modal/confirm-modal.ts";
 import "../../components/status-toast/status-toast.js";
 import "../../components/status-toast/status-toast.css";
 import { Pagination } from "../../components/pagination/index.js";
-import { PageLinks, SectionNav, adminSection, SectionNavGroup, CURRENT_ITEM } from "../../components/section-nav/index.js";
+import {
+  PageLinks,
+  SectionNav,
+  adminSection,
+  SectionNavGroup,
+  CURRENT_ITEM,
+  RailFilterGroup,
+  RailFilterChoice,
+} from "../../components/section-nav/index.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/use-toast.js";
 import { renderPersonCardGrid } from "../../components/people/person-card-grid.js";
@@ -57,7 +65,7 @@ function renderSectionNav() {
         "#a",
       )}
       <div class="sectioned gallery-page__sectioned-demo">
-        ${SectionNav(
+        <div class="sectioned__rail">${SectionNav(
           "example",
           SectionNavGroup(
             "on this page",
@@ -68,7 +76,7 @@ function renderSectionNav() {
             "",
             CURRENT_ITEM,
           ),
-        )}
+        )}</div>
         <div class="secbody">
           <p>The page's own tools sit in the rail; its sibling pages sit above both.</p>
         </div>
@@ -230,19 +238,21 @@ function GalleryPage() {
         <h1 class="page-head__title">Components</h1>
       </div>
       <div class="sectioned">
-      <div class="secbody gallery-page__body">
-        <nav class="gallery-page__families" aria-label="component families">
-          ${FAMILIES.map(
-            (item) => html`<button
-              type="button"
-              class="gallery-page__family ${item.id === family ? "gallery-page__family--on" : ""}"
-              aria-pressed=${item.id === family}
-              @click=${() => setFamily(item.id)}
-            >${item.label}</button>`,
-          )}
-        </nav>
-        <div class="gallery-page__stage-col">${sections[family]}</div>
-      </div>
+        <div class="sectioned__rail">
+          <div class="rail-filters">
+            ${RailFilterGroup(
+              "families",
+              FAMILIES.map((item) =>
+                RailFilterChoice("gallery-family", {
+                  label: item.label,
+                  checked: item.id === family,
+                  onChange: () => setFamily(item.id),
+                }),
+              ),
+            )}
+          </div>
+        </div>
+        <div class="secbody">${sections[family]}</div>
       </div>
     </main>
   `;

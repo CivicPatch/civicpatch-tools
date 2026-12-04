@@ -189,15 +189,6 @@ a.btn:active {
   margin-inline: auto;
 }
 
-/* The multiplexer fills the window, as the demo's frame does. Here, not in layout.css:
-   this layer outranks layout's. */
-@media (min-width: 901px) and (min-height: 900px) {
-  .page-content[data-layout="mux"],
-  .page-content:has([data-layout="mux"]) {
-    max-width: none;
-  }
-}
-
 .modal-close {
   background: none;
   border: none;
