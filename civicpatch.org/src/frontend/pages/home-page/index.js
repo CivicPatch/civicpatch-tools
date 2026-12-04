@@ -155,6 +155,7 @@ function HomePage() {
 
               <div class="secbody home-page__main">
                 ${map}
+                ${renderBlogUpdates({ updates: blogUpdates })}
                 ${selectedState
                   ? renderStateSummary({
                       state: selectedState,
@@ -163,7 +164,6 @@ function HomePage() {
                       hasActiveSession: activeSession != null,
                     })
                   : renderHero(publicSearch)}
-                ${renderBlogUpdates({ updates: blogUpdates })}
                 ${selectedState ? "" : renderStateRegions(dashboardData?.states ?? {})}
               </div>
             </div>

@@ -255,6 +255,18 @@
   min-height: var(--control-h);
 }
 
+/* With no control on the panel, nothing needs an input's height to line up with. */
+.jurisdiction-details__fields:not(:has(input, select)) .person-editor__readonly {
+  min-height: 0;
+  padding-block: 0;
+  line-height: 1.4;
+}
+
+.jurisdiction-details__fields:not(:has(input, select)) .person-editor__label {
+  padding-top: 0;
+  line-height: 1.4;
+}
+
 .jurisdiction-details__group {
   margin-top: 0.75rem;
 }
