@@ -110,7 +110,8 @@ async def _download_single_image(page: Page, img, src: str | None, image_dir: st
             logger.debug(f"Skipping blacklisted or invalid image: {log_src}")
             return
         src = urljoin(page.url, src)
-        temp_name = f"{hash_string(src)}.tmp"
+        # Playwright's screenshot picks its format from the extension, so the temp name ends in .png.
+        temp_name = f"{hash_string(src)}.tmp.png"
         temp_path = os.path.join(image_dir, temp_name)
 
         try:
@@ -164,7 +165,7 @@ async def _download_single_image(page: Page, img, src: str | None, image_dir: st
         logger.warning(f"Failed to process image: {src} - {e}")
         await remove_image_from_dom(page, img, logger)
     finally:
-        # A capture that failed part-way through writing must not leave a .tmp for the zip.
+        # A capture that failed part-way through writing must not leave a temp file for the zip.
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
 

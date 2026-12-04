@@ -8,8 +8,8 @@ civ-review-log {
 }
 
 .review-log {
-    width: 14rem;
-    padding: 0.4rem 0.5rem;
+    width: 16rem;
+    padding: 0.5rem 0.75rem;
     border: var(--border-width) solid var(--border);
     background: var(--surface);
     font-size: var(--font-size-sm);
@@ -20,7 +20,7 @@ civ-review-log {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.35rem;
 }
 
 .review-log__title {

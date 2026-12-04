@@ -155,7 +155,8 @@
   .review-session__baseline-banner,
   .review-session__duplicate-banner,
   .review-session__error {
-    padding: 0.4rem 0.7rem;
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.75rem;
     font-size: var(--font-size-sm);
     color: var(--text-default);
     background: var(--diff-tint);
