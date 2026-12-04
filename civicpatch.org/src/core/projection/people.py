@@ -2,9 +2,9 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 
 from pydantic import BaseModel
-from shared.utils.taxonomy import Taxonomy
 
 from core.projection.facts import Claim, Facts, PostKey, SourceRecord, latest_first
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.field_value import (
     list_value,
     other_names,
@@ -139,11 +139,10 @@ def derive_person(
     person_id: str,
     members: Iterable[str],
     facts: Facts,
-    jurisdiction_ocdid: str,
-    taxonomy: Taxonomy,
+    context: JurisdictionContext,
 ) -> Person:
     mine = [record for record in facts.records if record.person_id in members]
-    by_post = records_by_post(mine, jurisdiction_ocdid, taxonomy)
+    by_post = records_by_post(mine, context)
     candidates = sorted(set(by_post) | claimed_posts(members, facts), key=_by_post_id)
 
     active = [

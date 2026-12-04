@@ -18,7 +18,7 @@ from core.projection.diff import on_roster, roster_diff
 from core.projection.roster import derive_roster
 from database.database import get_pool
 from database.facts import load_facts
-from database.projection import derived_roster, rebuild_from_facts, stored_roster
+from database.projection import derived_roster, jurisdiction_context, rebuild_from_facts, stored_roster
 from database.publications import publish_changeset
 from database.roles import get_taxonomy_for
 from database.source_records import insert_source_records
@@ -105,7 +105,8 @@ async def _stored_and_derived():
     async with pool.connection() as conn, conn.cursor() as cur:
         stored = await stored_roster(cur, _OCDID)
         facts = await load_facts(cur, _OCDID, datetime.datetime.now(datetime.timezone.utc))
-    return on_roster(stored), on_roster(derive_roster(facts, _OCDID, taxonomy))
+        context = await jurisdiction_context(cur, _OCDID, taxonomy)
+    return on_roster(stored), on_roster(derive_roster(facts, context))
 
 
 async def _membership_rows() -> list[tuple]:

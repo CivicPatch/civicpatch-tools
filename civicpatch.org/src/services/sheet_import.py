@@ -44,6 +44,7 @@ from core.projection.posts import post_keys
 from core.source_sites import SiteIndex, build_site_index
 from database.changesets import register_sheet_import_changeset, set_proposal_counts
 from database.facts import load_facts_for
+from database.projection import jurisdiction_context_for
 from database import changeset_batches, dismissals
 from database import sites as sites_db
 from database.jurisdictions import get_jurisdiction_geoids
@@ -232,7 +233,7 @@ async def _derive_posts(
             )
         )
         records = [record for record in facts.records if record.changeset_id == changeset_id]
-        return len(post_keys(records, jurisdiction_ocdid, taxonomy)), None
+        return len(post_keys(records, await jurisdiction_context_for(jurisdiction_ocdid, taxonomy))), None
     except Exception as e:
         logger.error(
             f"[{changeset_id}] {jurisdiction_ocdid}: post derivation failed: {e}",

@@ -22,7 +22,7 @@ from core.projection.diff import RosterDiff, on_roster, roster_diff
 from core.projection.roster import Roster, derive_roster, with_published_images
 from database.database import get_pool
 from database.facts import load_facts
-from database.projection import jurisdictions_with_a_roster, stored_roster
+from database.projection import jurisdiction_context, jurisdictions_with_a_roster, stored_roster
 from database.roles import get_taxonomies_for
 from lib import buckets
 from pydantic import BaseModel
@@ -109,7 +109,7 @@ async def diff_all() -> list[Comparison]:
             taxonomy = taxonomies[jurisdiction_ocdid]
             facts = await load_facts(cur, jurisdiction_ocdid, as_of)
             derived = with_published_images(
-                derive_roster(facts, jurisdiction_ocdid, taxonomy),
+                derive_roster(facts, await jurisdiction_context(cur, jurisdiction_ocdid, taxonomy)),
                 buckets.ARTIFACTS,
                 friendly_host,
                 frozenset(),

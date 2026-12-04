@@ -1,8 +1,8 @@
 import pytest
 
-from core.people_roles import derive_roles
-from shared.schemas import Role, RoleConfig, RoleStatus
-from shared.utils.taxonomy import build_taxonomy
+from core.people_roles import derive_roles, organization_post_role_id
+from shared.schemas import Role, RoleConfig, RoleStatus, SelectionMethod
+from shared.utils.taxonomy import MEMBER_ROLE_ID, build_taxonomy
 
 # Pure — taxonomy in, structure out. The insert that stores this lives in
 # tests/integration/database/test_source_records.py.
@@ -138,3 +138,21 @@ def test_there_is_one_part_per_label():
     parsed = derive_roles(_labels("Mayor - Council Member"), JURISDICTION, TAXONOMY)
 
     assert [part.label for part in parsed.parts] == parsed.labels
+
+
+def test_an_organization_s_post_role_is_its_one_role_its_members_do_not_elect_else_member():
+    taxonomy = build_taxonomy(
+        RoleConfig(
+            roles=[
+                Role(id="supervisor", label="Supervisor"),
+                Role(id=MEMBER_ROLE_ID, label="Member"),
+                Role(id="mayor", label="Mayor"),
+                Role(id="chair", label="Chair", selection_method=SelectionMethod.ELECTED_BY_MEMBERS),
+            ]
+        )
+    )
+
+    assert organization_post_role_id(["supervisor", "chair"], taxonomy) == "supervisor"
+    assert organization_post_role_id([MEMBER_ROLE_ID, "mayor", "chair"], taxonomy) == MEMBER_ROLE_ID
+    assert organization_post_role_id(["chair"], taxonomy) == MEMBER_ROLE_ID
+    assert organization_post_role_id([], taxonomy) == MEMBER_ROLE_ID

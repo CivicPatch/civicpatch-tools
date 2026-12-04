@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from shared.schemas import SelectionMethod
 from shared.utils.label_parser import ParsedLabel, division_ocdid, parse_label
-from shared.utils.taxonomy import Taxonomy
+from shared.utils.taxonomy import MEMBER_ROLE_ID, Taxonomy
 
 
 class LabelPart(BaseModel):
@@ -71,6 +71,17 @@ def holds_a_member_post(derived: DerivedRoles, taxonomy: Taxonomy) -> bool:
     if _selection_method(derived.role, taxonomy) == SelectionMethod.ELECTED_BY_MEMBERS:
         return True
     return derived.role in taxonomy.unique_roles and any(part.parsed.division for part in derived.parts)
+
+
+def organization_post_role_id(role_ids: list[str], taxonomy: Taxonomy) -> str:
+    """The post a member holds: the board's one role that isn't a member role ("Supervisor", "Commissioner"), else member."""
+    post_role_ids = [
+        role_id
+        for role_id in role_ids
+        if role_id in taxonomy.role_labels
+        and _selection_method(taxonomy.role_labels[role_id], taxonomy) != SelectionMethod.ELECTED_BY_MEMBERS
+    ]
+    return post_role_ids[0] if len(post_role_ids) == 1 else MEMBER_ROLE_ID
 
 
 def _selection_method(role: str, taxonomy: Taxonomy) -> SelectionMethod:

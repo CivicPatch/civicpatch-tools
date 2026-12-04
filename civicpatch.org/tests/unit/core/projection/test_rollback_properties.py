@@ -28,6 +28,7 @@ from core.projection.facts import (
     SourceRecord,
 )
 from core.projection.roster import derive_roster
+from core.projection.jurisdiction_context import JurisdictionContext
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 _JURISDICTION = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
@@ -134,7 +135,7 @@ def _without(facts: Facts, changeset_id: str) -> Facts:
 
 
 def _roster(facts: Facts):
-    return derive_roster(facts, _JURISDICTION, _TAXONOMY)
+    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=_JURISDICTION, taxonomy=_TAXONOMY, organization_role_ids={}))
 
 
 @pytest.mark.unit

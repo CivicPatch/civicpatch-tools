@@ -20,6 +20,7 @@ import lib.buckets as buckets
 from core.projection.as_of import facts_as_of, snapshot_times
 from core.projection.canonical_ids import with_merges, without_merges
 from core.projection.facts import Facts, PostKey
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.membership_details import MembershipSource
 from core.projection.membership_history import MembershipRow, membership_history
 from core.projection.people import Membership, Person
@@ -32,14 +33,14 @@ from core.projection.roster import (
 )
 from database import divisions, organizations, posts
 from database.activity import record_change
-from database.extras_organizations import get_extras_organizations
+from database.database import get_pool
 from database.facts import load_facts
 from database.roles import get_taxonomy_for
 from schemas.activity import Change
 from schemas.claims import EntityType
 from shared.utils.membership_ids import membership_id
 from shared.utils.statuses import ActivityType
-from shared.utils.taxonomy import Taxonomy, with_selection_methods
+from shared.utils.taxonomy import Taxonomy
 
 logger = logging.getLogger(__name__)
 
@@ -180,27 +181,29 @@ async def _taxonomy(jurisdiction_ocdid: str, taxonomy: Taxonomy | None) -> Taxon
     return await get_taxonomy_for(jurisdiction_ocdid)
 
 
-async def _jurisdiction_taxonomy(
-    cur, jurisdiction_ocdid: str, taxonomy: Taxonomy | None
-) -> Taxonomy:
-    """The config's taxonomy with this jurisdiction's own selection methods, from its law."""
-    base = await _taxonomy(jurisdiction_ocdid, taxonomy)
-    organizations = await get_extras_organizations(cur, jurisdiction_ocdid)
-    return (
-        with_selection_methods(base, organizations.selection_methods())
-        if organizations
-        else base
+async def jurisdiction_context(cur, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> JurisdictionContext:
+    role_labels = await organizations.role_labels(cur, jurisdiction_ocdid, taxonomy)
+    return JurisdictionContext(
+        jurisdiction_ocdid=jurisdiction_ocdid,
+        taxonomy=taxonomy,
+        organization_role_ids={organization_id: list(labels) for organization_id, labels in role_labels.items()},
     )
+
+
+async def jurisdiction_context_for(jurisdiction_ocdid: str, taxonomy: Taxonomy) -> JurisdictionContext:
+    """`jurisdiction_context` on its own connection, for callers outside a transaction."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        return await jurisdiction_context(cur, jurisdiction_ocdid, taxonomy)
 
 
 def _fold(
     facts: Facts,
-    jurisdiction_ocdid: str,
-    taxonomy: Taxonomy,
+    context: JurisdictionContext,
     including_changeset_id: str | None,
 ) -> Roster:
     return with_published_images(
-        derive_roster(facts, jurisdiction_ocdid, taxonomy),
+        derive_roster(facts, context),
         buckets.ARTIFACTS,
         environment.get_env_vars()["FRIENDLY_STORAGE_HOST"],
         unpublished_images(facts, including_changeset_id),
@@ -254,18 +257,14 @@ async def derived_roster_and_facts(
     facts = await load_facts(cur, jurisdiction_ocdid, cutoff, including)
     if merged_into:
         facts = with_merges(facts, merged_into, cutoff)
-    return _fold(
-        facts,
-        jurisdiction_ocdid,
-        await _jurisdiction_taxonomy(cur, jurisdiction_ocdid, taxonomy),
-        including,
-    ), facts
+    context = await jurisdiction_context(cur, jurisdiction_ocdid, await _taxonomy(jurisdiction_ocdid, taxonomy))
+    return _fold(facts, context, including), facts
 
 
 async def base_identities(cur, jurisdiction_ocdid: str, taxonomy: Taxonomy) -> Roster:
     """Everyone the facts name, merges left apart, on or off the roster. The matcher's pool."""
     facts = await load_facts(cur, jurisdiction_ocdid, datetime.now(timezone.utc))
-    return _fold(without_merges(facts), jurisdiction_ocdid, taxonomy, None)
+    return _fold(without_merges(facts), await jurisdiction_context(cur, jurisdiction_ocdid, taxonomy), None)
 
 
 async def rebuild_from_facts(
@@ -276,10 +275,11 @@ async def rebuild_from_facts(
     Call it after whatever made a fact true is published, so the fold can see it. Returns the
     number of people written.
     """
-    taxonomy = await _jurisdiction_taxonomy(cur, jurisdiction_ocdid, None)
+    taxonomy = await _taxonomy(jurisdiction_ocdid, None)
+    context = await jurisdiction_context(cur, jurisdiction_ocdid, taxonomy)
     facts = await load_facts(cur, jurisdiction_ocdid, datetime.now(timezone.utc))
-    roster = _fold(facts, jurisdiction_ocdid, taxonomy, None)
-    history = await _history(cur, facts, jurisdiction_ocdid, taxonomy)
+    roster = _fold(facts, context, None)
+    history = await _history(cur, facts, context)
     # From the fold's memberships, not the raw records: a split moves a record to a person whose
     # labels then parse alone, into a post the records as stored never name.
     keys = sorted({row.membership.post for row in history}, key=lambda key: key.post_id)
@@ -289,9 +289,7 @@ async def rebuild_from_facts(
     return len(roster.people)
 
 
-async def _history(
-    cur, facts: Facts, jurisdiction_ocdid: str, taxonomy: Taxonomy
-) -> list[MembershipRow]:
+async def _history(cur, facts: Facts, context: JurisdictionContext) -> list[MembershipRow]:
     """Every membership row the facts imply: one fold per moment they changed, diffed. Loaded once and cut
     in Python, so it costs folds, not queries."""
     changeset_ids = sorted(
@@ -309,18 +307,13 @@ async def _history(
         return []
     started = time.perf_counter()
     snapshots = [
-        (
-            stamp,
-            derive_roster(
-                facts_as_of(facts, published_at, cut), jurisdiction_ocdid, taxonomy
-            ),
-        )
+        (stamp, derive_roster(facts_as_of(facts, published_at, cut), context))
         for cut, stamp in times
     ]
     history = membership_history(snapshots)
     elapsed_ms = round((time.perf_counter() - started) * 1000)
     logger.info(
-        f"membership history {jurisdiction_ocdid}: {len(snapshots)} folds, {elapsed_ms}ms"
+        f"membership history {context.jurisdiction_ocdid}: {len(snapshots)} folds, {elapsed_ms}ms"
     )
     return history
 
