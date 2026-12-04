@@ -130,7 +130,7 @@ function AdminPage() {
   };
 
   return html`
-    <main class="admin-page page-content" data-layout="mux">
+    <div class="admin-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), "/admin/users")}
       <div class="sectioned">
       <div class="secbody">
@@ -217,7 +217,7 @@ function AdminPage() {
         : null}
       </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

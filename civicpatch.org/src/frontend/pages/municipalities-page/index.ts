@@ -98,14 +98,14 @@ function MunicipalitiesPage({ state = "" }: MunicipalitiesPageProps) {
 
   // Signed out or in, the same page: the other states are the sidebar.
   return html`
-    <main class="municipalities-page page-content" data-layout="mux">
+    <div class="municipalities-page page-content" data-layout="mux">
       <div class="sectioned">
         <div class="sectioned__rail">
           ${SectionNav("localities", SectionNavGroup("states", railStates, currentPath, CURRENT_ITEM))}
         </div>
         <div class="secbody">${renderStateBody(body)}</div>
       </div>
-    </main>
+    </div>
   `;
 }
 

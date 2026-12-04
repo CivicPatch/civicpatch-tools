@@ -232,7 +232,7 @@ function GalleryPage() {
     cards: renderPersonCards(),
   };
   return html`
-    <main class="gallery-page page-content" data-layout="mux">
+    <div class="gallery-page page-content" data-layout="mux">
       ${PageLinks("admin", adminSection(permissions), "/gallery")}
       <div class="page-head">
         <h1 class="page-head__title">Components</h1>
@@ -254,7 +254,7 @@ function GalleryPage() {
         </div>
         <div class="secbody">${sections[family]}</div>
       </div>
-    </main>
+    </div>
   `;
 }
 

@@ -6,28 +6,25 @@ CivicPatch{% endblock %} {% block scripts %}
   content="{{ post.title }}"
 />{% endblock %} {% block styles %}<link rel="stylesheet" href="{{ url_for('frontend', path='/css/blog.css') }}">{% for href in vite_css('assets/index.js')
 %}<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %}
-{% block main_class %}container-fluid--blog{% endblock %}
 {% block header %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endblock %}
 {% block content %}
-<article class="blog-post page-content">
+<div class="blog-post page-content" data-layout="mux">
   <header class="blog-header">
-    <nav class="blog-breadcrumb" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">home</a></li>
-        <li><a href="/blog">blog</a></li>
-        <li aria-current="page">{{ post.title }}</li>
-      </ol>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog">blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ post.title }}</span>
     </nav>
-    <div class="page-head">
-      <h1 class="page-head__title">{{ post.title }}</h1>
-    </div>
+    <h1 class="page-head__title">{{ post.title }}</h1>
     <div class="blog-post__meta">
       <span>
         <time datetime="{{ post.date.isoformat() }}" aria-label="Published">{{ post.date.strftime('%B %-d, %Y') }}</time>
-        {% if post.updated_at and post.updated_at != post.date %}
-          — Updated <time datetime="{{ post.updated_at.isoformat() }}">{{ post.updated_at.strftime('%B %-d, %Y') }}</time>
-        {% endif %}
-        {% if post.author %} — {{ post.author }}{% endif %}
+        {%- if post.updated_at and post.updated_at != post.date -%}
+          , updated <time datetime="{{ post.updated_at.isoformat() }}">{{ post.updated_at.strftime('%B %-d, %Y') }}</time>
+        {%- endif -%}
+        {%- if post.author %}, by {{ post.author }}{% endif %}
       </span>
       {% if post.discussion_url %}
       <a
@@ -44,18 +41,20 @@ CivicPatch{% endblock %} {% block scripts %}
     <p class="blog-post__lead">{{ post.description }}</p>
     {% endif %}
   </header>
-
-  <div class="blog-post__layout">
-    <div class="blog-post__body">{{ post.content_html | safe }}</div>
-
-    {% if post.toc_html %}
-    <aside class="blog-post__toc">
+  <div class="sectioned">
+  {% if post.toc_html %}
+  <aside class="sectioned__rail blog-post__toc">
+    <section class="rail-section">
       <details class="blog-post__toc-mobile" open>
-        <summary class="blog-post__toc-label">On this page</summary>
+        <summary class="blog-post__toc-label rail-filters__label">on this page</summary>
         <nav aria-label="On this page">{{ post.toc_html | safe }}</nav>
       </details>
-    </aside>
-    {% endif %}
+    </section>
+  </aside>
+  {% endif %}
+  <div class="secbody">
+  <div class="blog-post__body">{{ post.content_html | safe }}</div>
   </div>
-</article>
+  </div>
+</div>
 {% endblock %}

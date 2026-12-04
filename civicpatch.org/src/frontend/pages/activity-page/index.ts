@@ -91,7 +91,7 @@ function ActivityPage() {
   });
 
   return html`
-    <main class="activity-page page-content" data-layout="mux">
+    <div class="activity-page page-content" data-layout="mux">
       ${PageLinks("activities", ACTIVITY_SECTION, ACTIVITIES_PATH)}
       <div class="sectioned">
         <div class="sectioned__rail">
@@ -132,7 +132,7 @@ function ActivityPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

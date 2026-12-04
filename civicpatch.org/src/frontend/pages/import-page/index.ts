@@ -341,7 +341,7 @@ function ImportPage() {
   });
 
   return html`
-    <main class="import-page page-content" data-layout="mux">
+    <div class="import-page page-content" data-layout="mux">
       ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), "/imports")}
       <div class="sectioned">
         <div class="secbody">
@@ -400,7 +400,7 @@ function ImportPage() {
             : null}
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

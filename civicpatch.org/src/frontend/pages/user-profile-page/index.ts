@@ -43,7 +43,7 @@ function UserProfilePage({ target_user_id, username }: UserProfilePageProps) {
   const profilePath = `/~${username}`;
 
   return html`
-    <main class="user-profile-page page-content" data-layout="mux">
+    <div class="user-profile-page page-content" data-layout="mux">
       ${PageLinks("user", userSection(username, changesets?.length ?? null), profilePath)}
       <div class="sectioned">
         <div class="secbody">
@@ -96,7 +96,7 @@ function UserProfilePage({ target_user_id, username }: UserProfilePageProps) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

@@ -288,7 +288,7 @@ function ReviewSession(host: ReviewSessionHost) {
     onPickPartner: handlePickPartner,
   };
   return html`
-    <main class="review-session page-content" data-layout="mux" @post-created=${reloadPosts}>
+    <div class="review-session page-content" data-layout="mux" @post-created=${reloadPosts}>
       <div class="sectioned">
         <div class="sectioned__rail">
           ${hasSession
@@ -433,7 +433,7 @@ function ReviewSession(host: ReviewSessionHost) {
             ></source-content-debug-modal>
           `
         : null}
-    </main>
+    </div>
   `;
 }
 

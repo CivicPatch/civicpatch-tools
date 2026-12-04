@@ -58,6 +58,8 @@
   /* Shared max content width for the navbar + page containers, so the nav rail
      and page content align on the same gutters. */
   --page-width: 1560px;
+  /* The space between the window's edge and the navbar and page frame, until --page-width caps them. */
+  --page-gutter: clamp(1.25rem, 3vw, 2.5rem);
 
   --modal-width: min(calc(100vw - 2rem), 32rem);
   --modal-width-wide: min(calc(100vw - 2rem), 70rem);

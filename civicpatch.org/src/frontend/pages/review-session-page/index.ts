@@ -100,13 +100,13 @@ function ReviewSessionPage() {
 
   const renderBody = () => {
     if (fsm.kind === StateKind.LOADING) {
-      return html`<main class="review-session page-content"><p>Loading...</p></main>`;
+      return html`<div class="review-session page-content"><p>Loading...</p></div>`;
     }
     if (fsm.kind === StateKind.ERROR) {
-      return html`<main class="review-session page-content">
+      return html`<div class="review-session page-content">
         <p class="review-session__error">${fsm.message}</p>
         <a class="btn btn-sm" href=${landingUrl(stateCode)}>Back to review</a>
-      </main>`;
+      </div>`;
     }
     return html`<review-session
       .currentEntry=${currentEntry}

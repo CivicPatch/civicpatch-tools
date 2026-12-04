@@ -153,7 +153,7 @@ function CivChangesetSummaries() {
         `;
 
   return html`
-    <main class="cs-page page-content" data-layout="mux">
+    <div class="cs-page page-content" data-layout="mux">
       ${PageLinks("activity", ACTIVITY_SECTION, CALENDAR_PATH)}
       <div class="page-head">
         <h1 class="page-head__title">Changesets</h1>
@@ -162,7 +162,7 @@ function CivChangesetSummaries() {
         <div class="sectioned__rail">${rail}</div>
         <div class="secbody">${body}</div>
       </div>
-    </main>
+    </div>
   `;
 }
 

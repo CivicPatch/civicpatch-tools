@@ -171,7 +171,7 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
   });
 
   return html`
-    <main class="jurisdiction-page page-content" data-layout="mux">
+    <div class="jurisdiction-page page-content" data-layout="mux">
       ${PageLinks(
         "jurisdiction",
         jurisdictionSection(jurisdictionPath, activityUrl(jurisdictionPath)),
@@ -240,7 +240,7 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
           )}
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

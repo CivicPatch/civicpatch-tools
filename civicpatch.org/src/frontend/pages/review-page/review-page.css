@@ -30,7 +30,7 @@
     order: -1;
   }
   /* In the multiplexer, "Ready for review" is the main pane and leads. */
-  main[data-layout="mux"] .review-page__sidebar {
+  [data-layout="mux"] .review-page__sidebar {
     order: 0;
   }
   @media (max-width: 768px) {

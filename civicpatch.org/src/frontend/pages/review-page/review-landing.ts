@@ -36,7 +36,7 @@ function ReviewLanding({
   const available = stats.available_count ?? 0;
   const canStart = resumable || (stateCode && available > 0);
   return html`
-    <main class="review-page page-content" data-layout="mux">
+    <div class="review-page page-content" data-layout="mux">
       <div class="sectioned">
         ${availableStates.length
           ? html`<div class="sectioned__rail">
@@ -208,7 +208,7 @@ function ReviewLanding({
           </div>
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

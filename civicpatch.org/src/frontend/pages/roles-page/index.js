@@ -26,7 +26,7 @@ function RolesPage() {
   // "how much is waiting overall" figure, the same wherever it appears.
   const globalSummary = useSummary(true, "");
   return html`
-    <main class="roles-page page-content" data-layout="mux">
+    <div class="roles-page page-content" data-layout="mux">
       ${PageLinks("manage", manageSection(permissions, globalSummary?.open_prs), "/roles")}
       <div class="sectioned">
         <div class="sectioned__rail">
@@ -71,7 +71,7 @@ function RolesPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   `;
 }
 

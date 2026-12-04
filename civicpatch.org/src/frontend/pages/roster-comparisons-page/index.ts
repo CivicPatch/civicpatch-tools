@@ -76,7 +76,7 @@ function RosterComparisonsPage() {
     load(1);
   }, []);
 
-  return html`<main class="page-content rc-page" data-layout="mux">
+  return html`<div class="page-content rc-page" data-layout="mux">
     ${PageLinks("manage", manageSection(permissions), PAGE_PATH)}
     <div class="sectioned">
       ${page?.data.length
@@ -97,7 +97,7 @@ function RosterComparisonsPage() {
         )}
       </div>
     </div>
-  </main>`;
+  </div>`;
 }
 
 customElements.define("roster-comparisons-page", component(RosterComparisonsPage as any, { useShadowDOM: false }));
