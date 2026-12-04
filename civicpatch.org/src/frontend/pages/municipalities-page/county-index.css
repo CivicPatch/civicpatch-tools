@@ -19,7 +19,7 @@
     margin: 0 0 0.4rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--border-subtle);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--font-size-xs);
     font-weight: 400;
     color: var(--text-muted);

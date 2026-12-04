@@ -68,37 +68,12 @@ async def research_municipality(
     return ResearchMunicipalityStep(
         researched=researched,
         known_organizations=organizations,
-        expected_memberships=expected
-        + _expected_from_governing_law_posts(governing_law_posts, organizations, expected, taxonomy),
+        expected_memberships=expected,
         # Whoever cp.org has published, else whoever research named. Separate from the offices
         # above: a jurisdiction can have posts and nobody accepted onto them yet.
         identities=_identities(existing, researched),
         source_urls=await _source_urls(context.data.config, api_client, logger, jurisdiction_ocdid),
     )
-
-
-def _expected_from_governing_law_posts(
-    governing_law_posts: List[GoverningLawPost],
-    organizations: List[KnownOrganization],
-    expected: List[ExpectedMembership],
-    taxonomy: Taxonomy,
-) -> List[ExpectedMembership]:
-    """The law's posts that `expected` lacks, each as many times as its `maximum_memberships`
-    (one when the law states none). The law says which posts exist; the roster, who holds them."""
-    organization_ids = {organization.name.casefold(): organization.id for organization in organizations}
-    role_labels = {role_id: label for label, role_id in taxonomy.role_ids.items()}
-    already_expected = {(membership.organization_id, membership.role_id) for membership in expected}
-    found = []
-    for post in governing_law_posts:
-        organization_id = organization_ids.get(post.organization_id.casefold())
-        role_label = role_labels.get(post.role)
-        if organization_id is None or role_label is None or (organization_id, post.role) in already_expected:
-            continue
-        found.extend(
-            ExpectedMembership(organization_id=organization_id, role_id=post.role, role_label=role_label)
-            for _ in range(post.maximum_memberships or 1)
-        )
-    return found
 
 
 def _unknown_organization_names(

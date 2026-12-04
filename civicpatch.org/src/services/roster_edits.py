@@ -94,7 +94,7 @@ async def edit_published_roster(
     """
     if not user_id:
         raise AnonymousEdit(jurisdiction_ocdid)
-    await _refuse_unknown_posts(people)
+    await _refuse_unknown_posts(people, frozenset())
 
     # Nothing to say, nothing to record. The editor sends every person on the screen, so a save
     # that changed nothing is the normal case, and minting a changeset for it would put an
@@ -153,7 +153,9 @@ async def _file(
 ) -> None:
     if not user_id:
         raise AnonymousEdit(jurisdiction_ocdid)
-    await _refuse_unknown_posts(people)
+    # A review's posts get their rows at publish, so the ones it proposes are known without one.
+    proposed = await _proposed_post_ids(jurisdiction_ocdid, including) if including else frozenset()
+    await _refuse_unknown_posts(people, proposed)
     claims, edits = await _edit(jurisdiction_ocdid, people, changeset_id, including)
     await _write(claims, edits, user_id, changeset_id)
 
@@ -202,9 +204,21 @@ async def _write(
         await conn.commit()
 
 
-async def _refuse_unknown_posts(people: list[PersonEdit]) -> None:
+async def _proposed_post_ids(jurisdiction_ocdid: str, including: str) -> frozenset[str]:
+    roster = await _roster(jurisdiction_ocdid, including)
+    return frozenset(
+        membership.post.post_id for person in roster.people for membership in person.memberships
+    )
+
+
+async def _refuse_unknown_posts(people: list[PersonEdit], proposed: frozenset[str]) -> None:
     wanted = sorted(
-        {office.id for person in people for office in person.offices or []}
+        {
+            office.id
+            for person in people
+            for office in person.offices or []
+            if office.id not in proposed
+        }
     )
     if not wanted:
         return

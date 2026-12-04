@@ -12,7 +12,6 @@ import httpx
 import pytest
 
 from runners.pipeline03_people_collector.steps.step_01_research_municipality.research_municipality import (
-    _expected_from_governing_law_posts,
     _post_memberships,
     _researched_memberships,
     _source_urls,
@@ -239,7 +238,7 @@ def test_an_organizations_role_wins_an_ambiguous_label_and_other_roles_are_kept(
 _STEP = "runners.pipeline03_people_collector.steps.step_01_research_municipality.research_municipality"
 
 
-# --- _expected_from_governing_law_posts: the law's posts the roster lacks ---
+# --- the law's posts: named when cp.org lacks their organization, never expected ---
 
 _COUNCIL = KnownOrganization(id="council", name="City Council", meta_is_default=True)
 _MAYOR = KnownOrganization(id="mayor", name="Office of the Mayor")
@@ -252,58 +251,14 @@ def _law_post(role: str, organization_name: str, maximum_memberships: int | None
     )
 
 
-def test_a_law_post_is_expected_as_many_times_as_its_maximum_memberships():
-    expected = _expected_from_governing_law_posts(
-        [_law_post("council-member", "city council", 5)], [_COUNCIL, _MAYOR], [], build_taxonomy(_ROLE_CONFIG)
-    )
-
-    assert expected == [ExpectedMembership(organization_id="council", role_id="council-member", role_label="Council Member")] * 5
-
-
-def test_a_law_post_stating_no_number_is_expected_once():
-    expected = _expected_from_governing_law_posts(
-        [_law_post("mayor", "Office of the Mayor")], [_COUNCIL, _MAYOR], [], build_taxonomy(_ROLE_CONFIG)
-    )
-
-    assert expected == [ExpectedMembership(organization_id="mayor", role_id="mayor", role_label="Mayor")]
-
-
-def test_a_law_post_the_roster_already_expects_adds_nothing():
-    """The roster's post stays as it is: a human may have corrected it."""
-    roster = [ExpectedMembership(organization_id="council", role_id="council-member", role_label="Council Member", division="ward 2")]
-
-    expected = _expected_from_governing_law_posts(
-        [_law_post("council-member", "City Council", 5), _law_post("mayor", "Office of the Mayor")],
-        [_COUNCIL, _MAYOR],
-        roster,
-        build_taxonomy(_ROLE_CONFIG),
-    )
-
-    assert expected == [ExpectedMembership(organization_id="mayor", role_id="mayor", role_label="Mayor")]
-
-
-def test_a_law_post_the_roster_words_differently_is_still_the_same_post():
-    """A roster post carries its organization's label ("Select Board Member"), the law its role:
-    the same role, so nothing is added."""
-    roster = [ExpectedMembership(organization_id="council", role_id="council-member", role_label="Select Board Member")]
-
-    expected = _expected_from_governing_law_posts(
-        [_law_post("council-member", "City Council")], [_COUNCIL, _MAYOR], roster, build_taxonomy(_ROLE_CONFIG)
-    )
-
-    assert expected == []
-
-
-def test_a_law_post_in_an_unknown_organization_or_role_is_not_expected_and_the_organization_is_named():
+def test_a_law_post_in_an_unknown_organization_is_named():
     posts = [_law_post("mayor", "Board of Aldermen"), _law_post("moderator", "City Council")]
 
-    assert _expected_from_governing_law_posts(posts, [_COUNCIL, _MAYOR], [], build_taxonomy(_ROLE_CONFIG)) == []
     assert _unknown_organization_names(posts, [_COUNCIL, _MAYOR]) == ["Board of Aldermen"]
 
 
 @pytest.mark.asyncio
-async def test_a_first_scrape_still_researches_and_the_law_adds_the_posts_research_missed():
-    """Research names the members and so their number, which the law mostly does not state."""
+async def test_a_first_scrape_expects_whoever_research_named_and_the_law_adds_no_one():
     context = pipeline_run_context_factory({})
     context.data.role_config = _ROLE_CONFIG
     context.data.config.governing_law_posts = [
@@ -329,5 +284,4 @@ async def test_a_first_scrape_still_researches_and_the_law_adds_the_posts_resear
     assert step.expected_memberships == [
         ExpectedMembership(organization_id="council", role_id="council-member", role_label="Council Member"),
         ExpectedMembership(organization_id="council", role_id="council-member", role_label="Council Member"),
-        ExpectedMembership(organization_id="mayor", role_id="mayor", role_label="Mayor"),
     ]

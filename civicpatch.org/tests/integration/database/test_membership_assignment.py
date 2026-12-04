@@ -18,6 +18,7 @@ import pytest_asyncio
 from tests.integration.factories import SeededMembership
 from database import divisions, organizations, projection
 from database.database import get_pool
+from database.source_records import insert_source_records
 from database.users import SYSTEM_USER_ID
 from schemas.jurisdictions import OfficeEdit, PersonEdit
 from services.roster_edits import UnknownPost, edit_in_review, edit_published_roster
@@ -239,6 +240,40 @@ async def test_an_unknown_post_is_refused_rather_than_seating_nobody():
 
     with pytest.raises(UnknownPost):
         await _seat(person_id, "00000000-0000-0000-0000-000000000000", None)
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_review_can_seat_someone_in_a_post_it_proposes_before_that_post_has_a_row():
+    """A review's posts get their rows at publish, so one in an organization with none yet
+    (a body the law just created) is known to the review, not to `posts`."""
+    person_id, _, _ = await _seed()
+    review_changeset_id = str(uuid.uuid4())
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        council = await organizations.find_or_create(cur, _OCDID, "City Council")
+        await cur.execute(
+            "INSERT INTO changesets (id, kind, jurisdiction_ocdid, updated_at) "
+            "VALUES (%s, 'scrape', %s, now())",
+            (review_changeset_id, _OCDID),
+        )
+        await conn.commit()
+    await insert_source_records(
+        review_changeset_id,
+        _OCDID,
+        {person_id: [{"name": "Assign Test", "label": "Mayor", "source_url": _PAGE, "organization_id": council}]},
+    )
+    async with pool.connection() as conn, conn.cursor() as cur:
+        roster = await projection.derived_roster(cur, _OCDID, including=review_changeset_id)
+    proposed = [
+        membership.post.post_id
+        for person in roster.people
+        for membership in person.memberships
+        if membership.post.organization_id == council
+    ]
+
+    assert len(proposed) == 1
+    assert await _seat(person_id, proposed[0], "Mayor of Testville", review_changeset_id)
 
 
 @pytest.mark.asyncio
