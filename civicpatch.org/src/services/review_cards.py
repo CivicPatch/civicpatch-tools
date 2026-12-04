@@ -12,6 +12,7 @@ from database import changesets as changesets_db
 from database import pipeline_runs as pipeline_runs_db
 from database import post_listings as post_listings_db
 from database import source_pages as source_pages_db
+from schemas.pipeline_runs import PipelineRun
 from schemas.review_cards import ReviewCard
 from services.claims import claims_for_people
 from services.review_summary import summary_of
@@ -44,18 +45,18 @@ async def with_card_data(changeset_ids: list[str]) -> list[ReviewCard]:
         person_id for part in parts for person_id in _person_ids(part.sides.existing)
     ]
     # A card's own run's cached pages are only known once its run is, so that read comes first.
-    run_ids = await pipeline_runs_db.pipeline_run_ids_for_changesets(known)
+    runs = await pipeline_runs_db.pipeline_runs_for_changesets(known)
     # One read each for the whole page rather than a round trip per card.
     organizations, claims, cached_pages, organizations_read = await asyncio.gather(
         post_listings_db.list_by_organization_for_jurisdictions(list(set(ocdids.values()))),
         claims_for_people(everyone),
         source_pages_db.get_cached_pages(
-            list(set(ocdids.values())), list(run_ids.values())
+            list(set(ocdids.values())), [run.id for run in runs.values()]
         ),
         source_pages_db.organizations_read_by_changesets(known),
     )
     return [
-        _card(part, organizations, claims, run_ids, cached_pages, organizations_read)
+        _card(part, organizations, claims, runs, cached_pages, organizations_read)
         for part in parts
     ]
 
@@ -76,11 +77,12 @@ def _card(
     part: CardParts,
     organizations: dict[str, list[dict]],
     claims: dict[str, list[dict]],
-    run_ids: dict[str, str],
+    runs: dict[str, PipelineRun],
     cached_pages: list[CachedPage],
     organizations_read: dict[str, list[str]],
 ) -> ReviewCard:
-    pipeline_run_id = run_ids.get(part.changeset_id)
+    pipeline_run = runs.get(part.changeset_id)
+    pipeline_run_id = pipeline_run.id if pipeline_run else None
     sources = build_sources(
         cached_pages_for(cached_pages, part.jurisdiction_ocdid, pipeline_run_id),
         _source_urls(part.sides.proposed),
@@ -94,6 +96,7 @@ def _card(
         sources=sources,
         overridden_source_values=part.sides.overridden,
         review=part.review,
+        pipeline_run=pipeline_run,
         organizations=organizations.get(part.jurisdiction_ocdid, []),
         organizations_read=organizations_read.get(part.changeset_id, []),
         claims={

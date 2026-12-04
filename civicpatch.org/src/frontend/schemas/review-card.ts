@@ -15,6 +15,13 @@ export interface ReviewSummary {
   people_by_source: RosterPresence[];
 }
 
+// Mirrors `schemas/pipeline_runs.py` PipelineRun.
+export interface PipelineRun {
+  id: string;
+  created_at: string;
+  finished_at: string | null;
+}
+
 export interface ReviewSource {
   url: string;
   markdown: string | null;
@@ -41,6 +48,8 @@ export interface ReviewCard {
   organizations_read: string[];
   overridden_source_values: Record<string, Record<string, unknown>>;
   review: ReviewSummary;
+  // null for a changeset that came from an import rather than a scrape.
+  pipeline_run: PipelineRun | null;
   organizations: CardOrganization[];
   claims: Record<string, PersonClaim[]>;
 }

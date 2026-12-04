@@ -37,7 +37,9 @@ def _entry(entry_id: str, activity_type: ActivityType, minutes: int, changeset_i
     )
 
 
-def _run(run_id: str, status: str, changeset_id: str | None = None) -> RunEntry:
+def _run(
+    run_id: str, status: str, changeset_id: str | None = None, finished_at: datetime | None = T0 - timedelta(minutes=20)
+) -> RunEntry:
     return RunEntry(
         id=run_id,
         kind=PipelineRunKind.PEOPLE_COLLECTOR,
@@ -49,7 +51,7 @@ def _run(run_id: str, status: str, changeset_id: str | None = None) -> RunEntry:
         author_role="admins",
         is_system=True,
         created_at=T0 - timedelta(minutes=30),
-        finished_at=T0 - timedelta(minutes=20),
+        finished_at=finished_at,
     )
 
 
@@ -87,14 +89,21 @@ def test_a_run_is_one_scrape_line_from_start_to_finish():
     [line] = fold_lines(page)
 
     assert line.kind == ActivityKind.SCRAPES
-    assert line.summary == "Scraped people"
+    assert line.summary == "Ran pipeline 3: people. Finds who holds each post."
     assert (line.started_at, line.ended_at) == (run.created_at, run.finished_at)
 
 
 def test_a_failed_run_says_so():
     page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[_run("run-1", "ERROR")])
 
-    assert fold_lines(page)[0].summary == "Scraped people, error"
+    assert fold_lines(page)[0].summary == "Ran pipeline 3: people. Failed."
+
+
+def test_a_running_run_says_it_started_and_what_for():
+    run = _run("run-1", "FETCH_PAGES", finished_at=None)
+    page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[run])
+
+    assert fold_lines(page)[0].summary == "Started pipeline 3: people. Finds who holds each post."
 
 
 def test_a_publish_of_a_scraped_changeset_folds_its_rows_and_names_its_run():

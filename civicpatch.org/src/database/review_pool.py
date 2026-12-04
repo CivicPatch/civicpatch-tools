@@ -12,6 +12,7 @@ from shared.utils.statuses import (
     ChangesetKind,
 )
 from database.database import get_pool, to_iso
+from schemas.pipeline_runs import PipelineRun
 from database.changeset_predicates import (
     AVAILABLE_FOR_REVIEW,
     REVIEW_POOL_KIND_VALUES_SQL,
@@ -101,7 +102,8 @@ async def get_changeset_for_review(changeset_id: str) -> Optional[dict]:
                    changesets.jurisdiction_ocdid,
                    jur.data->>'name' AS jurisdiction_name,
                    jur.data->>'url' AS jurisdiction_website_url,
-                   run.id::text AS pipeline_run_id
+                   run.id::text AS pipeline_run_id,
+                   run.created_at, run.finished_at
             FROM changesets
             LEFT JOIN jurisdictions jur ON jur.jurisdiction_ocdid = changesets.jurisdiction_ocdid
             LEFT JOIN pipeline_runs run ON run.changeset_id = changesets.id
@@ -114,7 +116,11 @@ async def get_changeset_for_review(changeset_id: str) -> Optional[dict]:
             return None
         return {
             "changeset_id": changeset_id,
-            "pipeline_run_id": row[5],
+            "pipeline_run": (
+                PipelineRun(id=row[5], created_at=row[6], finished_at=row[7])
+                if row[5]
+                else None
+            ),
             "jurisdiction": {
                 "ocdid": row[2],
                 "name": row[3],
