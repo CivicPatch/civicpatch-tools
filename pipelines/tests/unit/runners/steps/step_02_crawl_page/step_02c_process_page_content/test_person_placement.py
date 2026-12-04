@@ -68,10 +68,8 @@ def test_a_page_s_title_and_first_heading_are_read_and_missing_ones_are_none():
     assert page_headings("<p>no headings</p>") == PageHeadings()
 
 
-def test_a_member_of_a_board_the_town_does_not_have_goes_to_the_default_not_to_the_selectboard():
-    assert _rules("Library Board of Trustees", "Library Trustee Chair") == RulePlacement(
-        settled=True, name="Town Officers", placed_by=OrganizationPlacedBy.ROLE
-    )
+def test_a_member_of_a_board_the_town_does_not_have_is_left_to_the_models_not_put_on_the_selectboard():
+    assert _rules("Library Board of Trustees", "Library Trustee Chair") == RulePlacement(settled=False)
 
 
 def test_a_bare_member_under_a_heading_naming_no_body_is_left_to_the_models():
@@ -81,7 +79,34 @@ def test_a_bare_member_under_a_heading_naming_no_body_is_left_to_the_models():
 def test_an_officer_listed_under_a_board_s_heading_goes_to_the_default():
     village = [_TRUSTEES, _VILLAGE_OFFICERS]
 
-    assert _rules("Board of Trustees", "Treasurer", village, place_name="Barton village").name == "Village Officers"
+    assert _rules("Board of Trustees", "Treasurer", village, place_name="Barton village") == RulePlacement(
+        settled=True, name="Village Officers", placed_by=OrganizationPlacedBy.ROLE
+    )
+
+
+def test_a_chair_beside_a_post_role_no_board_holds_is_left_to_the_models():
+    assert _rules("Selectboard", "Chair and Road Commissioner") == RulePlacement(settled=False)
+
+
+def test_a_board_member_beside_a_post_role_no_board_holds_is_left_to_the_models():
+    assert _rules("Town Officials", "Select Board Clerk, Justice of the Peace") == RulePlacement(settled=False)
+
+
+def test_a_plantation_selectman_who_is_also_an_overseer_is_left_to_the_models_not_put_in_the_default():
+    taxonomy = build_taxonomy(
+        RoleConfig(
+            roles=[
+                Role(id="member", label="Member", aliases=["Selectman", "Select Board Member"]),
+                Role(id="assessor", label="Assessor"),
+                Role(id="chair", label="Chair", selection_method=SelectionMethod.ELECTED_BY_MEMBERS),
+            ]
+        )
+    )
+    board = KnownOrganization(id="sb", name="Select Board", role_labels=["Select Board Member", "Assessor", "Chair"])
+    officers = KnownOrganization(id="po", name="Plantation Officers", role_labels=[], meta_is_default=True)
+    place = place_words(with_role_aliases([board, officers], taxonomy), taxonomy, "Baring plantation")
+
+    assert placed_by_rules("Plantation Board", "Selectman, Assessor, Overseer of the Poor", place, taxonomy) == RulePlacement(settled=False)
 
 
 def test_a_role_one_listed_body_holds_places_there_whatever_the_heading_says():
@@ -92,6 +117,12 @@ def test_a_role_one_listed_body_holds_places_there_whatever_the_heading_says():
 
 def test_a_seat_on_a_board_beside_an_officer_role_places_on_the_board():
     assert _rules(None, "Select Board Member and Road Commissioner").name == "Selectboard"
+
+
+def test_a_deputy_of_a_role_a_board_holds_is_left_to_the_models_not_put_on_the_board():
+    board = KnownOrganization(id="b", name="Board", role_labels=["Clerk", "Treasurer", "Trustee"])
+
+    assert _rules("Board", "Deputy Treasurer", [board], place_name="Leighton township") == RulePlacement(settled=False)
 
 
 def test_a_bare_position_with_no_organization_label_is_left_to_the_models_whatever_the_page_is_called():
