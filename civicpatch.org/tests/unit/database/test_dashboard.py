@@ -31,15 +31,17 @@ async def test_get_dashboard_shapes_rows_per_state():
     # One cutoff for every row: it's the start of the rolling freshness window, which the
     # query computes once rather than reading per state.
     cutoff = datetime.datetime(2026, 3, 1, tzinfo=datetime.timezone.utc)
+    collected = datetime.datetime(2026, 4, 2, tzinfo=datetime.timezone.utc)
     rows = [
         # (state, known, scrapeable, covered_fresh, covered_stale, officials,
         #  status_fresh, status_stale, status_gap, status_untracked, needs_review, cutoff,
         #  muni_known, muni_fresh, muni_stale, muni_gap, muni_untracked,
-        #  county_known, county_fresh, county_stale, county_gap, county_untracked)
+        #  county_known, county_fresh, county_stale, county_gap, county_untracked,
+        #  last_collected_at)
         ("co", 271, 250, 90, 30, 850, 90, 30, 130, 21, 12, cutoff,
-         271, 90, 30, 130, 21, 0, 0, 0, 0, 0),
+         271, 90, 30, 130, 21, 0, 0, 0, 0, 0, collected),
         ("tx", 1221, 900, 300, 100, 3200, 300, 100, 700, 121, 45, cutoff,
-         1221, 300, 100, 700, 121, 0, 0, 0, 0, 0),
+         1221, 300, 100, 700, 121, 0, 0, 0, 0, 0, None),
     ]
     cur = _make_cursor(rows)
     with patch("database.dashboard.get_pool", AsyncMock(return_value=_make_pool(cur))):
@@ -52,6 +54,7 @@ async def test_get_dashboard_shapes_rows_per_state():
                 "civicpatch": {
                     "officials": 850,
                     "cutoff": cutoff.isoformat(),
+                    "last_collected_at": collected.isoformat(),
                     "localities": {
                         "known": 271,
                         "scrapeable": 250,
@@ -91,6 +94,7 @@ async def test_get_dashboard_shapes_rows_per_state():
                 "civicpatch": {
                     "officials": 3200,
                     "cutoff": cutoff.isoformat(),
+                    "last_collected_at": None,
                     "localities": {
                         "known": 1221,
                         "scrapeable": 900,
@@ -136,7 +140,7 @@ async def test_get_dashboard_splits_municipalities_and_counties():
     cutoff = datetime.datetime(2026, 3, 1, tzinfo=datetime.timezone.utc)
     rows = [
         ("hi", 6, 5, 3, 1, 40, 3, 1, 1, 1, 0, cutoff,
-         0, 0, 0, 0, 0, 5, 3, 1, 1, 0),
+         0, 0, 0, 0, 0, 5, 3, 1, 1, 0, None),
     ]
     cur = _make_cursor(rows)
     with patch("database.dashboard.get_pool", AsyncMock(return_value=_make_pool(cur))):

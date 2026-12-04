@@ -3,12 +3,23 @@ import {
   REGIONS,
   checkedShare,
   isTracked,
+  lastScrapedLabel,
   neverChecked,
   regions,
 } from "../pages/home-page/state-regions-model.js";
 
-const state = (known: number, fresh: number, stale: number) => ({
-  civicpatch: { localities: { known }, status_counts: { fresh, stale }, needs_review: 0 },
+const tier = (known: number) => ({ known, status_counts: {} });
+
+const state = (known: number, fresh: number, stale: number, lastCollectedAt: string | null = null) => ({
+  civicpatch: {
+    cutoff: null,
+    last_collected_at: lastCollectedAt,
+    localities: { known },
+    status_counts: { fresh, stale },
+    needs_review: 0,
+    municipalities: tier(known - 1),
+    counties: tier(1),
+  },
 });
 
 const stateFor = (code: string, statesData: Parameters<typeof regions>[0]) =>
@@ -43,5 +54,21 @@ describe("a tracked state's numbers", () => {
 
   it("counts the rest as never checked", () => {
     expect(neverChecked(oregon())).toBe(5);
+  });
+});
+
+describe("a tracked state's popover", () => {
+  it("splits its places into localities and counties", () => {
+    const oregon = stateFor("or", { or: state(10, 3, 2) });
+    expect([oregon.localities, oregon.counties]).toEqual([9, 1]);
+  });
+
+  it("says never for a state with no scrape", () => {
+    expect(lastScrapedLabel(stateFor("or", { or: state(10, 0, 0) }))).toBe("never");
+  });
+
+  it("shows the date of the state's latest scrape", () => {
+    const oregon = stateFor("or", { or: state(10, 3, 2, "2026-11-28T12:00:00+00:00") });
+    expect(lastScrapedLabel(oregon)).toContain("2026");
   });
 });

@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import "./state-summary.css";
 import "../../components/verify-cta/verify-cta.ts";
 import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
-import type { DashboardState } from "./coverage-by-state-model.js";
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
 import { neverChecked, regionState, type RegionState } from "./state-regions-model.js";
 
 interface StateSummaryProps {

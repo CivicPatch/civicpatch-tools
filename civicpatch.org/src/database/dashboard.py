@@ -21,7 +21,8 @@ async def get_dashboard() -> dict:
                 -- Derived from published collection changesets, so officials that arrived
                 -- via open-data sync alone stay NULL.
                 ({LAST_COLLECTED_AT} IS NOT NULL
-                 AND {LAST_COLLECTED_AT} >= {FRESH_SINCE_SQL})                    AS is_fresh
+                 AND {LAST_COLLECTED_AT} >= {FRESH_SINCE_SQL})                    AS is_fresh,
+                {LAST_COLLECTED_AT}                                               AS last_collected_at
             FROM jurisdictions j
             {LAST_COLLECTED_JOIN}
             LEFT JOIN (
@@ -81,7 +82,8 @@ async def get_dashboard() -> dict:
                                                                                AS county_gap,
             COUNT(*) FILTER (
                 WHERE level = 'counties' AND NOT has_people AND NOT has_url
-            )::int                                                            AS county_untracked
+            )::int                                                            AS county_untracked,
+            MAX(last_collected_at)                                            AS last_collected_at
         FROM local_flags lf
         LEFT JOIN review_counts rc ON rc.state = lf.state
         GROUP BY lf.state
@@ -116,12 +118,14 @@ async def get_dashboard() -> dict:
         county_stale,
         county_gap,
         county_untracked,
+        last_collected_at,
     ) in rows:
         states[state] = {
             "state": state,
             "civicpatch": {
                 "officials": officials,
                 "cutoff": cutoff.isoformat(),
+                "last_collected_at": last_collected_at.isoformat() if last_collected_at else None,
                 "localities": {
                     "known": known,
                     "scrapeable": scrapeable,

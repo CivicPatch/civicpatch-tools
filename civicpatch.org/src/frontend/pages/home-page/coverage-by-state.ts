@@ -2,7 +2,8 @@ import { html } from "lit-html";
 import "../../components/panel/panel.css";
 import "./coverage-by-state.css";
 import { stateNameForCode } from "../../components/ocdid-utils.js";
-import { sortedRows, type DashboardState } from "./coverage-by-state-model.js";
+import type { DashboardState } from "../../components/progress-dashboard/dashboard-state.js";
+import { sortedRows } from "./coverage-by-state-model.js";
 import { pane } from "../../components/panel/pane.js";
 
 // The list's first row: picking it clears the state, as the map's reset does.
