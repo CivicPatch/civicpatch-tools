@@ -125,7 +125,7 @@ export function renderRow(
       <span class="pipelines-page__row-fig pipelines-page__row-fig--total">
         ${nextPass?.total}
       </span>
-      <button class="pipelines-page__edit" data-row-link aria-expanded=${editing ? "true" : "false"} @click=${() => onEdit(panel.state)}>edit</button>
+      <button class="pipelines-page__edit" data-row-link aria-expanded=${editing ? "true" : "false"} @click=${() => onEdit(panel.state)}>edit <i class="pipelines-page__caret fa-solid fa-chevron-down" aria-hidden="true"></i></button>
       <span class="pipelines-page__scrape">
         <button
           class="pipelines-page__edit"
