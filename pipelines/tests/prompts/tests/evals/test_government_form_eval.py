@@ -15,7 +15,7 @@ import yaml
 
 import services.google_gemini.llm as gemini_llm
 import services.google_gemini.prompts as gemini_prompts
-from eval_utils import record_history, record_run, write_pass_fail_report
+from eval_utils import gemini_model_fallbacks, record_history, record_run, write_pass_fail_report
 from shared.schemas import GovernmentForm, JurisdictionLevel
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 from utils import cost_utils
@@ -66,6 +66,7 @@ async def run_eval(case: dict) -> dict:
         jurisdiction_ocdid=expected["jurisdiction_ocdid"],
         prompt=prompt_for(expected),
         prompt_name="government_form",
+        model_fallbacks=gemini_model_fallbacks(gemini_llm.MODEL_FALLBACKS),
     )
     actual = {
         "government_form": (response or {}).get("government_form"),
@@ -73,6 +74,7 @@ async def run_eval(case: dict) -> dict:
     }
     with open(f"{case['case_path']}/{MODEL_NAME}-actual.yml", "w", encoding="utf-8") as f:
         yaml.safe_dump(actual, f, sort_keys=False)
+    print(f"{case['id']}: {actual['government_form']}", flush=True)
     return actual
 
 

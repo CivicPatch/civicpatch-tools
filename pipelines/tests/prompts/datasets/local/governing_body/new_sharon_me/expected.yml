@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:new_sharon/government
+name: New Sharon town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: https://www.newsharon.maine.gov/
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form open_town_meeting.

@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:acton/government
+name: Acton town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: http://www.actonmaine.org/
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form open_town_meeting.

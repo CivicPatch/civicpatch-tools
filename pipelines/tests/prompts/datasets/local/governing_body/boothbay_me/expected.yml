@@ -1,0 +1,9 @@
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:me/place:boothbay/government
+name: Boothbay town
+bodies:
+- Town Council
+- Select Board
+governing_body: Select Board
+source: http://www.townofboothbay.org
+thoughts: The town's site headed its people under the Select Board (latest scrape);
+  stored form council_manager.

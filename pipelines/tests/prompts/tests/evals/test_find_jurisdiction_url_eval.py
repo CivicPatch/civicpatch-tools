@@ -10,7 +10,7 @@ import services.google_gemini.llm as gemini_llm
 from services.google_gemini.llm import FIND_JURISDICTION_URL_MODEL_FALLBACKS
 import services.google_gemini.prompts as gemini_prompts
 from shared.utils.url_utils import same_domain
-from eval_utils import record_history, record_run, write_pass_fail_report
+from eval_utils import gemini_model_fallbacks, record_history, record_run, write_pass_fail_report
 from utils import cost_utils
 
 pytestmark = [pytest.mark.evals]
@@ -65,11 +65,12 @@ async def run_eval(case):
         jurisdiction_ocdid=jurisdiction_ocdid,
         prompt=prompt,
         prompt_name="find_jurisdiction_url",
-        model_fallbacks=FIND_JURISDICTION_URL_MODEL_FALLBACKS,
+        model_fallbacks=gemini_model_fallbacks(FIND_JURISDICTION_URL_MODEL_FALLBACKS),
     )
     actual = {"url": (response or {}).get("url")}
     with open(f"{case['case_path']}/{MODEL_NAME}-actual.yml", "w", encoding="utf-8") as f:
         yaml.safe_dump(actual, f, sort_keys=False)
+    print(f"{case['id']}: {actual['url']}", flush=True)
     return score_case(actual, expected), actual
 
 
