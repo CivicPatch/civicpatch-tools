@@ -6,7 +6,7 @@ import asyncio
 from typing import Dict, List, Sequence
 
 from bs4 import BeautifulSoup
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 import services.open_router.llm as open_router_llm
 import services.open_router.prompts as open_router_prompts
@@ -76,31 +76,51 @@ def _named(text: str, place: PlaceWords) -> str | None:
     return match.names[0] if len(match.names) == 1 and not match.uncertain else None
 
 
-def _by_role(label: str, place: PlaceWords, taxonomy: Taxonomy) -> RulePlacement:
-    """A seat on one listed body places there, by its role or by the label's own words naming it; officer
-    roles and no seat place in the default ("Treasurer" under "Board of Trustees")."""
-    roles = [role for role in parse_label(label, taxonomy).roles if not _is_position(role, taxonomy)]
-    seats = {known.name for known in place.candidates for role in roles if role in _held_roles(known, taxonomy)}
+class LabelReading(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    # Post roles other than member ("Treasurer"); member and member roles ("Chair") name no organization alone.
+    post_roles: list[str]
+    # The listed organizations holding those post roles, or named by the label's own words.
+    organizations: list[str]
+    # Every word read and every role one of those post roles: nothing in the label could name a board.
+    only_post_roles: bool
+
+
+def _holding(post_roles: list[str], place: PlaceWords, taxonomy: Taxonomy) -> list[str]:
+    return [known.name for known in place.candidates if any(role in _held_roles(known, taxonomy) for role in post_roles)]
+
+
+def _reading(label: str, place: PlaceWords, taxonomy: Taxonomy) -> LabelReading:
+    parsed = parse_label(label, taxonomy)
+    post_roles = [role for role in parsed.roles if not _is_position(role, taxonomy)]
+    # Words no role explains ("Deputy Treasurer") leave the role's organization unsure.
+    holding = [] if parsed.unmatched else _holding(post_roles, place, taxonomy)
     named = _named(label, place)
-    if named:
-        seats.add(named)
-    if len(seats) == 1:
-        return RulePlacement(settled=True, name=seats.pop(), placed_by=OrganizationPlacedBy.ROLE)
-    if roles and not seats:
-        default = place.defaults[0].name if place.defaults else None
-        return RulePlacement(settled=True, name=default, placed_by=OrganizationPlacedBy.ROLE)
-    return _OPEN
+    organizations = holding if named is None or named in holding else [*holding, named]
+    only_post_roles = len(post_roles) == len(parsed.roles) and not parsed.unmatched
+    return LabelReading(post_roles=post_roles, organizations=organizations, only_post_roles=only_post_roles)
+
+
+def _in_default(place: PlaceWords) -> RulePlacement:
+    default = place.defaults[0].name if place.defaults else None
+    return RulePlacement(settled=True, name=default, placed_by=OrganizationPlacedBy.ROLE)
+
+
+def _by_heading(organization_label: str | None, place: PlaceWords) -> RulePlacement:
+    named = _named(organization_label, place) if organization_label else None
+    if named is None:
+        return _OPEN
+    return RulePlacement(settled=True, name=named, placed_by=OrganizationPlacedBy.HEADING)
 
 
 def placed_by_rules(organization_label: str | None, label: str, place: PlaceWords, taxonomy: Taxonomy) -> RulePlacement:
-    by_role = _by_role(label, place, taxonomy)
-    if by_role.settled:
-        return by_role
-    if organization_label:
-        match = match_by_words(organization_label, place)
-        if len(match.names) == 1 and not match.uncertain:
-            return RulePlacement(settled=True, name=match.names[0], placed_by=OrganizationPlacedBy.HEADING)
-    return _OPEN
+    reading = _reading(label, place, taxonomy)
+    if len(reading.organizations) == 1:
+        return RulePlacement(settled=True, name=reading.organizations[0], placed_by=OrganizationPlacedBy.ROLE)
+    if reading.post_roles and not reading.organizations:
+        return _in_default(place) if reading.only_post_roles else _OPEN
+    return _by_heading(organization_label, place)
 
 
 async def _asked(
