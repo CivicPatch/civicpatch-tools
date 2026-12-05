@@ -6,9 +6,6 @@ import { fetchActivities, fetchActivityCounts } from "../../api.js";
 import { Pagination } from "../../components/pagination/index.js";
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
 import {
-  PageLinks,
-  ACTIVITY_SECTION,
-  ACTIVITIES_PATH,
   RailFilterGroup,
   RailFilterChoice,
   RailFilterCheck,
@@ -92,7 +89,6 @@ function ActivityPage() {
 
   return html`
     <div class="activity-page page-content" data-layout="mux">
-      ${PageLinks("activities", ACTIVITY_SECTION, ACTIVITIES_PATH)}
       <div class="sectioned">
         <div class="sectioned__rail">
           <div class="rail-filters">

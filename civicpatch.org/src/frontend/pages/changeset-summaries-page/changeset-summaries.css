@@ -159,10 +159,6 @@ button.cs-day:hover {
   color: var(--badge-cleared);
 }
 
-.cs-waiting__row--on td {
-  background: var(--diff-tint);
-}
-
 /* Phone: the numbers carry the day; each cell's label still says it in full */
 @media (max-width: 640px) {
   .cs-day {

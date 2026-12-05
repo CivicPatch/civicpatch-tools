@@ -240,16 +240,59 @@
   min-height: var(--control-h);
 }
 
-/* With no control on the panel, nothing needs an input's height to line up with. */
+/* With no control on the panel, nothing needs an input's box to line up with,
+   so values start at the column edge, where the hint under them starts. */
 .jurisdiction-details__fields:not(:has(input, select)) .person-editor__readonly {
   min-height: 0;
-  padding-block: 0;
+  padding: 0;
+  border: 0;
   line-height: 1.4;
 }
 
 .jurisdiction-details__fields:not(:has(input, select)) .person-editor__label {
   padding-top: 0;
   line-height: 1.4;
+}
+
+/* Read only: the issues page's dense list. One grid for the panel, so the label column
+   is as wide as the longest label; every row and group shares it through subgrid. */
+.jurisdiction-details__fields:not(:has(input, select)) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+}
+
+.jurisdiction-details__fields:not(:has(input, select)) > *,
+.jurisdiction-details__fields:not(:has(input, select)) .jurisdiction-details__group > *,
+.jurisdiction-details__fields:not(:has(input, select)) .jurisdiction-details__group-item > * {
+  grid-column: 1 / -1;
+}
+
+.jurisdiction-details__fields:not(:has(input, select)) :is(
+    .person-editor__field,
+    .jurisdiction-details__group,
+    .jurisdiction-details__group-item
+  ) {
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 0.2rem;
+}
+
+.jurisdiction-details__fields:not(:has(input, select)) .person-editor__field {
+  padding: 0;
+}
+
+.jurisdiction-details__fields:not(:has(input, select)) span.person-editor__readonly:not(.jurisdiction-details__none) {
+  color: var(--text-secondary);
+}
+
+/* A link is only as wide as its text, not the whole value cell. */
+.jurisdiction-details__fields a.person-editor__readonly {
+  width: fit-content;
+}
+
+.jurisdiction-details__identifier {
+  font-family: var(--font-mono);
 }
 
 .jurisdiction-details__group {

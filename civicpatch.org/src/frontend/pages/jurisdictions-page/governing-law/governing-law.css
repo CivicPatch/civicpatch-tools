@@ -46,7 +46,13 @@
   font-size: var(--font-size-sm);
 }
 
+/* elements.css sets summaries to a 1rem line, which crowds this one under the post's name. */
+.governing-law__quote summary {
+  padding-top: 0.15rem;
+  line-height: var(--line-height);
+}
+
 .governing-law__quote p {
-  margin: 0.25rem 0 0.35rem;
+  margin: 0.5rem 0;
 }
 }

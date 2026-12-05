@@ -60,7 +60,7 @@ const PAGES = [
   // reader sees the same page without it.
   {
     name: "changesets",
-    path: "/activities/calendar",
+    path: "/calendar",
     role: "maintainer",
   },
   { name: "connect", path: "/connect", role: "maintainer" },

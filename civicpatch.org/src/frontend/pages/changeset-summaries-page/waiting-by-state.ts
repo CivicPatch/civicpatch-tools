@@ -1,8 +1,9 @@
 // What is waiting on a reviewer in each state, oldest first, with the state's hand edits beside it.
-// A row narrows the calendar to its state.
+// A row opens its state's page.
 
 import { html } from "lit-html";
 import { openRowLink } from "../../utils/row-link.js";
+import { municipalitiesUrl } from "../municipalities-page/municipalities-routes.js";
 
 export interface StateRollup {
   state: string;
@@ -31,22 +32,17 @@ export function waitingRows(rollup: StateRollup[]): StateRollup[] {
     );
 }
 
-function renderRow(row: StateRollup, picked: string | null, hrefFor: (state: string) => string) {
+function renderRow(row: StateRollup) {
   const stale = row.oldest_days >= STALE_DAYS;
-  return html`<tr class="row-link ${row.state === picked ? "cs-waiting__row--on" : ""}" @click=${openRowLink}>
-    <td><a href=${hrefFor(row.state)} data-row-link>${row.state.toUpperCase()}</a></td>
+  return html`<tr class="row-link" @click=${openRowLink}>
+    <td><a href=${municipalitiesUrl(row.state)} data-row-link>${row.state.toUpperCase()}</a></td>
     <td class="cs-number ${stale ? "cs-waiting__count--stale" : ""}">${row.to_review || "none"}</td>
     <td class="cs-number">${row.to_review ? `${row.oldest_days} days` : ""}</td>
     <td class="cs-number">${row.roster_edits}</td>
   </tr>`;
 }
 
-export function renderWaitingByState(
-  rollup: StateRollup[],
-  picked: string | null,
-  hrefFor: (state: string) => string,
-  windowDays: number,
-) {
+export function renderWaitingByState(rollup: StateRollup[], windowDays: number) {
   const rows = waitingRows(rollup);
   if (!rows.length) return html`<p class="cs-note">Nothing is waiting on a reviewer.</p>`;
   return html`<table class="cs-waiting" aria-label="waiting by state">
@@ -58,7 +54,7 @@ export function renderWaitingByState(
           <th class="cs-number">roster edits, ${windowDays} days</th>
         </tr>
       </thead>
-      <tbody>${rows.map((row) => renderRow(row, picked, hrefFor))}</tbody>
+      <tbody>${rows.map(renderRow)}</tbody>
     </table>
     <p class="cs-note">Red once the oldest waiting changeset is ${STALE_DAYS} days old.</p>`;
 }
