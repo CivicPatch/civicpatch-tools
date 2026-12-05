@@ -186,7 +186,7 @@ async def jurisdiction_context(cur, jurisdiction_ocdid: str, taxonomy: Taxonomy)
     return JurisdictionContext(
         jurisdiction_ocdid=jurisdiction_ocdid,
         taxonomy=taxonomy,
-        organization_role_ids={organization_id: list(labels) for organization_id, labels in role_labels.items()},
+        organization_role_labels=role_labels,
     )
 
 

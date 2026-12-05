@@ -113,7 +113,7 @@ def membership_claim(
 
 
 def derive(members, facts, person_id="alice"):
-    return derive_person(person_id, members, facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
+    return derive_person(person_id, members, facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}))
 
 
 @pytest.mark.unit
