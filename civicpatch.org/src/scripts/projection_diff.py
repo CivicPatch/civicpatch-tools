@@ -15,10 +15,12 @@ import argparse
 import asyncio
 import re
 from collections import Counter
+from collections.abc import Iterable
 from datetime import datetime, timezone
 
 import environment
 from core.projection.diff import RosterDiff, on_roster, roster_diff
+from core.projection.post_diff import PostChanges, post_changes
 from core.projection.roster import Roster, derive_roster, with_published_images
 from database.database import get_pool
 from database.facts import load_facts
@@ -54,6 +56,7 @@ class Comparison(BaseModel, frozen=True):
     facts_loaded: int
     memberships_derived: int
     unmatched: tuple[Unmatched, ...] = ()
+    posts: PostChanges = PostChanges()
 
 
 # An alias is words: "Board of Supervisors, 2nd District" has to lose its comma before the
@@ -128,6 +131,7 @@ async def diff_all() -> list[Comparison]:
                     unmatched=tuple(
                         unmatched_in(jurisdiction_ocdid, derived, taxonomy)
                     ),
+                    posts=post_changes(stored, derived),
                 )
             )
     return results
@@ -200,6 +204,36 @@ def report_unmatched(results: list[Comparison], examples: int) -> None:
         )
 
 
+def report_posts(results: list[Comparison], examples: int) -> None:
+    moves = _places_by_group(
+        (comparison.jurisdiction_ocdid, f"{move.before} -> {move.after}")
+        for comparison in results
+        for move in comparison.posts.role_moves
+    )
+    role_labels = _places_by_group(
+        (comparison.jurisdiction_ocdid, f"{change.role_id}: {change.before!r} -> {change.after!r}")
+        for comparison in results
+        for change in comparison.posts.role_label_changes
+    )
+    _print_groups("role moves, same organization (stored role -> derived role)", moves, examples)
+    _print_groups("post role label changes (role: stored -> derived)", role_labels, examples)
+
+
+def _places_by_group(rows: Iterable[tuple[str, str]]) -> list[tuple[str, list[str]]]:
+    places: dict[str, list[str]] = {}
+    for jurisdiction_ocdid, group in rows:
+        places.setdefault(group, []).append(jurisdiction_ocdid)
+    return sorted(places.items(), key=lambda item: -len(item[1]))
+
+
+def _print_groups(title: str, groups: list[tuple[str, list[str]]], examples: int) -> None:
+    print(f"\n{title}: {sum(len(places) for _, places in groups)} in {len(groups)} groups")
+    for group, places in groups[: examples * 10]:
+        print(f"  {len(places):5}  {group}")
+        for jurisdiction_ocdid in sorted(set(places))[:examples]:
+            print(f"           {jurisdiction_ocdid}")
+
+
 def report_load(results: list[Comparison]) -> None:
     """§18's measurement gate: one fold's fact load is what the loader has to carry."""
     loads = sorted(
@@ -223,6 +257,7 @@ def main() -> None:
     results = asyncio.run(diff_all())
     report_diff(results, args.examples)
     report_unmatched(results, args.examples)
+    report_posts(results, args.examples)
     report_load(results)
 
 

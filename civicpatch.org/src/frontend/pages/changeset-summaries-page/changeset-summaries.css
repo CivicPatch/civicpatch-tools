@@ -1,29 +1,10 @@
 @layer components {
-/* Changeset activity across every state: a month grid of what ran, and what is waiting per state. */
-
-/* Outcome words, in the review tally's text-safe colours */
-.cs-outcome--published {
-  color: var(--badge-added);
-}
-
-.cs-outcome--to_review {
-  color: var(--badge-changed);
-}
-
-.cs-outcome--dismissed {
-  color: var(--badge-cleared);
-}
+/* Pipeline runs across every state: a month grid of what ran and what is scheduled. */
 
 .cs-note {
   margin: 0.4rem 0;
   font-size: var(--font-size-sm);
   color: var(--text-muted);
-}
-
-.cs-number {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Legend and live runs */
@@ -50,7 +31,8 @@
   color: var(--text);
 }
 
-/* Month grid: seven columns, Monday first; an open day's detail spans its week's row */
+/* Month grid: seven columns, Monday first; an open day's detail spans its week's row.
+   No borders: the gap separates the days, and the fill carries a day's volume. */
 .cs-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -67,6 +49,11 @@
   grid-column: 1 / -1;
 }
 
+/* Until its rows arrive, a detail takes no row, so its gap does not nudge the weeks below */
+.cs-grid__detail:not(:has(.inline-detail)) {
+  display: none;
+}
+
 .cs-day {
   display: flex;
   flex-direction: column;
@@ -76,7 +63,7 @@
   min-height: 4.5rem;
   margin: 0;
   padding: 0.3rem;
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 0;
   background: var(--surface);
   color: var(--text);
@@ -92,7 +79,7 @@ button.cs-day {
 }
 
 button.cs-day:hover {
-  border-color: var(--text-muted);
+  background: color-mix(in srgb, var(--action) calc(var(--cs-shade) + 8%), var(--surface));
 }
 
 .cs-day--outside {
@@ -106,15 +93,18 @@ button.cs-day:hover {
   text-underline-offset: 2px;
 }
 
-.cs-day--open {
-  border-color: var(--text);
+/* The open day takes its detail's tint, so the two read as one block */
+button.cs-day--open,
+button.cs-day--open:hover {
+  background: var(--editing-tint);
 }
 
 .cs-day__date {
   font-family: var(--font-mono);
 }
 
-.cs-day__election {
+.cs-day__election,
+.cs-day__run {
   white-space: nowrap;
 }
 
@@ -124,7 +114,7 @@ button.cs-day:hover {
   min-width: 0;
 }
 
-.cs-day__counts .cs-outcome {
+.cs-day__count {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -147,15 +137,7 @@ button.cs-day:hover {
   white-space: nowrap;
 }
 
-/* Waiting by state */
-.cs-waiting {
-  width: auto;
-  min-width: 24rem;
-  margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-.cs-waiting__count--stale {
+.cs-detail__failed {
   color: var(--badge-cleared);
 }
 
@@ -168,11 +150,6 @@ button.cs-day:hover {
 
   .cs-day__label {
     display: none;
-  }
-
-  .cs-waiting {
-    min-width: 0;
-    width: 100%;
   }
 }
 }

@@ -3,7 +3,8 @@
 from datetime import datetime, timezone
 
 import environment
-from core.scrape_schedule import next_run_at
+from core.calendar_range import TimeRange
+from core.scrape_schedule import next_run_at, run_days_between
 from database.issue_listings import count_cost_cap_hits_this_month
 from database.pipeline_run_spend import (
     get_fleet_month_to_date_cost_per_run,
@@ -11,9 +12,9 @@ from database.pipeline_run_spend import (
     get_month_to_date_cost_per_run,
     get_month_to_date_spend,
 )
-from database.pipeline_settings import get_pipeline_settings, sum_monthly_caps
+from database.pipeline_settings import get_all_pipeline_settings, get_pipeline_settings, sum_monthly_caps
 from database.global_settings import get_global_settings
-from schemas.pipeline_settings import GlobalPanel, PipelinePanel
+from schemas.pipeline_settings import GlobalPanel, PipelinePanel, ScheduledRun
 from services.collector_runs import CANDIDATES
 from services.jurisdiction_scrape_candidate import get_scrape_candidates
 from services.spend_budget import cap_reached_for
@@ -47,6 +48,16 @@ async def get_pipeline_panel(state: str, kind: PipelineRunKind) -> PipelinePanel
         cost_cap_hits_this_month=await count_cost_cap_hits_this_month(state, kind),
         candidates_due=await candidates_due(state, kind),
     )
+
+
+async def get_scheduled_runs(span: TimeRange) -> list[ScheduledRun]:
+    runs = []
+    for settings in await get_all_pipeline_settings():
+        if settings.cadence_days is None:
+            continue
+        for day in run_days_between(settings.cadence_days, settings.cadence_anchor, span):
+            runs.append(ScheduledRun(state=settings.state, kind=settings.kind, day=day))
+    return runs
 
 
 async def get_global_panel() -> GlobalPanel:

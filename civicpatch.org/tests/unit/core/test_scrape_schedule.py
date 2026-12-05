@@ -9,8 +9,10 @@ from core.scrape_schedule import (
     interval_offset,
     is_state_schedule,
     next_run_at,
+    run_days_between,
     schedule_id,
 )
+from core.calendar_range import month_range
 
 pytestmark = pytest.mark.unit
 
@@ -92,3 +94,31 @@ def test_it_agrees_with_the_offset_used_to_build_the_schedule():
     nxt = next_run_at(14, date(2026, 9, 1), _at(2026, 9, 5))
 
     assert (nxt - datetime(1970, 1, 1, tzinfo=timezone.utc) - offset) % every == timedelta(0)
+
+
+# ── the days it fires in a month ──────────────────────────────────────────────
+
+
+def test_a_weekly_cadence_fires_on_each_of_its_days_in_the_month():
+    assert run_days_between(7, date(2026, 9, 1), month_range("2026-09")) == [
+        date(2026, 9, 1),
+        date(2026, 9, 8),
+        date(2026, 9, 15),
+        date(2026, 9, 22),
+        date(2026, 9, 29),
+    ]
+
+
+def test_a_run_on_the_first_counts_and_one_on_the_next_months_first_does_not():
+    """The span is half-open, as the calendar's month is."""
+    assert run_days_between(30, date(2026, 10, 1), month_range("2026-10")) == [date(2026, 10, 1), date(2026, 10, 31)]
+
+
+def test_a_month_between_two_runs_has_none():
+    assert run_days_between(90, date(2026, 9, 1), month_range("2026-10")) == []
+
+
+def test_the_days_agree_with_the_next_run():
+    """Both must say what Temporal will do, so the calendar and the settings form never disagree."""
+    days = run_days_between(14, date(2026, 9, 3), month_range("2026-09"))
+    assert next_run_at(14, date(2026, 9, 3), _at(2026, 9, 5)).date() in days

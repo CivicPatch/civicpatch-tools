@@ -1,12 +1,9 @@
-// A month grid, Monday first: each day shows its changesets by outcome and any election that day.
-// A day with something in it is a button that opens its changesets under its week.
+// A month grid, Monday first: each day shows the pipeline runs started that day, any election and
+// any pipeline scheduled to run. A day with something in it is a button that opens its runs under
+// its week.
 
 import { html, nothing } from "lit-html";
-import { keyed } from "lit-html/directives/keyed.js";
-import {
-  CHANGESET_OUTCOMES,
-  CHANGESET_OUTCOME_LABELS,
-} from "../../schemas/changeset-outcome.js";
+import { PIPELINE_KINDS, PIPELINE_LABELS, type PipelineKind } from "../../schemas/pipeline-kinds.js";
 import { type Election } from "./elections.js";
 import {
   longDate,
@@ -16,6 +13,7 @@ import {
   totalOf,
   type DayCounts,
 } from "./month-model.js";
+import { type ScheduledRun } from "./scheduled-runs.js";
 import "./day-detail.ts";
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -26,23 +24,40 @@ export interface MonthGridProps {
   today: string;
   counts: Map<string, DayCounts>;
   elections: Election[];
+  scheduledRuns: ScheduledRun[];
   openDay: string | null;
   onPick: (day: string | null) => void;
 }
 
-function describe(day: string, counts: DayCounts | undefined, elections: Election[]): string {
+const kindLabel = (kind: PipelineKind) => PIPELINE_LABELS[kind].toLowerCase();
+const runLabel = (run: ScheduledRun) => kindLabel(run.kind);
+
+function describe(
+  day: string,
+  counts: DayCounts | undefined,
+  elections: Election[],
+  runs: ScheduledRun[],
+): string {
   const ran = counts && totalOf(counts)
-    ? CHANGESET_OUTCOMES.filter((outcome) => counts[outcome])
-        .map((outcome) => `${counts[outcome]} ${CHANGESET_OUTCOME_LABELS[outcome]}`)
+    ? PIPELINE_KINDS.filter((kind) => counts[kind])
+        .map((kind) => `${counts[kind]} ${kindLabel(kind)}`)
         .join(", ")
     : "nothing ran";
   const held = elections.length
     ? `; election in ${elections.map((entry) => entry.state.toUpperCase()).join(", ")}`
     : "";
-  return `${longDate(day)}: ${ran}${held}`;
+  const scheduled = runs.length
+    ? `; scheduled: ${runs.map((run) => `${run.state.toUpperCase()} ${runLabel(run)}`).join(", ")}`
+    : "";
+  return `${longDate(day)}: ${ran}${held}${scheduled}`;
 }
 
-function renderCellBody(day: string, counts: DayCounts | undefined, elections: Election[]) {
+function renderCellBody(
+  day: string,
+  counts: DayCounts | undefined,
+  elections: Election[],
+  runs: ScheduledRun[],
+) {
   return html`
     <span class="cs-day__date">${Number(day.slice(8))}</span>
     ${elections.map(
@@ -50,12 +65,17 @@ function renderCellBody(day: string, counts: DayCounts | undefined, elections: E
         >${entry.state.toUpperCase()}<span class="cs-day__label"> election</span></span
       >`,
     )}
+    ${runs.map(
+      (run) => html`<span class="chip cs-day__run"
+        >${run.state.toUpperCase()}<span class="cs-day__label"> ${runLabel(run)}</span></span
+      >`,
+    )}
     <span class="cs-day__counts">
       ${counts
-        ? CHANGESET_OUTCOMES.filter((outcome) => counts[outcome]).map(
-            (outcome) => html`<span class="cs-outcome cs-outcome--${outcome}"
-              ><span class="cs-day__n">${counts[outcome]}</span
-              ><span class="cs-day__label"> ${CHANGESET_OUTCOME_LABELS[outcome]}</span></span
+        ? PIPELINE_KINDS.filter((kind) => counts[kind]).map(
+            (kind) => html`<span class="cs-day__count"
+              ><span class="cs-day__n">${counts[kind]}</span
+              ><span class="cs-day__label"> ${kindLabel(kind)}</span></span
             >`,
           )
         : nothing}
@@ -66,6 +86,7 @@ function renderCellBody(day: string, counts: DayCounts | undefined, elections: E
 function renderCell(day: string, props: MonthGridProps) {
   const counts = props.counts.get(day);
   const elections = props.elections.filter((entry) => entry.date === day);
+  const runs = props.scheduledRuns.filter((run) => run.day === day);
   const outside = monthOf(day) !== props.month;
   const classes = [
     "cs-day",
@@ -73,9 +94,9 @@ function renderCell(day: string, props: MonthGridProps) {
     day === props.today ? "cs-day--today" : "",
     day === props.openDay ? "cs-day--open" : "",
   ].join(" ");
-  const body = renderCellBody(day, counts, elections);
-  const label = describe(day, counts, elections);
-  if (outside || (!counts && !elections.length)) {
+  const body = renderCellBody(day, counts, elections, runs);
+  const label = describe(day, counts, elections, runs);
+  if (outside || (!counts && !elections.length && !runs.length)) {
     return html`<div class=${classes} aria-label=${label}>${body}</div>`;
   }
   const isOpen = day === props.openDay;
@@ -95,13 +116,10 @@ function renderCell(day: string, props: MonthGridProps) {
 
 function renderDetail(props: MonthGridProps) {
   return html`<div class="cs-grid__detail" id=${DETAIL_ID}>
-    ${keyed(
-      props.openDay,
-      html`<civ-calendar-day
-        .day=${props.openDay}
-        @close=${() => props.onPick(null)}
-      ></civ-calendar-day>`,
-    )}
+    <civ-calendar-day
+      .day=${props.openDay}
+      @close=${() => props.onPick(null)}
+    ></civ-calendar-day>
   </div>`;
 }
 

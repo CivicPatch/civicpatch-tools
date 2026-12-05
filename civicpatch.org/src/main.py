@@ -23,6 +23,7 @@ import routers.api.claims as api_claims_router
 import routers.api.memberships as api_memberships_router
 import routers.api.people as api_people_router
 import routers.api.changeset_summaries as api_changeset_summaries_router
+import routers.api.pipeline_run_summaries as api_pipeline_run_summaries_router
 import routers.api.imports as api_imports_router
 import routers.api.organizations as api_organizations_router
 import routers.api.posts as api_posts_router
@@ -286,6 +287,13 @@ app.include_router(
     api_changeset_summaries_router.get_router(),
     prefix="/api/v1/changeset_summaries",
     tags=["changeset_summaries"],
+    include_in_schema=False,
+)
+
+app.include_router(
+    api_pipeline_run_summaries_router.get_router(),
+    prefix="/api/v1/pipeline_run_summaries",
+    tags=["pipeline_run_summaries"],
     include_in_schema=False,
 )
 

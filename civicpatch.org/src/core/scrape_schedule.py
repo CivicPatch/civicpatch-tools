@@ -4,6 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 
 from shared.utils.statuses import PipelineRunKind
 
+from core.calendar_range import TimeRange
+
 # Not the workflow instance id (`people-collector-state-{state}`) — Temporal conflates them in its UI.
 _SCHEDULE_ID_MARK = "-state-schedule-"
 
@@ -42,3 +44,15 @@ def next_run_at(
     elapsed = now - (_EPOCH + offset)
     periods = elapsed // every
     return _EPOCH + offset + (periods + 1) * every
+
+
+def run_days_between(cadence_days: int, cadence_anchor: date | None, span: TimeRange) -> list[date]:
+    every = timedelta(days=cadence_days)
+    origin = _EPOCH + interval_offset(cadence_anchor, every)
+    # Ceiling division: the first run at or after the span's start.
+    run = origin - ((origin - span.start) // every) * every
+    days = []
+    while run < span.end:
+        days.append(run.date())
+        run += every
+    return days
