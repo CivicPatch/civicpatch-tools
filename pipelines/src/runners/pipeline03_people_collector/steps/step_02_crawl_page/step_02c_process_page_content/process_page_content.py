@@ -75,7 +75,6 @@ from runners.pipeline03_people_collector.utils.link_discovery import (
 )
 from runners.pipeline03_people_collector.utils.organization_terms import (
     as_tokens,
-    expected_roles,
     roles_to_look_for,
     search_phrases,
 )
@@ -84,6 +83,7 @@ from shared.schemas import (
     ExtractedPersonRecord,
     KnownOrganization,
     PublishedSourcePage,
+    SelectionMethod,
 )
 from shared.utils import (
     config_utils,
@@ -92,7 +92,7 @@ from shared.utils import (
     url_utils,
 )
 from shared.utils.label_parser import ParsedLabel, parse_label
-from shared.utils.taxonomy import Taxonomy, build_taxonomy, lookup_key
+from shared.utils.taxonomy import Taxonomy, build_taxonomy
 from utils import log_utils
 from utils.page_links import PageLink, page_links
 
@@ -157,23 +157,40 @@ def _names_a_division(parsed: ParsedLabel) -> bool:
     return bool(parsed.division)
 
 
-def _resolved_roles(taxonomy: Taxonomy, records: PeopleByName) -> set[str]:
+def _resolved_role_ids(taxonomy: Taxonomy, records: PeopleByName) -> set[str]:
     found = set()
     for group in records.values():
         for record in group:
             canonical = parse_label(record.label, taxonomy).role
-            if canonical:
-                found.add(lookup_key(canonical))
+            if canonical in taxonomy.role_ids:
+                found.add(taxonomy.role_ids[canonical])
     return found
 
 
+def _required_role_ids(
+    taxonomy: Taxonomy, expected: List[ExpectedMembership], organizations: List[KnownOrganization]
+) -> set[str]:
+    """Roles voters elect, outside the officers organization. A chair its board picks, or an
+    officer, is recorded when a page names one, but the crawl does not keep going for it."""
+    officers = {organization.id for organization in organizations if organization.meta_is_default}
+    return {
+        membership.role_id
+        for membership in expected
+        if membership.organization_id not in officers
+        and taxonomy.selection_methods.get(taxonomy.role_labels.get(membership.role_id, ""))
+        == SelectionMethod.ELECTED_BY_VOTERS
+    }
+
+
 def found_every_expected_role(
-    taxonomy: Taxonomy, records: PeopleByName, expected: List[ExpectedMembership]
+    taxonomy: Taxonomy,
+    records: PeopleByName,
+    expected: List[ExpectedMembership],
+    organizations: List[KnownOrganization],
 ) -> bool:
     """Any record naming the role counts, contact details or not: this asks whether the office
     was seen at all, which is how a missing mayor keeps an otherwise complete council crawling."""
-    found = _resolved_roles(taxonomy, records)
-    return all(lookup_key(role) in found for role in expected_roles(expected))
+    return _required_role_ids(taxonomy, expected, organizations) <= _resolved_role_ids(taxonomy, records)
 
 
 async def process_page_content(
@@ -713,7 +730,7 @@ def calculate_progress(
         required_data=progress.required_data,
         current_data=max_people_count,
         has_target_roles=found_every_expected_role(
-            taxonomy, records, setup_data.expected_memberships
+            taxonomy, records, setup_data.expected_memberships, setup_data.known_organizations
         ),
         has_target_divisions=has_target_divisions,
         organizations=organizations_progress(
