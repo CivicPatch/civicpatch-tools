@@ -44,6 +44,9 @@ class Taxonomy(NamedTuple):
     selection_methods: dict[str, SelectionMethod] = {}
     # canonical role names with one holder per organization (Mayor, Clerk).
     unique_roles: frozenset[str] = frozenset()
+    # canonical designations that name a division ("ward"), and those that need no value ("at-large").
+    division_designations: frozenset[str] = frozenset()
+    valueless_designations: frozenset[str] = frozenset()
 
 
 def build_taxonomy(role_config: RoleConfig | None) -> Taxonomy:
@@ -63,6 +66,8 @@ def build_taxonomy(role_config: RoleConfig | None) -> Taxonomy:
         designation_priority={
             lookup_key(name): i for i, name in enumerate(designations)
         },
+        division_designations=frozenset(name for name, entry in designations.items() if entry.get("is_division")),
+        valueless_designations=frozenset(name for name, entry in designations.items() if entry.get("is_valueless")),
     )
 
 

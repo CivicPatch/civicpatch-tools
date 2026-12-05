@@ -195,7 +195,7 @@ async def publish_review(
     """
     roster = edited
     if roster is None:
-        # `proposed_roster`, not `scraped_roster`: publishing without editing still has to
+        # `proposed_roster`, with claims laid over: publishing without editing still has to
         # carry what a human stated on an earlier visit.
         roster = await proposed_roster(changeset_id, jurisdiction_ocdid)
     # Publishing an empty roster retires every person in the jurisdiction. That was unreachable

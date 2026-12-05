@@ -14,7 +14,6 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 from pydantic import BaseModel
-from shared.utils import config_utils
 from shared.utils.divisions import (
     format_division,
     jurisdiction_ocdid_to_division_ocdid,
@@ -66,7 +65,7 @@ class ParsedLabel(BaseModel):
     division: Optional[Division] = None
     divisions: List[Division] = []
     # Designations that name no division — "Place 3", "Position 2", "At-Large A". They pick out
-    # one office within a body, so they belong on `posts.label`, not the division.
+    # one office within a body; they go to the membership label, since a post's key has no designation.
     other_designations: List[str] = []
     # Text that matched no alias, in original case — vocabulary we do not have yet. Named
     # for what the parser established, not for what happens next: triage may promote some to
@@ -316,7 +315,6 @@ def parse_label_preferring(
 def _parse_segment(label: str, taxonomy: Taxonomy) -> ParsedLabel:
     words = _words(label)
     designation_aliases = taxonomy.designation_aliases
-    configs = config_utils.get_designations()
 
     used: set = set()
     divisions: List[Division] = []
@@ -332,18 +330,16 @@ def _parse_segment(label: str, taxonomy: Taxonomy) -> ParsedLabel:
         if value_index is not None:
             span.append(value_index)
             value = _designation_value(words[value_index].key)
-            if configs.get(canonical, {}).get("is_division"):
+            if canonical in taxonomy.division_designations:
                 found_division = Division(designation=canonical, value=value)
                 if found_division not in divisions:
                     divisions.append(found_division)
             else:
                 other_designations.append(f"{canonical.title()} {value.title()}")
-        elif configs.get(canonical, {}).get("is_valueless"):
-            # Consumed and recorded nowhere, deliberately. A valueless designation says
-            # only that the post covers the whole jurisdiction, which the division
-            # already carries — keeping "At-Large" would put it in the post label and
-            # split one seat into two posts. "At-Large A" takes the branch above, where
-            # the value is the thing that tells two posts apart.
+        elif canonical in taxonomy.valueless_designations:
+            # Consumed and recorded nowhere, deliberately: "At-Large" says only that the post
+            # covers the whole jurisdiction, which the division already carries. "At-Large A"
+            # takes the branch above, and its value goes to the membership label.
             pass
         else:
             # A keyword with no valid value is not a designation. Leaving the tokens
