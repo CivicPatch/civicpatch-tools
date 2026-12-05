@@ -4,6 +4,7 @@ import pytest
 
 from core.projection.facts import Claim, ClaimKind, EntityType, Facts, PostKey
 from core.projection.jurisdiction_context import JurisdictionContext
+from core.projection.membership_details import RoleWords
 from core.projection.people import Membership, Person
 from core.projection.post_labels import POST_LABEL_FIELD, derive_posts, post_role_label
 from core.projection.roster import roster_of
@@ -54,16 +55,21 @@ def _named(post: PostKey, label: str, minutes: int = 0) -> Claim:
     )
 
 
+def _held(post: PostKey, words: str | None = None, minutes: int = 0) -> Membership:
+    role_words = RoleWords(text=words, read_at=_T + timedelta(minutes=minutes)) if words else None
+    return Membership(post=post, opened_at=_T, role_words=role_words)
+
+
 @pytest.mark.unit
 def test_a_post_nobody_named_is_its_organizations_role_and_division():
-    [post] = derive_posts([_WARD_1], Facts(), _CONTEXT)
+    [post] = derive_posts([_held(_WARD_1)], Facts(), _CONTEXT)
 
     assert (post.role_label, post.label) == ("Councilor", "Councilor, Ward 1")
 
 
 @pytest.mark.unit
 def test_a_reviewers_name_is_the_posts_label_and_leaves_its_role_label():
-    [post] = derive_posts([_WARD_1], Facts(claims=(_named(_WARD_1, "Position 8"),)), _CONTEXT)
+    [post] = derive_posts([_held(_WARD_1)], Facts(claims=(_named(_WARD_1, "Position 8"),)), _CONTEXT)
 
     assert (post.role_label, post.label) == ("Councilor", "Position 8")
 
@@ -72,7 +78,7 @@ def test_a_reviewers_name_is_the_posts_label_and_leaves_its_role_label():
 def test_the_newest_name_wins_whatever_order_the_claims_come_in():
     facts = Facts(claims=(_named(_WARD_1, "Position 9", minutes=5), _named(_WARD_1, "Position 8")))
 
-    [post] = derive_posts([_WARD_1], facts, _CONTEXT)
+    [post] = derive_posts([_held(_WARD_1)], facts, _CONTEXT)
 
     assert post.label == "Position 9"
 
@@ -87,3 +93,36 @@ def test_a_roster_names_each_post_its_people_hold_once():
     roster = roster_of(people, Facts(), _CONTEXT)
 
     assert roster.post_labels() == {_WARD_1.post_id: "Councilor, Ward 1", _POST.post_id: "Councilor"}
+
+
+@pytest.mark.unit
+def test_a_holders_page_words_name_the_post_over_the_organizations():
+    [post] = derive_posts([_held(_WARD_1, "Councilmember")], Facts(), _CONTEXT)
+
+    assert (post.role_label, post.label) == ("Councilmember", "Councilmember, Ward 1")
+
+
+@pytest.mark.unit
+def test_the_newest_holders_words_win_whatever_order_the_holders_come_in():
+    held = [_held(_WARD_1, "Alderman", minutes=5), _held(_WARD_1, "Councilmember")]
+
+    [post] = derive_posts(held, Facts(), _CONTEXT)
+
+    assert post.role_label == "Alderman"
+
+
+@pytest.mark.unit
+def test_a_holder_with_no_words_for_the_role_leaves_another_holders_words():
+    """A "Vice Mayor" on a member post names no member role; the members beside them still do."""
+    held = [_held(_WARD_1, "Councilmember"), _held(_WARD_1, minutes=5)]
+
+    [post] = derive_posts(held, Facts(), _CONTEXT)
+
+    assert post.role_label == "Councilmember"
+
+
+@pytest.mark.unit
+def test_a_reviewers_name_wins_over_the_pages_words():
+    [post] = derive_posts([_held(_WARD_1, "Councilmember")], Facts(claims=(_named(_WARD_1, "Position 8"),)), _CONTEXT)
+
+    assert (post.role_label, post.label) == ("Councilmember", "Position 8")

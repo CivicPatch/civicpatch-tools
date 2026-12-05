@@ -284,7 +284,8 @@ async def rebuild_from_facts(
     # From the fold's memberships, not the raw records: a split moves a record to a person whose
     # labels then parse alone, into a post the records as stored never name.
     keys = sorted({row.membership.post for row in history}, key=lambda key: key.post_id)
-    labels = {post.key.post_id: post.role_label for post in derive_posts(keys, facts, context)}
+    held = [row.membership for row in history]
+    labels = {post.key.post_id: post.role_label for post in derive_posts(held, facts, context)}
     await rebuild(cur, jurisdiction_ocdid, roster, history, keys, labels, changeset_id)
     return len(roster.people)
 

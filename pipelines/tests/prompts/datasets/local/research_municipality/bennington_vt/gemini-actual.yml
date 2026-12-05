@@ -1,22 +1,25 @@
 people:
 - name: Tom Haley
   label: Chair
-  organization: Select Board
+  organization: Selectboard
 - name: Jim Sullivan
   label: Vice Chair
-  organization: Select Board
+  organization: Selectboard
 - name: Clark Adams
   label: Select Board Member
-  organization: Select Board
+  organization: Selectboard
 - name: Jackie Matts
   label: Select Board Member
-  organization: Select Board
+  organization: Selectboard
 - name: Sarah Perrin
   label: Select Board Member
-  organization: Select Board
+  organization: Selectboard
 - name: Nancy White
   label: Select Board Member
-  organization: Select Board
+  organization: Selectboard
 - name: Ed Woods
   label: Select Board Member
-  organization: Select Board
+  organization: Selectboard
+- name: Jason P. Morrissey
+  label: Moderator
+  organization: Town Meeting

@@ -55,8 +55,8 @@ def derive_roster(facts: Facts, context: JurisdictionContext) -> Roster:
 
 def roster_of(people: tuple[Person, ...], facts: Facts, context: JurisdictionContext) -> Roster:
     """These people, with every post they hold named from `facts` (live, post merges applied)."""
-    keys = [membership.post for person in people for membership in person.memberships]
-    return Roster(people=people, posts=derive_posts(keys, facts, context))
+    memberships = [membership for person in people for membership in person.memberships]
+    return Roster(people=people, posts=derive_posts(memberships, facts, context))
 
 
 def person_clusters(live: Facts) -> dict[str, set[str]]:

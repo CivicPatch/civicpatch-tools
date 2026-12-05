@@ -13,7 +13,7 @@ from shared.schemas import Role, RoleConfig, RoleStatus
 from shared.utils.taxonomy import UNMATCHED_ROLE_ID, build_taxonomy
 
 from core.projection.facts import PostKey, SourceRecord
-from core.projection.membership_details import LabelDetails
+from core.projection.membership_details import LabelDetails, RoleWords
 from core.projection.posts import parse_labels
 from core.projection.jurisdiction_context import JurisdictionContext
 
@@ -170,7 +170,7 @@ def test_the_answer_does_not_depend_on_the_order_the_records_arrive():
 
 @pytest.mark.unit
 def test_a_plain_label_carries_nothing_beyond_its_role():
-    assert details("Mayor") == LabelDetails()
+    assert details("Mayor") == LabelDetails(role_words=RoleWords(text="Mayor", read_at=_T))
 
 
 @pytest.mark.unit
@@ -202,7 +202,7 @@ def test_labels_across_records_are_parsed_together():
 @pytest.mark.unit
 def test_at_large_with_no_value_names_the_whole_jurisdiction_and_leaves_nothing_over():
     assert post_for([record("r1", "Council Member At-Large")]) == key("council-member")
-    assert details("Council Member At-Large") == LabelDetails()
+    assert details("Council Member At-Large") == LabelDetails(role_words=RoleWords(text="Council Member", read_at=_T))
 
 
 @pytest.mark.unit
@@ -274,3 +274,15 @@ def test_the_derived_label_is_designations_then_extra_roles_then_unmatched_text(
 @pytest.mark.unit
 def test_unmatched_text_comes_last_in_the_derived_label():
     assert _label("Council Member Place 3", "Harbormaster") == "Place 3, Harbormaster"
+
+
+@pytest.mark.unit
+def test_the_posts_role_keeps_the_pages_own_words():
+    assert details("Councilman District 3").role_words == RoleWords(text="Councilman", read_at=_T)
+
+
+@pytest.mark.unit
+def test_the_newest_label_with_words_for_the_role_gives_them():
+    words = details("Council Member District 3", "Councilman District 3").role_words
+
+    assert words == RoleWords(text="Councilman", read_at=_T + timedelta(minutes=1))

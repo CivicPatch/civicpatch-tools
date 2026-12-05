@@ -140,13 +140,13 @@ function AdminPage() {
       </div>
       ${loading ? html`<p class="admin-page__status">Loading…</p>` : null}
       ${loadError
-        ? html`<p class="admin-page__status admin-page__error">${loadError}</p>`
-        : null}
+      ? html`<p class="admin-page__status admin-page__error">${loadError}</p>`
+      : null}
       ${!loading && !loadError && users.length === 0
-        ? html`<p class="admin-page__status">No users.</p>`
-        : null}
+      ? html`<p class="admin-page__status">No users.</p>`
+      : null}
       ${!loading && !loadError && users.length > 0
-        ? html`
+      ? html`
             <div class="admin-table-scroll">
               <table class="admin-users-table">
                 <thead>
@@ -159,62 +159,58 @@ function AdminPage() {
                 </thead>
                 <tbody>
                   ${users.map((user) => {
-                    const isSelf =
-                      currentUserId !== null && user.id === currentUserId;
-                    return html`
+        const isSelf =
+          currentUserId !== null && user.id === currentUserId;
+        return html`
                       <tr
                         class="row-link${isSelf ? " admin-users-table__row--self" : ""}"
                         @click=${openRowLink}
                       >
                         <td>
                           ${user.username
-                            ? html`<a href="/~${user.username}" data-row-link>${user.username}</a>`
-                            : NO_VALUE}
+            ? html`<a href="/~${user.username}" data-row-link>${user.username}</a>`
+            : NO_VALUE}
                           ${isSelf
-                            ? html`<span class="admin-users-table__self-tag">you</span>`
-                            : null}
+            ? html`<span class="admin-users-table__self-tag">you</span>`
+            : null}
                           ${isSystem(user)
-                            ? html`<span class="admin-users-table__self-tag">system</span>`
-                            : null}
+            ? html`<span class="admin-users-table__self-tag">system</span>`
+            : null}
                         </td>
                         <td>${user.email ?? NO_VALUE}</td>
                         <td>
                           ${user.last_login_at
-                            ? formatDateTime(user.last_login_at)
-                            : NO_VALUE}
+            ? formatDateTime(user.last_login_at)
+            : NO_VALUE}
                         </td>
                         <td>
                           ${renderRole(user, isSelf, (picked) => handleRolePick(user, picked))}
                         </td>
                       </tr>
                     `;
-                  })}
+      })}
                 </tbody>
               </table>
             </div>
-            <p class="admin-page__footnote">
-              Pick a role to grant it. Pick it again to remove it. Your own role:
-              <code>mise run grant_role</code>.
-            </p>
           `
-        : null}
+      : null}
       ${toast
-        ? html`
+      ? html`
             <status-toast
               .toast=${toast}
               .onDismiss=${dismissToast}
             ></status-toast>
           `
-        : null}
+      : null}
       ${pendingConfirm
-        ? html`
+      ? html`
             <confirm-role-modal
               .context=${pendingConfirm}
               @modal-close=${handleConfirmCancel}
               @role-confirmed=${handleConfirmRoleConfirmed}
             ></confirm-role-modal>
           `
-        : null}
+      : null}
       </div>
       </div>
     </div>

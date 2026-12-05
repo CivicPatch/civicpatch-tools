@@ -12,9 +12,10 @@ import pytest
 from shared.schemas import Role, RoleConfig, RoleStatus, SelectionMethod
 from shared.utils.taxonomy import MEMBER_ROLE_ID, build_taxonomy
 
-from core.projection.facts import PostKey, SourceRecord
+from core.projection.facts import Facts, PostKey, SourceRecord
 from core.projection.posts import parse_labels, post_keys
 from core.projection.jurisdiction_context import JurisdictionContext
+from core.projection.roster import derive_roster
 
 pytestmark = pytest.mark.unit
 
@@ -183,3 +184,21 @@ def test_a_chair_the_law_has_voters_elect_holds_a_chair_post_of_its_own():
     posts = _board_posts(["supervisor", "chair"], voters_elect_the_chair)
 
     assert _post("chair", BASE + "/council_district:3") in posts
+
+
+def test_a_supervisor_post_is_named_by_its_holders_page_not_the_law():
+    """Colusa CA: the law's "member of the board of supervisors" named every post. A chair whose
+    page says only "Chair" has no words for the post's role, so that post keeps the law's."""
+    context = JurisdictionContext(
+        jurisdiction_ocdid=JURISDICTION,
+        taxonomy=_COUNTY_TAXONOMY,
+        organization_role_labels={COUNCIL: {"supervisor": "member of the board of supervisors", "chair": "Chair"}},
+    )
+    records = (_record("p0", "Chair and Supervisor, District 1"), _record("p1", "Chair, District 3"))
+
+    roster = derive_roster(Facts(records=records), context)
+
+    assert sorted(roster.post_labels().values()) == [
+        "Supervisor, District 1",
+        "member of the board of supervisors, District 3",
+    ]

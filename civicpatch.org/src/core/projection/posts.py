@@ -10,10 +10,10 @@ from collections.abc import Sequence
 from shared.utils.taxonomy import UNMATCHED_ROLE_ID
 
 from core.membership_label import MembershipLabel, render
-from core.people_roles import derive_roles, holds_a_member_post, organization_post_role_id
+from core.people_roles import DerivedRoles, derive_roles, holds_a_member_post, organization_post_role_id
 from core.projection.facts import PostKey, SourceRecord, latest_first
 from core.projection.jurisdiction_context import JurisdictionContext
-from core.projection.membership_details import LabelDetails, MembershipRecords
+from core.projection.membership_details import LabelDetails, MembershipRecords, RoleWords
 
 
 def parse_labels(
@@ -67,8 +67,23 @@ def parse_labels(
             )
         )
         or None,
+        role_words=_role_words(records, parsed, context.taxonomy.role_labels.get(post.role_id)),
     )
     return post, details
+
+
+def _role_words(
+    records: Sequence[SourceRecord], parsed: DerivedRoles, role_label: str | None
+) -> RoleWords | None:
+    """The newest record whose label has words for `role_label`, the post's role."""
+    if role_label is None:
+        return None
+    parts = {part.label: part.parsed for part in parsed.parts}
+    for record in sorted(records, key=latest_first, reverse=True):
+        text = parts[record.label].role_words.get(role_label)
+        if text:
+            return RoleWords(text=text, read_at=record.created_at)
+    return None
 
 
 def post_keys(

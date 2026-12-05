@@ -1,7 +1,22 @@
 people:
 - name: Jerry Aubry
-  label: Village President
-  organization: Village Council
-- name: Andrew Grohowski
+  label: Council President
+  organization: Council
+- name: James Kovach
+  label: President Pro-Tem
+  organization: Council
+- name: Anisa Allen
   label: Council Member
-  organization: Village Council
+  organization: Council
+- name: Jennifer Frankford
+  label: Council Member
+  organization: Council
+- name: Andy Grohowski
+  label: Council Member
+  organization: Council
+- name: Harley Maxwell
+  label: Council Member
+  organization: Council
+- name: Kevin Ziegler
+  label: Council Member
+  organization: Council

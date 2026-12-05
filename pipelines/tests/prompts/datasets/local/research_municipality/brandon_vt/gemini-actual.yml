@@ -1,6 +1,9 @@
 people:
+- name: Cecil Reniche-Smith
+  label: Selectboard Chair
+  organization: Selectboard
 - name: Doug Bailey
-  label: Selectboard Member
+  label: Selectboard Vice-Chair
   organization: Selectboard
 - name: Brian Coolidge
   label: Selectboard Member
@@ -11,9 +14,6 @@ people:
 - name: Jeff Haylon
   label: Selectboard Member
   organization: Selectboard
-- name: Cecil Reniche-Smith
-  label: Selectboard Member
-  organization: Selectboard
 - name: Bill Moore
-  label: Moderator
+  label: Town Moderator
   organization: Town Meeting

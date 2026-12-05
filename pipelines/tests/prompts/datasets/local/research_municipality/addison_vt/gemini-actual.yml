@@ -1,18 +1,18 @@
 people:
 - name: Jeffrey Kauffman, Sr.
-  label: Chair, Selectboard
+  label: Chair
   organization: Selectboard
 - name: Geoffrey Grant
-  label: Vice Chair, Selectboard
+  label: Vice Chair
   organization: Selectboard
 - name: Peter Briggs
-  label: Selectboard Member
+  label: Selectboard
   organization: Selectboard
 - name: Christopher Carella
-  label: Selectboard Member
+  label: Selectboard
   organization: Selectboard
 - name: Roger Waterman
-  label: Selectboard Member
+  label: Selectboard
   organization: Selectboard
 - name: Tim Buskey
   label: Moderator
