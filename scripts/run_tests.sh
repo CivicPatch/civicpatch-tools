@@ -8,7 +8,8 @@ changed=$(git diff --cached --name-only --diff-filter=ACMR)
 here=$(dirname "$0")
 
 tests_in() { echo "$changed" | "$here/touched_tests.py" "$1" "$2"; }
-python_in() { echo "$changed" | grep "^$1/.*\.py$" | sed "s|^$1/||" || true; }
+# Only src/, as each pyrightconfig.json includes: a file named to pyright is checked even when excluded.
+python_in() { echo "$changed" | grep "^$1/src/.*\.py$" | grep -v "^civicpatch\.org/src/frontend/" | sed "s|^$1/||" || true; }
 
 PYTEST_NO_TESTS=5
 failed=0

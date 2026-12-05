@@ -11,3 +11,5 @@ class JurisdictionContext(BaseModel):
     taxonomy: Taxonomy
     # Each organization's id -> role id -> what it calls the role (`database.organizations.role_labels`).
     organization_role_labels: dict[str, dict[str, str]]
+    # Each organization's id -> its name, but the officers one's: no "Officers Member" post.
+    organization_names: dict[str, str]

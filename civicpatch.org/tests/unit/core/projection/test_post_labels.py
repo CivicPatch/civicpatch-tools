@@ -20,6 +20,7 @@ _CONTEXT = JurisdictionContext(
     jurisdiction_ocdid="ocd-jurisdiction/country:us/state:zz/government",
     taxonomy=_TAXONOMY,
     organization_role_labels={_COUNCIL: {"member": "Councilor"}},
+    organization_names={},
 )
 
 
@@ -27,19 +28,19 @@ _CONTEXT = JurisdictionContext(
 def test_a_post_is_named_by_what_its_organization_calls_the_role():
     labels = {_COUNCIL: {"member": "Select Board Member"}}
 
-    assert post_role_label(_POST, labels, _TAXONOMY) == "Select Board Member"
+    assert post_role_label(_POST, labels, {}, _TAXONOMY) == "Select Board Member"
 
 
 @pytest.mark.unit
 def test_else_the_roles_own_label_names_it():
-    assert post_role_label(_POST, {}, _TAXONOMY) == "Member"
+    assert post_role_label(_POST, {}, {}, _TAXONOMY) == "Member"
 
 
 @pytest.mark.unit
 def test_a_post_on_the_unmatched_placeholder_is_called_unmatched():
     post = _POST.model_copy(update={"role_id": "unmatched"})
 
-    assert post_role_label(post, {}, _TAXONOMY) == "Unmatched"
+    assert post_role_label(post, {}, {}, _TAXONOMY) == "Unmatched"
 
 
 def _named(post: PostKey, label: str, minutes: int = 0) -> Claim:
@@ -126,3 +127,55 @@ def test_a_reviewers_name_wins_over_the_pages_words():
     [post] = derive_posts([_held(_WARD_1, "Councilmember")], Facts(claims=(_named(_WARD_1, "Position 8"),)), _CONTEXT)
 
     assert (post.role_label, post.label) == ("Councilmember", "Position 8")
+
+
+_CITY_COUNCIL = _CONTEXT.model_copy(update={"organization_names": {_COUNCIL: "City Council"}})
+_SELECT_BOARD = _CONTEXT.model_copy(
+    update={"organization_role_labels": {_COUNCIL: {"member": "Select Board Member"}}, "organization_names": {_COUNCIL: "Select Board"}}
+)
+_NO_ORGANIZATION_LABEL = _CONTEXT.model_copy(update={"organization_role_labels": {}, "organization_names": {_COUNCIL: "City Council"}})
+
+
+@pytest.mark.unit
+def test_page_words_naming_the_organization_leave_the_organizations_label():
+    """Westmorland CA lists its members under "Council"."""
+    [post] = derive_posts([_held(_POST, "Council")], Facts(), _CITY_COUNCIL)
+
+    assert post.role_label == "Councilor"
+
+
+@pytest.mark.unit
+def test_page_words_naming_the_organization_match_whatever_its_spacing():
+    [post] = derive_posts([_held(_POST, "Selectboard")], Facts(), _SELECT_BOARD)
+
+    assert post.role_label == "Select Board Member"
+
+
+@pytest.mark.unit
+def test_a_bare_member_from_the_page_leaves_the_organizations_label():
+    [post] = derive_posts([_held(_POST, "Member")], Facts(), _SELECT_BOARD)
+
+    assert post.role_label == "Select Board Member"
+
+
+@pytest.mark.unit
+def test_a_bare_member_post_reads_as_its_organizations():
+    [post] = derive_posts([_held(_POST, "Council")], Facts(), _NO_ORGANIZATION_LABEL)
+
+    assert post.role_label == "City Council Member"
+
+
+@pytest.mark.unit
+def test_page_words_for_the_role_still_name_the_post():
+    [post] = derive_posts([_held(_POST, "Councilor")], Facts(), _NO_ORGANIZATION_LABEL)
+
+    assert post.role_label == "Councilor"
+
+
+@pytest.mark.unit
+def test_a_role_word_inside_a_longer_word_of_the_name_still_names_the_post():
+    commissioners = _CONTEXT.model_copy(update={"organization_role_labels": {}, "organization_names": {_COUNCIL: "Board of County Commissioners"}})
+
+    [post] = derive_posts([_held(_POST, "Commissioner")], Facts(), commissioners)
+
+    assert post.role_label == "Commissioner"

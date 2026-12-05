@@ -31,7 +31,7 @@ TAXONOMY = build_taxonomy(
         ]
     )
 )
-_CONTEXT = JurisdictionContext(jurisdiction_ocdid=_JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={})
+_CONTEXT = JurisdictionContext(jurisdiction_ocdid=_JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={})
 
 
 def _membership(**overrides) -> Membership:

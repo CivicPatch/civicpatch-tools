@@ -73,7 +73,7 @@ def withdraw(id: str, target: str, entity_type: EntityType) -> Claim:
 
 
 def derive(facts: Facts):
-    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}))
+    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={}))
 
 
 def ids(roster):

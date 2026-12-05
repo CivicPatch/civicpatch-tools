@@ -135,7 +135,7 @@ def _without(facts: Facts, changeset_id: str) -> Facts:
 
 
 def _roster(facts: Facts):
-    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=_JURISDICTION, taxonomy=_TAXONOMY, organization_role_labels={}))
+    return derive_roster(facts, JurisdictionContext(jurisdiction_ocdid=_JURISDICTION, taxonomy=_TAXONOMY, organization_role_labels={}, organization_names={}))
 
 
 @pytest.mark.unit

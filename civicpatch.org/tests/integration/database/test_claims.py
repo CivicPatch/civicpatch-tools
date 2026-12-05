@@ -150,6 +150,7 @@ async def test_a_hand_made_post_without_a_label_override_keeps_the_derived_one()
     async with pool.connection() as conn, conn.cursor() as cur:
         organization_id = await organizations.find_or_create(cur, _OCDID, "Officers")
         await conn.commit()
+    await organizations.set_default(organization_id)
 
     post_id = await posts.create(organization_id, "member", _BASE, 1, user_id)
     assert post_id is not None

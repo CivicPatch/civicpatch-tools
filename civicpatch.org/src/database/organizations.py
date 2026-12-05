@@ -140,6 +140,14 @@ async def role_labels_by_name(cur, jurisdiction_ocdid: str, taxonomy: Taxonomy) 
     return role_labels_by_organization(answer, government.candidate_organizations, taxonomy, claimed_by_name)
 
 
+async def names_by_id_without_officers(cur, jurisdiction_ocdid: str) -> dict[str, str]:
+    await cur.execute(
+        "SELECT id::text, name FROM organizations WHERE jurisdiction_ocdid = %s AND NOT meta_is_default",
+        (jurisdiction_ocdid,),
+    )
+    return {row[0]: row[1] for row in await cur.fetchall()}
+
+
 async def _names_by_id(cur, jurisdiction_ocdid: str) -> dict[str, str]:
     await cur.execute("SELECT id::text, name FROM organizations WHERE jurisdiction_ocdid = %s", (jurisdiction_ocdid,))
     return {row[0]: row[1] for row in await cur.fetchall()}
