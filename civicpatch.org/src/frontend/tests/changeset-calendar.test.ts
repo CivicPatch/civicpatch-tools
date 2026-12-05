@@ -4,16 +4,12 @@ import {
   monthWeeks,
   railMonths,
   shadePercent,
-  type CalendarDay,
+  type RunCalendarDay,
 } from "../pages/changeset-summaries-page/month-model.ts";
 import {
   calendarHref,
   parseCalendarParams,
 } from "../pages/changeset-summaries-page/url-params.ts";
-import {
-  waitingRows,
-  type StateRollup,
-} from "../pages/changeset-summaries-page/waiting-by-state.ts";
 
 const TODAY = "2026-11-18";
 
@@ -34,19 +30,22 @@ describe("monthWeeks", () => {
 });
 
 describe("countsByDay", () => {
-  const day = (state: string, date: string, published: number): CalendarDay => ({
-    state,
+  const day = (date: string, kind: RunCalendarDay["kind"], runs: number): RunCalendarDay => ({
     day: date,
-    published,
-    to_review: 1,
-    dismissed: 0,
-    scrapes: 0,
-    imports: 0,
+    kind,
+    runs,
   });
 
-  it("adds every state's counts for a day", () => {
-    const counts = countsByDay([day("wa", "2026-11-03", 2), day("nj", "2026-11-03", 1)]);
-    expect(counts.get("2026-11-03")).toEqual({ published: 3, to_review: 2, dismissed: 0 });
+  it("puts each pipeline's runs under its day, zero for the rest", () => {
+    const counts = countsByDay([
+      day("2026-11-03", "people_collector", 2),
+      day("2026-11-03", "governing_law_collector", 1),
+    ]);
+    expect(counts.get("2026-11-03")).toEqual({
+      people_collector: 2,
+      governing_law_collector: 1,
+      organizations_collector: 0,
+    });
   });
 });
 
@@ -58,10 +57,8 @@ describe("shadePercent", () => {
 });
 
 describe("railMonths", () => {
-  it("runs the year up to this month", () => {
-    const months = railMonths(TODAY, []);
-    expect(months[0]).toBe("2025-12");
-    expect(months.at(-1)).toBe("2026-11");
+  it("runs from last month to this month", () => {
+    expect(railMonths(TODAY, [])).toEqual(["2026-10", "2026-11"]);
   });
 
   it("runs on to the latest coming election", () => {
@@ -92,24 +89,5 @@ describe("calendar URL", () => {
     expect(calendarHref({ month: "2026-11", day: null }, TODAY)).toBe(
       "/calendar",
     );
-  });
-});
-
-describe("waitingRows", () => {
-  const row = (state: string, to_review: number, oldest_days: number, roster_edits = 0): StateRollup => ({
-    state,
-    running: 0,
-    to_review,
-    oldest_days,
-    published: 0,
-    dismissed: 0,
-    failed_runs: 0,
-    roster_edits,
-    last_run_at: null,
-  });
-
-  it("puts the oldest wait first and leaves out states with nothing to say", () => {
-    const rows = waitingRows([row("wa", 5, 2), row("nj", 1, 9), row("tx", 0, 0), row("ma", 0, 0, 3)]);
-    expect(rows.map((r) => r.state)).toEqual(["nj", "wa", "ma"]);
   });
 });

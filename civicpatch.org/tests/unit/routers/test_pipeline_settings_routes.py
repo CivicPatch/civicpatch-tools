@@ -1,6 +1,7 @@
 """Route contract for every pipeline's cadence and caps per state. Thin: the SQL is integration-tested.
 What is pinned here is the admin gate, the validation, and that each route names its pipeline."""
 
+from datetime import date
 from decimal import Decimal
 from unittest.mock import AsyncMock, patch
 
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 from lib.auth import get_optional_user
 from routers.api import pipeline_settings as settings_router
 from schemas.common import Identity, UserRole
-from schemas.pipeline_settings import GlobalPanel, PipelinePanel
+from schemas.pipeline_settings import GlobalPanel, PipelinePanel, ScheduledRun
 from shared.utils.statuses import PipelineRunKind
 
 pytestmark = pytest.mark.unit
@@ -119,3 +120,25 @@ def test_the_caps_total_is_shown_even_when_it_exceeds_the_global_cap(client):
         body = client.get("/pipeline_settings/global").json()["data"]
 
     assert body["monthly_caps_usd"] == "120"
+
+
+@pytest.mark.parametrize("role", [UserRole.DEFAULT, UserRole.CONTRIBUTORS, UserRole.MAINTAINERS])
+def test_anyone_signed_in_may_read_when_the_schedules_fire(client, role):
+    """The calendar shows them to everyone; the cadence behind them stays admin's to set."""
+    _as(client, role)
+    run = ScheduledRun(state="wa", kind=_LAW, day=date(2026, 9, 8))
+    with patch.object(settings_router, "get_scheduled_runs", new=AsyncMock(return_value=[run])):
+        response = client.get("/pipeline_settings/scheduled_runs?month=2026-09")
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"data": [{"state": "wa", "kind": "governing_law_collector", "day": "2026-09-08"}]}
+
+
+def test_a_signed_out_visitor_may_not_read_when_the_schedules_fire(client):
+    client.app.dependency_overrides[get_optional_user] = lambda: None
+    assert client.get("/pipeline_settings/scheduled_runs?month=2026-09").status_code in (401, 403)
+
+
+def test_a_malformed_month_is_refused_before_it_reaches_sql(client):
+    _as(client, UserRole.DEFAULT)
+    assert client.get("/pipeline_settings/scheduled_runs?month=2026-13").status_code == 422

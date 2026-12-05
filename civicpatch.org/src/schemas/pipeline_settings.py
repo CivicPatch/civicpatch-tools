@@ -92,6 +92,12 @@ class PipelinePanel(BaseModel):
     candidates_due: int
 
 
+class ScheduledRun(BaseModel):
+    state: str
+    kind: PipelineRunKind
+    day: date
+
+
 class GlobalPanel(BaseModel):
     monthly_cap_usd: Decimal | None = None
     spent_this_month_usd: Decimal

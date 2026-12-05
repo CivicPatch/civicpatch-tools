@@ -1,23 +1,22 @@
-// Changeset activity across every state, for maintainers and up: a month of what ran each day and
-// what came of it, and what is waiting on a reviewer in each state.
-//
-// Not a scrape page, and deliberately not named one — `sheet_import` is 76% of changesets and
-// `scrape` 24%, so labelling these figures "scrapes" would misreport three quarters of them.
+// Pipeline runs across every state: a month of what each pipeline ran each day, and what is
+// scheduled to run.
 
 import { component, useEffect, useState } from "haunted";
 import { html, nothing } from "lit-html";
 import "./changeset-summaries.css";
-import { fetchElections, fetchStateCalendarMonth, fetchStateRollup } from "../../api.js";
+import {
+  fetchElections,
+  fetchRunCalendarMonth,
+  fetchScheduledRuns,
+  fetchStateRollup,
+} from "../../api.js";
 import {
   SectionNav,
   SectionNavGroup,
   CURRENT_ITEM,
 } from "../../components/section-nav/index.js";
 import { pane } from "../../components/panel/pane.js";
-import {
-  CHANGESET_OUTCOMES,
-  CHANGESET_OUTCOME_LABELS,
-} from "../../schemas/changeset-outcome.js";
+import { PIPELINE_KINDS, PIPELINE_LABELS } from "../../schemas/pipeline-kinds.js";
 import { type Election } from "./elections.js";
 import { renderMonthGrid } from "./month-grid.js";
 import {
@@ -27,22 +26,32 @@ import {
   railMonths,
   sumCounts,
   totalOf,
-  type CalendarDay,
   type DayCounts,
+  type RunCalendarDay,
 } from "./month-model.js";
 import { calendarHref, parseCalendarParams } from "./url-params.js";
-import { renderWaitingByState, type StateRollup } from "./waiting-by-state.js";
+import { type ScheduledRun } from "./scheduled-runs.js";
 
 const WINDOW_DAYS = 30;
+
+interface StateRollup {
+  state: string;
+  running: number;
+  to_review: number;
+  oldest_days: number;
+  published: number;
+  dismissed: number;
+  failed_runs: number;
+  roster_edits: number;
+  last_run_at: string | null;
+}
 
 const todayUtc = () => isoDay(Date.now());
 
 function renderLegend(totals: DayCounts) {
   return html`<p class="cs-legend">
-    ${CHANGESET_OUTCOMES.map(
-      (outcome) => html`<span class="cs-outcome cs-outcome--${outcome}"
-        >${CHANGESET_OUTCOME_LABELS[outcome]} ${totals[outcome]}</span
-      >`,
+    ${PIPELINE_KINDS.map(
+      (kind) => html`<span>${PIPELINE_LABELS[kind].toLowerCase()} ${totals[kind]}</span>`,
     )}
     <span class="cs-note">a day's shade is its volume</span>
   </p>`;
@@ -65,13 +74,14 @@ function CivChangesetSummaries() {
   const [params] = useState(() => parseCalendarParams(window.location.search, today));
   const [openDay, setOpenDay] = useState<string | null>(params.day);
   const [rollup, setRollup] = useState<StateRollup[] | null>(null);
-  const [days, setDays] = useState<CalendarDay[] | null>(null);
+  const [days, setDays] = useState<RunCalendarDay[] | null>(null);
   const [elections, setElections] = useState<Election[]>([]);
+  const [scheduledRuns, setScheduledRuns] = useState<ScheduledRun[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([fetchStateRollup(WINDOW_DAYS), fetchStateCalendarMonth(params.month)])
-      .then(([states, month]: [StateRollup[], CalendarDay[]]) => {
+    Promise.all([fetchStateRollup(WINDOW_DAYS), fetchRunCalendarMonth(params.month)])
+      .then(([states, month]: [StateRollup[], RunCalendarDay[]]) => {
         setRollup(states);
         setDays(month);
       })
@@ -83,6 +93,13 @@ function CivChangesetSummaries() {
     fetchElections()
       .then(setElections)
       .catch(() => setElections([]));
+  }, []);
+
+  // Likewise: a failed read only loses the schedule chips.
+  useEffect(() => {
+    fetchScheduledRuns(params.month)
+      .then(setScheduledRuns)
+      .catch(() => setScheduledRuns([]));
   }, []);
 
   // replaceState: opening a day is not a page to come back to with Back.
@@ -111,7 +128,7 @@ function CivChangesetSummaries() {
       : html`
           ${pane(
             html`<b>${monthLabel(params.month)}</b>
-              <span class="pane__title-right">${totalOf(totals)} changesets</span>`,
+              <span class="pane__title-right">${totalOf(totals)} runs</span>`,
             null,
             html`${renderLegend(totals)} ${renderRunning(rollup)}
             ${renderMonthGrid({
@@ -119,21 +136,17 @@ function CivChangesetSummaries() {
               today,
               counts,
               elections,
+              scheduledRuns,
               openDay,
               onPick: handlePick,
             })}`,
-          )}
-          ${pane(
-            html`<b>waiting by state</b><span class="pane__title-right">oldest first</span>`,
-            null,
-            renderWaitingByState(rollup, WINDOW_DAYS),
           )}
         `;
 
   return html`
     <div class="cs-page page-content" data-layout="mux">
       <div class="page-head">
-        <h1 class="page-head__title">Changesets</h1>
+        <h1 class="page-head__title">Pipeline runs</h1>
       </div>
       <div class="sectioned">
         <div class="sectioned__rail">${rail}</div>

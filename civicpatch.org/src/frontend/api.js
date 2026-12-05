@@ -1014,13 +1014,23 @@ const summariesRequest = async (path) => {
 export const fetchStateRollup = async (windowDays) =>
   summariesRequest(`/rollup?window_days=${windowDays}`);
 
-export const fetchStateCalendarMonth = async (month) =>
-  summariesRequest(`/calendar?month=${month}`);
+const RUN_SUMMARIES_URL = `/api/v1/pipeline_run_summaries`;
 
-// `state` null is every state.
-export const fetchStateDay = async (day, limit, offset) => {
+const runSummariesRequest = async (path) => {
+  const res = await fetch(`${RUN_SUMMARIES_URL}${path}`, {
+    credentials: "include",
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(parseSaveError(body, res.status));
+  return body.data;
+};
+
+export const fetchRunCalendarMonth = async (month) =>
+  runSummariesRequest(`/calendar?month=${month}`);
+
+export const fetchRunDay = async (day, limit, offset) => {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
-  return summariesRequest(`/days/${day}?${params}`);
+  return runSummariesRequest(`/days/${day}?${params}`);
 };
 
 export const fetchElections = async () => {
@@ -1047,6 +1057,9 @@ const pipelineSettingsRequest = async (path, options = {}) => {
   if (!res.ok) throw new Error(parseSaveError(body, res.status));
   return body.data;
 };
+
+export const fetchScheduledRuns = async (month) =>
+  pipelineSettingsRequest(`/scheduled_runs?month=${month}`);
 
 const pipelinePath = (state, kind) =>
   `/${encodeURIComponent(state)}/${encodeURIComponent(kind)}`;

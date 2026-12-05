@@ -1,22 +1,24 @@
-"""Cadence and caps for each pipeline in each state, and the global cap. Admin throughout: how often
-a pipeline runs is what it costs, so one role sets both."""
+"""Cadence and caps for each pipeline in each state, and the global cap. Admin, since how often a
+pipeline runs is what it costs; only the dates the schedules fire on are open to anyone signed in."""
 
 import logging
 
 from database import pipeline_settings as db
 from database.global_settings import set_global_cap
-from fastapi import APIRouter, Depends
+from core.calendar_range import MONTH_PATTERN, month_range
+from fastapi import APIRouter, Depends, Query
 from lib.auth import require_route_access
 from lib.temporal.client import get_client
 from lib.temporal.schedules import reconcile_state_schedule
 from schemas.common import Identity, RouteCategory, UserRole
 from schemas.pipeline_settings import SetCadenceRequest, SetCapsRequest, SetGlobalCapRequest
-from services.pipeline_settings import get_global_panel, get_pipeline_panel
+from services.pipeline_settings import get_global_panel, get_pipeline_panel, get_scheduled_runs
 from shared.utils.statuses import PipelineRunKind
 
 logger = logging.getLogger(__name__)
 
 _ADMIN = require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+_SIGNED_IN = require_route_access(RouteCategory.AUTHENTICATED)
 
 
 def get_router() -> APIRouter:
@@ -30,6 +32,12 @@ def get_router() -> APIRouter:
     async def put_global_cap_endpoint(body: SetGlobalCapRequest, user: Identity = Depends(_ADMIN)):
         await set_global_cap(body.monthly_cap_usd, user.user_id)
         return {"data": (await get_global_panel()).model_dump(mode="json")}
+
+    @router.get("/scheduled_runs", dependencies=[Depends(_SIGNED_IN)])
+    async def get_scheduled_runs_endpoint(month: str = Query(pattern=MONTH_PATTERN)):
+        """Every day a pipeline's schedule fires in `month`, as `YYYY-MM`, in every state."""
+        runs = await get_scheduled_runs(month_range(month))
+        return {"data": [run.model_dump(mode="json") for run in runs]}
 
     @router.get("/{state}/{kind}")
     async def get_pipeline_settings_endpoint(state: str, kind: PipelineRunKind, _: Identity = Depends(_ADMIN)):

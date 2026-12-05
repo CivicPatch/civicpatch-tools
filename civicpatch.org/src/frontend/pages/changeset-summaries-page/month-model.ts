@@ -1,23 +1,19 @@
 // The month grid's pure parts: its weeks, each day's counts and shade, and the rail's months.
 // Days are UTC dates, as the calendar API buckets them.
 
-import { ChangesetOutcome } from "../../schemas/changeset-outcome.js";
+import { PIPELINE_KINDS, type PipelineKind } from "../../schemas/pipeline-kinds.js";
 
-export interface CalendarDay {
-  state: string;
+export interface RunCalendarDay {
   day: string;
-  published: number;
-  to_review: number;
-  dismissed: number;
-  scrapes: number;
-  imports: number;
+  kind: PipelineKind;
+  runs: number;
 }
 
-export type DayCounts = Record<ChangesetOutcome, number>;
+export type DayCounts = Record<PipelineKind, number>;
 
 const DAY_MS = 86_400_000;
 const WEEK = 7;
-const EMPTY: DayCounts = { published: 0, to_review: 0, dismissed: 0 };
+const EMPTY = Object.fromEntries(PIPELINE_KINDS.map((kind) => [kind, 0])) as DayCounts;
 
 export const monthOf = (day: string) => day.slice(0, 7);
 
@@ -34,16 +30,14 @@ export function monthWeeks(month: string): string[][] {
   return weeks;
 }
 
-const add = (a: DayCounts, b: DayCounts): DayCounts => ({
-  published: a.published + b.published,
-  to_review: a.to_review + b.to_review,
-  dismissed: a.dismissed + b.dismissed,
-});
+const add = (a: DayCounts, b: DayCounts) =>
+  Object.fromEntries(PIPELINE_KINDS.map((kind) => [kind, a[kind] + b[kind]])) as DayCounts;
 
-export function countsByDay(days: CalendarDay[]): Map<string, DayCounts> {
+export function countsByDay(days: RunCalendarDay[]): Map<string, DayCounts> {
   const byDay = new Map<string, DayCounts>();
-  for (const day of days) {
-    byDay.set(day.day, add(byDay.get(day.day) ?? EMPTY, day));
+  for (const row of days) {
+    const counts = byDay.get(row.day) ?? EMPTY;
+    byDay.set(row.day, { ...counts, [row.kind]: counts[row.kind] + row.runs });
   }
   return byDay;
 }
@@ -52,9 +46,9 @@ export const sumCounts = (counts: Iterable<DayCounts>): DayCounts =>
   [...counts].reduce(add, EMPTY);
 
 export const totalOf = (counts: DayCounts) =>
-  counts.published + counts.to_review + counts.dismissed;
+  PIPELINE_KINDS.reduce((total, kind) => total + counts[kind], 0);
 
-// A day's shade grows with its volume up to a cap, so one huge import day cannot wash out the rest.
+// A day's shade grows with its volume up to a cap, so one huge batch cannot wash out the rest.
 const SHADE_MIN_PERCENT = 6;
 const SHADE_RANGE_PERCENT = 26;
 const SHADE_CAP = 30;
@@ -62,8 +56,8 @@ const SHADE_CAP = 30;
 export const shadePercent = (total: number) =>
   Math.round(SHADE_MIN_PERCENT + (Math.min(total, SHADE_CAP) / SHADE_CAP) * SHADE_RANGE_PERCENT);
 
-// The year up to this month, then on to the month of the latest election coming up.
-const RAIL_MONTHS_BACK = 11;
+// Last month and this one, then on to the month of the latest election coming up.
+const RAIL_MONTHS_BACK = 1;
 
 export function railMonths(today: string, electionDates: string[]): string[] {
   const current = monthOf(today);

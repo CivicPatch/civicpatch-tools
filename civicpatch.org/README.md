@@ -86,6 +86,10 @@ A page the visitor can't view redirects to `/`.
 - Create a post in an organization.
 - Assign a person to a post and set their office label.
 - View Activity.
+- Read the days each pipeline's schedule fires in a month:
+  `GET /api/v1/pipeline_settings/scheduled_runs`. Setting the cadence stays with admins.
+- Read how many runs each pipeline started per day, and one day's runs with their status:
+  `/api/v1/pipeline_run_summaries`. A run's own details stay with maintainers.
 - Read jurisdictions, people, review cards and unmatched role text through the API.
 - Read a jurisdiction's collected source pages through the API; the service key may too. Not
   public. (Its governing law is on the public jurisdiction GET, as `extras_governing_law`.)
