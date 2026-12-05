@@ -106,7 +106,8 @@ step 3.
   - Select Board: Select Board Member (elected; § 2526(4)), Chair and Vice Chair as member roles.
   - Town Council (council towns): Council Member (elected; charter), Chair or Mayor as member roles.
   - Town Officers: Town Manager (appointed; § 2632, or charter).
-  - Plantation Board of Assessors: Assessor (elected; § 7001(4), § 7007), Chair as a member role.
+  - Plantation Select Board: Select Board Member or Assessor, whichever the page uses (elected; § 7001(4); the
+    assessors "are considered the members of the select board", § 7007), Chair as a member role.
 - **Left out:** moderator (per meeting, § 2524), clerk, treasurer, tax collector, assessors (in towns), overseers,
   road commissioners, constables (task offices), school committee (special-purpose), administrative assistant (no
   statute).

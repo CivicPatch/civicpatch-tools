@@ -38,11 +38,13 @@ function VerifyCta({
     }
   };
 
+  const canStart = toReviewCount > 0 && !starting;
+
   return html`
     <button
       class="verify-cta"
       type="button"
-      ?disabled=${starting || (!hasActiveSession && toReviewCount === 0)}
+      ?disabled=${!hasActiveSession && !canStart}
       @click=${handleVerifyClick}
     >
       ${hasActiveSession ? "resume" : "review"}${state ? ` ${stateNameForCode(state).toLowerCase()}` : ""}

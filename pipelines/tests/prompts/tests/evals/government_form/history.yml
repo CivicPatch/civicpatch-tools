@@ -21,3 +21,72 @@ runs:
     seattle_wa: 1.0
     travis_tx: 1.0
   dispositions: {}
+- timestamp: '2026-12-04T05:45:32+00:00'
+  provider: gemini
+  model: gemini-3.5-flash-lite
+  prompt_sha256: a29a2f6a5201
+  cost_usd: 0.0
+  elapsed_seconds: 108.01
+  scores:
+    cases_passed: 1.0
+  cases:
+    awendaw_sc: 1.0
+    brookline_ma: 1.0
+    haralson_ga: 1.0
+    irvine_ca: 1.0
+    jackson_tn: 1.0
+    king_wa: 1.0
+    mansfield_nj: 1.0
+    maui_hi: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    nashua_nh: 1.0
+    seattle_wa: 1.0
+    travis_tx: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T05:51:13+00:00'
+  provider: gemini
+  model: gemini-3.1-flash-lite
+  prompt_sha256: a29a2f6a5201
+  cost_usd: 0.0
+  elapsed_seconds: 124.29
+  scores:
+    cases_passed: 1.0
+  cases:
+    awendaw_sc: 1.0
+    brookline_ma: 1.0
+    haralson_ga: 1.0
+    irvine_ca: 1.0
+    jackson_tn: 1.0
+    king_wa: 1.0
+    mansfield_nj: 1.0
+    maui_hi: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    nashua_nh: 1.0
+    seattle_wa: 1.0
+    travis_tx: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T05:57:58+00:00'
+  provider: gemini
+  model: gemini-3.8-flash
+  prompt_sha256: a29a2f6a5201
+  cost_usd: 0.0
+  elapsed_seconds: 175.41
+  scores:
+    cases_passed: 1.0
+  cases:
+    awendaw_sc: 1.0
+    brookline_ma: 1.0
+    haralson_ga: 1.0
+    irvine_ca: 1.0
+    jackson_tn: 1.0
+    king_wa: 1.0
+    mansfield_nj: 1.0
+    maui_hi: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    nashua_nh: 1.0
+    seattle_wa: 1.0
+    travis_tx: 1.0
+  dispositions: {}

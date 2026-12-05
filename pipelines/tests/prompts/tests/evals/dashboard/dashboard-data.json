@@ -109574,13 +109574,25 @@
      "cases_total": 3,
      "priority_scores": {},
      "cost_usd": 0.0,
-     "ran_at": "2026-09-16T19:51:25+00:00"
+     "ran_at": "2026-12-04T06:09:03+00:00"
     }
    ],
    "matrix": {
     "lineages": [
      {
+      "model": "gemini-3.1-flash-lite",
+      "provider": "gemini"
+     },
+     {
       "model": "gemini-3.1-flash-lite-preview",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.8-flash",
       "provider": "gemini"
      }
     ],
@@ -109592,12 +109604,284 @@
         "mean_score": 1.0,
         "run_count": 1,
         "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
        }
       ]
      }
     ]
    },
-   "comparison": null,
+   "comparison": {
+    "default_baseline_index": 3,
+    "default_candidate_index": 2,
+    "pairs": [
+     {
+      "baseline_index": 0,
+      "candidate_index": 1,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 2,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 3,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 0,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 2,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 3,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 0,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 1,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 3,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 0,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 1,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 2,
+      "prompt_sha256": "2f5553c8a7d9",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 3,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     }
+    ]
+   },
    "trends": {
     "providers": [
      "gemini"
@@ -109625,24 +109909,60 @@
           "timestamp": "2026-09-16T19:51:25+00:00",
           "prompt_sha256": "2f5553c8a7d9",
           "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:48:42+00:00",
+          "prompt_sha256": "2f5553c8a7d9",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:54:35+00:00",
+          "prompt_sha256": "2f5553c8a7d9",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T06:09:03+00:00",
+          "prompt_sha256": "2f5553c8a7d9",
+          "score": 1.0
          }
         ]
        }
       ]
      }
     ],
-    "run_count": 3
+    "run_count": 6
    },
    "prompt_versions": [
     {
      "prompt_sha256": "2f5553c8a7d9",
      "text": "\n    Find the official government website for this jurisdiction: Harrison city, Clare County, Michigan\n\n    Return the homepage URL of the official local government website\n    (city hall, township, village, borough, etc.) specifically for Harrison city, Clare County, Michigan.\n    Do not return news sites, Wikipedia, county portals, or unofficial directories.\n\n    Return a JSON object:\n    ```json\n    { \"url\": \"https://...\" }\n    ```\n    If you cannot find any official government website, return:\n    ```json\n    { \"url\": null }\n    ```\n\n    IMPORTANT: Return only valid JSON. Do not include any other text.\n    ",
      "first_run_at": "2026-08-15T23:42:30+00:00",
-     "last_run_at": "2026-09-16T19:51:25+00:00",
+     "last_run_at": "2026-12-04T06:09:03+00:00",
      "providers": [
       "gemini"
      ],
      "runs": [
+      {
+       "timestamp": "2026-12-04T06:09:03+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:54:35+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:48:42+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      },
       {
        "timestamp": "2026-09-16T19:51:25+00:00",
        "provider": "gemini",
@@ -109695,21 +110015,21 @@
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "london_township_mi",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "milton_township_mi",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      }
     ],
     "movements": [
@@ -109751,11 +110071,11 @@
      "blocked": false,
      "gate_failures": [],
      "failed_case_ids": [],
-     "cases_passed": 0,
-     "cases_total": 12,
+     "cases_passed": 13,
+     "cases_total": 13,
      "priority_scores": {},
      "cost_usd": 0.0,
-     "ran_at": "2026-09-29T04:58:33+00:00"
+     "ran_at": "2026-12-04T05:57:58+00:00"
     }
    ],
    "matrix": {
@@ -109763,9 +110083,42 @@
      {
       "model": "gemini-2.5-flash",
       "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.1-flash-lite",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini"
      }
     ],
     "rows": [
+     {
+      "prompt_sha256": "a29a2f6a5201",
+      "cells": [
+       null,
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       }
+      ]
+     },
      {
       "prompt_sha256": "11b1f6c05b1e",
       "cells": [
@@ -109773,20 +110126,332 @@
         "mean_score": 1.0,
         "run_count": 1,
         "mean_cost_usd": 0.0
-       }
+       },
+       null,
+       null,
+       null
       ]
      }
     ]
    },
-   "comparison": null,
+   "comparison": {
+    "default_baseline_index": 3,
+    "default_candidate_index": 2,
+    "pairs": [
+     {
+      "baseline_index": 0,
+      "candidate_index": 1,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 2,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 3,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 0,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 2,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 3,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 0,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 1,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 3,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 0,
+      "prompt_sha256": null,
+      "baseline": null,
+      "candidate": null,
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 0,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 1,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 2,
+      "prompt_sha256": "a29a2f6a5201",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 13,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     }
+    ]
+   },
    "trends": {
     "providers": [
      "gemini"
     ],
-    "charts": [],
-    "run_count": 1
+    "charts": [
+     {
+      "metric": "cases_passed",
+      "is_priority": false,
+      "gate_floor": null,
+      "series": [
+       {
+        "provider": "gemini",
+        "points": [
+         {
+          "timestamp": "2026-09-29T04:58:33+00:00",
+          "prompt_sha256": "11b1f6c05b1e",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:45:32+00:00",
+          "prompt_sha256": "a29a2f6a5201",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:51:13+00:00",
+          "prompt_sha256": "a29a2f6a5201",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:57:58+00:00",
+          "prompt_sha256": "a29a2f6a5201",
+          "score": 1.0
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "run_count": 4
    },
    "prompt_versions": [
+    {
+     "prompt_sha256": "a29a2f6a5201",
+     "text": "\n    Which form of government does this municipality use: Awendaw town, South Carolina\n\n    Answer with exactly one of these values:\n    - mayor_council: a council plus a separately elected mayor who does not sit on it\n    - council_manager: a council; a mayor, if there is one, sits on it; with or without an appointed manager\n    - commission: elected commissioners who together govern and each head a department\n    - township_board: one elected board whose presiding officer sits and votes on it\n    - open_town_meeting: a select board or board of selectmen, with an open town meeting\n    - representative_town_meeting: a select board, with elected town meeting members\n\n    The test between mayor_council and the one-board forms: does the chief executive sit and vote on the governing body? If they do, it is not mayor_council. Township committees, boards of supervisors or trustees, and New York towns and villages are township_board.\n\n    Return a JSON object:\n    ```json\n    { \"government_form\": \"<value>\", \"source\": \"<url you relied on>\" }\n    ```\n\n    IMPORTANT: Return only valid JSON. Do not include any other text.\n    ",
+     "first_run_at": "2026-12-04T05:45:32+00:00",
+     "last_run_at": "2026-12-04T05:57:58+00:00",
+     "providers": [
+      "gemini"
+     ],
+     "runs": [
+      {
+       "timestamp": "2026-12-04T05:57:58+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:51:13+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:45:32+00:00",
+       "provider": "gemini",
+       "scores": {
+        "cases_passed": 1.0
+       }
+      }
+     ],
+     "previous_sha256": "11b1f6c05b1e",
+     "diff": [
+      {
+       "kind": "context",
+       "text": " "
+      },
+      {
+       "kind": "removed",
+       "text": "-    Which form of government does this municipality use: Brookline town, Massachusetts"
+      },
+      {
+       "kind": "added",
+       "text": "+    Which form of government does this municipality use: Awendaw town, South Carolina"
+      },
+      {
+       "kind": "context",
+       "text": " "
+      },
+      {
+       "kind": "context",
+       "text": "     - mayor_council: a council plus a separately elected mayor who does not sit on it"
+      },
+      {
+       "kind": "removed",
+       "text": "-    - council_manager: a council with an appointed manager; any mayor sits on the council"
+      },
+      {
+       "kind": "added",
+       "text": "+    - council_manager: a council; a mayor, if there is one, sits on it; with or without an appointed manager"
+      },
+      {
+       "kind": "context",
+       "text": "     - commission: elected commissioners who together govern and each head a department"
+      }
+     ]
+    },
     {
      "prompt_sha256": "11b1f6c05b1e",
      "text": "\n    Which form of government does this municipality use: Brookline town, Massachusetts\n\n    Answer with exactly one of these values:\n    - mayor_council: a council plus a separately elected mayor who does not sit on it\n    - council_manager: a council with an appointed manager; any mayor sits on the council\n    - commission: elected commissioners who together govern and each head a department\n    - township_board: one elected board whose presiding officer sits and votes on it\n    - open_town_meeting: a select board or board of selectmen, with an open town meeting\n    - representative_town_meeting: a select board, with elected town meeting members\n\n    The test between mayor_council and the one-board forms: does the chief executive sit and vote on the governing body? If they do, it is not mayor_council. Township committees, boards of supervisors or trustees, and New York towns and villages are township_board.\n\n    Return a JSON object:\n    ```json\n    { \"government_form\": \"<value>\", \"source\": \"<url you relied on>\" }\n    ```\n\n    IMPORTANT: Return only valid JSON. Do not include any other text.\n    ",
@@ -109817,7 +110482,7 @@
       "metric": "cases passed",
       "cells": [
        {
-        "score": 0.0,
+        "score": 1.0,
         "swing_is_wide": false,
         "half_swing": 0.0,
         "missing_count": null
@@ -109830,91 +110495,104 @@
     ],
     "case_rows": [
      {
+      "case_id": "awendaw_sc",
+      "scores": [
+       1.0
+      ],
+      "stability": "steady"
+     },
+     {
       "case_id": "brookline_ma",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "haralson_ga",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "irvine_ca",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "jackson_tn",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "king_wa",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "mansfield_nj",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "maui_hi",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "milford_mi",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "millbury_ma",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "nashua_nh",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "seattle_wa",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      },
      {
       "case_id": "travis_tx",
       "scores": [
        1.0
       ],
-      "stability": "unknown"
+      "stability": "steady"
      }
     ],
-    "movements": []
+    "movements": [
+     {
+      "provider": "gemini",
+      "regressed": [],
+      "improved": []
+     }
+    ]
    },
    "latest_mismatches": {},
    "case_inputs": {
@@ -117776,11 +118454,11 @@
      "blocked": false,
      "gate_failures": [],
      "failed_case_ids": [],
-     "cases_passed": 5,
-     "cases_total": 5,
+     "cases_passed": 11,
+     "cases_total": 11,
      "priority_scores": {},
      "cost_usd": 0.0,
-     "ran_at": "2026-10-16T16:16:30+00:00"
+     "ran_at": "2026-12-04T06:07:39+00:00"
     }
    ],
    "matrix": {
@@ -117788,19 +118466,21 @@
      {
       "model": "gemini-2.5-flash",
       "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.1-flash-lite",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "gemini"
+     },
+     {
+      "model": "gemini-3.8-flash",
+      "provider": "gemini"
      }
     ],
     "rows": [
-     {
-      "prompt_sha256": "6a3d5e648e6f",
-      "cells": [
-       {
-        "mean_score": 1.0,
-        "run_count": 3,
-        "mean_cost_usd": 0.0
-       }
-      ]
-     },
      {
       "prompt_sha256": "1f69a1143b83",
       "cells": [
@@ -117808,7 +118488,35 @@
         "mean_score": 1.0,
         "run_count": 5,
         "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
+       },
+       {
+        "mean_score": 1.0,
+        "run_count": 1,
+        "mean_cost_usd": 0.0
        }
+      ]
+     },
+     {
+      "prompt_sha256": "6a3d5e648e6f",
+      "cells": [
+       {
+        "mean_score": 1.0,
+        "run_count": 3,
+        "mean_cost_usd": 0.0
+       },
+       null,
+       null,
+       null
       ]
      },
      {
@@ -117818,7 +118526,10 @@
         "mean_score": 1.0,
         "run_count": 1,
         "mean_cost_usd": 0.0
-       }
+       },
+       null,
+       null,
+       null
       ]
      },
      {
@@ -117828,12 +118539,272 @@
         "mean_score": 1.0,
         "run_count": 2,
         "mean_cost_usd": 0.0
-       }
+       },
+       null,
+       null,
+       null
       ]
      }
     ]
    },
-   "comparison": null,
+   "comparison": {
+    "default_baseline_index": 3,
+    "default_candidate_index": 2,
+    "pairs": [
+     {
+      "baseline_index": 0,
+      "candidate_index": 1,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 2,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 0,
+      "candidate_index": 3,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 0,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 2,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 1,
+      "candidate_index": 3,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 0,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 1,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 2,
+      "candidate_index": 3,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 0,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 5,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 1,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     },
+     {
+      "baseline_index": 3,
+      "candidate_index": 2,
+      "prompt_sha256": "1f69a1143b83",
+      "baseline": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "candidate": {
+       "mean_score": 1.0,
+       "run_count": 1,
+       "mean_cost_usd": 0.0
+      },
+      "regressed": [],
+      "improved": [],
+      "unchanged_count": 11,
+      "has_value_detail": false,
+      "newly_wrong": [],
+      "fixed": []
+     }
+    ]
+   },
    "trends": {
     "providers": [
      "gemini"
@@ -117900,6 +118871,21 @@
          {
           "timestamp": "2026-10-22T22:12:07+00:00",
           "prompt_sha256": "6a3d5e648e6f",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:47:53+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:53:37+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T06:07:39+00:00",
+          "prompt_sha256": "1f69a1143b83",
           "score": 1.0
          }
         ]
@@ -117968,6 +118954,21 @@
           "timestamp": "2026-10-22T22:12:07+00:00",
           "prompt_sha256": "6a3d5e648e6f",
           "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:47:53+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T05:53:37+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 1.0
+         },
+         {
+          "timestamp": "2026-12-04T06:07:39+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 1.0
          }
         ]
        }
@@ -118035,6 +119036,21 @@
           "timestamp": "2026-10-22T22:12:07+00:00",
           "prompt_sha256": "6a3d5e648e6f",
           "score": 0.4636363636363636
+         },
+         {
+          "timestamp": "2026-12-04T05:47:53+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.6464646464646464
+         },
+         {
+          "timestamp": "2026-12-04T05:53:37+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.6477272727272727
+         },
+         {
+          "timestamp": "2026-12-04T06:07:39+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.8181818181818182
          }
         ]
        }
@@ -118102,92 +119118,69 @@
           "timestamp": "2026-10-22T22:12:07+00:00",
           "prompt_sha256": "6a3d5e648e6f",
           "score": 0.8955627705627706
+         },
+         {
+          "timestamp": "2026-12-04T05:47:53+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.9476190476190477
+         },
+         {
+          "timestamp": "2026-12-04T05:53:37+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.8735930735930736
+         },
+         {
+          "timestamp": "2026-12-04T06:07:39+00:00",
+          "prompt_sha256": "1f69a1143b83",
+          "score": 0.990909090909091
          }
         ]
        }
       ]
      }
     ],
-    "run_count": 11
+    "run_count": 14
    },
    "prompt_versions": [
-    {
-     "prompt_sha256": "6a3d5e648e6f",
-     "text": "\n    Provide the current elected officials for the specified city, including the Mayor (if applicable)\n    and other elected members of the local government. Format the response as a JSON object.\n\n    Municipality: Addison town, Vermont\n\n    Its government probably has these bodies and offices. Check them: list the offices that actually exist, even ones not named here.\n    - Selectboard: usually Select Board Member, Chair, Vice Chair\n    - Town Meeting: usually Moderator\n\n    Its governing law (charter or statute) establishes these offices. Find who holds each now, and list every other official you find as well.\n    - Selectboard: selectboard member (elected by voters); chair (1, chosen by the body from its members)\n    - Town Meeting: Moderator (1, elected by voters)\n\n    Instructions:\n    1. Identify the elected officials in the local government,\n       including the Mayor (if applicable).\n       1.1. For each official, extract only:\n            - name: Full name only (no titles)\n            - label: The office they hold, exactly as the municipality writes it\n              (\"Council Member, Ward 3\"). One string, not split into parts.\n            - organization: The body they sit on (\"City Council\"); if it is one of the\n              bodies listed above, use that name\n    3. Create a JSON object with the following structure:\n       ```json\n       {\n         \"people\": [\n           {\n             \"name\": \"Name of the official\",\n             \"label\": \"Office as written\",\n             \"organization\": \"Body they sit on\"\n           }\n         ]\n       }\n       ```\n\n    IMPORTANT: If the response contains anything other than a valid JSON object,\n    it will be considered incorrect. Ensure the response is strictly JSON.\n    Verify that the response is valid JSON before returning it.\n    If it is not valid JSON, retry the generation.\n    ",
-     "first_run_at": "2026-10-22T22:01:57+00:00",
-     "last_run_at": "2026-10-22T22:12:07+00:00",
-     "providers": [
-      "gemini"
-     ],
-     "runs": [
-      {
-       "timestamp": "2026-10-22T22:12:07+00:00",
-       "provider": "gemini",
-       "scores": {
-        "body": 1.0,
-        "cases_passed": 1.0,
-        "name_match": 0.4636363636363636,
-        "recall": 0.8955627705627706
-       }
-      },
-      {
-       "timestamp": "2026-10-22T22:06:56+00:00",
-       "provider": "gemini",
-       "scores": {
-        "body": 1.0,
-        "cases_passed": 1.0,
-        "name_match": 0.6454545454545454,
-        "recall": 0.9215367965367967
-       }
-      },
-      {
-       "timestamp": "2026-10-22T22:01:57+00:00",
-       "provider": "gemini",
-       "scores": {
-        "body": 1.0,
-        "cases_passed": 1.0,
-        "name_match": 0.6454545454545454,
-        "recall": 0.9301948051948052
-       }
-      }
-     ],
-     "previous_sha256": "1f69a1143b83",
-     "diff": [
-      {
-       "kind": "context",
-       "text": "     - Town Meeting: usually Moderator"
-      },
-      {
-       "kind": "added",
-       "text": "+"
-      },
-      {
-       "kind": "added",
-       "text": "+    Its governing law (charter or statute) establishes these offices. Find who holds each now, and list every other official you find as well."
-      },
-      {
-       "kind": "added",
-       "text": "+    - Selectboard: selectboard member (elected by voters); chair (1, chosen by the body from its members)"
-      },
-      {
-       "kind": "added",
-       "text": "+    - Town Meeting: Moderator (1, elected by voters)"
-      },
-      {
-       "kind": "context",
-       "text": " "
-      }
-     ]
-    },
     {
      "prompt_sha256": "1f69a1143b83",
      "text": "\n    Provide the current elected officials for the specified city, including the Mayor (if applicable)\n    and other elected members of the local government. Format the response as a JSON object.\n\n    Municipality: Addison town, Vermont\n\n    Its government probably has these bodies and offices. Check them: list the offices that actually exist, even ones not named here.\n    - Selectboard: usually Select Board Member, Chair, Vice Chair\n    - Town Meeting: usually Moderator\n\n    Instructions:\n    1. Identify the elected officials in the local government,\n       including the Mayor (if applicable).\n       1.1. For each official, extract only:\n            - name: Full name only (no titles)\n            - label: The office they hold, exactly as the municipality writes it\n              (\"Council Member, Ward 3\"). One string, not split into parts.\n            - organization: The body they sit on (\"City Council\"); if it is one of the\n              bodies listed above, use that name\n    3. Create a JSON object with the following structure:\n       ```json\n       {\n         \"people\": [\n           {\n             \"name\": \"Name of the official\",\n             \"label\": \"Office as written\",\n             \"organization\": \"Body they sit on\"\n           }\n         ]\n       }\n       ```\n\n    IMPORTANT: If the response contains anything other than a valid JSON object,\n    it will be considered incorrect. Ensure the response is strictly JSON.\n    Verify that the response is valid JSON before returning it.\n    If it is not valid JSON, retry the generation.\n    ",
      "first_run_at": "2026-10-22T21:29:16+00:00",
-     "last_run_at": "2026-10-22T22:09:43+00:00",
+     "last_run_at": "2026-12-04T06:07:39+00:00",
      "providers": [
       "gemini"
      ],
      "runs": [
+      {
+       "timestamp": "2026-12-04T06:07:39+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.8181818181818182,
+        "recall": 0.990909090909091
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:53:37+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.6477272727272727,
+        "recall": 0.8735930735930736
+       }
+      },
+      {
+       "timestamp": "2026-12-04T05:47:53+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.6464646464646464,
+        "recall": 0.9476190476190477
+       }
+      },
       {
        "timestamp": "2026-10-22T22:09:43+00:00",
        "provider": "gemini",
@@ -118239,7 +119232,7 @@
        }
       }
      ],
-     "previous_sha256": "cbff758c2088",
+     "previous_sha256": "6a3d5e648e6f",
      "diff": [
       {
        "kind": "context",
@@ -118251,7 +119244,7 @@
       },
       {
        "kind": "removed",
-       "text": "-    Its governing law (charter or statute) establishes these offices. Find who holds each now; leave out an office whose holder you cannot find, and never guess a name."
+       "text": "-    Its governing law (charter or statute) establishes these offices. Find who holds each now, and list every other official you find as well."
       },
       {
        "kind": "removed",
@@ -118264,6 +119257,66 @@
       {
        "kind": "context",
        "text": " "
+      }
+     ]
+    },
+    {
+     "prompt_sha256": "6a3d5e648e6f",
+     "text": "\n    Provide the current elected officials for the specified city, including the Mayor (if applicable)\n    and other elected members of the local government. Format the response as a JSON object.\n\n    Municipality: Addison town, Vermont\n\n    Its government probably has these bodies and offices. Check them: list the offices that actually exist, even ones not named here.\n    - Selectboard: usually Select Board Member, Chair, Vice Chair\n    - Town Meeting: usually Moderator\n\n    Its governing law (charter or statute) establishes these offices. Find who holds each now, and list every other official you find as well.\n    - Selectboard: selectboard member (elected by voters); chair (1, chosen by the body from its members)\n    - Town Meeting: Moderator (1, elected by voters)\n\n    Instructions:\n    1. Identify the elected officials in the local government,\n       including the Mayor (if applicable).\n       1.1. For each official, extract only:\n            - name: Full name only (no titles)\n            - label: The office they hold, exactly as the municipality writes it\n              (\"Council Member, Ward 3\"). One string, not split into parts.\n            - organization: The body they sit on (\"City Council\"); if it is one of the\n              bodies listed above, use that name\n    3. Create a JSON object with the following structure:\n       ```json\n       {\n         \"people\": [\n           {\n             \"name\": \"Name of the official\",\n             \"label\": \"Office as written\",\n             \"organization\": \"Body they sit on\"\n           }\n         ]\n       }\n       ```\n\n    IMPORTANT: If the response contains anything other than a valid JSON object,\n    it will be considered incorrect. Ensure the response is strictly JSON.\n    Verify that the response is valid JSON before returning it.\n    If it is not valid JSON, retry the generation.\n    ",
+     "first_run_at": "2026-10-22T22:01:57+00:00",
+     "last_run_at": "2026-10-22T22:12:07+00:00",
+     "providers": [
+      "gemini"
+     ],
+     "runs": [
+      {
+       "timestamp": "2026-10-22T22:12:07+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.4636363636363636,
+        "recall": 0.8955627705627706
+       }
+      },
+      {
+       "timestamp": "2026-10-22T22:06:56+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.6454545454545454,
+        "recall": 0.9215367965367967
+       }
+      },
+      {
+       "timestamp": "2026-10-22T22:01:57+00:00",
+       "provider": "gemini",
+       "scores": {
+        "body": 1.0,
+        "cases_passed": 1.0,
+        "name_match": 0.6454545454545454,
+        "recall": 0.9301948051948052
+       }
+      }
+     ],
+     "previous_sha256": "cbff758c2088",
+     "diff": [
+      {
+       "kind": "context",
+       "text": " "
+      },
+      {
+       "kind": "removed",
+       "text": "-    Its governing law (charter or statute) establishes these offices. Find who holds each now; leave out an office whose holder you cannot find, and never guess a name."
+      },
+      {
+       "kind": "added",
+       "text": "+    Its governing law (charter or statute) establishes these offices. Find who holds each now, and list every other official you find as well."
+      },
+      {
+       "kind": "context",
+       "text": "     - Selectboard: selectboard member (elected by voters); chair (1, chosen by the body from its members)"
       }
      ]
     },

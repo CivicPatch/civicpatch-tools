@@ -28,3 +28,42 @@ runs:
     london_township_mi: 1.0
     milton_township_mi: 1.0
   dispositions: {}
+- timestamp: '2026-12-04T05:48:42+00:00'
+  provider: gemini
+  model: gemini-3.5-flash-lite
+  prompt_sha256: 2f5553c8a7d9
+  cost_usd: 0.0
+  elapsed_seconds: 20.4
+  scores:
+    cases_passed: 1.0
+  cases:
+    harrison_mi: 1.0
+    london_township_mi: 1.0
+    milton_township_mi: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T05:54:35+00:00'
+  provider: gemini
+  model: gemini-3.1-flash-lite
+  prompt_sha256: 2f5553c8a7d9
+  cost_usd: 0.0
+  elapsed_seconds: 28.2
+  scores:
+    cases_passed: 1.0
+  cases:
+    harrison_mi: 1.0
+    london_township_mi: 1.0
+    milton_township_mi: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T06:09:03+00:00'
+  provider: gemini
+  model: gemini-3.8-flash
+  prompt_sha256: 2f5553c8a7d9
+  cost_usd: 0.0
+  elapsed_seconds: 57.22
+  scores:
+    cases_passed: 1.0
+  cases:
+    harrison_mi: 1.0
+    london_township_mi: 1.0
+    milton_township_mi: 1.0
+  dispositions: {}

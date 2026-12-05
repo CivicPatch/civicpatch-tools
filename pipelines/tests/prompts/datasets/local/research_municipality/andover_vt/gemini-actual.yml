@@ -1,9 +1,9 @@
 people:
 - name: Richard Pierce
-  label: Chair, Selectboard
+  label: Chair
   organization: Selectboard
 - name: Robin Trask
-  label: Vice Chair, Selectboard
+  label: Vice Chair
   organization: Selectboard
 - name: Melissa Gates-Perry
   label: Selectboard Member
@@ -14,3 +14,6 @@ people:
 - name: Chris Walker
   label: Selectboard Member
   organization: Selectboard
+- name: Jonathan Bliss
+  label: Town Moderator
+  organization: Town Meeting

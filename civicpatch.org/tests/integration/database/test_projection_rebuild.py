@@ -315,7 +315,7 @@ async def _post_role_labels() -> dict[str, str]:
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_a_post_is_named_by_its_place_s_law_not_the_page():
+async def test_a_post_is_named_by_its_holders_page_over_its_place_s_law():
     ids = await _seed()
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -336,4 +336,4 @@ async def test_a_post_is_named_by_its_place_s_law_not_the_page():
 
     await _rebuild()
 
-    assert await _post_role_labels() == {"member": "Select Board Member", "mayor": "Mayor"}
+    assert await _post_role_labels() == {"member": "Alderman", "mayor": "Mayor"}

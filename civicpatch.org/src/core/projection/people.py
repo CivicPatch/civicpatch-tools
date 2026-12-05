@@ -14,6 +14,7 @@ from core.projection.field_value import (
 from core.projection.membership_details import (
     MembershipRecords,
     MembershipSource,
+    RoleWords,
     first_seen,
     membership_sources,
 )
@@ -45,6 +46,8 @@ class Membership(BaseModel, frozen=True):
     sources: tuple[MembershipSource, ...] = ()
     # Roles beyond the post's own, parsed from the labels; not stored (226), they feed the label.
     extra_roles: tuple[str, ...] = ()
+    # The newest read's words for the post's role: `derive_posts` names the post from them.
+    role_words: RoleWords | None = None
 
 
 class Person(BaseModel, frozen=True):
@@ -87,6 +90,7 @@ def derive_membership(
         unmatched_text=evidence.details.unmatched_text,
         sources=membership_sources(own_records),
         extra_roles=evidence.details.extra_roles,
+        role_words=evidence.details.role_words,
     )
 
 

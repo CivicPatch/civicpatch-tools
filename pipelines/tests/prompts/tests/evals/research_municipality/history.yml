@@ -250,3 +250,75 @@ runs:
     pierce_county_wa: 1.0
     seattle_wa: 1.0
   dispositions: {}
+- timestamp: '2026-12-04T05:47:53+00:00'
+  provider: gemini
+  model: gemini-3.5-flash-lite
+  prompt_sha256: 1f69a1143b83
+  cost_usd: 0.0
+  elapsed_seconds: 112.86
+  scores:
+    body: 1.0
+    cases_passed: 1.0
+    name_match: 0.6464646464646464
+    recall: 0.9476190476190477
+  cases:
+    addison_vt: 1.0
+    andover_vt: 1.0
+    barton_village_vt: 1.0
+    bellows_falls_vt: 1.0
+    bennington_vt: 1.0
+    brandon_vt: 1.0
+    conroe_tx: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    pierce_county_wa: 1.0
+    seattle_wa: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T05:53:37+00:00'
+  provider: gemini
+  model: gemini-3.1-flash-lite
+  prompt_sha256: 1f69a1143b83
+  cost_usd: 0.0
+  elapsed_seconds: 113.67
+  scores:
+    body: 1.0
+    cases_passed: 1.0
+    name_match: 0.6477272727272727
+    recall: 0.8735930735930736
+  cases:
+    addison_vt: 1.0
+    andover_vt: 1.0
+    barton_village_vt: 1.0
+    bellows_falls_vt: 1.0
+    bennington_vt: 1.0
+    brandon_vt: 1.0
+    conroe_tx: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    pierce_county_wa: 1.0
+    seattle_wa: 1.0
+  dispositions: {}
+- timestamp: '2026-12-04T06:07:39+00:00'
+  provider: gemini
+  model: gemini-3.8-flash
+  prompt_sha256: 1f69a1143b83
+  cost_usd: 0.0
+  elapsed_seconds: 553.3
+  scores:
+    body: 1.0
+    cases_passed: 1.0
+    name_match: 0.8181818181818182
+    recall: 0.990909090909091
+  cases:
+    addison_vt: 1.0
+    andover_vt: 1.0
+    barton_village_vt: 1.0
+    bellows_falls_vt: 1.0
+    bennington_vt: 1.0
+    brandon_vt: 1.0
+    conroe_tx: 1.0
+    milford_mi: 1.0
+    millbury_ma: 1.0
+    pierce_county_wa: 1.0
+    seattle_wa: 1.0
+  dispositions: {}

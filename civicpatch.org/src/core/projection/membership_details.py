@@ -18,6 +18,13 @@ class MembershipSource(BaseModel, frozen=True):
     url: str | None = None
 
 
+class RoleWords(BaseModel, frozen=True):
+    """The words one read's label used for its post's role ("Supervisor"), and when it was read."""
+
+    text: str
+    read_at: datetime
+
+
 class LabelDetails(BaseModel, frozen=True):
     designations: tuple[str, ...] = ()
     unmatched_text: tuple[str, ...] = ()
@@ -25,6 +32,8 @@ class LabelDetails(BaseModel, frozen=True):
     extra_roles: tuple[str, ...] = ()
     # The three above as one string, what a membership is called when nobody has said.
     derived_membership_label: str | None = None
+    # None when the newest label has no words for the post's role ("Vice Mayor" on a member post).
+    role_words: RoleWords | None = None
 
 
 class MembershipRecords(BaseModel, frozen=True):
