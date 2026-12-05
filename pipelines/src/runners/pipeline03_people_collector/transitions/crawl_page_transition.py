@@ -73,9 +73,11 @@ def should_stop_for_time_budget(
 
 def should_stop_for_data_requirement(progress: ProgressState) -> bool:
     """With several organizations, each must be done on its own count — a flat total cannot tell
-    "Council complete, Mayor missing" from done, which is how that Seattle run spent its page cap."""
+    "Council complete, Mayor missing" from done, which is how that Seattle run spent its page cap.
+    Either way every required role must have been seen: Falls City's council outnumbered its posts
+    and the crawl stopped with the mayor's page next in the queue."""
     if progress.organizations:
-        return all(is_done(organization) for organization in progress.organizations)
+        return progress.has_target_roles and all(is_done(organization) for organization in progress.organizations)
     found_enough = (
         progress.current_data >= progress.required_data - DATA_REQUIREMENT_TOLERANCE
     )

@@ -195,12 +195,13 @@ def test_tolerance_does_not_bypass_the_target_flags():
 # ── several organizations: each is done on its own count ──────────────────────
 
 
-def _organizations_state(council_found: int, mayor_found: int):
-    """Council of 10 and a one-post Office of the Mayor. The flat fields are deliberately far
+def _organizations_state(council_found: int, mayor_found: int, has_target_roles: bool = True):
+    """Council of 10 and a one-post Office of the Mayor. The flat counts are deliberately far
     from met — with organizations present, they must not decide."""
     progress = ProgressState(
         current_data=0,
         required_data=50,
+        has_target_roles=has_target_roles,
         organizations=[
             OrganizationProgress(organization_id="council", required=10, found=council_found),
             OrganizationProgress(organization_id="mayor", required=1, found=mayor_found),
@@ -220,6 +221,15 @@ def test_a_complete_council_does_not_stop_the_crawl_while_the_mayor_is_missing()
     """Seattle, 2026-08-17: a flat count read "Council complete, Mayor missing" as nearly done and
     crawled council pages to the cap looking for someone who was never on one."""
     assert _organizations_state(council_found=10, mayor_found=0) == PeopleCollectorStep.CRAWL_PAGE
+
+
+def test_every_organization_counted_done_still_crawls_while_a_required_role_is_unseen():
+    """Falls City OR: seven councilors against three posts, and the crawl stopped with the mayor's
+    page next in the queue."""
+    assert (
+        _organizations_state(council_found=10, mayor_found=1, has_target_roles=False)
+        == PeopleCollectorStep.CRAWL_PAGE
+    )
 
 
 def test_a_large_organization_is_done_short_of_every_member():
