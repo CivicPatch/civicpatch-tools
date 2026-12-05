@@ -58,7 +58,7 @@ def record(
 
 
 def keys(*records: SourceRecord) -> tuple[PostKey, ...]:
-    return post_keys(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}))
+    return post_keys(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={}))
 
 
 @pytest.mark.unit

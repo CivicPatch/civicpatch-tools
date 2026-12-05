@@ -71,7 +71,7 @@ def _post(role_id: str, division: str = BASE) -> PostKey:
 
 
 def _posts(*labels: str) -> set[PostKey]:
-    return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={})))
+    return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={})))
 
 
 def test_a_label_naming_both_roles_is_on_the_post_elected_by_voters():
@@ -79,7 +79,7 @@ def test_a_label_naming_both_roles_is_on_the_post_elected_by_voters():
 
 
 def test_the_role_elected_by_members_stays_on_the_membership():
-    _, details = parse_labels([_record("p0", "Mayor Pro Tem, District 3 Council Member")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}))
+    _, details = parse_labels([_record("p0", "Mayor Pro Tem, District 3 Council Member")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={}))
 
     assert details.extra_roles == ("mayor-pro-tempore",)
 
@@ -110,7 +110,7 @@ def test_a_role_elected_by_members_wins_over_an_appointed_one_whatever_the_confi
         )
     )
 
-    post, _ = parse_labels([_record("p0", "Vice Mayor and City Manager")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_labels={}))
+    post, _ = parse_labels([_record("p0", "Vice Mayor and City Manager")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_labels={}, organization_names={}))
 
     assert post == _post(MEMBER_ROLE_ID)
 
@@ -125,7 +125,7 @@ def test_a_mayor_naming_a_district_is_that_districts_member():
 
 def test_a_mayor_named_on_one_page_and_by_district_on_another_is_that_districts_member():
     post, details = parse_labels(
-        [_record("p0", "Mayor"), _record("p0", "Council Member District 5")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={})
+        [_record("p0", "Mayor"), _record("p0", "Council Member District 5")], JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}, organization_names={})
     )
 
     assert post == _post(MEMBER_ROLE_ID, BASE + "/council_district:5")
@@ -154,7 +154,7 @@ _COUNTY_TAXONOMY = build_taxonomy(
 
 def _board_posts(role_ids: list[str], taxonomy=_COUNTY_TAXONOMY) -> set[PostKey]:
     labels = ["Supervisor, District 1", "Chair, District 3", "Vice Chair, District 5"]
-    context = JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_labels={COUNCIL: {role_id: role_id for role_id in role_ids}})
+    context = JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=taxonomy, organization_role_labels={COUNCIL: {role_id: role_id for role_id in role_ids}}, organization_names={})
     return set(post_keys([_record(f"p{i}", label) for i, label in enumerate(labels)], context))
 
 
@@ -193,6 +193,7 @@ def test_a_supervisor_post_is_named_by_its_holders_page_not_the_law():
         jurisdiction_ocdid=JURISDICTION,
         taxonomy=_COUNTY_TAXONOMY,
         organization_role_labels={COUNCIL: {"supervisor": "member of the board of supervisors", "chair": "Chair"}},
+        organization_names={},
     )
     records = (_record("p0", "Chair and Supervisor, District 1"), _record("p1", "Chair, District 3"))
 

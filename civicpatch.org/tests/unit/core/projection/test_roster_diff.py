@@ -36,6 +36,7 @@ _CONTEXT = JurisdictionContext(
     jurisdiction_ocdid="ocd-jurisdiction/country:us/state:tx/place:alpha/government",
     taxonomy=build_taxonomy(RoleConfig(roles=[])),
     organization_role_labels={},
+    organization_names={},
 )
 
 

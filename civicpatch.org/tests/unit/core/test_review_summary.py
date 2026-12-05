@@ -24,7 +24,7 @@ from shared.schemas import Issue, IssueCode, RoleConfig
 from shared.utils.taxonomy import build_taxonomy
 
 OCDID = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
-_CONTEXT = JurisdictionContext(jurisdiction_ocdid=OCDID, taxonomy=build_taxonomy(RoleConfig(roles=[])), organization_role_labels={})
+_CONTEXT = JurisdictionContext(jurisdiction_ocdid=OCDID, taxonomy=build_taxonomy(RoleConfig(roles=[])), organization_role_labels={}, organization_names={})
 
 
 # ── The fold's own models ─────────────────────────────────────────────────────

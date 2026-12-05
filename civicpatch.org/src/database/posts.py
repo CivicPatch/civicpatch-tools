@@ -122,7 +122,12 @@ async def create(
         await divisions.find_or_create(cur, division_ocdid, jurisdiction_ocdid)
         key = PostKey(organization_id=organization_id, role_id=role_id, division_ocdid=division_ocdid)
         taxonomy = await get_taxonomy_for(jurisdiction_ocdid)
-        role_label = post_role_label(key, await organizations.role_labels(cur, jurisdiction_ocdid, taxonomy), taxonomy)
+        role_label = post_role_label(
+            key,
+            await organizations.role_labels(cur, jurisdiction_ocdid, taxonomy),
+            await organizations.names_by_id_without_officers(cur, jurisdiction_ocdid),
+            taxonomy,
+        )
         post_id = await create_if_absent(
             cur, jurisdiction_ocdid, organization_id, role_id, division_ocdid, role_label
         )

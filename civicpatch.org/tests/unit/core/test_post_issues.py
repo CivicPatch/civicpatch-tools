@@ -26,6 +26,7 @@ _CONTEXT = JurisdictionContext(
     jurisdiction_ocdid="ocd-jurisdiction/country:us/state:wa/place:buckley/government",
     taxonomy=build_taxonomy(RoleConfig(roles=[Role(id="council-member", label="Council Member"), Role(id="mayor", label="Mayor")])),
     organization_role_labels={},
+    organization_names={},
 )
 _COUNCIL_ROLE_LABELS = {"council": {"council-member": "Councilor"}}
 

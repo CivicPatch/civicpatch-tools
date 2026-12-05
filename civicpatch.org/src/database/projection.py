@@ -188,6 +188,7 @@ async def jurisdiction_context(cur, jurisdiction_ocdid: str, taxonomy: Taxonomy)
         jurisdiction_ocdid=jurisdiction_ocdid,
         taxonomy=taxonomy,
         organization_role_labels=role_labels,
+        organization_names=await organizations.names_by_id_without_officers(cur, jurisdiction_ocdid),
     )
 
 
