@@ -9,5 +9,5 @@ class JurisdictionContext(BaseModel):
 
     jurisdiction_ocdid: str
     taxonomy: Taxonomy
-    # Each organization's id -> the role ids it lists (`database.organizations.role_labels`).
-    organization_role_ids: dict[str, list[str]]
+    # Each organization's id -> role id -> what it calls the role (`database.organizations.role_labels`).
+    organization_role_labels: dict[str, dict[str, str]]

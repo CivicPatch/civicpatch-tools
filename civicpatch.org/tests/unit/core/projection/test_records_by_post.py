@@ -61,7 +61,7 @@ def record(
 
 
 def grouped(records):
-    return records_by_post(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_ids={}))
+    return records_by_post(records, JurisdictionContext(jurisdiction_ocdid=JURISDICTION, taxonomy=TAXONOMY, organization_role_labels={}))
 
 
 def ids_in(result, post: PostKey) -> list[str]:

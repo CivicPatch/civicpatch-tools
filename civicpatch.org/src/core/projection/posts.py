@@ -31,7 +31,7 @@ def parse_labels(
     parsed = derive_roles(labels, context.jurisdiction_ocdid, context.taxonomy)
     ids_by_label = context.taxonomy.role_ids
     if holds_a_member_post(parsed, context.taxonomy):
-        role_ids = context.organization_role_ids.get(records[0].organization_id, [])
+        role_ids = list(context.organization_role_labels.get(records[0].organization_id, {}))
         winner_id = organization_post_role_id(role_ids, context.taxonomy)
     else:
         winner_id = ids_by_label.get(parsed.role) if parsed.role else None
