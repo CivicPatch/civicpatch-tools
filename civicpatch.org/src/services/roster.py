@@ -224,11 +224,6 @@ async def _one_post_each(changeset_id: str, people: list[dict]) -> list[dict]:
     ]
 
 
-async def scraped_roster(changeset_id: str, jurisdiction_ocdid: str) -> list[dict]:
-    roster, _ = await _roster(changeset_id, jurisdiction_ocdid)
-    return roster
-
-
 # One roster holds two pool connections at its widest, and the pool is 20 — see
 # `gather_in_batches` for what an unbounded fan-out does to that. The overlap is worth little
 # either way: the work is CPU.

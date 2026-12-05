@@ -54,19 +54,3 @@ def render(label: MembershipLabel) -> str:
     """One string, empty when the occupant's labels said nothing beyond the seat itself."""
     parts = [*label.designations, *label.demoted_roles, *label.meta_unmatched_text]
     return _SEPARATOR.join(part for part in parts if part)
-
-
-def render_with_post_label(post_label: str, label: MembershipLabel) -> str:
-    """The self-contained form: seat first, then whatever `render` adds beyond it.
-
-    For a caller with no separate place to show the seat's own name — a dense multi-town scan
-    table (`batch_review.py`), not the per-person card, which shows the two beside each other
-    and calls `render` directly instead.
-    """
-    parts = [
-        post_label,
-        *label.designations,
-        *label.demoted_roles,
-        *label.meta_unmatched_text,
-    ]
-    return _SEPARATOR.join(part for part in parts if part)

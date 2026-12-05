@@ -452,3 +452,11 @@ def test_no_preferred_roles_is_parse_label():
     assert parse_label_preferring(label, _SELECT_BOARD_TAXONOMY, []) == parse_label(
         label, _SELECT_BOARD_TAXONOMY
     )
+
+
+def test_the_taxonomy_says_which_designations_name_a_division():
+    without_divisions = _TAXONOMY._replace(division_designations=frozenset())
+
+    assert parse_label("Council Member Ward 3", _TAXONOMY).division is not None
+    parsed = parse_label("Council Member Ward 3", without_divisions)
+    assert (parsed.division, parsed.other_designations) == (None, ["Ward 3"])

@@ -43,13 +43,7 @@ def parse_labels(
     )
     designations = tuple(parsed.other_designations)
     # Beside a role too: "Council Member East" and "Commissioner of Police" keep what they say.
-    unmatched_text = tuple(
-        dict.fromkeys(
-            term
-            for part in parsed.parts
-            for term in part.parsed.unmatched
-        )
-    )
+    unmatched_text = tuple(parsed.unmatched)
     extra_role_labels = [
         label
         for label in parsed.roles

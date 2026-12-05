@@ -15,7 +15,6 @@ from core.membership_label import (
     MembershipLabel,
     derive_post_label,
     render,
-    render_with_post_label,
 )
 
 _WHOLE = "ocd-division/country:us/state:wa/place:seattle"
@@ -74,21 +73,4 @@ def test_unmatched_text_is_shown_rather_than_hidden():
         render(MembershipLabel(meta_unmatched_text=["Zoning Administrator"]))
         == "Zoning Administrator"
     )
-
-
-@pytest.mark.unit
-def test_render_with_post_label_puts_the_seat_first():
-    """`batch_review.py`'s only remaining use of the self-contained form: a dense multi-town
-    table with no separate place to show the seat's own name."""
-    assert (
-        render_with_post_label(
-            "Council Member, District 5", MembershipLabel(designations=["Chair"])
-        )
-        == "Council Member, District 5, Chair"
-    )
-
-
-@pytest.mark.unit
-def test_render_with_post_label_is_just_the_seat_when_there_is_nothing_beyond_it():
-    assert render_with_post_label("Mayor", MembershipLabel()) == "Mayor"
 
