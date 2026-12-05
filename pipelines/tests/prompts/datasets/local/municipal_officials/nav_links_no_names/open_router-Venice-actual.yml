@@ -1,10 +1,10 @@
 people:
 - name: Edward Zapalac
-  label: Councilmember Place 5
-  organization_label: null
+  label: Councilmember, Place 5
+  organization_label: City of Anytown TX
   phone: null
   email: null
-  url: https://www.anytown.gov/government/city_council/councilmember_place_5.php
+  url: null
   start_date: null
   end_date: null
   image: null

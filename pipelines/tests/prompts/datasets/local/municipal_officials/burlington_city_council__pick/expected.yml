@@ -11,7 +11,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 1
+  label: Councilor Ward 1
   image: null
   organization: Council
 - name: Eugene Bergman
@@ -20,7 +20,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 2
+  label: Councilor Ward 2
   image: null
   organization: Council
 - name: Laura Sanchez-Parkinson
@@ -29,7 +29,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 3
+  label: Councilor Ward 3
   image: null
   organization: Council
 - name: Sarah E Carpenter
@@ -38,7 +38,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 4
+  label: Councilor Ward 4
   image: null
   organization: Council
 - name: Ben Traverse
@@ -47,7 +47,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 5 and City Council President
+  label: Councilor Ward 5 and City Council President
   image: null
   organization: Council
 - name: Becca Brown McKnight
@@ -56,7 +56,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 6
+  label: Councilor Ward 6
   image: null
   organization: Council
 - name: Evan Litwin
@@ -65,7 +65,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 7
+  label: Councilor Ward 7
   image: null
   organization: Council
 - name: Marek Broderick
@@ -74,7 +74,7 @@ people:
   url: null
   start_date: null
   end_date: '2028'
-  label: Council Member Ward 8
+  label: Councilor Ward 8
   image: null
   organization: Council
 - name: Melo Grant
@@ -83,7 +83,7 @@ people:
   url: null
   start_date: null
   end_date: '2027'
-  label: Council Member Central
+  label: Councilor Central
   image: null
   organization: Council
 - name: Allie Schachter
@@ -92,7 +92,7 @@ people:
   url: null
   start_date: null
   end_date: '2027'
-  label: Council Member East
+  label: Councilor East
   image: null
   organization: Council
 - name: Mark Barlow
@@ -101,7 +101,7 @@ people:
   url: null
   start_date: null
   end_date: '2027'
-  label: Council Member North
+  label: Councilor North
   image: null
   organization: Council
 - name: Ranjit "Buddy" Singh
@@ -110,7 +110,7 @@ people:
   url: null
   start_date: null
   end_date: '2027'
-  label: Council Member South
+  label: Councilor South
   image: null
   organization: Council
 thought: Burlington's City Council page (burlingtonvt.gov/413), twelve councilors

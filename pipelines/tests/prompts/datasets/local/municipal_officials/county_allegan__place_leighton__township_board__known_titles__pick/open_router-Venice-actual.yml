@@ -1,7 +1,7 @@
 people:
 - name: Steve Wolbrink
   label: Township Supervisor
-  organization_label: Township Officials
+  organization_label: Township Supervisor
   phone: (616) 891-8238 ext 111
   email: Supervisor@leightontownship.org
   url: https://leightontownship.org/officials/
@@ -10,7 +10,7 @@ people:
   image: null
 - name: Rachel Fennema
   label: Township Clerk
-  organization_label: Township Officials
+  organization_label: Township Clerk
   phone: (616) 891-8238 ext 114
   email: Clerk@leightontownship.org
   url: https://leightontownship.org/officials/
@@ -19,7 +19,7 @@ people:
   image: null
 - name: Jacquelynn Bultsma
   label: Township Treasurer
-  organization_label: Township Officials
+  organization_label: Township Treasurer
   phone: (616) 891-8238 ext 113
   email: Treasurer@leightontownship.org
   url: https://leightontownship.org/officials/

@@ -15,7 +15,7 @@ people:
   email: null
   url: null
   start_date: '2025'
-  end_date: '2028'
+  end_date: '2026'
   image: null
 - name: Katie Zmuda
   label: 'Position #3 Commissioner of Library'
@@ -36,11 +36,47 @@ people:
   end_date: '2026'
   image: null
 - name: John Manderscheid
-  label: 'Council Member Position #4'
+  label: 'Position #4'
   organization_label: City Council Members
   phone: null
   email: null
   url: null
   start_date: '2024'
   end_date: '2028'
+  image: null
+- name: Mary Bonifer
+  label: Council Member
+  organization_label: City Council Members
+  phone: null
+  email: null
+  url: null
+  start_date: null
+  end_date: null
+  image: null
+- name: Ken Davenport
+  label: Council Member
+  organization_label: City Council Members
+  phone: null
+  email: null
+  url: null
+  start_date: null
+  end_date: null
+  image: null
+- name: Rick Freston
+  label: Council Member
+  organization_label: City Council Members
+  phone: null
+  email: null
+  url: null
+  start_date: null
+  end_date: null
+  image: null
+- name: Gene Wright
+  label: Council Member
+  organization_label: City Council Members
+  phone: null
+  email: null
+  url: null
+  start_date: null
+  end_date: null
   image: null

@@ -10,7 +10,7 @@ people:
   image: local://456fd6692c50.png
 - name: Rod Dembowski
   label: King County Councilmember District 1
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rod-dembowski
@@ -19,7 +19,7 @@ people:
   image: local://1017c456c9ca.png
 - name: Rhonda Lewis
   label: King County Councilmember District 2
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rhonda-lewis
@@ -28,7 +28,7 @@ people:
   image: local://2400d22da048.png
 - name: Sarah Perry
   label: King County Councilmember District 3
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/sarah-perry
@@ -37,7 +37,7 @@ people:
   image: local://260753e33326.png
 - name: "Jorge L. Bar\xF3n"
   label: King County Councilmember District 4
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/jorge-l-baron
@@ -46,7 +46,7 @@ people:
   image: local://b7781f80cfaa.png
 - name: Steffanie Fain
   label: King County Councilmember District 5
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/steffanie-fain
@@ -55,7 +55,7 @@ people:
   image: local://0b42e9ac8027.png
 - name: Claudia Balducci
   label: King County Councilmember District 6
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/claudia-balducci
@@ -64,7 +64,7 @@ people:
   image: local://4e25e6caf6e2.png
 - name: Pete von Reichbauer
   label: King County Councilmember District 7
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/pete-von-reichbauer
@@ -73,7 +73,7 @@ people:
   image: local://a4a58cdeecca.png
 - name: Teresa Mosqueda
   label: King County Councilmember District 8
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/teresa-mosqueda
@@ -82,7 +82,7 @@ people:
   image: local://eb3637466d89.png
 - name: Reagan Dunn
   label: King County Councilmember District 9
-  organization_label: King County Council
+  organization_label: County Council
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/reagan-dunn
@@ -99,7 +99,7 @@ people:
   end_date: null
   image: local://ba832bf0b55b.png
 - name: Julie Wise
-  label: Elections director
+  label: Elections Director
   organization_label: Elections director
   phone: null
   email: null

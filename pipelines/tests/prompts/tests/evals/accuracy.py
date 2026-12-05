@@ -76,6 +76,8 @@ GATE_THRESHOLDS = {
     # caught two prompt regressions on 2026-08-16 — but not worth failing a run over, since
     # only the highest-priority role is published.
     "roles": 0.0,
+    # The label's own words for each role, which name the post: "Board of Supervisors" fails here and passes `roles`.
+    "role_words": 0.0,
     "email": 0.0,
     "phone": 0.0,
     "image": 0.0,
@@ -84,7 +86,7 @@ GATE_THRESHOLDS = {
 }
 
 SCALAR_FIELDS = ("email", "phone", "url", "start_date", "end_date", "image")
-SET_FIELDS = ("primary_role", "roles", "district", "designations_other")
+SET_FIELDS = ("primary_role", "roles", "role_words", "district", "designations_other")
 PERSON_FIELD = "person"
 ALL_FIELDS = (PERSON_FIELD,) + SET_FIELDS + SCALAR_FIELDS
 
@@ -141,6 +143,10 @@ def _roles(parsed: list[ParsedLabel]) -> list[str]:
     """Every role, not just each label's winner: one label per person means a second office
     lives inside the same string, and reading only `role` would hide it from both sides."""
     return [role for p in parsed for role in p.roles]
+
+
+def _role_words(parsed: list[ParsedLabel]) -> list[str]:
+    return [f"{role}: {words}" for p in parsed for role, words in p.role_words.items()]
 
 
 def _primary_role(parsed: list[ParsedLabel], taxonomy: Taxonomy) -> list[str]:
@@ -201,6 +207,7 @@ def case_dispositions(actual, expected, taxonomy) -> dict[str, list[Disposition]
             _primary_role(actual_parsed, taxonomy), _primary_role(expected_parsed, taxonomy)
         )
         found["roles"] += classify_membership(_roles(actual_parsed), _roles(expected_parsed))
+        found["role_words"] += classify_membership(_role_words(actual_parsed), _role_words(expected_parsed))
         found["district"] += classify_membership(
             _districts(actual_parsed), _districts(expected_parsed)
         )
@@ -247,6 +254,7 @@ def case_mismatches(actual, expected, taxonomy) -> list[dict]:
         for field, extract in (
             ("primary_role", lambda p: _primary_role(p, taxonomy)),
             ("roles", _roles),
+            ("role_words", _role_words),
             ("district", _districts),
             ("designations_other", _other_designations),
         ):

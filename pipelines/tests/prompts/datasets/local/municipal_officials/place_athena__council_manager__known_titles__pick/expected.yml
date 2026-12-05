@@ -19,7 +19,7 @@ people:
   image: null
   organization: City Council
 - name: Joe Shurtz
-  label: Councilor Position 1
+  label: Council Member Position 1
   phone: null
   email: null
   url: null
@@ -28,7 +28,7 @@ people:
   image: null
   organization: City Council
 - name: Katie Zmuda
-  label: Councilor Position 3
+  label: Council Member Position 3
   phone: null
   email: null
   url: null
@@ -37,7 +37,7 @@ people:
   image: null
   organization: City Council
 - name: John Manderscheid
-  label: Councilor Position 4
+  label: Council Member Position 4
   phone: null
   email: null
   url: null
@@ -46,7 +46,7 @@ people:
   image: null
   organization: City Council
 - name: Sally Thompson
-  label: Councilor Position 5
+  label: Council Member Position 5
   phone: null
   email: null
   url: null

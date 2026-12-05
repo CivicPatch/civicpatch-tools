@@ -173,6 +173,13 @@ _PAGE_LABEL_RULES = """    - Everything the page uses to identify which office t
             -> "Selectman Ward 7"
       A title naming several offices does not give all of them to everyone: only the person
       the page names as mayor is the mayor.
+    - The title names one person's office: never the body itself, and never a bare "Member"
+      that needs the body's name to make sense. This overrides copying the page exactly:
+      where the page writes only the body's name, or only "Member", beside each person, use
+      the title the page gives one of them elsewhere, else one formed from the body's name:
+        "Board of Commissioners, 2nd District" -> "Commissioner, 2nd District"
+        "Member" in a "Board of Trustees" list -> "Trustee"
+        "Council" beside each name, on a page that says "councilors" -> "Councilor"
     - If the person holds more than one office, include every one in the same label, in the
       page's order. A second office often follows the name rather than preceding it:
         "Council Member Seat 4: Jane Roe, Vice Mayor"
