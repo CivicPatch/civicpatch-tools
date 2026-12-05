@@ -34,7 +34,6 @@ interface DayPage {
 
 interface DayDetailProps extends HTMLElement {
   day: string;
-  state: string | null;
 }
 
 const timeOf = (iso: string) =>
@@ -67,7 +66,7 @@ function renderTable(page: DayPage) {
 }
 
 function CivCalendarDay(host: DayDetailProps) {
-  const { day, state } = host;
+  const { day } = host;
   const [pageNumber, setPageNumber] = useState(1);
   const [page, setPage] = useState<DayPage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,10 +74,10 @@ function CivCalendarDay(host: DayDetailProps) {
   useEffect(() => {
     setPage(null);
     setError(null);
-    fetchStateDay(day, state, PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
+    fetchStateDay(day, PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
       .then(setPage)
       .catch((err: Error) => setError(err.message));
-  }, [day, state, pageNumber]);
+  }, [day, pageNumber]);
 
   const handleClose = () => hostDispatch(host, CLOSE_EVENT);
   const totalPages = page ? Math.max(1, Math.ceil(page.total / PAGE_SIZE)) : 1;

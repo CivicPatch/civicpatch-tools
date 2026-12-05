@@ -102,15 +102,10 @@ export function RailFilterCheck(name: string, filter: RailFilter): TemplateResul
 
 // Mirror ACTIVITIES_PATH and CALENDAR_PATH in routers/frontend.py.
 export const ACTIVITIES_PATH = "/activities";
-export const CALENDAR_PATH = "/activities/calendar";
+export const CALENDAR_PATH = "/calendar";
 // Mirror PIPELINE_ISSUES_PATH and REPORTED_ISSUES_PATH in routers/frontend.py.
 export const PIPELINE_ISSUES_PATH = "/issues/pipeline";
 export const REPORTED_ISSUES_PATH = "/issues/reported";
-
-export const ACTIVITY_SECTION: SectionNavItem[] = [
-  { label: "activities", href: ACTIVITIES_PATH },
-  { label: "calendar", href: CALENDAR_PATH },
-];
 
 // useAuth() is plain JS with no return type, so TS infers its `permissions` as the
 // literal type of DENY_ALL ({}) — real, populated permission objects still flow

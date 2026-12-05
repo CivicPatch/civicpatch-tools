@@ -4,7 +4,6 @@
  * Given scrapes and imports have been running across states
  * When I open the changesets calendar, I see this month's days with what ran on each
  * And a day opens under its week into the changesets it counts, kept in the URL
- * And a state in the rail narrows the month to that state
  * And "waiting by state" lists what waits on a reviewer, oldest first
  *
  * The read path is NOT stubbed: the rollup, month and day endpoints answer from the seeded
@@ -13,7 +12,7 @@
 
 import { test, expect } from "../fixtures/index.js";
 
-const PAGE = "/activities/calendar";
+const PAGE = "/calendar";
 
 const openableDay = (page) => page.locator("button.cs-day").first();
 
@@ -40,26 +39,6 @@ test("an open day survives a reload", async ({ authenticatedPage: page }) => {
 
   await page.reload();
   await expect(page.locator("civ-calendar-day tbody tr").first()).toBeVisible();
-});
-
-// The month's total, from the grid pane's title ("all states, 11 changesets").
-const monthTotal = async (page) =>
-  Number((await page.locator(".pane__title-right").first().textContent()).match(/(\d+) changesets/)[1]);
-
-test("a state in the rail narrows the month to it", async ({ authenticatedPage: page }) => {
-  await page.goto(PAGE);
-  await expect(openableDay(page)).toBeVisible();
-  const everyState = await monthTotal(page);
-  await page.locator(".secnav").getByRole("link", { name: "New Jersey" }).click();
-
-  await expect(page).toHaveURL(/state=nj/);
-  await expect(page.locator(".pane__title-right").first()).toContainText("New Jersey");
-  await expect(page.locator(".secnav").getByRole("link", { name: "New Jersey" })).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  // Other states ran this month too, so New Jersey alone is fewer.
-  expect(await monthTotal(page)).toBeLessThan(everyState);
 });
 
 test("waiting by state puts the oldest wait first", async ({ authenticatedPage: page }) => {

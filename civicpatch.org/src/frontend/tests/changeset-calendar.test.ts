@@ -45,13 +45,8 @@ describe("countsByDay", () => {
   });
 
   it("adds every state's counts for a day", () => {
-    const counts = countsByDay([day("wa", "2026-11-03", 2), day("nj", "2026-11-03", 1)], null);
+    const counts = countsByDay([day("wa", "2026-11-03", 2), day("nj", "2026-11-03", 1)]);
     expect(counts.get("2026-11-03")).toEqual({ published: 3, to_review: 2, dismissed: 0 });
-  });
-
-  it("keeps only the picked state", () => {
-    const counts = countsByDay([day("wa", "2026-11-03", 2), day("nj", "2026-11-03", 1)], "nj");
-    expect(counts.get("2026-11-03")?.published).toBe(1);
   });
 });
 
@@ -75,28 +70,27 @@ describe("railMonths", () => {
 });
 
 describe("calendar URL", () => {
-  it("defaults to this month, every state, no day open", () => {
-    expect(parseCalendarParams("", TODAY)).toEqual({ month: "2026-11", state: null, day: null });
+  it("defaults to this month, no day open", () => {
+    expect(parseCalendarParams("", TODAY)).toEqual({ month: "2026-11", day: null });
   });
 
   it("drops a day outside the month it names", () => {
     expect(parseCalendarParams("?month=2026-10&day=2026-11-03", TODAY).day).toBeNull();
   });
 
-  it("ignores a malformed month or state", () => {
-    expect(parseCalendarParams("?month=2026-13&state=WAS", TODAY)).toEqual({
+  it("ignores a malformed month", () => {
+    expect(parseCalendarParams("?month=2026-13", TODAY)).toEqual({
       month: "2026-11",
-      state: null,
       day: null,
     });
   });
 
   it("round-trips, leaving out what is the default", () => {
-    const params = { month: "2026-10", state: "wa", day: "2026-10-05" };
+    const params = { month: "2026-10", day: "2026-10-05" };
     const href = calendarHref(params, TODAY);
     expect(parseCalendarParams(href.slice(href.indexOf("?")), TODAY)).toEqual(params);
-    expect(calendarHref({ month: "2026-11", state: null, day: null }, TODAY)).toBe(
-      "/activities/calendar",
+    expect(calendarHref({ month: "2026-11", day: null }, TODAY)).toBe(
+      "/calendar",
     );
   });
 });

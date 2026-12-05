@@ -53,7 +53,7 @@ CONNECT_PATH = "/connect"
 PIPELINE_ISSUES_PATH = "/issues/pipeline"
 REPORTED_ISSUES_PATH = "/issues/reported"
 ACTIVITIES_PATH = "/activities"
-CALENDAR_PATH = "/activities/calendar"
+CALENDAR_PATH = "/calendar"
 
 
 def _with_query(path: str, request: Request) -> str:
@@ -222,7 +222,6 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     ):
         return templates.TemplateResponse("pages/gallery.html", {"request": request, "user": user})
 
-    # The feed is the section's own page; the calendar sits under it.
     @router.get(ACTIVITIES_PATH, response_class=HTMLResponse, include_in_schema=False)
     async def activity_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_activity_page"))
@@ -261,8 +260,8 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     async def changesets_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_activity_page"))
     ):
-        # Same gate as the change log beside it — the section is one thing. The scrape control
-        # this page carries is gated separately, on `can_scrape`.
+        # Same gate as the activities page. The scrape control this page carries is gated
+        # separately, on `can_scrape`.
         return templates.TemplateResponse("pages/changesets.html", {"request": request, "user": user})
 
     @router.get("/admin/users", response_class=HTMLResponse, include_in_schema=False)
@@ -325,6 +324,7 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
         return RedirectResponse(_with_query(ACTIVITIES_PATH, request), status_code=301)
 
     @router.get("/activity/calendar", include_in_schema=False)
+    @router.get("/activities/calendar", include_in_schema=False)
     async def calendar_redirect(request: Request):
         return RedirectResponse(_with_query(CALENDAR_PATH, request), status_code=301)
 

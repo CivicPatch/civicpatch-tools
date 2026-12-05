@@ -9,14 +9,10 @@ import { html, nothing } from "lit-html";
 import "./changeset-summaries.css";
 import { fetchElections, fetchStateCalendarMonth, fetchStateRollup } from "../../api.js";
 import {
-  PageLinks,
   SectionNav,
   SectionNavGroup,
-  ACTIVITY_SECTION,
-  CALENDAR_PATH,
   CURRENT_ITEM,
 } from "../../components/section-nav/index.js";
-import { stateLabelForCode } from "../../components/ocdid-utils.js";
 import { pane } from "../../components/panel/pane.js";
 import {
   CHANGESET_OUTCOMES,
@@ -95,30 +91,18 @@ function CivChangesetSummaries() {
     window.history.replaceState({}, "", calendarHref({ ...params, day }, today));
   };
 
-  const hrefFor = (change: { month?: string; state?: string | null }) =>
-    calendarHref({ ...params, day: null, ...change }, today);
+  const hrefFor = (month: string) => calendarHref({ month, day: null }, today);
   const currentHref = calendarHref({ ...params, day: null }, today);
   const months = railMonths(today, elections.map((entry) => entry.date)).map((month) => ({
     label: monthLabel(month),
-    href: hrefFor({ month }),
+    href: hrefFor(month),
   }));
-  const states = [...(rollup ?? [])]
-    .map((row) => row.state)
-    .sort((a, b) => stateLabelForCode(a).localeCompare(stateLabelForCode(b)))
-    .map((state) => ({ label: stateLabelForCode(state), href: hrefFor({ state }) }));
   const rail = SectionNav(
     "activity",
     SectionNavGroup("months", months, currentHref, CURRENT_ITEM),
-    SectionNavGroup(
-      "state",
-      [{ label: "all states", href: hrefFor({ state: null }) }, ...states],
-      currentHref,
-      CURRENT_ITEM,
-    ),
   );
 
-  const scope = params.state === null ? "all states" : stateLabelForCode(params.state);
-  const counts = countsByDay(days ?? [], params.state);
+  const counts = countsByDay(days ?? []);
   const totals = sumCounts(counts.values());
   const body = error
     ? html`<p class="cs-note">${error}</p>`
@@ -127,13 +111,12 @@ function CivChangesetSummaries() {
       : html`
           ${pane(
             html`<b>${monthLabel(params.month)}</b>
-              <span class="pane__title-right">${scope}, ${totalOf(totals)} changesets</span>`,
+              <span class="pane__title-right">${totalOf(totals)} changesets</span>`,
             null,
             html`${renderLegend(totals)} ${renderRunning(rollup)}
             ${renderMonthGrid({
               month: params.month,
               today,
-              state: params.state,
               counts,
               elections,
               openDay,
@@ -143,18 +126,12 @@ function CivChangesetSummaries() {
           ${pane(
             html`<b>waiting by state</b><span class="pane__title-right">oldest first</span>`,
             null,
-            renderWaitingByState(
-              rollup,
-              params.state,
-              (state) => hrefFor({ state }),
-              WINDOW_DAYS,
-            ),
+            renderWaitingByState(rollup, WINDOW_DAYS),
           )}
         `;
 
   return html`
     <div class="cs-page page-content" data-layout="mux">
-      ${PageLinks("activity", ACTIVITY_SECTION, CALENDAR_PATH)}
       <div class="page-head">
         <h1 class="page-head__title">Changesets</h1>
       </div>

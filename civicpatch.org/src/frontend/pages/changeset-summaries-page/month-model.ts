@@ -40,11 +40,9 @@ const add = (a: DayCounts, b: DayCounts): DayCounts => ({
   dismissed: a.dismissed + b.dismissed,
 });
 
-// `state` null is every state.
-export function countsByDay(days: CalendarDay[], state: string | null): Map<string, DayCounts> {
+export function countsByDay(days: CalendarDay[]): Map<string, DayCounts> {
   const byDay = new Map<string, DayCounts>();
   for (const day of days) {
-    if (state !== null && day.state !== state) continue;
     byDay.set(day.day, add(byDay.get(day.day) ?? EMPTY, day));
   }
   return byDay;

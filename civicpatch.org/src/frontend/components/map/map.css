@@ -2,9 +2,9 @@
 .map-container {
   position: relative;
   width: 100%;
-  border-radius: var(--radius);
+  /* A surface like the sidebar's panel: rounded the same, no outline. */
+  border-radius: var(--rail-radius);
   overflow: hidden;
-  border: 1px solid var(--border);
 }
 
 .map-container .maplibregl-map {
@@ -86,7 +86,7 @@
   max-width: calc(100% - 1rem);
   background: var(--surface);
   color: var(--text-default);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   padding: 0.4rem 0.6rem;
   font-size: var(--font-size-xs);

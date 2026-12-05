@@ -24,7 +24,6 @@ const DETAIL_ID = "cs-day-detail";
 export interface MonthGridProps {
   month: string;
   today: string;
-  state: string | null;
   counts: Map<string, DayCounts>;
   elections: Election[];
   openDay: string | null;
@@ -66,9 +65,7 @@ function renderCellBody(day: string, counts: DayCounts | undefined, elections: E
 
 function renderCell(day: string, props: MonthGridProps) {
   const counts = props.counts.get(day);
-  const elections = props.elections.filter(
-    (entry) => entry.date === day && (props.state === null || entry.state === props.state),
-  );
+  const elections = props.elections.filter((entry) => entry.date === day);
   const outside = monthOf(day) !== props.month;
   const classes = [
     "cs-day",
@@ -99,10 +96,9 @@ function renderCell(day: string, props: MonthGridProps) {
 function renderDetail(props: MonthGridProps) {
   return html`<div class="cs-grid__detail" id=${DETAIL_ID}>
     ${keyed(
-      `${props.openDay}|${props.state}`,
+      props.openDay,
       html`<civ-calendar-day
         .day=${props.openDay}
-        .state=${props.state}
         @close=${() => props.onPick(null)}
       ></civ-calendar-day>`,
     )}

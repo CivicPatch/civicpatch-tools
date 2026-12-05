@@ -46,6 +46,7 @@ interface ReadOnlyRow {
   label: string;
   value: unknown;
   href?: string | null;
+  isIdentifier?: boolean;
 }
 
 // An OCD ID is one long word, so it may break only after a slash, not mid-segment.
@@ -58,9 +59,9 @@ function readOnlyRows(data: any): ReadOnlyRow[] {
   return [
     { label: "Wikipedia", value: data?.wiki_url, href: data?.wiki_url },
     { label: "Population", value: data?.population?.toLocaleString?.() },
-    { label: "GEOID", value: data?.geoid },
+    { label: "GEOID", value: data?.geoid, isIdentifier: true },
     { label: "Classification", value: data?.classification },
-    { label: "OCD ID", value: data?.id ? breakAfterSlashes(data.id) : undefined },
+    { label: "OCD ID", value: data?.id ? breakAfterSlashes(data.id) : undefined, isIdentifier: true },
     { label: "Notes", value: data?.generated_comments },
   ];
 }
@@ -123,7 +124,9 @@ function renderReadOnly(row: ReadOnlyRow) {
     ? html`<a class="person-editor__readonly" href=${row.href} target=${SOURCE_LINK_TARGET}
         >${row.value}</a
       >`
-    : html`<span class="person-editor__readonly">${row.value}</span>`;
+    : html`<span class="person-editor__readonly ${row.isIdentifier ? "jurisdiction-details__identifier" : ""}"
+        >${row.value}</span
+      >`;
   return renderRow(row.label, control);
 }
 

@@ -61,7 +61,6 @@
   padding: 0.25rem 0.75rem;
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
-  color: var(--link);
   text-transform: lowercase;
   text-decoration: underline;
   text-underline-offset: var(--underline-offset);

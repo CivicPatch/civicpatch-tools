@@ -32,7 +32,7 @@ const MUX_PAGES = [
   // No pane: the county index is the page.
   { name: "localities", path: "/nj", noPanes: true },
   { name: "activity", path: "/activities" },
-  { name: "changesets", path: "/activities/calendar", admin: true },
+  { name: "changesets", path: "/calendar", admin: true },
   { name: "imports", path: "/imports", admin: true },
   { name: "issues", path: "/issues", admin: true },
   // Its panes (coverage, recent activity) are in the sidebar, whose captions do not pin.
@@ -110,7 +110,7 @@ for (const entry of MUX_PAGES) {
 const RAIL_PAGES = [
   { name: "connect", path: "/connect" },
   { name: "issues", path: "/issues" },
-  { name: "changesets", path: "/activities/calendar" },
+  { name: "changesets", path: "/calendar" },
   { name: "roles", path: "/roles" },
 ];
 

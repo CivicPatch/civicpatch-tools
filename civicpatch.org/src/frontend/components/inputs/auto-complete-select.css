@@ -20,11 +20,15 @@
   min-width: 0;
 }
 
-/* Focus ring on the whole input+button group, not just the input */
-.autocomplete-wrapper fieldset.grid:focus-within {
-  outline: var(--focus-ring-width) solid var(--border-strong);
-  outline-offset: 0;
+/* The site's one focus ring, moved from the input onto the whole input+button group */
+.autocomplete-wrapper fieldset.grid:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
   border-radius: var(--radius);
+}
+
+.autocomplete-wrapper fieldset.grid :focus-visible {
+  outline: none;
 }
 
 .autocomplete-input {

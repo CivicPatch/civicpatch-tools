@@ -1018,9 +1018,8 @@ export const fetchStateCalendarMonth = async (month) =>
   summariesRequest(`/calendar?month=${month}`);
 
 // `state` null is every state.
-export const fetchStateDay = async (day, state, limit, offset) => {
+export const fetchStateDay = async (day, limit, offset) => {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
-  if (state !== null) params.set("state", state);
   return summariesRequest(`/days/${day}?${params}`);
 };
 
