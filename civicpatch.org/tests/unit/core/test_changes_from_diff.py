@@ -10,16 +10,26 @@ from datetime import datetime, timezone
 import pytest
 
 from core.projection.diff import roster_diff
-from core.projection.facts import PostKey
+from core.projection.facts import Facts, PostKey
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.people import Membership, Person
-from core.projection.roster import Roster
+from core.projection.roster import roster_of
 from core.activity import changes_from_diff
+from shared.schemas import RoleConfig
 from shared.utils.statuses import ActivityType
+from shared.utils.taxonomy import build_taxonomy
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
 _BASE = "ocd-division/country:us/state:tx/place:alpha"
 MAYOR = PostKey(organization_id="org-1", role_id="mayor", division_ocdid=_BASE)
 CLERK = PostKey(organization_id="org-1", role_id="clerk", division_ocdid=_BASE)
+
+
+_CONTEXT = JurisdictionContext(
+    jurisdiction_ocdid="ocd-jurisdiction/country:us/state:tx/place:alpha/government",
+    taxonomy=build_taxonomy(RoleConfig(roles=[])),
+    organization_role_labels={},
+)
 
 
 def _person(person_id: str, name: str, post: PostKey = MAYOR, **overrides) -> Person:
@@ -32,7 +42,7 @@ def _person(person_id: str, name: str, post: PostKey = MAYOR, **overrides) -> Pe
 
 
 def _changes(before: list[Person], after: list[Person], post_labels=None):
-    first, second = Roster(people=tuple(before)), Roster(people=tuple(after))
+    first, second = roster_of(tuple(before), Facts(), _CONTEXT), roster_of(tuple(after), Facts(), _CONTEXT)
     return changes_from_diff(first, second, roster_diff(first, second), post_labels)
 
 

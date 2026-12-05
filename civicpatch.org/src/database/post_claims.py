@@ -1,8 +1,11 @@
 """What people claim about a post: its label and headcount, and its deletion into
 another. No column holds these; they are read back from claims."""
 
+from typing import LiteralString, cast
+
 from core.membership_label import post_label
 from core.projection.canonical_ids import SAME_AS
+from core.projection.post_labels import POST_LABEL_FIELD
 from database import claims
 from schemas.claims import DefaultNote, Claim, ClaimKind, EntityType, Source
 
@@ -14,7 +17,19 @@ HUMAN_FIELDS = tuple(HUMAN_FIELD_DEFAULTS)
 # Not a column — 148 dropped `posts.label` in favor of composing it from role and division on
 # read. A human can still override that guess ("Position 8" instead of the bare role), the same
 # way `memberships.label` overrides its own derivation: as a claim, read back here.
-POST_LABEL_FIELD = "label"
+CLAIMED_LABEL_KEY: LiteralString = "claimed_post_label"
+
+
+def claimed_label_sql(post_id_column: LiteralString) -> LiteralString:
+    """A reviewer's name for the post `post_id_column` names: its newest live accept, as the fold reads it."""
+    # Built only from module constants and enum values, no input: psycopg's LiteralString guard cannot see through enums.
+    return cast(LiteralString, f"""(
+        SELECT claims.value #>> '{{}}' FROM claims
+        WHERE claims.entity_type = '{EntityType.POST.value}' AND claims.entity_id = {post_id_column}
+          AND claims.field_path = '{POST_LABEL_FIELD}' AND claims.kind = '{ClaimKind.ACCEPT.value}'
+          AND claim_is_live(claims.id)
+        ORDER BY claims.created_at DESC, claims.id DESC LIMIT 1
+    )""")
 
 
 def with_label(post: dict, asserted_label: str | None = None) -> dict:
@@ -47,34 +62,6 @@ async def claimed_labels(cur, post_ids: list[str]) -> dict[str, str]:
         for post_id, by_field in claimed.items()
         for accepted in [by_field.get(POST_LABEL_FIELD, {}).get(ClaimKind.ACCEPT) or []]
         if accepted
-    }
-
-
-async def claimed_labels_by_key(
-    cur, jurisdiction_ocdid: str
-) -> dict[tuple[str, str, str], str]:
-    """The name a human gave each post in this jurisdiction, keyed by the post's identity.
-
-    By key rather than by id because the fold names a post `uuid5` over that key while the
-    stored row's id is random, so the two sides cannot be joined on an id. Through
-    `claimed_labels` rather than its own join: clearing a name writes a withdraw, and that
-    is the function that knows it.
-    """
-    await cur.execute(
-        """
-        SELECT id::text, organization_id::text, role_id, division_ocdid
-        FROM posts WHERE jurisdiction_ocdid = %s
-        """,
-        (jurisdiction_ocdid,),
-    )
-    rows = await cur.fetchall()
-    if not rows:
-        return {}
-    labels = await claimed_labels(cur, [row[0] for row in rows])
-    return {
-        (organization_id, role_id, division_ocdid): labels[post_id]
-        for post_id, organization_id, role_id, division_ocdid in rows
-        if post_id in labels
     }
 
 

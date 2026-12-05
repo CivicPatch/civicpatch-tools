@@ -75,7 +75,7 @@ def on_roster(roster: Roster) -> Roster:
     """Only the people holding an open membership. The stored `people` table keeps retired
     people's rows as history, which the fold does not write, so the projection diff compares
     rosters rather than tables."""
-    return Roster(people=tuple(person for person in roster.people if person.memberships))
+    return roster.model_copy(update={"people": tuple(person for person in roster.people if person.memberships)})
 
 
 def _memberships(people: dict[str, Person]) -> dict[tuple[str, str], Membership]:

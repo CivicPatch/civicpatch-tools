@@ -14,7 +14,7 @@ import pytest_asyncio
 from psycopg.errors import CheckViolation, ForeignKeyViolation, NotNullViolation
 
 from tests.integration.factories import SeededMembership
-from database import claims, divisions, memberships, organizations, post_claims, post_listings, posts
+from database import claims, divisions, memberships, organizations, people, post_claims, post_listings, posts
 from database import changesets as changesets_db
 from database.database import get_pool
 from core.projection.memberships import MEMBERSHIP_LABEL_FIELD
@@ -651,3 +651,22 @@ async def test_claims_for_people_includes_a_human_set_membership_label():
     )
 
 
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_named_post_reads_by_its_name_on_every_stored_roster():
+    user_id, _ = await _seed()
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        organization_id = await organizations.find_or_create(cur, _OCDID, "Officers")
+        assessor = await factories.seed_post(cur, _OCDID, organization_id, "assessor", _BASE)
+        await post_claims.set_post_label(cur, assessor, "Position 8", user_id, await factories.hand_edit(_OCDID, user_id))
+        await conn.commit()
+
+    async with pool.connection() as conn, conn.cursor() as cur:
+        rows = await memberships.list_for_jurisdiction(cur, _OCDID)
+    [person] = await people.get_roster(jurisdiction_ocdid=_OCDID)
+
+    assert [row["post_label"] for row in rows] == ["Position 8"]
+    assert [membership["post_label"] for membership in person["memberships"]] == ["Position 8"]

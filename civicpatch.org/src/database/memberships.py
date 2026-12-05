@@ -12,11 +12,12 @@ import uuid
 from datetime import date
 from typing import AsyncGenerator
 
-from core.membership_label import derive_post_label
+from core.membership_label import post_label
 from core.projection.memberships import MEMBERSHIP_LABEL_FIELD
 from core.unmatched_terms import LabelUsage
 from database import claims
 from database.database import get_pool
+from database.post_claims import CLAIMED_LABEL_KEY, claimed_label_sql
 from schemas.claims import (
     DefaultNote,
     Claim,
@@ -30,7 +31,7 @@ async def list_for_jurisdiction(
     cur, jurisdiction_ocdid: str, as_of: date | None = None
 ) -> list[dict]:
     await cur.execute(
-        """
+        f"""
         SELECT m.id::text, m.person_id::text, m.post_id::text, m.label,
                m.start_date, m.end_date,
                -- The period, both ends; `closed_at IS NULL` is open. The pair `as_of` filters
@@ -40,7 +41,8 @@ async def list_for_jurisdiction(
                membership_source_labels(m.sources) AS source_labels,
                p.role_id, p.division_ocdid,
                p.organization_id::text, o.name AS organization_name,
-               p.role_label
+               p.role_label,
+               {claimed_label_sql("m.post_id")} AS {CLAIMED_LABEL_KEY}
         FROM memberships m
         JOIN posts p ON p.id = m.post_id
         JOIN people pe ON pe.id = m.person_id
@@ -56,8 +58,8 @@ async def list_for_jurisdiction(
     rows = [dict(zip(columns, row)) for row in await cur.fetchall()]
     return [
         {
-            **row,
-            "post_label": derive_post_label(row["role_label"], row["division_ocdid"]),
+            **{key: value for key, value in row.items() if key != CLAIMED_LABEL_KEY},
+            "post_label": post_label(row["role_label"], row["division_ocdid"], row[CLAIMED_LABEL_KEY]),
         }
         for row in rows
     ]
@@ -86,9 +88,10 @@ def _with_post_label(row: dict) -> dict:
     """
     composed = {
         **row,
-        "post_label": derive_post_label(row["role_label"], row["post_division_ocdid"]),
+        "post_label": post_label(row["role_label"], row["post_division_ocdid"], row[CLAIMED_LABEL_KEY]),
     }
     del composed["role_label"]
+    del composed[CLAIMED_LABEL_KEY]
     return composed
 
 
@@ -105,7 +108,7 @@ _STATE_POPULATION = """
     WHERE p.jurisdiction_ocdid LIKE %(prefix)s
 """
 
-_STATE_ROWS = """
+_STATE_ROWS = f"""
             SELECT p.jurisdiction_ocdid,
                    pe.id::text      AS person_id,
                    pe.name          AS person_name,
@@ -121,6 +124,7 @@ _STATE_ROWS = """
                    p.role_id        AS post_role_id,
                    p.division_ocdid AS post_division_ocdid,
                    p.role_label,
+                   {claimed_label_sql("m.post_id")} AS {CLAIMED_LABEL_KEY},
                    m.id::text       AS membership_id,
                    m.label          AS membership_label,
                    m.start_date     AS membership_start_date,

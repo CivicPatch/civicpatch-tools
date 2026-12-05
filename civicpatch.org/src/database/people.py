@@ -2,8 +2,9 @@ import logging
 import uuid
 from typing import Any, AsyncGenerator, List, LiteralString
 
-from core.membership_label import derive_post_label
+from core.membership_label import post_label
 from database.database import get_pool
+from database.post_claims import CLAIMED_LABEL_KEY, claimed_label_sql
 from shared.schemas import Person
 
 logger = logging.getLogger(__name__)
@@ -33,12 +34,13 @@ PERSON_END_DATE = """(
 
 # Plural because the schema allows it: the unique index is one *open* membership per
 # organization. Open only — the history is the memberships read with `?as_of`.
-PERSON_MEMBERSHIPS = """COALESCE((
+PERSON_MEMBERSHIPS = f"""COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
         'post_id', posts.id::text,
         'organization_id', posts.organization_id::text,
         'role_id', posts.role_id,
         'role_label', posts.role_label,
+        '{CLAIMED_LABEL_KEY}', {claimed_label_sql('posts.id')},
         -- Ranking only; never published. Lower wins, as `core.people_roles` has it.
         'priority', roles.priority,
         'jurisdiction_ocdid', posts.jurisdiction_ocdid,
@@ -107,10 +109,11 @@ def labelled(person: dict) -> dict:
         **person,
         "memberships": [
             {
-                **membership,
-                "post_label": derive_post_label(
+                **{key: value for key, value in membership.items() if key != CLAIMED_LABEL_KEY},
+                "post_label": post_label(
                     membership["role_label"],
                     membership["division_ocdid"],
+                    membership[CLAIMED_LABEL_KEY],
                 ),
             }
             for membership in person.get("memberships") or []

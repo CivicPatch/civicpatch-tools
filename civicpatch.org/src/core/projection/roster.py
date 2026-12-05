@@ -16,12 +16,18 @@ from core.projection.live_facts import live_facts
 from core.projection.partial_records import with_inherited_blanks
 from core.projection.people import Person, derive_person
 from core.projection.person_ids import with_person_ids
+from core.projection.post_labels import Post, derive_posts
 from core.projection.post_merges import with_post_merges
 from core.projection.stale_claims import without_stale_claims
 
 
 class Roster(BaseModel, frozen=True):
-    people: tuple[Person, ...] = ()
+    people: tuple[Person, ...]
+    # Every post a membership here holds, by id: what readers call a post, so none names it alone.
+    posts: tuple[Post, ...]
+
+    def post_labels(self) -> dict[str, str]:
+        return {post.key.post_id: post.label for post in self.posts}
 
 
 def derive_roster(facts: Facts, context: JurisdictionContext) -> Roster:
@@ -44,7 +50,13 @@ def derive_roster(facts: Facts, context: JurisdictionContext) -> Roster:
         )
         for root_id in sorted(clusters.keys())
     ]
-    return Roster(people=tuple(people))
+    return roster_of(tuple(people), live, context)
+
+
+def roster_of(people: tuple[Person, ...], facts: Facts, context: JurisdictionContext) -> Roster:
+    """These people, with every post they hold named from `facts` (live, post merges applied)."""
+    keys = [membership.post for person in people for membership in person.memberships]
+    return Roster(people=people, posts=derive_posts(keys, facts, context))
 
 
 def person_clusters(live: Facts) -> dict[str, set[str]]:
@@ -95,8 +107,8 @@ def with_published_images(
     friendly_storage_host: str,
     unpublished: frozenset[str],
 ) -> Roster:
-    return Roster(
-        people=tuple(
+    return roster.model_copy(
+        update={"people": tuple(
             person.model_copy(
                 update={
                     "cdn_image": _served_image(
@@ -108,7 +120,7 @@ def with_published_images(
                 }
             )
             for person in roster.people
-        )
+        )}
     )
 
 

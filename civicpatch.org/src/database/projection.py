@@ -24,14 +24,15 @@ from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.membership_details import MembershipSource
 from core.projection.membership_history import MembershipRow, membership_history
 from core.projection.people import Membership, Person
-from core.projection.post_labels import post_role_label
+from core.membership_label import post_label
+from core.projection.post_labels import Post, derive_posts
 from core.projection.roster import (
     Roster,
     derive_roster,
     unpublished_images,
     with_published_images,
 )
-from database import divisions, organizations, posts
+from database import divisions, organizations, post_claims, posts
 from database.activity import record_change
 from database.database import get_pool
 from database.facts import load_facts
@@ -283,8 +284,7 @@ async def rebuild_from_facts(
     # From the fold's memberships, not the raw records: a split moves a record to a person whose
     # labels then parse alone, into a post the records as stored never name.
     keys = sorted({row.membership.post for row in history}, key=lambda key: key.post_id)
-    organization_labels = await organizations.role_labels(cur, jurisdiction_ocdid, taxonomy)
-    labels = {key.post_id: post_role_label(key, organization_labels, taxonomy) for key in keys}
+    labels = {post.key.post_id: post.role_label for post in derive_posts(keys, facts, context)}
     await rebuild(cur, jurisdiction_ocdid, roster, history, keys, labels, changeset_id)
     return len(roster.people)
 
@@ -378,6 +378,12 @@ _STORED_PEOPLE = """
     FROM people WHERE jurisdiction_ocdid = %s
 """
 
+_STORED_HELD_POSTS = """
+    SELECT DISTINCT p.id::text, p.organization_id::text, p.role_id, p.division_ocdid, p.role_label
+    FROM memberships m JOIN posts p ON p.id = m.post_id
+    WHERE p.jurisdiction_ocdid = %s AND m.closed_at IS NULL
+"""
+
 _STORED_OPEN_MEMBERSHIPS = """
     SELECT m.person_id::text, p.organization_id::text, p.role_id, p.division_ocdid, m.label,
            m.start_date, m.end_date, m.opened_at, m.sources
@@ -417,14 +423,30 @@ def _stored_membership(row) -> Membership:
     )
 
 
+async def _stored_posts(cur, jurisdiction_ocdid: str) -> tuple[Post, ...]:
+    await cur.execute(_STORED_HELD_POSTS, (jurisdiction_ocdid,))
+    rows = await cur.fetchall()
+    claimed = await post_claims.claimed_labels(cur, [row[0] for row in rows])
+    return tuple(
+        Post(
+            key=PostKey(organization_id=organization_id, role_id=role_id, division_ocdid=division_ocdid),
+            role_label=role_label,
+            label=post_label(role_label, division_ocdid, claimed.get(post_id)),
+        )
+        for post_id, organization_id, role_id, division_ocdid, role_label in sorted(rows)
+    )
+
+
 async def stored_roster(cur, jurisdiction_ocdid: str) -> Roster:
     await cur.execute(_STORED_OPEN_MEMBERSHIPS, (jurisdiction_ocdid,))
     memberships: dict[str, list[Membership]] = {}
     for row in await cur.fetchall():
         memberships.setdefault(row[0], []).append(_stored_membership(row))
 
+    held_posts = await _stored_posts(cur, jurisdiction_ocdid)
     await cur.execute(_STORED_PEOPLE, (jurisdiction_ocdid,))
     return Roster(
+        posts=held_posts,
         people=tuple(
             Person(
                 id=row[0],

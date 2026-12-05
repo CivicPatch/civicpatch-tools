@@ -5,8 +5,11 @@ from datetime import datetime, timezone
 import pytest
 
 from core.projection.facts import Facts, SourceRecord
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.people import Person
-from core.projection.roster import Roster, unpublished_images, with_published_images
+from core.projection.roster import roster_of, unpublished_images, with_published_images
+from shared.schemas import RoleConfig
+from shared.utils.taxonomy import build_taxonomy
 
 pytestmark = pytest.mark.unit
 
@@ -16,6 +19,13 @@ UNDER_REVIEW = "bb1ea5d7"
 PUBLISHED = "e878a599"
 KEN_PHOTO = f"https://{_BUCKET}.civicpatch.org/7a1bd87c/data_source/vt/local/place_johnson_village/images/41a59e57dae5.png"
 EMMA_PHOTO = f"https://{_BUCKET}.civicpatch.org/a1da015f/data_source/vt/local/place_burlington/images/bb48ae910586.png"
+
+
+_CONTEXT = JurisdictionContext(
+    jurisdiction_ocdid="ocd-jurisdiction/country:us/state:tx/place:alpha/government",
+    taxonomy=build_taxonomy(RoleConfig(roles=[])),
+    organization_role_labels={},
+)
 
 
 def record(id: str, changeset_id: str, cdn_image: str | None) -> SourceRecord:
@@ -33,7 +43,7 @@ def record(id: str, changeset_id: str, cdn_image: str | None) -> SourceRecord:
 
 
 def served(person: Person, unpublished: frozenset[str]) -> str | None:
-    roster = with_published_images(Roster(people=(person,)), _BUCKET, _HOST, unpublished)
+    roster = with_published_images(roster_of((person,), Facts(), _CONTEXT), _BUCKET, _HOST, unpublished)
     return roster.people[0].cdn_image
 
 

@@ -14,9 +14,12 @@ from core.projection.diff import (
     on_roster,
     roster_diff,
 )
-from core.projection.facts import PostKey
+from core.projection.facts import Facts, PostKey
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.people import Membership, Person
-from core.projection.roster import Roster
+from core.projection.roster import Roster, roster_of
+from shared.schemas import RoleConfig
+from shared.utils.taxonomy import build_taxonomy
 
 COUNCIL = "11111111-1111-1111-1111-111111111111"
 BASE = "ocd-division/country:us/state:tx/place:alpha"
@@ -27,6 +30,13 @@ MEMBER = PostKey(
 
 
 _T = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+_CONTEXT = JurisdictionContext(
+    jurisdiction_ocdid="ocd-jurisdiction/country:us/state:tx/place:alpha/government",
+    taxonomy=build_taxonomy(RoleConfig(roles=[])),
+    organization_role_labels={},
+)
 
 
 def membership(post: PostKey, **fields) -> Membership:
@@ -43,7 +53,7 @@ def person(id: str, *posts: str, **fields) -> Person:
 
 
 def roster(*people: Person) -> Roster:
-    return Roster(people=people)
+    return roster_of(people, Facts(), _CONTEXT)
 
 
 @pytest.mark.unit
@@ -133,7 +143,7 @@ def test_the_answer_does_not_depend_on_the_order_people_arrive():
 
     forwards = roster_diff(before, after)
     backwards = roster_diff(
-        Roster(people=tuple(reversed(before.people))), Roster(people=tuple(reversed(after.people)))
+        roster_of(tuple(reversed(before.people)), Facts(), _CONTEXT), roster_of(tuple(reversed(after.people)), Facts(), _CONTEXT)
     )
 
     assert forwards == backwards
