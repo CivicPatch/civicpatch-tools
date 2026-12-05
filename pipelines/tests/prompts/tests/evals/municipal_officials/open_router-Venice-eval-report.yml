@@ -1,41 +1,49 @@
 run:
-  timestamp: '2026-11-24T01:06:29+00:00'
-  prompt_sha256: eba8f39d5c29
-  prompt_file: _prompts/eba8f39d5c29.txt
+  timestamp: '2026-12-05T00:19:40+00:00'
+  prompt_sha256: 3337b4964d05
+  prompt_file: _prompts/3337b4964d05.txt
 cost_summary:
   model: deepseek/deepseek-v4-flash
   providers:
   - StreamLake
   - Venice
-  elapsed_seconds: 1334.67
-  total_input_tokens: 578565
-  total_output_tokens: 177507
-  total_cost_usd: 0.12440044
+  elapsed_seconds: 189.62
+  total_input_tokens: 576583
+  total_output_tokens: 166341
+  total_cost_usd: 0.06276868072
 accuracy:
   person:
-    correct: 469
+    correct: 457
     missing: 1
-    spurious: 37
+    spurious: 44
     wrong: 0
-    precision: 0.9268774703557312
-    recall: 0.997872340425532
-    f1: 0.9610655737704918
+    precision: 0.9121756487025948
+    recall: 0.9978165938864629
+    f1: 0.9530761209593326
   primary_role:
-    correct: 438
-    missing: 13
-    spurious: 14
-    wrong: 0
-    precision: 0.9690265486725663
-    recall: 0.9711751662971175
-    f1: 0.9700996677740864
-  roles:
-    correct: 462
+    correct: 432
     missing: 21
-    spurious: 37
+    spurious: 9
     wrong: 0
-    precision: 0.9258517034068137
-    recall: 0.9565217391304348
-    f1: 0.9409368635437881
+    precision: 0.9795918367346939
+    recall: 0.9536423841059603
+    f1: 0.9664429530201343
+  roles:
+    correct: 456
+    missing: 27
+    spurious: 22
+    wrong: 0
+    precision: 0.9539748953974896
+    recall: 0.9440993788819876
+    f1: 0.9490114464099896
+  role_words:
+    correct: 430
+    missing: 53
+    spurious: 48
+    wrong: 0
+    precision: 0.899581589958159
+    recall: 0.8902691511387164
+    f1: 0.894901144640999
   district:
     correct: 143
     missing: 0
@@ -56,69 +64,69 @@ accuracy:
     correct: 346
     missing: 9
     spurious: 0
-    wrong: 2
-    precision: 0.9942528735632183
-    recall: 0.969187675070028
-    f1: 0.9815602836879432
+    wrong: 0
+    precision: 1.0
+    recall: 0.9746478873239437
+    f1: 0.9871611982881597
   phone:
-    correct: 320
-    missing: 31
-    spurious: 21
-    wrong: 2
-    precision: 0.9329446064139941
-    recall: 0.9065155807365439
-    f1: 0.9195402298850575
+    correct: 305
+    missing: 46
+    spurious: 7
+    wrong: 0
+    precision: 0.9775641025641025
+    recall: 0.8689458689458689
+    f1: 0.9200603318250377
   url:
-    correct: 345
-    missing: 38
-    spurious: 27
-    wrong: 41
-    precision: 0.8353510895883777
-    recall: 0.8136792452830188
-    f1: 0.8243727598566308
+    correct: 351
+    missing: 43
+    spurious: 17
+    wrong: 20
+    precision: 0.904639175257732
+    recall: 0.8478260869565217
+    f1: 0.8753117206982544
   start_date:
-    correct: 21
+    correct: 15
     missing: 0
-    spurious: 85
+    spurious: 78
     wrong: 0
-    precision: 0.19811320754716982
+    precision: 0.16129032258064516
     recall: 1.0
-    f1: 0.33070866141732286
+    f1: 0.2777777777777778
   end_date:
-    correct: 97
+    correct: 91
     missing: 0
-    spurious: 101
+    spurious: 103
     wrong: 0
-    precision: 0.4898989898989899
+    precision: 0.4690721649484536
     recall: 1.0
-    f1: 0.6576271186440678
+    f1: 0.6385964912280702
   image:
     correct: 33
     missing: 0
-    spurious: 120
+    spurious: 117
     wrong: 0
-    precision: 0.21568627450980393
+    precision: 0.22
     recall: 1.0
-    f1: 0.3548387096774194
+    f1: 0.36065573770491804
 organization:
-  right: 263
-  wrong: 3
-  none: 29
+  right: 264
+  wrong: 1
+  none: 18
   missing: 0
-  extra_in_a_body: 1
-  extra_in_the_bucket: 36
+  extra_in_a_body: 5
+  extra_in_the_bucket: 51
 aggregated_report:
-  end_date: 1.0
-  url: 0.8024691358024691
   start_date: 1.0
-  designations: 0.9986282578875172
-  email: 0.9835390946502057
-  name: 0.9986282578875172
-  roles_precision: 0.962112972761121
-  phone: 0.9016585609178202
-  roles: 0.9637860082304527
-  designations_precision: 1.0
+  name: 0.9986111111111111
+  roles: 0.9361111111111111
+  phone: 0.8861111111111111
+  designations: 0.9986111111111111
+  email: 0.9861111111111112
   image: 1.0
+  roles_precision: 0.9636532738095238
+  designations_precision: 1.0
+  end_date: 1.0
+  url: 0.8361111111111111
 per_case_scores:
 - case_id: austin_city_manager_staff
   score: 1.0
@@ -135,14 +143,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -154,17 +162,17 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     start_date: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
-    designations_precision: 1.0
+    email: 1.0
+    phone: 1.0
     image: 1.0
+    designations_precision: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -173,19 +181,19 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: board_of_aldermen
-  score: 0.8888888888888888
+  score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     start_date: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
     image: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -197,15 +205,15 @@ per_case_scores:
   score: 0.875
   person_precision: 1.0
   scores:
+    designations: 1.0
+    name: 1.0
+    roles: 1.0
+    email: 1.0
+    phone: 1.0
+    designations_precision: 1.0
+    roles_precision: 1.0
     end_date: 1.0
     url: 0.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
-    designations_precision: 1.0
   organization:
     right: 12
     wrong: 0
@@ -217,14 +225,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -233,57 +241,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_alameda__commission__known_titles__pick
-  score: 0.5802469135802469
-  person_precision: 0.6111111111111112
+  score: 0.8571428571428571
+  person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
-    start_date: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 0.5454545454545454
     roles: 1.0
-    designations_precision: 1.0
-  organization:
-    right: 5
-    wrong: 0
-    none: 6
-    missing: 0
-    extra_in_a_body: 0
-    extra_in_the_bucket: 7
-- case_id: county_alameda__commission__no_titles__pick
-  score: 0.23809523809523808
-  person_precision: 0.2777777777777778
-  scores:
-    url: 1.0
-    designations: 1.0
     email: 1.0
-    name: 1.0
-    roles_precision: 1.0
     phone: 0.0
-    roles: 1.0
     designations_precision: 1.0
-  organization:
-    right: 5
-    wrong: 0
-    none: 0
-    missing: 0
-    extra_in_a_body: 0
-    extra_in_the_bucket: 13
-- case_id: county_alameda__commission__suggested_titles__pick
-  score: 0.3896103896103896
-  person_precision: 0.45454545454545453
-  scores:
-    url: 1.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
     roles_precision: 1.0
-    phone: 0.0
-    roles: 1.0
-    designations_precision: 1.0
+    url: 1.0
   organization:
     right: 5
     wrong: 0
@@ -291,17 +259,55 @@ per_case_scores:
     missing: 0
     extra_in_a_body: 0
     extra_in_the_bucket: 6
+- case_id: county_alameda__commission__no_titles__pick
+  score: 0.8571428571428571
+  person_precision: 1.0
+  scores:
+    designations: 1.0
+    name: 1.0
+    roles: 1.0
+    email: 1.0
+    phone: 0.0
+    designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
+  organization:
+    right: 5
+    wrong: 0
+    none: 0
+    missing: 0
+    extra_in_a_body: 0
+    extra_in_the_bucket: 0
+- case_id: county_alameda__commission__suggested_titles__pick
+  score: 0.8571428571428571
+  person_precision: 1.0
+  scores:
+    designations: 1.0
+    name: 1.0
+    roles: 1.0
+    email: 1.0
+    phone: 0.0
+    designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
+  organization:
+    right: 5
+    wrong: 0
+    none: 0
+    missing: 0
+    extra_in_a_body: 0
+    extra_in_the_bucket: 0
 - case_id: county_allegan__place_leighton__township_board__known_titles__pick
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 5
     wrong: 0
@@ -310,52 +316,52 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_allegan__place_leighton__township_board__no_titles__pick
-  score: 1.0
-  person_precision: 1.0
+  score: 0.2777777777777778
+  person_precision: 0.2777777777777778
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 5
     wrong: 0
     none: 0
     missing: 0
     extra_in_a_body: 0
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 13
 - case_id: county_allegan__place_leighton__township_board__suggested_titles__pick
-  score: 1.0
-  person_precision: 1.0
+  score: 0.2631578947368421
+  person_precision: 0.2631578947368421
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 5
     wrong: 0
     none: 0
     missing: 0
     extra_in_a_body: 0
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 14
 - case_id: county_allegan__place_leighton__unscoped__known_titles
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -367,13 +373,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -385,13 +391,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -400,16 +406,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_hunterdon__place_alexandria__township_board__known_titles__pick
-  score: 1.0
+  score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 0.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -421,13 +427,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -439,13 +445,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -457,13 +463,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -475,13 +481,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -490,16 +496,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_hunterdon__place_alexandria__unscoped__township_board__suggested_titles
-  score: 1.0
+  score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 0
     wrong: 0
@@ -511,13 +517,13 @@ per_case_scores:
   score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.8571428571428571
-    phone: 0.0
     roles: 1.0
+    phone: 0.0
+    roles_precision: 0.8571428571428571
+    url: 1.0
   organization:
     right: 7
     wrong: 0
@@ -529,13 +535,13 @@ per_case_scores:
   score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.8571428571428571
-    phone: 0.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.8571428571428571
+    url: 0.0
   organization:
     right: 7
     wrong: 0
@@ -544,16 +550,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_kauai__county_executive__suggested_titles__pick
-  score: 0.6666666666666666
+  score: 1.0
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.8571428571428571
-    phone: 0.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.8571428571428571
+    url: 1.0
   organization:
     right: 7
     wrong: 0
@@ -562,36 +568,36 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: county_king__county_executive__known_titles__pick
-  score: 0.8571428571428571
+  score: 1.0
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 10
     wrong: 0
-    none: 3
+    none: 0
     missing: 0
     extra_in_a_body: 0
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 3
 - case_id: county_king__county_executive__no_titles__pick
   score: 0.7692307692307693
   person_precision: 0.7692307692307693
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 10
     wrong: 0
@@ -603,14 +609,14 @@ per_case_scores:
   score: 0.7692307692307693
   person_precision: 0.7692307692307693
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 10
     wrong: 0
@@ -622,13 +628,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -640,14 +646,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -656,17 +662,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: jackson_mayors_office__pick
-  score: 0.8571428571428571
+  score: 1.0
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
     image: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 1
     wrong: 0
@@ -678,15 +684,15 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
-    designations_precision: 1.0
+    phone: 1.0
     image: 1.0
+    roles_precision: 1.0
+    designations_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -698,13 +704,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -727,15 +733,15 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     start_date: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -747,15 +753,15 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     start_date: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -767,15 +773,15 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     start_date: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -787,13 +793,13 @@ per_case_scores:
   score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 5
     wrong: 0
@@ -805,13 +811,13 @@ per_case_scores:
   score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 5
     wrong: 0
@@ -823,13 +829,13 @@ per_case_scores:
   score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 5
     wrong: 0
@@ -841,13 +847,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.9
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.9
+    url: 1.0
   organization:
     right: 5
     wrong: 0
@@ -859,13 +865,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.9
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.9
+    url: 1.0
   organization:
     right: 5
     wrong: 0
@@ -874,34 +880,34 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_amador_city__council_manager__suggested_titles__pick
-  score: 1.0
-  person_precision: 1.0
+  score: 0.6944444444444445
+  person_precision: 0.8333333333333334
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.9
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.9
+    url: 0.0
   organization:
     right: 5
     wrong: 0
     none: 0
     missing: 0
     extra_in_a_body: 0
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 1
 - case_id: place_amador_city__mayor_council__known_titles__pick
   score: 0.8333333333333334
   person_precision: 0.8333333333333334
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 5
     wrong: 0
@@ -910,70 +916,52 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 1
 - case_id: place_amador_city__mayor_council__no_titles__pick
-  score: 1.0
-  person_precision: 1.0
-  scores:
-    url: 1.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
-  organization:
-    right: 5
-    wrong: 0
-    none: 0
-    missing: 0
-    extra_in_a_body: 0
-    extra_in_the_bucket: 0
-- case_id: place_amador_city__mayor_council__suggested_titles__pick
-  score: 1.0
-  person_precision: 1.0
-  scores:
-    url: 1.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
-  organization:
-    right: 5
-    wrong: 0
-    none: 0
-    missing: 0
-    extra_in_a_body: 0
-    extra_in_the_bucket: 0
-- case_id: place_amador_city__unscoped__commission__suggested_titles
-  score: 1.0
-  person_precision: 1.0
-  scores:
-    url: 1.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
-  organization:
-    right: 0
-    wrong: 0
-    none: 0
-    missing: 0
-    extra_in_a_body: 0
-    extra_in_the_bucket: 0
-- case_id: place_amador_city__unscoped__council_manager__suggested_titles
   score: 0.8333333333333334
   person_precision: 0.8333333333333334
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
+  organization:
+    right: 5
+    wrong: 0
+    none: 0
+    missing: 0
+    extra_in_a_body: 0
+    extra_in_the_bucket: 1
+- case_id: place_amador_city__mayor_council__suggested_titles__pick
+  score: 0.8333333333333334
+  person_precision: 0.8333333333333334
+  scores:
+    designations: 1.0
+    email: 1.0
+    name: 1.0
+    roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
+  organization:
+    right: 5
+    wrong: 0
+    none: 0
+    missing: 0
+    extra_in_a_body: 0
+    extra_in_the_bucket: 1
+- case_id: place_amador_city__unscoped__commission__suggested_titles
+  score: 0.8333333333333334
+  person_precision: 0.8333333333333334
+  scores:
+    designations: 1.0
+    email: 1.0
+    name: 1.0
+    roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -981,17 +969,35 @@ per_case_scores:
     missing: 0
     extra_in_a_body: 0
     extra_in_the_bucket: 1
+- case_id: place_amador_city__unscoped__council_manager__suggested_titles
+  score: 1.0
+  person_precision: 1.0
+  scores:
+    designations: 1.0
+    email: 1.0
+    name: 1.0
+    roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
+  organization:
+    right: 0
+    wrong: 0
+    none: 0
+    missing: 0
+    extra_in_a_body: 0
+    extra_in_the_bucket: 0
 - case_id: place_amador_city__unscoped__known_titles
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1003,13 +1009,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1018,17 +1024,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_armada__unscoped__no_titles
-  score: 0.9523809523809524
+  score: 1.0
   person_precision: 1.0
   scores:
+    designations: 1.0
+    email: 1.0
+    name: 1.0
+    roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     end_date: 1.0
     url: 1.0
-    designations: 1.0
-    email: 0.8888888888888888
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 0.7777777777777778
   organization:
     right: 0
     wrong: 0
@@ -1037,17 +1043,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_armada__unscoped__township_board__suggested_titles
-  score: 0.9841269841269842
+  score: 1.0
   person_precision: 1.0
   scores:
+    designations: 1.0
+    email: 1.0
+    name: 1.0
+    roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     end_date: 1.0
     url: 1.0
-    designations: 1.0
-    email: 0.8888888888888888
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1056,53 +1062,53 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_athena__council_manager__known_titles__pick
-  score: 0.9142857142857144
-  person_precision: 1.0
+  score: 0.49206349206349215
+  person_precision: 0.5555555555555556
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.4
+    roles: 0.2
     phone: 1.0
-    roles: 0.4
+    roles_precision: 0.25
     designations_precision: 1.0
+    url: 1.0
   organization:
-    right: 2
-    wrong: 3
+    right: 5
+    wrong: 0
     none: 0
     missing: 0
-    extra_in_a_body: 0
+    extra_in_a_body: 4
     extra_in_the_bucket: 0
 - case_id: place_athens__open_town_meeting__known_titles__pick
-  score: 0.7708333333333334
-  person_precision: 0.9375
+  score: 1.0
+  person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.3888888888888889
-    phone: 0.9333333333333333
     roles: 1.0
+    phone: 1.0
+    roles_precision: 0.8
+    url: 1.0
   organization:
-    right: 11
-    wrong: 0
-    none: 4
+    right: 12
+    wrong: 1
+    none: 0
     missing: 0
     extra_in_a_body: 1
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 1
 - case_id: place_belle_meade__unscoped__commission__suggested_titles
   score: 0.9666666666666667
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.8
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1114,13 +1120,13 @@ per_case_scores:
   score: 0.9666666666666667
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.8
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1132,13 +1138,13 @@ per_case_scores:
   score: 0.9666666666666667
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.8
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1147,16 +1153,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_belle_meade__unscoped__no_titles
-  score: 0.7999999999999999
+  score: 0.9666666666666667
   person_precision: 1.0
   scores:
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.8
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1165,16 +1171,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_bellows_falls__village_board__known_titles__pick
-  score: 1.0
+  score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 5
     wrong: 0
@@ -1184,33 +1190,26 @@ per_case_scores:
     extra_in_the_bucket: 0
 - case_id: place_essex__open_town_meeting__known_titles__pick
   score: 1.0
-  person_precision: 1.0
-  scores:
-    url: 1.0
-    designations: 1.0
-    email: 1.0
-    name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
-    roles: 1.0
+  person_precision: null
+  scores: {}
   organization:
     right: 0
     wrong: 0
-    none: 1
+    none: 0
     missing: 0
     extra_in_a_body: 0
-    extra_in_the_bucket: 0
+    extra_in_the_bucket: 1
 - case_id: place_gibbsboro__mayor_council__no_titles__pick
-  score: 1.0
+  score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 8
     wrong: 0
@@ -1222,13 +1221,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 8
     wrong: 0
@@ -1240,14 +1239,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 0.9444444444444444
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 0.9444444444444444
+    url: 1.0
   organization:
     right: 9
     wrong: 0
@@ -1259,14 +1258,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 0.9444444444444444
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 0.9444444444444444
+    url: 1.0
   organization:
     right: 9
     wrong: 0
@@ -1278,14 +1277,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 0.9444444444444444
-    phone: 1.0
     roles: 1.0
+    email: 1.0
+    phone: 1.0
     designations_precision: 1.0
+    roles_precision: 0.9444444444444444
+    url: 1.0
   organization:
     right: 9
     wrong: 0
@@ -1294,17 +1293,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_greenwood_village__unscoped__known_titles
-  score: 0.691358024691358
+  score: 0.8042328042328042
   person_precision: 0.8888888888888888
   scores:
-    url: 0.0
-    designations: 0.8888888888888888
-    email: 0.8888888888888888
-    name: 0.8888888888888888
-    roles_precision: 0.9375
     phone: 0.8888888888888888
+    email: 0.8888888888888888
+    designations: 0.8888888888888888
+    name: 0.8888888888888888
     roles: 0.8888888888888888
+    roles_precision: 0.9375
     designations_precision: 1.0
+    url: 0.8888888888888888
   organization:
     right: 0
     wrong: 0
@@ -1316,15 +1315,15 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1333,17 +1332,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_meridian__mayor_council__known_titles__pick
-  score: 0.9761904761904762
+  score: 0.8571428571428571
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 0.8333333333333334
     roles: 1.0
+    email: 1.0
+    phone: 0.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 6
     wrong: 0
@@ -1352,17 +1351,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_meridian__mayor_council__no_titles__pick
-  score: 0.9761904761904762
+  score: 0.8571428571428571
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 0.8333333333333334
     roles: 1.0
+    email: 1.0
+    phone: 0.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 6
     wrong: 0
@@ -1374,14 +1373,14 @@ per_case_scores:
   score: 0.8571428571428571
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 0.0
     roles: 1.0
+    email: 1.0
+    phone: 0.0
     designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 6
     wrong: 0
@@ -1390,55 +1389,55 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_millbury__open_town_meeting__known_titles__pick
-  score: 1.0
+  score: 0.7999999999999999
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.7
+    roles: 0.6
     phone: 1.0
-    roles: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 0.0
   organization:
-    right: 5
+    right: 4
     wrong: 0
-    none: 0
+    none: 1
     missing: 0
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_millbury__open_town_meeting__no_titles__pick
-  score: 0.8571428571428571
+  score: 0.7999999999999999
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.7
+    roles: 0.6
     phone: 1.0
-    roles: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 0.0
   organization:
-    right: 5
+    right: 4
     wrong: 0
-    none: 0
+    none: 1
     missing: 0
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_millbury__open_town_meeting__suggested_titles__pick
-  score: 0.7999999999999999
+  score: 0.9428571428571428
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.6
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 4
     wrong: 0
@@ -1447,21 +1446,21 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_millbury__representative_town_meeting__known_titles__pick
-  score: 0.8571428571428571
+  score: 0.9428571428571428
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 0.7
+    roles: 0.6
     phone: 1.0
-    roles: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
-    right: 5
+    right: 4
     wrong: 0
-    none: 0
+    none: 1
     missing: 0
     extra_in_a_body: 0
     extra_in_the_bucket: 0
@@ -1469,14 +1468,14 @@ per_case_scores:
   score: 0.7999999999999999
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.6
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 0.0
   organization:
     right: 4
     wrong: 0
@@ -1485,17 +1484,17 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: place_millbury__representative_town_meeting__suggested_titles__pick
-  score: 0.7999999999999999
+  score: 0.9428571428571428
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 0.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 0.6
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 4
     wrong: 0
@@ -1507,14 +1506,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1526,14 +1525,14 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1545,13 +1544,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1563,13 +1562,13 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1581,16 +1580,16 @@ per_case_scores:
   score: 1.0
   person_precision: 1.0
   scores:
-    end_date: 1.0
-    url: 1.0
     start_date: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
+    phone: 1.0
+    roles_precision: 1.0
     designations_precision: 1.0
+    end_date: 1.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1599,18 +1598,18 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: seattle_council_pick_list_missing_president__pick
-  score: 1.0
+  score: 0.625
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 1.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 1.0
     roles: 1.0
-    designations_precision: 1.0
+    email: 0.0
+    phone: 0.0
     image: 1.0
+    designations_precision: 1.0
+    roles_precision: 1.0
+    url: 0.0
   organization:
     right: 9
     wrong: 0
@@ -1619,18 +1618,18 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: seattle_council_separate_mayor__pick
-  score: 0.75
+  score: 1.0
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
-    email: 0.0
     name: 1.0
-    roles_precision: 1.0
-    phone: 0.0
     roles: 1.0
-    designations_precision: 1.0
+    email: 1.0
+    phone: 1.0
     image: 1.0
+    designations_precision: 1.0
+    roles_precision: 1.0
+    url: 1.0
   organization:
     right: 9
     wrong: 0
@@ -1639,16 +1638,16 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 - case_id: vacant_positions_council
-  score: 1.0
+  score: 0.8333333333333334
   person_precision: 1.0
   scores:
-    url: 1.0
     designations: 1.0
     email: 1.0
     name: 1.0
-    roles_precision: 1.0
+    roles: 0.0
     phone: 1.0
-    roles: 1.0
+    roles_precision: 0.0
+    url: 1.0
   organization:
     right: 0
     wrong: 0
@@ -1657,132 +1656,186 @@ per_case_scores:
     extra_in_a_body: 0
     extra_in_the_bucket: 0
 mismatches:
-  board_of_aldermen:
-  - person: Christi Burnias
-    field: url
-    expected_label: Alderwoman
-    actual_label: Alderwoman
-    expected: https://ranchoviejotexas.com/board-of-aldermen
-    actual: "\u2014"
-  - person: Javier Vera
-    field: url
-    expected_label: Mayor Pro Tem
-    actual_label: Mayor Pro Tem
-    expected: https://ranchoviejotexas.com/board-of-aldermen
-    actual: "\u2014"
-  - person: Mark A. Johnson
-    field: url
-    expected_label: Alderman
-    actual_label: Alderman
-    expected: https://ranchoviejotexas.com/board-of-aldermen
-    actual: "\u2014"
-  - person: Peter Harris
-    field: url
-    expected_label: Alderman
-    actual_label: Alderman
-    expected: https://ranchoviejotexas.com/board-of-aldermen
-    actual: "\u2014"
-  - person: Todd Day
-    field: url
-    expected_label: Mayor
-    actual_label: Mayor
-    expected: https://ranchoviejotexas.com/board-of-aldermen
-    actual: "\u2014"
   burlington_city_council__pick:
   - person: Allie Schachter
+    field: role_words
+    expected_label: Councilor East
+    actual_label: Council Member East
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Allie Schachter
     field: url
-    expected_label: Council Member East
+    expected_label: Councilor East
     actual_label: Council Member East
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Becca Brown McKnight
+    field: role_words
+    expected_label: Councilor Ward 6
+    actual_label: Council Member Ward 6
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Becca Brown McKnight
     field: url
-    expected_label: Council Member Ward 6
+    expected_label: Councilor Ward 6
     actual_label: Council Member Ward 6
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Ben Traverse
+    field: role_words
+    expected_label: Councilor Ward 5 and City Council President
+    actual_label: Council Member Ward 5 and City Council President
+    expected:
+    - 'Council Member: Councilor'
+    - 'Council President: Council President'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Council President: Council President'
+  - person: Ben Traverse
     field: url
-    expected_label: Council Member Ward 5 and City Council President
+    expected_label: Councilor Ward 5 and City Council President
     actual_label: Council Member Ward 5 and City Council President
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Carter Neubieser
+    field: role_words
+    expected_label: Councilor Ward 1
+    actual_label: Council Member Ward 1
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Carter Neubieser
     field: url
-    expected_label: Council Member Ward 1
+    expected_label: Councilor Ward 1
     actual_label: Council Member Ward 1
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Eugene Bergman
+    field: role_words
+    expected_label: Councilor Ward 2
+    actual_label: Council Member Ward 2
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Eugene Bergman
     field: url
-    expected_label: Council Member Ward 2
+    expected_label: Councilor Ward 2
     actual_label: Council Member Ward 2
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Evan Litwin
+    field: role_words
+    expected_label: Councilor Ward 7
+    actual_label: Council Member Ward 7
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Evan Litwin
     field: url
-    expected_label: Council Member Ward 7
+    expected_label: Councilor Ward 7
     actual_label: Council Member Ward 7
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Laura Sanchez-Parkinson
+    field: role_words
+    expected_label: Councilor Ward 3
+    actual_label: Council Member Ward 3
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Laura Sanchez-Parkinson
     field: url
-    expected_label: Council Member Ward 3
+    expected_label: Councilor Ward 3
     actual_label: Council Member Ward 3
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Marek Broderick
+    field: role_words
+    expected_label: Councilor Ward 8
+    actual_label: Council Member Ward 8
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Marek Broderick
     field: url
-    expected_label: Council Member Ward 8
+    expected_label: Councilor Ward 8
     actual_label: Council Member Ward 8
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Mark Barlow
+    field: role_words
+    expected_label: Councilor North
+    actual_label: Council Member North
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Mark Barlow
     field: url
-    expected_label: Council Member North
+    expected_label: Councilor North
     actual_label: Council Member North
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Melo Grant
+    field: role_words
+    expected_label: Councilor Central
+    actual_label: Council Member Central
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Melo Grant
     field: url
-    expected_label: Council Member Central
+    expected_label: Councilor Central
     actual_label: Council Member Central
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Ranjit "Buddy" Singh
+    field: role_words
+    expected_label: Councilor South
+    actual_label: Council Member South
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Ranjit "Buddy" Singh
     field: url
-    expected_label: Council Member South
+    expected_label: Councilor South
     actual_label: Council Member South
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   - person: Sarah E Carpenter
+    field: role_words
+    expected_label: Councilor Ward 4
+    actual_label: Council Member Ward 4
+    expected:
+    - 'Council Member: Councilor'
+    actual:
+    - 'Council Member: Council Member'
+  - person: Sarah E Carpenter
     field: url
-    expected_label: Council Member Ward 4
+    expected_label: Councilor Ward 4
     actual_label: Council Member Ward 4
     expected: "\u2014"
     actual: https://burlingtonvt.gov/413/city-council
   county_alameda__commission__known_titles__pick:
-  - subject: Aisha Knowles
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 4
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Angela Normand
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 2
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Cheryl Cook-Kallio
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 7
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: David Haubert
+    field: role_words
+    expected_label: Supervisor, District 1
+    actual_label: Board of Supervisors, 1st District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: David Haubert
     field: phone
     expected_label: Supervisor, District 1
@@ -1801,13 +1854,14 @@ mismatches:
     actual_label: Board of Supervisors, 1st District
     expected: "\u2014"
     actual: '2028'
-  - subject: Eileen McDonald
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 6
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: "Elisa M\xE1rquez"
+    field: role_words
+    expected_label: Supervisor, District 2
+    actual_label: Board of Supervisors, 2nd District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: "Elisa M\xE1rquez"
     field: phone
     expected_label: Supervisor, District 2
@@ -1826,27 +1880,14 @@ mismatches:
     actual_label: Board of Supervisors, 2nd District
     expected: "\u2014"
     actual: '2026'
-  - subject: Janevette Cole
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 5
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Joaquin J. Rivera
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 1
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Ken Berrick
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 3
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: Lena Tam
+    field: role_words
+    expected_label: Supervisor, District 3
+    actual_label: Board of Supervisors, 3rd District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: Lena Tam
     field: phone
     expected_label: Supervisor, District 3
@@ -1866,6 +1907,14 @@ mismatches:
     expected: "\u2014"
     actual: '2026'
   - person: Nate Miley
+    field: role_words
+    expected_label: Supervisor, District 4
+    actual_label: Board of Supervisors, 4th District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
+  - person: Nate Miley
     field: phone
     expected_label: Supervisor, District 4
     actual_label: Board of Supervisors, 4th District
@@ -1883,6 +1932,14 @@ mismatches:
     actual_label: Board of Supervisors, 4th District
     expected: "\u2014"
     actual: '2028'
+  - person: Nikki Fortunato Bas
+    field: role_words
+    expected_label: Supervisor, District 5
+    actual_label: Board of Supervisors, 5th District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: Nikki Fortunato Bas
     field: phone
     expected_label: Supervisor, District 5
@@ -1902,195 +1959,105 @@ mismatches:
     expected: "\u2014"
     actual: '2028'
   county_alameda__commission__no_titles__pick:
-  - subject: Aisha Knowles
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 4
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Alysse Castro
-    field: person
-    expected_label: ''
-    actual_label: Superintendent of Schools
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Angela Normand
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 2
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Cheryl Cook-Kallio
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 7
-    expected: "\u2014"
-    actual: present
-    placed_in: null
   - person: David Haubert
     field: phone
     expected_label: Supervisor, District 1
-    actual_label: Board of Supervisors, 1st District
+    actual_label: Supervisor, 1st District
     expected: (510) 272-6691
     actual: "\u2014"
   - person: David Haubert
     field: start_date
     expected_label: Supervisor, District 1
-    actual_label: Board of Supervisors, 1st District
+    actual_label: Supervisor, 1st District
     expected: "\u2014"
     actual: '2024'
   - person: David Haubert
     field: end_date
     expected_label: Supervisor, District 1
-    actual_label: Board of Supervisors, 1st District
+    actual_label: Supervisor, 1st District
     expected: "\u2014"
     actual: '2028'
-  - subject: Eileen McDonald
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 6
-    expected: "\u2014"
-    actual: present
-    placed_in: null
   - person: "Elisa M\xE1rquez"
     field: phone
     expected_label: Supervisor, District 2
-    actual_label: Board of Supervisors, 2nd District
+    actual_label: Supervisor, 2nd District
     expected: (510) 272-6692
     actual: "\u2014"
   - person: "Elisa M\xE1rquez"
     field: start_date
     expected_label: Supervisor, District 2
-    actual_label: Board of Supervisors, 2nd District
+    actual_label: Supervisor, 2nd District
     expected: "\u2014"
     actual: '2024'
   - person: "Elisa M\xE1rquez"
     field: end_date
     expected_label: Supervisor, District 2
-    actual_label: Board of Supervisors, 2nd District
+    actual_label: Supervisor, 2nd District
     expected: "\u2014"
     actual: '2026'
-  - subject: Henry C. Levy
-    field: person
-    expected_label: ''
-    actual_label: Treasurer/Tax Collector
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Janevette Cole
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 5
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Joaquin J. Rivera
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 1
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Ken Berrick
-    field: person
-    expected_label: ''
-    actual_label: Trustee, Area 3
-    expected: "\u2014"
-    actual: present
-    placed_in: null
   - person: Lena Tam
     field: phone
     expected_label: Supervisor, District 3
-    actual_label: Board of Supervisors, 3rd District
+    actual_label: Supervisor, 3rd District
     expected: (510) 272-6693
     actual: "\u2014"
   - person: Lena Tam
     field: start_date
     expected_label: Supervisor, District 3
-    actual_label: Board of Supervisors, 3rd District
+    actual_label: Supervisor, 3rd District
     expected: "\u2014"
     actual: '2023'
   - person: Lena Tam
     field: end_date
     expected_label: Supervisor, District 3
-    actual_label: Board of Supervisors, 3rd District
+    actual_label: Supervisor, 3rd District
     expected: "\u2014"
     actual: '2026'
-  - subject: Melissa Wilk
-    field: person
-    expected_label: ''
-    actual_label: Auditor/Controller
-    expected: "\u2014"
-    actual: present
-    placed_in: null
   - person: Nate Miley
     field: phone
     expected_label: Supervisor, District 4
-    actual_label: Board of Supervisors, 4th District
+    actual_label: Supervisor, 4th District
     expected: (510) 272-6694
     actual: "\u2014"
   - person: Nate Miley
     field: start_date
     expected_label: Supervisor, District 4
-    actual_label: Board of Supervisors, 4th District
+    actual_label: Supervisor, 4th District
     expected: "\u2014"
     actual: '2024'
   - person: Nate Miley
     field: end_date
     expected_label: Supervisor, District 4
-    actual_label: Board of Supervisors, 4th District
+    actual_label: Supervisor, 4th District
     expected: "\u2014"
     actual: '2028'
   - person: Nikki Fortunato Bas
     field: phone
     expected_label: Supervisor, District 5
-    actual_label: Board of Supervisors, 5th District
+    actual_label: Supervisor, 5th District
     expected: (510) 272-6695
     actual: "\u2014"
   - person: Nikki Fortunato Bas
     field: start_date
     expected_label: Supervisor, District 5
-    actual_label: Board of Supervisors, 5th District
+    actual_label: Supervisor, 5th District
     expected: "\u2014"
     actual: '2024'
   - person: Nikki Fortunato Bas
     field: end_date
     expected_label: Supervisor, District 5
-    actual_label: Board of Supervisors, 5th District
+    actual_label: Supervisor, 5th District
     expected: "\u2014"
     actual: '2028'
-  - subject: Phong La
-    field: person
-    expected_label: ''
-    actual_label: Assessor
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Ursula Jones Dickson
-    field: person
-    expected_label: ''
-    actual_label: District Attorney
-    expected: "\u2014"
-    actual: present
-    placed_in: null
-  - subject: Yesenia Sanchez
-    field: person
-    expected_label: ''
-    actual_label: Sheriff/Coroner
-    expected: "\u2014"
-    actual: present
-    placed_in: null
   county_alameda__commission__suggested_titles__pick:
-  - subject: Alysse Castro
-    field: person
-    expected_label: ''
-    actual_label: Superintendent of Schools
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: David Haubert
+    field: role_words
+    expected_label: Supervisor, District 1
+    actual_label: Board of Supervisors, 1st District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: David Haubert
     field: phone
     expected_label: Supervisor, District 1
@@ -2110,6 +2077,14 @@ mismatches:
     expected: "\u2014"
     actual: '2028'
   - person: "Elisa M\xE1rquez"
+    field: role_words
+    expected_label: Supervisor, District 2
+    actual_label: Board of Supervisors, 2nd District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
+  - person: "Elisa M\xE1rquez"
     field: phone
     expected_label: Supervisor, District 2
     actual_label: Board of Supervisors, 2nd District
@@ -2127,13 +2102,14 @@ mismatches:
     actual_label: Board of Supervisors, 2nd District
     expected: "\u2014"
     actual: '2026'
-  - subject: Henry C. Levy
-    field: person
-    expected_label: ''
-    actual_label: Treasurer/Tax Collector
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: Lena Tam
+    field: role_words
+    expected_label: Supervisor, District 3
+    actual_label: Board of Supervisors, 3rd District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: Lena Tam
     field: phone
     expected_label: Supervisor, District 3
@@ -2152,13 +2128,14 @@ mismatches:
     actual_label: Board of Supervisors, 3rd District
     expected: "\u2014"
     actual: '2026'
-  - subject: Melissa Wilk
-    field: person
-    expected_label: ''
-    actual_label: Auditor/Controller
-    expected: "\u2014"
-    actual: present
-    placed_in: null
+  - person: Nate Miley
+    field: role_words
+    expected_label: Supervisor, District 4
+    actual_label: Board of Supervisors, 4th District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
   - person: Nate Miley
     field: phone
     expected_label: Supervisor, District 4
@@ -2178,6 +2155,14 @@ mismatches:
     expected: "\u2014"
     actual: '2028'
   - person: Nikki Fortunato Bas
+    field: role_words
+    expected_label: Supervisor, District 5
+    actual_label: Board of Supervisors, 5th District
+    expected:
+    - 'Supervisor: Supervisor'
+    actual:
+    - 'Supervisor: Board of Supervisors'
+  - person: Nikki Fortunato Bas
     field: phone
     expected_label: Supervisor, District 5
     actual_label: Board of Supervisors, 5th District
@@ -2195,115 +2180,335 @@ mismatches:
     actual_label: Board of Supervisors, 5th District
     expected: "\u2014"
     actual: '2028'
-  - subject: Phong La
+  county_allegan__place_leighton__township_board__no_titles__pick:
+  - subject: Bradley Geers
     field: person
     expected_label: ''
-    actual_label: Assessor
+    actual_label: Planning Commission Member
     expected: "\u2014"
     actual: present
     placed_in: null
-  - subject: Ursula Jones Dickson
+  - subject: David Gould
     field: person
     expected_label: ''
-    actual_label: District Attorney
+    actual_label: Zoning Board of Appeals Secretary
     expected: "\u2014"
     actual: present
     placed_in: null
-  - subject: Yesenia Sanchez
+  - subject: James Kooistra
     field: person
     expected_label: ''
-    actual_label: Sheriff/Coroner
+    actual_label: Zoning Board of Appeals Member
     expected: "\u2014"
     actual: present
     placed_in: null
+  - subject: Jennie Ringalda
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Jonathon Roodvoets
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Vice Chairman
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Marc Buist
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Matt VanderElde
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Vice Chairman
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Matt VanDuyn
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Paul Hendriksma
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Rod Alderink
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Steven Shoemaker
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Thomas Snyder
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Tony Baweja
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  county_allegan__place_leighton__township_board__suggested_titles__pick:
+  - subject: Ben Potts
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Bradley Geers
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: David Gould
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Secretary
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: James Kooistra
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Jennie Ringalda
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Jonathon Roodvoets
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Vice Chairman
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Marc Buist
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Matt VanderElde
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Vice Chairman
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Matt VanDuyn
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Paul Hendriksma
+    field: person
+    expected_label: ''
+    actual_label: Board of Review Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Rod Alderink
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Steven Shoemaker
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member and Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Thomas Snyder
+    field: person
+    expected_label: ''
+    actual_label: Planning Commission Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - subject: Tony Baweja
+    field: person
+    expected_label: ''
+    actual_label: Zoning Board of Appeals Member
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  county_hunterdon__place_alexandria__township_board__known_titles__pick:
+  - person: Brad Patkochis
+    field: phone
+    expected_label: Committee Member
+    actual_label: Committee Member
+    expected: (908) 996-7071
+    actual: "\u2014"
+  - person: Jim Kiernan
+    field: phone
+    expected_label: Mayor
+    actual_label: Mayor
+    expected: (908) 996-7071
+    actual: "\u2014"
+  - person: Robert Mortara
+    field: phone
+    expected_label: Committee Member
+    actual_label: Committee Member
+    expected: (908) 996-7071
+    actual: "\u2014"
+  - person: Tom Hudanish
+    field: phone
+    expected_label: Deputy Mayor
+    actual_label: Deputy Mayor
+    expected: (908) 996-7071
+    actual: "\u2014"
+  county_hunterdon__place_alexandria__unscoped__township_board__suggested_titles:
+  - person: Brad Patkochis
+    field: url
+    expected_label: Committee Member
+    actual_label: Committee Member
+    expected: https://alexandrianj.gov/government/mayor
+    actual: "\u2014"
+  - person: Jim Kiernan
+    field: url
+    expected_label: Mayor
+    actual_label: Mayor
+    expected: https://alexandrianj.gov/government/mayor
+    actual: "\u2014"
+  - person: Robert Mortara
+    field: url
+    expected_label: Committee Member
+    actual_label: Committee Member
+    expected: https://alexandrianj.gov/government/mayor
+    actual: "\u2014"
+  - person: Tom Hudanish
+    field: url
+    expected_label: Deputy Mayor
+    actual_label: Deputy Mayor
+    expected: https://alexandrianj.gov/government/mayor
+    actual: "\u2014"
   county_kauai__county_executive__known_titles__pick:
   - person: Addison Bulosan
     field: phone
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: (808) 241-4188
   - person: Addison Bulosan
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Addison Bulosan
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Arryl Kaneshiro
     field: phone
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: (808) 241-4188
   - person: Arryl Kaneshiro
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Arryl Kaneshiro
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Bernard P. Carvalho Jr.
     field: phone
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: (808) 241-4188
   - person: Bernard P. Carvalho Jr.
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Bernard P. Carvalho Jr.
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Felicia Cowden
     field: phone
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: (808) 241-4188
   - person: Felicia Cowden
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Felicia Cowden
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Fern Holland
     field: phone
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: (808) 241-4188
   - person: Fern Holland
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Fern Holland
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
@@ -2316,6 +2521,15 @@ mismatches:
     actual:
     - Council Member
     - Vice Chair
+  - person: KipuKai Kuali'i
+    field: role_words
+    expected_label: Vice Chair
+    actual_label: Council Vice Chair
+    expected:
+    - 'Vice Chair: Vice Chair'
+    actual:
+    - 'Council Member: Council'
+    - 'Vice Chair: Vice Chair'
   - person: KipuKai Kuali'i
     field: phone
     expected_label: Vice Chair
@@ -2343,6 +2557,15 @@ mismatches:
     actual:
     - Chair
     - Council Member
+  - person: Mel Rapozo
+    field: role_words
+    expected_label: Chair
+    actual_label: Council Chair
+    expected:
+    - 'Chair: Chair'
+    actual:
+    - 'Chair: Chair'
+    - 'Council Member: Council'
   - person: Mel Rapozo
     field: phone
     expected_label: Chair
@@ -2363,92 +2586,92 @@ mismatches:
     actual: '2026'
   county_kauai__county_executive__no_titles__pick:
   - person: Addison Bulosan
-    field: phone
-    expected_label: Council Member
+    field: url
+    expected_label: Councilmember
     actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Addison Bulosan
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Addison Bulosan
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Arryl Kaneshiro
-    field: phone
-    expected_label: Council Member
+    field: url
+    expected_label: Councilmember
     actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Arryl Kaneshiro
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Arryl Kaneshiro
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Bernard P. Carvalho Jr.
-    field: phone
-    expected_label: Council Member
+    field: url
+    expected_label: Councilmember
     actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Bernard P. Carvalho Jr.
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Bernard P. Carvalho Jr.
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Felicia Cowden
-    field: phone
-    expected_label: Council Member
+    field: url
+    expected_label: Councilmember
     actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Felicia Cowden
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Felicia Cowden
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
   - person: Fern Holland
-    field: phone
-    expected_label: Council Member
+    field: url
+    expected_label: Councilmember
     actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Fern Holland
     field: start_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2024'
   - person: Fern Holland
     field: end_date
-    expected_label: Council Member
+    expected_label: Councilmember
     actual_label: Councilmember
     expected: "\u2014"
     actual: '2026'
@@ -2462,11 +2685,20 @@ mismatches:
     - Council Member
     - Vice Chair
   - person: KipuKai Kuali'i
-    field: phone
+    field: role_words
     expected_label: Vice Chair
     actual_label: Council Vice Chair
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected:
+    - 'Vice Chair: Vice Chair'
+    actual:
+    - 'Council Member: Council'
+    - 'Vice Chair: Vice Chair'
+  - person: KipuKai Kuali'i
+    field: url
+    expected_label: Vice Chair
+    actual_label: Council Vice Chair
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: KipuKai Kuali'i
     field: start_date
     expected_label: Vice Chair
@@ -2489,11 +2721,20 @@ mismatches:
     - Chair
     - Council Member
   - person: Mel Rapozo
-    field: phone
+    field: role_words
     expected_label: Chair
     actual_label: Council Chair
-    expected: "\u2014"
-    actual: (808) 241-4188
+    expected:
+    - 'Chair: Chair'
+    actual:
+    - 'Chair: Chair'
+    - 'Council Member: Council'
+  - person: Mel Rapozo
+    field: url
+    expected_label: Chair
+    actual_label: Council Chair
+    expected: https://kauai.gov/government/council
+    actual: "\u2014"
   - person: Mel Rapozo
     field: start_date
     expected_label: Chair
@@ -2507,126 +2748,6 @@ mismatches:
     expected: "\u2014"
     actual: '2026'
   county_kauai__county_executive__suggested_titles__pick:
-  - person: Addison Bulosan
-    field: phone
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Addison Bulosan
-    field: url
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Addison Bulosan
-    field: start_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2024'
-  - person: Addison Bulosan
-    field: end_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2026'
-  - person: Arryl Kaneshiro
-    field: phone
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Arryl Kaneshiro
-    field: url
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Arryl Kaneshiro
-    field: start_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2024'
-  - person: Arryl Kaneshiro
-    field: end_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2026'
-  - person: Bernard P. Carvalho Jr.
-    field: phone
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Bernard P. Carvalho Jr.
-    field: url
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Bernard P. Carvalho Jr.
-    field: start_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2024'
-  - person: Bernard P. Carvalho Jr.
-    field: end_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2026'
-  - person: Felicia Cowden
-    field: phone
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Felicia Cowden
-    field: url
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Felicia Cowden
-    field: start_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2024'
-  - person: Felicia Cowden
-    field: end_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2026'
-  - person: Fern Holland
-    field: phone
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Fern Holland
-    field: url
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Fern Holland
-    field: start_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2024'
-  - person: Fern Holland
-    field: end_date
-    expected_label: Council Member
-    actual_label: Councilmember
-    expected: "\u2014"
-    actual: '2026'
   - person: KipuKai Kuali'i
     field: roles
     expected_label: Vice Chair
@@ -2637,29 +2758,14 @@ mismatches:
     - Council Member
     - Vice Chair
   - person: KipuKai Kuali'i
-    field: phone
+    field: role_words
     expected_label: Vice Chair
     actual_label: Council Vice Chair
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: KipuKai Kuali'i
-    field: url
-    expected_label: Vice Chair
-    actual_label: Council Vice Chair
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: KipuKai Kuali'i
-    field: start_date
-    expected_label: Vice Chair
-    actual_label: Council Vice Chair
-    expected: "\u2014"
-    actual: '2024'
-  - person: KipuKai Kuali'i
-    field: end_date
-    expected_label: Vice Chair
-    actual_label: Council Vice Chair
-    expected: "\u2014"
-    actual: '2026'
+    expected:
+    - 'Vice Chair: Vice Chair'
+    actual:
+    - 'Council Member: Council'
+    - 'Vice Chair: Vice Chair'
   - person: Mel Rapozo
     field: roles
     expected_label: Chair
@@ -2670,183 +2776,72 @@ mismatches:
     - Chair
     - Council Member
   - person: Mel Rapozo
-    field: phone
+    field: role_words
     expected_label: Chair
     actual_label: Council Chair
-    expected: "\u2014"
-    actual: (808) 241-4188
-  - person: Mel Rapozo
-    field: url
-    expected_label: Chair
-    actual_label: Council Chair
-    expected: https://kauai.gov/government/council
-    actual: https://kauai.gov/government/council/councilmembers-2024-2026
-  - person: Mel Rapozo
-    field: start_date
-    expected_label: Chair
-    actual_label: Council Chair
-    expected: "\u2014"
-    actual: '2024'
-  - person: Mel Rapozo
-    field: end_date
-    expected_label: Chair
-    actual_label: Council Chair
-    expected: "\u2014"
-    actual: '2026'
+    expected:
+    - 'Chair: Chair'
+    actual:
+    - 'Chair: Chair'
+    - 'Council Member: Council'
   county_king__county_executive__known_titles__pick:
   - person: Claudia Balducci
-    field: url
-    expected_label: Council Member, District 6
-    actual_label: King County Councilmember District 6
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/claudia-balducci
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/claudia-balducci
-  - person: Claudia Balducci
     field: image
-    expected_label: Council Member, District 6
+    expected_label: Councilmember, District 6
     actual_label: King County Councilmember District 6
     expected: "\u2014"
     actual: local://4e25e6caf6e2.png
-  - person: Girmay Zahilay
-    field: url
-    expected_label: King County Executive
-    actual_label: King County Executive
-    expected: https://kingcounty.gov/en/dept/executive
-    actual: https:///en/dept/executive
   - person: Girmay Zahilay
     field: image
     expected_label: King County Executive
     actual_label: King County Executive
     expected: "\u2014"
     actual: local://456fd6692c50.png
-  - person: John Wilson
-    field: url
-    expected_label: Assessor
-    actual_label: Assessor
-    expected: https://kingcounty.gov/en/dept/assessor/about-king-county/about-king-county-assessor/leadership-team
-    actual: https:///en/dept/assessor/about-king-county/about-king-county-assessor/leadership-team
-  - person: John Wilson
-    field: image
-    expected_label: Assessor
-    actual_label: Assessor
-    expected: "\u2014"
-    actual: local://ba832bf0b55b.png
-  - person: "Jorge L. Bar\xF3n"
-    field: url
-    expected_label: Council Member, District 4
-    actual_label: King County Councilmember District 4
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/jorge-l-baron
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/jorge-l-baron
   - person: "Jorge L. Bar\xF3n"
     field: image
-    expected_label: Council Member, District 4
+    expected_label: Councilmember, District 4
     actual_label: King County Councilmember District 4
     expected: "\u2014"
     actual: local://b7781f80cfaa.png
-  - person: Julie Wise
-    field: url
-    expected_label: Elections director
-    actual_label: Elections director
-    expected: https://kingcounty.gov/en/dept/elections/about-us/meet-the-director
-    actual: https:///en/dept/elections/about-us/meet-the-director
-  - person: Julie Wise
-    field: image
-    expected_label: Elections director
-    actual_label: Elections director
-    expected: "\u2014"
-    actual: local://e9e46caa4375.png
-  - person: Leesa Manion
-    field: url
-    expected_label: Prosecutor
-    actual_label: Prosecutor
-    expected: https://kingcounty.gov/en/dept/pao
-    actual: https:///en/dept/pao
-  - person: Leesa Manion
-    field: image
-    expected_label: Prosecutor
-    actual_label: Prosecutor
-    expected: "\u2014"
-    actual: local://05f1994cde89.png
-  - person: Pete von Reichbauer
-    field: url
-    expected_label: Council Member, District 7
-    actual_label: King County Councilmember District 7
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/pete-von-reichbauer
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/pete-von-reichbauer
   - person: Pete von Reichbauer
     field: image
-    expected_label: Council Member, District 7
+    expected_label: Councilmember, District 7
     actual_label: King County Councilmember District 7
     expected: "\u2014"
     actual: local://a4a58cdeecca.png
   - person: Reagan Dunn
-    field: url
-    expected_label: Council Member, District 9
-    actual_label: King County Councilmember District 9
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/reagan-dunn
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/reagan-dunn
-  - person: Reagan Dunn
     field: image
-    expected_label: Council Member, District 9
+    expected_label: Councilmember, District 9
     actual_label: King County Councilmember District 9
     expected: "\u2014"
     actual: local://78bd4203babd.png
   - person: Rhonda Lewis
-    field: url
-    expected_label: Council Member, District 2
-    actual_label: King County Councilmember District 2
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rhonda-lewis
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/rhonda-lewis
-  - person: Rhonda Lewis
     field: image
-    expected_label: Council Member, District 2
+    expected_label: Councilmember, District 2
     actual_label: King County Councilmember District 2
     expected: "\u2014"
     actual: local://2400d22da048.png
   - person: Rod Dembowski
-    field: url
-    expected_label: Council Member, District 1
-    actual_label: King County Councilmember District 1
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rod-dembowski
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/rod-dembowski
-  - person: Rod Dembowski
     field: image
-    expected_label: Council Member, District 1
+    expected_label: Councilmember, District 1
     actual_label: King County Councilmember District 1
     expected: "\u2014"
     actual: local://1017c456c9ca.png
   - person: Sarah Perry
-    field: url
-    expected_label: Council Member, District 3
-    actual_label: King County Councilmember District 3
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/sarah-perry
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/sarah-perry
-  - person: Sarah Perry
     field: image
-    expected_label: Council Member, District 3
+    expected_label: Councilmember, District 3
     actual_label: King County Councilmember District 3
     expected: "\u2014"
     actual: local://260753e33326.png
   - person: Steffanie Fain
-    field: url
-    expected_label: Council Member, District 5
-    actual_label: King County Councilmember District 5
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/steffanie-fain
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/steffanie-fain
-  - person: Steffanie Fain
     field: image
-    expected_label: Council Member, District 5
+    expected_label: Councilmember, District 5
     actual_label: King County Councilmember District 5
     expected: "\u2014"
     actual: local://0b42e9ac8027.png
   - person: Teresa Mosqueda
-    field: url
-    expected_label: Council Member, District 8
-    actual_label: King County Councilmember District 8
-    expected: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/teresa-mosqueda
-    actual: https:///en/dept/council/governance-leadership/county-council/councilmembers-districts/teresa-mosqueda
-  - person: Teresa Mosqueda
     field: image
-    expected_label: Council Member, District 8
+    expected_label: Councilmember, District 8
     actual_label: King County Councilmember District 8
     expected: "\u2014"
     actual: local://eb3637466d89.png
@@ -2961,7 +2956,7 @@ mismatches:
   - subject: Julie Wise
     field: person
     expected_label: ''
-    actual_label: Elections director
+    actual_label: Elections Director
     expected: "\u2014"
     actual: present
     placed_in: null
@@ -3014,18 +3009,99 @@ mismatches:
     actual_label: King County Councilmember District 8
     expected: "\u2014"
     actual: local://eb3637466d89.png
-  jackson_mayors_office__pick:
-  - person: Scott Conger
-    field: url
+  golinda_mixed_city_county:
+  - person: Billy Elkins
+    field: role_words
+    expected_label: Council Member
+    actual_label: Council
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Council Member: Council'
+  - person: Joe M Farney
+    field: role_words
+    expected_label: Council Member
+    actual_label: Council
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Council Member: Council'
+  - person: Michael Reed
+    field: role_words
+    expected_label: Council Member
+    actual_label: Council
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Council Member: Council'
+  - person: Wanda Ray
+    field: role_words
+    expected_label: Council Member
+    actual_label: Council
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Council Member: Council'
+  la_porte_council:
+  - person: Bill Bentley
+    field: end_date
+    expected_label: Councilperson District 3
+    actual_label: Councilperson District 3
+    expected: "\u2014"
+    actual: '2027'
+  - person: Brandon Lunsford
+    field: end_date
+    expected_label: Councilperson At-Large A
+    actual_label: Councilperson At-Large A
+    expected: "\u2014"
+    actual: '2025'
+  - person: Brent McCaulley
+    field: end_date
+    expected_label: Councilperson At-Large B
+    actual_label: Councilperson At-Large B
+    expected: "\u2014"
+    actual: '2026'
+  - person: Chuck Engelken
+    field: end_date
+    expected_label: Councilperson District 2
+    actual_label: Councilperson District 2
+    expected: "\u2014"
+    actual: '2027'
+  - person: Jay Martin
+    field: end_date
+    expected_label: Councilperson District 5
+    actual_label: Councilperson District 5
+    expected: "\u2014"
+    actual: '2025'
+  - person: Mandi Williams
+    field: end_date
+    expected_label: Councilperson District 1
+    actual_label: Councilperson District 1
+    expected: "\u2014"
+    actual: '2026'
+  - person: Rick Helton
+    field: end_date
     expected_label: Mayor
     actual_label: Mayor
-    expected: https://jacksontn.gov/government/mayorsoffice/aboutmayorconger
-    actual: https://jacksontn.gov/government/mayorsoffice
+    expected: "\u2014"
+    actual: '2027'
+  - person: Robbie McLarrin
+    field: end_date
+    expected_label: Councilperson District 6
+    actual_label: Councilperson District 6
+    expected: "\u2014"
+    actual: '2026'
+  - person: Robert Guerra
+    field: end_date
+    expected_label: Councilperson District 4
+    actual_label: Councilperson District 4
+    expected: "\u2014"
+    actual: '2025'
   nav_links_no_names:
   - subject: Edward Zapalac
     field: person
     expected_label: ''
-    actual_label: Councilmember Place 5
+    actual_label: Councilmember, Place 5
     expected: "\u2014"
     actual: present
     placed_in: null
@@ -3153,6 +3229,15 @@ mismatches:
     actual:
     - Council Member
     - Mayor
+  - person: Sandra Staples
+    field: role_words
+    expected_label: Mayor
+    actual_label: Mayor and Council Member
+    expected:
+    - 'Mayor: Mayor'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor: Mayor'
   place_amador_city__council_manager__no_titles__pick:
   - person: Sandra Staples
     field: roles
@@ -3163,7 +3248,35 @@ mismatches:
     actual:
     - Council Member
     - Mayor
+  - person: Sandra Staples
+    field: role_words
+    expected_label: Mayor
+    actual_label: Mayor and Council Member
+    expected:
+    - 'Mayor: Mayor'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor: Mayor'
   place_amador_city__council_manager__suggested_titles__pick:
+  - person: Bruce Sherrill
+    field: url
+    expected_label: Council Member
+    actual_label: Council Member
+    expected: https://amador-city.com/government-overview
+    actual: https://amador-city.com
+  - subject: Joyce Davidson
+    field: person
+    expected_label: ''
+    actual_label: City Clerk
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  - person: Nikko Ambroselli
+    field: url
+    expected_label: Council Member
+    actual_label: Council Member
+    expected: https://amador-city.com/government-overview
+    actual: https://amador-city.com
   - person: Sandra Staples
     field: roles
     expected_label: Mayor
@@ -3173,6 +3286,33 @@ mismatches:
     actual:
     - Council Member
     - Mayor
+  - person: Sandra Staples
+    field: role_words
+    expected_label: Mayor
+    actual_label: Mayor and Council Member
+    expected:
+    - 'Mayor: Mayor'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor: Mayor'
+  - person: Sandra Staples
+    field: url
+    expected_label: Mayor
+    actual_label: Mayor and Council Member
+    expected: https://amador-city.com/government-overview
+    actual: https://amador-city.com
+  - person: Stephen Testa
+    field: url
+    expected_label: Council Member
+    actual_label: Council Member
+    expected: https://amador-city.com/government-overview
+    actual: https://amador-city.com
+  - person: Susan Bragstad
+    field: url
+    expected_label: Council Member
+    actual_label: Council Member
+    expected: https://amador-city.com/government-overview
+    actual: https://amador-city.com
   place_amador_city__mayor_council__known_titles__pick:
   - subject: Joyce Davidson
     field: person
@@ -3181,7 +3321,7 @@ mismatches:
     expected: "\u2014"
     actual: present
     placed_in: null
-  place_amador_city__unscoped__council_manager__suggested_titles:
+  place_amador_city__mayor_council__no_titles__pick:
   - subject: Joyce Davidson
     field: person
     expected_label: ''
@@ -3189,92 +3329,33 @@ mismatches:
     expected: "\u2014"
     actual: present
     placed_in: null
-  place_armada__unscoped__no_titles:
-  - person: Jo Adair
-    field: primary_role
-    expected_label: Trustee and Police Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    actual:
-    - Trustee
-  - person: Jo Adair
-    field: roles
-    expected_label: Trustee and Police Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    - Trustee
-    actual:
-    - Trustee
-  - person: Michael Shall
-    field: primary_role
-    expected_label: Trustee and Park Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    actual:
-    - Trustee
-  - person: Michael Shall
-    field: roles
-    expected_label: Trustee and Park Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    - Trustee
-    actual:
-    - Trustee
-  - person: Michael Stirrett
-    field: primary_role
-    expected_label: Trustee and Sewer Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    actual:
-    - Trustee
-  - person: Michael Stirrett
-    field: roles
-    expected_label: Trustee and Sewer Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    - Trustee
-    actual:
-    - Trustee
-  - person: Ross Boelke
-    field: primary_role
-    expected_label: Trustee and Water Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    actual:
-    - Trustee
-  - person: Ross Boelke
-    field: roles
-    expected_label: Trustee and Water Commissioner
-    actual_label: Trustee
-    expected:
-    - Commissioner
-    - Trustee
-    actual:
-    - Trustee
-  - person: Ross Boelke
-    field: email
-    expected_label: Trustee and Water Commissioner
-    actual_label: Trustee
-    expected: watercommissioner@villageofarmada.org
-    actual: watercommissioner@villageofarmada.org/
-  place_armada__unscoped__township_board__suggested_titles:
-  - person: Ross Boelke
-    field: email
-    expected_label: Trustee and Water Commissioner
-    actual_label: Trustee and Water Commissioner
-    expected: watercommissioner@villageofarmada.org
-    actual: watercommissioner@villageofarmada.org/
+  place_amador_city__mayor_council__suggested_titles__pick:
+  - subject: Joyce Davidson
+    field: person
+    expected_label: ''
+    actual_label: City Clerk
+    expected: "\u2014"
+    actual: present
+    placed_in: null
+  place_amador_city__unscoped__commission__suggested_titles:
+  - subject: Joyce Davidson
+    field: person
+    expected_label: ''
+    actual_label: City Clerk
+    expected: "\u2014"
+    actual: present
+    placed_in: null
   place_athena__council_manager__known_titles__pick:
+  - subject: Gene Wright
+    field: person
+    expected_label: ''
+    actual_label: Council Member
+    expected: "\u2014"
+    actual: present
+    placed_in: City Council
   - person: Joe Shurtz
     field: primary_role
-    expected_label: Councilor Position 1
+    expected_label: Council Member Position 1
     actual_label: 'Position #1 Commissioner of Police'
     expected:
     - Council Member
@@ -3282,39 +3363,68 @@ mismatches:
     - Commissioner
   - person: Joe Shurtz
     field: roles
-    expected_label: Councilor Position 1
+    expected_label: Council Member Position 1
     actual_label: 'Position #1 Commissioner of Police'
     expected:
     - Council Member
     actual:
     - Commissioner
+  - person: Joe Shurtz
+    field: role_words
+    expected_label: Council Member Position 1
+    actual_label: 'Position #1 Commissioner of Police'
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Commissioner: Commissioner'
   - person: Joe Shurtz
     field: start_date
-    expected_label: Councilor Position 1
+    expected_label: Council Member Position 1
     actual_label: 'Position #1 Commissioner of Police'
     expected: "\u2014"
     actual: '2025'
   - person: Joe Shurtz
     field: end_date
-    expected_label: Councilor Position 1
+    expected_label: Council Member Position 1
     actual_label: 'Position #1 Commissioner of Police'
     expected: "\u2014"
-    actual: '2028'
+    actual: '2026'
+  - person: John Manderscheid
+    field: primary_role
+    expected_label: Council Member Position 4
+    actual_label: 'Position #4'
+    expected:
+    - Council Member
+    actual: []
+  - person: John Manderscheid
+    field: roles
+    expected_label: Council Member Position 4
+    actual_label: 'Position #4'
+    expected:
+    - Council Member
+    actual: []
+  - person: John Manderscheid
+    field: role_words
+    expected_label: Council Member Position 4
+    actual_label: 'Position #4'
+    expected:
+    - 'Council Member: Council Member'
+    actual: []
   - person: John Manderscheid
     field: start_date
-    expected_label: Councilor Position 4
-    actual_label: 'Council Member Position #4'
+    expected_label: Council Member Position 4
+    actual_label: 'Position #4'
     expected: "\u2014"
     actual: '2024'
   - person: John Manderscheid
     field: end_date
-    expected_label: Councilor Position 4
-    actual_label: 'Council Member Position #4'
+    expected_label: Council Member Position 4
+    actual_label: 'Position #4'
     expected: "\u2014"
     actual: '2028'
   - person: Katie Zmuda
     field: primary_role
-    expected_label: Councilor Position 3
+    expected_label: Council Member Position 3
     actual_label: 'Position #3 Commissioner of Library'
     expected:
     - Council Member
@@ -3322,24 +3432,46 @@ mismatches:
     - Commissioner
   - person: Katie Zmuda
     field: roles
-    expected_label: Councilor Position 3
+    expected_label: Council Member Position 3
     actual_label: 'Position #3 Commissioner of Library'
     expected:
     - Council Member
     actual:
     - Commissioner
   - person: Katie Zmuda
+    field: role_words
+    expected_label: Council Member Position 3
+    actual_label: 'Position #3 Commissioner of Library'
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Commissioner: Commissioner'
+  - person: Katie Zmuda
     field: start_date
-    expected_label: Councilor Position 3
+    expected_label: Council Member Position 3
     actual_label: 'Position #3 Commissioner of Library'
     expected: "\u2014"
     actual: '2022'
   - person: Katie Zmuda
     field: end_date
-    expected_label: Councilor Position 3
+    expected_label: Council Member Position 3
     actual_label: 'Position #3 Commissioner of Library'
     expected: "\u2014"
     actual: '2026'
+  - subject: Ken Davenport
+    field: person
+    expected_label: ''
+    actual_label: Council Member
+    expected: "\u2014"
+    actual: present
+    placed_in: City Council
+  - subject: Mary Bonifer
+    field: person
+    expected_label: ''
+    actual_label: Council Member
+    expected: "\u2014"
+    actual: present
+    placed_in: City Council
   - person: Rebecca Schroeder
     field: start_date
     expected_label: Mayor
@@ -3352,9 +3484,16 @@ mismatches:
     actual_label: Mayor
     expected: "\u2014"
     actual: '2028'
+  - subject: Rick Freston
+    field: person
+    expected_label: ''
+    actual_label: Council Member
+    expected: "\u2014"
+    actual: present
+    placed_in: City Council
   - person: Sally Thompson
     field: primary_role
-    expected_label: Councilor Position 5
+    expected_label: Council Member Position 5
     actual_label: 'Position #5 Commissioner of Administration'
     expected:
     - Council Member
@@ -3362,245 +3501,110 @@ mismatches:
     - Commissioner
   - person: Sally Thompson
     field: roles
-    expected_label: Councilor Position 5
+    expected_label: Council Member Position 5
     actual_label: 'Position #5 Commissioner of Administration'
     expected:
     - Council Member
     actual:
     - Commissioner
   - person: Sally Thompson
+    field: role_words
+    expected_label: Council Member Position 5
+    actual_label: 'Position #5 Commissioner of Administration'
+    expected:
+    - 'Council Member: Council Member'
+    actual:
+    - 'Commissioner: Commissioner'
+  - person: Sally Thompson
     field: start_date
-    expected_label: Councilor Position 5
+    expected_label: Council Member Position 5
     actual_label: 'Position #5 Commissioner of Administration'
     expected: "\u2014"
     actual: '2022'
   - person: Sally Thompson
     field: end_date
-    expected_label: Councilor Position 5
+    expected_label: Council Member Position 5
     actual_label: 'Position #5 Commissioner of Administration'
     expected: "\u2014"
     actual: '2026'
   place_athens__open_town_meeting__known_titles__pick:
-  - person: Amanda Alsvig
-    field: url
-    expected_label: Auditor
-    actual_label: Auditor
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Amber Stevens
-    field: roles
-    expected_label: Town Clerk & Treasurer
-    actual_label: Town Clerk & Treasurer, Lister, Advisory Budget Committee Member
+  - person: David Bemis
+    field: primary_role
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member, Moderator, and Cemetery Commissioner
     expected:
-    - Clerk
-    - Treasurer
-    actual:
-    - Clerk
-    - Committee Member
-    - Treasurer
-  - person: Amber Stevens
-    field: phone
-    expected_label: Town Clerk & Treasurer
-    actual_label: Town Clerk & Treasurer, Lister, Advisory Budget Committee Member
-    expected: (802) 869-3370
-    actual: "\u2014"
-  - person: Amber Stevens
-    field: url
-    expected_label: Town Clerk & Treasurer
-    actual_label: Town Clerk & Treasurer, Lister, Advisory Budget Committee Member
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Carol Bingham
-    field: primary_role
-    expected_label: Lister
-    actual_label: Lister, Advisory Budget Committee Member, Trustee of Public Funds
-    expected: []
-    actual:
-    - Trustee
-  - person: Carol Bingham
-    field: roles
-    expected_label: Lister
-    actual_label: Lister, Advisory Budget Committee Member, Trustee of Public Funds
-    expected: []
-    actual:
-    - Committee Member
-    - Trustee
-  - person: Carol Bingham
-    field: url
-    expected_label: Lister
-    actual_label: Lister, Advisory Budget Committee Member, Trustee of Public Funds
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Danny Taylor
-    field: primary_role
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: []
-    actual:
     - Select Board Member
-  - person: Danny Taylor
-    field: roles
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: []
-    actual:
-    - Select Board Member
-  - person: Danny Taylor
-    field: url
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: David Bemis
-    field: primary_role
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Moderator, Cemetery Commissioner
-    expected: []
     actual:
     - Commissioner
   - person: David Bemis
     field: roles
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Moderator, Cemetery Commissioner
-    expected: []
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member, Moderator, and Cemetery Commissioner
+    expected:
+    - Select Board Member
     actual:
     - Commissioner
     - Select Board Member
   - person: David Bemis
-    field: url
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Moderator, Cemetery Commissioner
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Denise Randall
-    field: primary_role
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: []
+    field: role_words
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member, Moderator, and Cemetery Commissioner
+    expected:
+    - 'Select Board Member: Selectboard Member'
     actual:
-    - Select Board Member
-  - person: Denise Randall
-    field: roles
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: []
-    actual:
-    - Select Board Member
-  - person: Denise Randall
-    field: url
-    expected_label: Selectboard
-    actual_label: Selectboard Member
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Don Capponcelli
-    field: url
-    expected_label: Cemetery Commissioner
-    actual_label: Cemetery Commissioner
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Hannah Regier
-    field: url
-    expected_label: Delinquent Tax Collector
-    actual_label: Delinquent Tax Collector
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Harold Noyes
-    field: url
-    expected_label: Cemetery Commissioner
-    actual_label: Cemetery Commissioner
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: James Neathawk
-    field: url
-    expected_label: Cemetery Commissioner
-    actual_label: Cemetery Commissioner
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
+    - 'Commissioner: Commissioner'
+    - 'Select Board Member: Selectboard Member'
   - person: Janet Perry
     field: primary_role
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Advisory Budget Committee Member
-    expected: []
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member and Advisory Budget Committee Member
+    expected:
+    - Select Board Member
     actual:
     - Committee Member
   - person: Janet Perry
     field: roles
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Advisory Budget Committee Member
-    expected: []
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member and Advisory Budget Committee Member
+    expected:
+    - Select Board Member
     actual:
     - Committee Member
     - Select Board Member
   - person: Janet Perry
-    field: url
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Advisory Budget Committee Member
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Jimmy Trimble
-    field: url
-    expected_label: Auditor
-    actual_label: Auditor
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - person: Krista Gay
-    field: primary_role
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Trustee of Public Funds
-    expected: []
+    field: role_words
+    expected_label: Selectboard Member
+    actual_label: Selectboard Member and Advisory Budget Committee Member
+    expected:
+    - 'Select Board Member: Selectboard Member'
     actual:
-    - Trustee
-  - person: Krista Gay
-    field: roles
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Trustee of Public Funds
-    expected: []
-    actual:
-    - Select Board Member
-    - Trustee
-  - person: Krista Gay
-    field: url
-    expected_label: Selectboard
-    actual_label: Selectboard Member, Trustee of Public Funds
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
+    - 'Committee Member: Committee Member'
+    - 'Select Board Member: Selectboard Member'
   - person: Mike Bates
     field: primary_role
     expected_label: Auditor
-    actual_label: Auditor, Advisory Budget Committee Member
+    actual_label: Auditor and Advisory Budget Committee Member
     expected: []
     actual:
     - Committee Member
   - person: Mike Bates
     field: roles
     expected_label: Auditor
-    actual_label: Auditor, Advisory Budget Committee Member
+    actual_label: Auditor and Advisory Budget Committee Member
     expected: []
     actual:
     - Committee Member
   - person: Mike Bates
-    field: url
+    field: role_words
     expected_label: Auditor
-    actual_label: Auditor, Advisory Budget Committee Member
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
-  - subject: Morgan Wilbur
-    field: person
-    expected_label: ''
-    actual_label: Trustee of Public Funds
-    expected: "\u2014"
-    actual: present
-    placed_in: Trustees of Public Funds
-  - person: Steve Oakes
-    field: url
-    expected_label: Cemetery Commissioner
-    actual_label: Cemetery Commissioner
-    expected: "\u2014"
-    actual: https://athensvt.com/officials.html
+    actual_label: Auditor and Advisory Budget Committee Member
+    expected: []
+    actual:
+    - 'Committee Member: Committee Member'
   place_belle_meade__unscoped__commission__suggested_titles:
   - person: Haley Dale
     field: roles
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected:
     - Commissioner
@@ -3608,14 +3612,23 @@ mismatches:
     actual:
     - Vice Mayor
   - person: Haley Dale
+    field: role_words
+    expected_label: Commissioner and Vice-Mayor
+    actual_label: Vice-Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Vice Mayor: Vice-Mayor'
+    actual:
+    - 'Vice Mayor: Vice-Mayor'
+  - person: Haley Dale
     field: end_date
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: 2028-11
   - person: Haley Dale
     field: image
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: local://641567e24b2f.png
@@ -3652,6 +3665,15 @@ mismatches:
     - Mayor
     actual:
     - Mayor
+  - person: Rusty Moore
+    field: role_words
+    expected_label: Commissioner and Mayor
+    actual_label: Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Mayor: Mayor'
+    actual:
+    - 'Mayor: Mayor'
   - person: Rusty Moore
     field: end_date
     expected_label: Commissioner and Mayor
@@ -3679,7 +3701,7 @@ mismatches:
   place_belle_meade__unscoped__council_manager__suggested_titles:
   - person: Haley Dale
     field: roles
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected:
     - Commissioner
@@ -3687,14 +3709,23 @@ mismatches:
     actual:
     - Vice Mayor
   - person: Haley Dale
+    field: role_words
+    expected_label: Commissioner and Vice-Mayor
+    actual_label: Vice-Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Vice Mayor: Vice-Mayor'
+    actual:
+    - 'Vice Mayor: Vice-Mayor'
+  - person: Haley Dale
     field: end_date
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: 2028-11
   - person: Haley Dale
     field: image
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: local://641567e24b2f.png
@@ -3731,6 +3762,15 @@ mismatches:
     - Mayor
     actual:
     - Mayor
+  - person: Rusty Moore
+    field: role_words
+    expected_label: Commissioner and Mayor
+    actual_label: Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Mayor: Mayor'
+    actual:
+    - 'Mayor: Mayor'
   - person: Rusty Moore
     field: end_date
     expected_label: Commissioner and Mayor
@@ -3758,7 +3798,7 @@ mismatches:
   place_belle_meade__unscoped__known_titles:
   - person: Haley Dale
     field: roles
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected:
     - Commissioner
@@ -3766,14 +3806,23 @@ mismatches:
     actual:
     - Vice Mayor
   - person: Haley Dale
+    field: role_words
+    expected_label: Commissioner and Vice-Mayor
+    actual_label: Vice-Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Vice Mayor: Vice-Mayor'
+    actual:
+    - 'Vice Mayor: Vice-Mayor'
+  - person: Haley Dale
     field: end_date
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: 2028-11
   - person: Haley Dale
     field: image
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: local://641567e24b2f.png
@@ -3811,6 +3860,15 @@ mismatches:
     actual:
     - Mayor
   - person: Rusty Moore
+    field: role_words
+    expected_label: Commissioner and Mayor
+    actual_label: Mayor
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Mayor: Mayor'
+    actual:
+    - 'Mayor: Mayor'
+  - person: Rusty Moore
     field: end_date
     expected_label: Commissioner and Mayor
     actual_label: Mayor
@@ -3821,7 +3879,7 @@ mismatches:
     expected_label: Commissioner and Mayor
     actual_label: Mayor
     expected: "\u2014"
-    actual: local://8e74ecbd4d08.png
+    actual: local://5750533ab677.png
   - person: Tom Starkey
     field: end_date
     expected_label: Commissioner
@@ -3837,7 +3895,7 @@ mismatches:
   place_belle_meade__unscoped__no_titles:
   - person: Haley Dale
     field: roles
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected:
     - Commissioner
@@ -3845,29 +3903,26 @@ mismatches:
     actual:
     - Vice Mayor
   - person: Haley Dale
-    field: url
-    expected_label: Commissioner and Vice Mayor
+    field: role_words
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
-    expected: https://citybellemeade.org/person/commissioner-2
-    actual: https:///person/commissioner-2
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Vice Mayor: Vice-Mayor'
+    actual:
+    - 'Vice Mayor: Vice-Mayor'
   - person: Haley Dale
     field: end_date
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: 2028-11
   - person: Haley Dale
     field: image
-    expected_label: Commissioner and Vice Mayor
+    expected_label: Commissioner and Vice-Mayor
     actual_label: Vice-Mayor
     expected: "\u2014"
     actual: local://641567e24b2f.png
-  - person: Louise Bryan
-    field: url
-    expected_label: Commissioner
-    actual_label: Commissioner
-    expected: https://citybellemeade.org/person/louise-bryan
-    actual: https:///person/louise-bryan
   - person: Louise Bryan
     field: end_date
     expected_label: Commissioner
@@ -3880,12 +3935,6 @@ mismatches:
     actual_label: Commissioner
     expected: "\u2014"
     actual: local://9f01ba26a40c.png
-  - person: Neal Clayton
-    field: url
-    expected_label: Commissioner
-    actual_label: Commissioner
-    expected: https://citybellemeade.org/person/commissioner
-    actual: https:///person/commissioner
   - person: Neal Clayton
     field: end_date
     expected_label: Commissioner
@@ -3908,11 +3957,14 @@ mismatches:
     actual:
     - Mayor
   - person: Rusty Moore
-    field: url
+    field: role_words
     expected_label: Commissioner and Mayor
     actual_label: Mayor
-    expected: https://citybellemeade.org/person/rusty-moore
-    actual: https:///person/rusty-moore
+    expected:
+    - 'Commissioner: Commissioner'
+    - 'Mayor: Mayor'
+    actual:
+    - 'Mayor: Mayor'
   - person: Rusty Moore
     field: end_date
     expected_label: Commissioner and Mayor
@@ -3925,12 +3977,6 @@ mismatches:
     actual_label: Mayor
     expected: "\u2014"
     actual: local://5750533ab677.png
-  - person: Tom Starkey
-    field: url
-    expected_label: Commissioner
-    actual_label: Commissioner
-    expected: https://citybellemeade.org/person/tom-starkey
-    actual: https:///person/tom-starkey
   - person: Tom Starkey
     field: end_date
     expected_label: Commissioner
@@ -3945,11 +3991,23 @@ mismatches:
     actual: local://35c620d76e35.png
   place_bellows_falls__village_board__known_titles__pick:
   - person: Jeff Dunbar
+    field: url
+    expected_label: Trustee
+    actual_label: Trustee
+    expected: "\u2014"
+    actual: https://rockinghamvt.org/staff
+  - person: Jeff Dunbar
     field: end_date
     expected_label: Trustee
     actual_label: Trustee
     expected: "\u2014"
     actual: 2027-05
+  - person: Samantha Snow
+    field: url
+    expected_label: Trustee
+    actual_label: Trustee
+    expected: "\u2014"
+    actual: https://rockinghamvt.org/staff
   - person: Samantha Snow
     field: end_date
     expected_label: Trustee
@@ -3957,11 +4015,23 @@ mismatches:
     expected: "\u2014"
     actual: 2027-05
   - person: Taylor Pichette
+    field: url
+    expected_label: Trustee
+    actual_label: Trustee
+    expected: "\u2014"
+    actual: https://rockinghamvt.org/staff
+  - person: Taylor Pichette
     field: end_date
     expected_label: Trustee
     actual_label: Trustee
     expected: "\u2014"
     actual: 2028-05
+  - person: Wade Masure
+    field: url
+    expected_label: Trustee
+    actual_label: Trustee
+    expected: "\u2014"
+    actual: https://rockinghamvt.org/staff
   - person: Wade Masure
     field: end_date
     expected_label: Trustee
@@ -3969,11 +4039,66 @@ mismatches:
     expected: "\u2014"
     actual: 2028-05
   - person: Wendy M. Levy
+    field: url
+    expected_label: Village President
+    actual_label: Village President
+    expected: "\u2014"
+    actual: https://rockinghamvt.org/staff
+  - person: Wendy M. Levy
     field: end_date
     expected_label: Village President
     actual_label: Village President
     expected: "\u2014"
     actual: 2027-05
+  place_gibbsboro__mayor_council__no_titles__pick:
+  - person: Andrew Parsinitz
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Beth Schmidt
+    field: url
+    expected_label: Councilwoman
+    actual_label: Councilwoman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Brandon Boots
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Edward G. Campbell III
+    field: url
+    expected_label: Mayor
+    actual_label: Mayor
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Glenn Werner
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: John Ritz
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Marianne Colavita
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
+  - person: Mitch Brown
+    field: url
+    expected_label: Councilman
+    actual_label: Councilman
+    expected: https://gibbsborotownhall.com/borough-council
+    actual: "\u2014"
   place_greenwood_village__mayor_council__known_titles__pick:
   - person: Ann Nelson
     field: start_date
@@ -4092,6 +4217,15 @@ mismatches:
     actual:
     - Council Member
     - Mayor Pro Tem
+  - person: Libby Hilton Barnacle
+    field: role_words
+    expected_label: Mayor Pro Tem, District 3
+    actual_label: Council Member District 3 and Mayor Pro Tem
+    expected:
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor Pro Tem: Mayor Pro Tem'
   - person: Libby Hilton Barnacle
     field: start_date
     expected_label: Mayor Pro Tem, District 3
@@ -4265,6 +4399,15 @@ mismatches:
     - Council Member
     - Mayor Pro Tem
   - person: Libby Hilton Barnacle
+    field: role_words
+    expected_label: Mayor Pro Tem, District 3
+    actual_label: Council Member District 3 and Mayor Pro Tem
+    expected:
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+  - person: Libby Hilton Barnacle
     field: start_date
     expected_label: Mayor Pro Tem, District 3
     actual_label: Council Member District 3 and Mayor Pro Tem
@@ -4324,7 +4467,7 @@ mismatches:
     expected_label: Council Member, District 1
     actual_label: Council Member District 1
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Ann Nelson
     field: end_date
     expected_label: Council Member, District 1
@@ -4342,7 +4485,7 @@ mismatches:
     expected_label: Council Member, District 2
     actual_label: Council Member District 2
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Bob Doyle
     field: end_date
     expected_label: Council Member, District 2
@@ -4360,7 +4503,7 @@ mismatches:
     expected_label: Council Member, District 3
     actual_label: Council Member District 3
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Donna Johnston
     field: end_date
     expected_label: Council Member, District 3
@@ -4378,7 +4521,7 @@ mismatches:
     expected_label: Mayor
     actual_label: Mayor
     expected: "\u2014"
-    actual: '2023'
+    actual: 2023-11
   - person: George Lantz
     field: end_date
     expected_label: Mayor
@@ -4396,7 +4539,7 @@ mismatches:
     expected_label: Council Member, District 2
     actual_label: Council Member District 2
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Jay Schneiderman
     field: end_date
     expected_label: Council Member, District 2
@@ -4414,7 +4557,7 @@ mismatches:
     expected_label: Council Member, District 4
     actual_label: Council Member District 4
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Katrin Mezger
     field: end_date
     expected_label: Council Member, District 4
@@ -4437,11 +4580,20 @@ mismatches:
     - Council Member
     - Mayor Pro Tem
   - person: Libby Hilton Barnacle
+    field: role_words
+    expected_label: Mayor Pro Tem, District 3
+    actual_label: Council Member District 3 and Mayor Pro Tem
+    expected:
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+  - person: Libby Hilton Barnacle
     field: start_date
     expected_label: Mayor Pro Tem, District 3
     actual_label: Council Member District 3 and Mayor Pro Tem
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Libby Hilton Barnacle
     field: end_date
     expected_label: Mayor Pro Tem, District 3
@@ -4459,7 +4611,7 @@ mismatches:
     expected_label: Council Member, District 1
     actual_label: Council Member District 1
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Paul Wiesner
     field: end_date
     expected_label: Council Member, District 1
@@ -4477,7 +4629,7 @@ mismatches:
     expected_label: Council Member, District 4
     actual_label: Council Member District 4
     expected: "\u2014"
-    actual: '2025'
+    actual: 2025-11
   - person: Tom Stahl
     field: end_date
     expected_label: Council Member, District 4
@@ -4491,12 +4643,6 @@ mismatches:
     expected: "\u2014"
     actual: local://ae9612794888.png
   place_greenwood_village__unscoped__known_titles:
-  - person: Ann Nelson
-    field: url
-    expected_label: Council Member, District 1
-    actual_label: Council Member District 1
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
   - person: Ann Nelson
     field: start_date
     expected_label: Council Member, District 1
@@ -4516,12 +4662,6 @@ mismatches:
     expected: "\u2014"
     actual: local://c175baeebdd2.png
   - person: Bob Doyle
-    field: url
-    expected_label: Council Member, District 2
-    actual_label: Council Member District 2
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
-  - person: Bob Doyle
     field: start_date
     expected_label: Council Member, District 2
     actual_label: Council Member District 2
@@ -4539,12 +4679,6 @@ mismatches:
     actual_label: Council Member District 2
     expected: "\u2014"
     actual: local://92195470815f.png
-  - person: Donna Johnston
-    field: url
-    expected_label: Council Member, District 3
-    actual_label: Council Member District 3
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
   - person: Donna Johnston
     field: start_date
     expected_label: Council Member, District 3
@@ -4577,12 +4711,6 @@ mismatches:
     actual: present
     placed_in: null
   - person: Jay Schneiderman
-    field: url
-    expected_label: Council Member, District 2
-    actual_label: Council Member District 2
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
-  - person: Jay Schneiderman
     field: start_date
     expected_label: Council Member, District 2
     actual_label: Council Member District 2
@@ -4600,12 +4728,6 @@ mismatches:
     actual_label: Council Member District 2
     expected: "\u2014"
     actual: local://7ea160bab3ca.png
-  - person: Katrin Mezger
-    field: url
-    expected_label: Council Member, District 4
-    actual_label: Council Member District 4
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
   - person: Katrin Mezger
     field: start_date
     expected_label: Council Member, District 4
@@ -4634,11 +4756,14 @@ mismatches:
     - Council Member
     - Mayor Pro Tem
   - person: Libby Hilton Barnacle
-    field: url
+    field: role_words
     expected_label: Mayor Pro Tem, District 3
     actual_label: Council Member District 3 and Mayor Pro Tem
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
+    expected:
+    - 'Mayor Pro Tem: Mayor Pro Tem'
+    actual:
+    - 'Council Member: Council Member'
+    - 'Mayor Pro Tem: Mayor Pro Tem'
   - person: Libby Hilton Barnacle
     field: start_date
     expected_label: Mayor Pro Tem, District 3
@@ -4658,12 +4783,6 @@ mismatches:
     expected: "\u2014"
     actual: local://513a106f2b44.png
   - person: Paul Wiesner
-    field: url
-    expected_label: Council Member, District 1
-    actual_label: Council Member District 1
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
-  - person: Paul Wiesner
     field: start_date
     expected_label: Council Member, District 1
     actual_label: Council Member District 1
@@ -4681,12 +4800,6 @@ mismatches:
     actual_label: Council Member District 1
     expected: "\u2014"
     actual: local://d15ec3fc330d.png
-  - person: Tom Stahl
-    field: url
-    expected_label: Council Member, District 4
-    actual_label: Council Member District 4
-    expected: https://greenwoodvillage.com/2707/contact-your-elected-officials
-    actual: "\u2014"
   - person: Tom Stahl
     field: start_date
     expected_label: Council Member, District 4
@@ -4816,48 +4929,11 @@ mismatches:
     actual: local://ae9612794888.png
   place_meridian__mayor_council__known_titles__pick:
   - person: Anne Little Roberts
-    field: image
+    field: phone
     expected_label: Council Vice President, District 5
     actual_label: City Council Vice President, District 5
-    expected: "\u2014"
-    actual: local://fb51fe6e6cc4.png
-  - person: Brian Whitlock
-    field: phone
-    expected_label: Council Member, District 1
-    actual_label: City Council Member, District 1
-    expected: (208) 850-3301
-    actual: (208) 888-4433
-  - person: Brian Whitlock
-    field: image
-    expected_label: Council Member, District 1
-    actual_label: City Council Member, District 1
-    expected: "\u2014"
-    actual: local://77962d1b6d9f.png
-  - person: Doug Taylor
-    field: image
-    expected_label: Council Member, District 3
-    actual_label: City Council Member, District 3
-    expected: "\u2014"
-    actual: local://54cf92715421.png
-  - person: John Overton
-    field: image
-    expected_label: Council President, District 4
-    actual_label: City Council President, District 4
-    expected: "\u2014"
-    actual: local://0f8201674819.png
-  - person: Liz Strader
-    field: image
-    expected_label: Council Member, District 2
-    actual_label: City Council Member, District 2
-    expected: "\u2014"
-    actual: local://b92363fb9ed9.png
-  - person: Luke Cavener
-    field: image
-    expected_label: Council Member, District 6
-    actual_label: City Council Member, District 6
-    expected: "\u2014"
-    actual: local://6e0994db207d.png
-  place_meridian__mayor_council__no_titles__pick:
+    expected: (208) 888-4433
+    actual: "\u2014"
   - person: Anne Little Roberts
     field: image
     expected_label: Council Vice President, District 5
@@ -4869,7 +4945,7 @@ mismatches:
     expected_label: Council Member, District 1
     actual_label: City Council Member, District 1
     expected: (208) 850-3301
-    actual: (208) 888-4433
+    actual: "\u2014"
   - person: Brian Whitlock
     field: image
     expected_label: Council Member, District 1
@@ -4877,11 +4953,23 @@ mismatches:
     expected: "\u2014"
     actual: local://77962d1b6d9f.png
   - person: Doug Taylor
+    field: phone
+    expected_label: Council Member, District 3
+    actual_label: City Council Member, District 3
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Doug Taylor
     field: image
     expected_label: Council Member, District 3
     actual_label: City Council Member, District 3
     expected: "\u2014"
     actual: local://54cf92715421.png
+  - person: John Overton
+    field: phone
+    expected_label: Council President, District 4
+    actual_label: City Council President, District 4
+    expected: (208) 888-4433
+    actual: "\u2014"
   - person: John Overton
     field: image
     expected_label: Council President, District 4
@@ -4889,11 +4977,96 @@ mismatches:
     expected: "\u2014"
     actual: local://0f8201674819.png
   - person: Liz Strader
+    field: phone
+    expected_label: Council Member, District 2
+    actual_label: City Council Member, District 2
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Liz Strader
     field: image
     expected_label: Council Member, District 2
     actual_label: City Council Member, District 2
     expected: "\u2014"
     actual: local://b92363fb9ed9.png
+  - person: Luke Cavener
+    field: phone
+    expected_label: Council Member, District 6
+    actual_label: City Council Member, District 6
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Luke Cavener
+    field: image
+    expected_label: Council Member, District 6
+    actual_label: City Council Member, District 6
+    expected: "\u2014"
+    actual: local://6e0994db207d.png
+  place_meridian__mayor_council__no_titles__pick:
+  - person: Anne Little Roberts
+    field: phone
+    expected_label: Council Vice President, District 5
+    actual_label: City Council Vice President, District 5
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Anne Little Roberts
+    field: image
+    expected_label: Council Vice President, District 5
+    actual_label: City Council Vice President, District 5
+    expected: "\u2014"
+    actual: local://fb51fe6e6cc4.png
+  - person: Brian Whitlock
+    field: phone
+    expected_label: Council Member, District 1
+    actual_label: City Council Member, District 1
+    expected: (208) 850-3301
+    actual: "\u2014"
+  - person: Brian Whitlock
+    field: image
+    expected_label: Council Member, District 1
+    actual_label: City Council Member, District 1
+    expected: "\u2014"
+    actual: local://77962d1b6d9f.png
+  - person: Doug Taylor
+    field: phone
+    expected_label: Council Member, District 3
+    actual_label: City Council Member, District 3
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Doug Taylor
+    field: image
+    expected_label: Council Member, District 3
+    actual_label: City Council Member, District 3
+    expected: "\u2014"
+    actual: local://54cf92715421.png
+  - person: John Overton
+    field: phone
+    expected_label: Council President, District 4
+    actual_label: City Council President, District 4
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: John Overton
+    field: image
+    expected_label: Council President, District 4
+    actual_label: City Council President, District 4
+    expected: "\u2014"
+    actual: local://0f8201674819.png
+  - person: Liz Strader
+    field: phone
+    expected_label: Council Member, District 2
+    actual_label: City Council Member, District 2
+    expected: (208) 888-4433
+    actual: "\u2014"
+  - person: Liz Strader
+    field: image
+    expected_label: Council Member, District 2
+    actual_label: City Council Member, District 2
+    expected: "\u2014"
+    actual: local://b92363fb9ed9.png
+  - person: Luke Cavener
+    field: phone
+    expected_label: Council Member, District 6
+    actual_label: City Council Member, District 6
+    expected: (208) 888-4433
+    actual: "\u2014"
   - person: Luke Cavener
     field: image
     expected_label: Council Member, District 6
@@ -4975,92 +5148,6 @@ mismatches:
     actual: local://6e0994db207d.png
   place_millbury__open_town_meeting__known_titles__pick:
   - person: Brian A. Sora
-    field: roles
-    expected_label: Vice Chairman
-    actual_label: Selectman Vice Chairman
-    expected:
-    - Vice Chair
-    actual:
-    - Select Board Member
-    - Vice Chair
-  - person: Mary Krumsiek
-    field: roles
-    expected_label: Chairman
-    actual_label: Selectman Chairman
-    expected:
-    - Chair
-    actual:
-    - Chair
-    - Select Board Member
-  - person: Nicholas Lazzaro
-    field: roles
-    expected_label: Clerk
-    actual_label: Selectman Clerk
-    expected:
-    - Clerk
-    actual:
-    - Clerk
-    - Select Board Member
-  place_millbury__open_town_meeting__no_titles__pick:
-  - person: Brian A. Sora
-    field: roles
-    expected_label: Vice Chairman
-    actual_label: Selectman Vice Chairman
-    expected:
-    - Vice Chair
-    actual:
-    - Select Board Member
-    - Vice Chair
-  - person: Brian A. Sora
-    field: url
-    expected_label: Vice Chairman
-    actual_label: Selectman Vice Chairman
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Brian Tagg
-    field: url
-    expected_label: Selectman
-    actual_label: Selectman Member
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Mary Krumsiek
-    field: roles
-    expected_label: Chairman
-    actual_label: Selectman Chairman
-    expected:
-    - Chair
-    actual:
-    - Chair
-    - Select Board Member
-  - person: Mary Krumsiek
-    field: url
-    expected_label: Chairman
-    actual_label: Selectman Chairman
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Michael R. Gilchrist
-    field: url
-    expected_label: Selectman
-    actual_label: Selectman Member
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Nicholas Lazzaro
-    field: roles
-    expected_label: Clerk
-    actual_label: Selectman Clerk
-    expected:
-    - Clerk
-    actual:
-    - Clerk
-    - Select Board Member
-  - person: Nicholas Lazzaro
-    field: url
-    expected_label: Clerk
-    actual_label: Selectman Clerk
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  place_millbury__open_town_meeting__suggested_titles__pick:
-  - person: Brian A. Sora
     field: url
     expected_label: Vice Chairman
     actual_label: Vice Chairman
@@ -5079,6 +5166,13 @@ mismatches:
     actual_label: Member
     expected:
     - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
     actual: []
   - person: Brian Tagg
     field: url
@@ -5107,6 +5201,13 @@ mismatches:
     - Select Board Member
     actual: []
   - person: Michael R. Gilchrist
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Michael R. Gilchrist
     field: url
     expected_label: Selectman
     actual_label: Member
@@ -5118,64 +5219,165 @@ mismatches:
     actual_label: Clerk
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
-  place_millbury__representative_town_meeting__known_titles__pick:
-  - person: Brian A. Sora
-    field: roles
-    expected_label: Vice Chairman
-    actual_label: Selectman Vice Chairman
-    expected:
-    - Vice Chair
-    actual:
-    - Select Board Member
-    - Vice Chair
+  place_millbury__open_town_meeting__no_titles__pick:
   - person: Brian A. Sora
     field: url
     expected_label: Vice Chairman
-    actual_label: Selectman Vice Chairman
+    actual_label: Vice Chairman
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
   - person: Brian Tagg
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Brian Tagg
     field: url
     expected_label: Selectman
-    actual_label: Selectman Member
+    actual_label: Member
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
   - person: Mary Krumsiek
-    field: roles
-    expected_label: Chairman
-    actual_label: Selectman Chairman
-    expected:
-    - Chair
-    actual:
-    - Chair
-    - Select Board Member
-  - person: Mary Krumsiek
     field: url
     expected_label: Chairman
-    actual_label: Selectman Chairman
+    actual_label: Chairman
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
   - person: Michael R. Gilchrist
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Michael R. Gilchrist
     field: url
     expected_label: Selectman
-    actual_label: Selectman Member
+    actual_label: Member
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
-  - person: Nicholas Lazzaro
-    field: roles
-    expected_label: Clerk
-    actual_label: Selectman Clerk
-    expected:
-    - Clerk
-    actual:
-    - Clerk
-    - Select Board Member
   - person: Nicholas Lazzaro
     field: url
     expected_label: Clerk
-    actual_label: Selectman Clerk
+    actual_label: Clerk
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
+  place_millbury__open_town_meeting__suggested_titles__pick:
+  - person: Brian Tagg
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Michael R. Gilchrist
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  place_millbury__representative_town_meeting__known_titles__pick:
+  - person: Brian Tagg
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Brian Tagg
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Michael R. Gilchrist
+    field: primary_role
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: roles
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
   place_millbury__representative_town_meeting__no_titles__pick:
   - person: Brian A. Sora
     field: url
@@ -5198,6 +5400,13 @@ mismatches:
     - Select Board Member
     actual: []
   - person: Brian Tagg
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
+  - person: Brian Tagg
     field: url
     expected_label: Selectman
     actual_label: Member
@@ -5222,6 +5431,13 @@ mismatches:
     actual_label: Member
     expected:
     - Select Board Member
+    actual: []
+  - person: Michael R. Gilchrist
+    field: role_words
+    expected_label: Selectman
+    actual_label: Member
+    expected:
+    - 'Select Board Member: Selectman'
     actual: []
   - person: Michael R. Gilchrist
     field: url
@@ -5236,12 +5452,6 @@ mismatches:
     expected: https://millburyma.gov/1506/board-of-selectmen
     actual: "\u2014"
   place_millbury__representative_town_meeting__suggested_titles__pick:
-  - person: Brian A. Sora
-    field: url
-    expected_label: Vice Chairman
-    actual_label: Vice Chairman
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
   - person: Brian Tagg
     field: primary_role
     expected_label: Selectman
@@ -5257,17 +5467,12 @@ mismatches:
     - Select Board Member
     actual: []
   - person: Brian Tagg
-    field: url
+    field: role_words
     expected_label: Selectman
     actual_label: Member
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Mary Krumsiek
-    field: url
-    expected_label: Chairman
-    actual_label: Chairman
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
   - person: Michael R. Gilchrist
     field: primary_role
     expected_label: Selectman
@@ -5283,17 +5488,12 @@ mismatches:
     - Select Board Member
     actual: []
   - person: Michael R. Gilchrist
-    field: url
+    field: role_words
     expected_label: Selectman
     actual_label: Member
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
-  - person: Nicholas Lazzaro
-    field: url
-    expected_label: Clerk
-    actual_label: Clerk
-    expected: https://millburyma.gov/1506/board-of-selectmen
-    actual: "\u2014"
+    expected:
+    - 'Select Board Member: Selectman'
+    actual: []
   raisin_township_clerk:
   - person: Susan Bunch
     field: image
@@ -5308,7 +5508,7 @@ mismatches:
     actual_label: Supervisor
     expected: "\u2014"
     actual: local://c487d9c940ad.png
-  seattle_council_separate_mayor__pick:
+  seattle_council_pick_list_missing_president__pick:
   - person: Alexis Mercedes Rinck
     field: email
     expected_label: Councilmember Position 8
@@ -5320,6 +5520,12 @@ mismatches:
     expected_label: Councilmember Position 8
     actual_label: Councilmember Position 8
     expected: (206) 684-8888
+    actual: "\u2014"
+  - person: Alexis Mercedes Rinck
+    field: url
+    expected_label: Councilmember Position 8
+    actual_label: Councilmember Position 8
+    expected: https://seattle.gov/council/members/alexis-mercedes-rinck
     actual: "\u2014"
   - person: Bob Kettle
     field: email
@@ -5333,6 +5539,12 @@ mismatches:
     actual_label: Councilmember District 7
     expected: (206) 684-8888
     actual: "\u2014"
+  - person: Bob Kettle
+    field: url
+    expected_label: Councilmember District 7
+    actual_label: Councilmember District 7
+    expected: https://seattle.gov/council/members/bob-kettle
+    actual: "\u2014"
   - person: Dan Strauss
     field: email
     expected_label: Councilmember District 6
@@ -5344,6 +5556,12 @@ mismatches:
     expected_label: Councilmember District 6
     actual_label: Councilmember District 6
     expected: (206) 684-8888
+    actual: "\u2014"
+  - person: Dan Strauss
+    field: url
+    expected_label: Councilmember District 6
+    actual_label: Councilmember District 6
+    expected: https://seattle.gov/council/members/dan-strauss
     actual: "\u2014"
   - person: Debora Juarez
     field: email
@@ -5357,6 +5575,12 @@ mismatches:
     actual_label: Councilmember District 5
     expected: (206) 684-8888
     actual: "\u2014"
+  - person: Debora Juarez
+    field: url
+    expected_label: Councilmember District 5
+    actual_label: Councilmember District 5
+    expected: https://seattle.gov/council/members/debora-juarez
+    actual: "\u2014"
   - person: Dionne Foster
     field: email
     expected_label: Councilmember Position 9
@@ -5368,6 +5592,12 @@ mismatches:
     expected_label: Councilmember Position 9
     actual_label: Councilmember Position 9
     expected: (206) 684-8888
+    actual: "\u2014"
+  - person: Dionne Foster
+    field: url
+    expected_label: Councilmember Position 9
+    actual_label: Councilmember Position 9
+    expected: https://seattle.gov/council/members/dionne-foster
     actual: "\u2014"
   - person: Eddie Lin
     field: email
@@ -5381,6 +5611,12 @@ mismatches:
     actual_label: Councilmember District 2
     expected: (206) 684-8888
     actual: "\u2014"
+  - person: Eddie Lin
+    field: url
+    expected_label: Councilmember District 2
+    actual_label: Councilmember District 2
+    expected: https://seattle.gov/council/members/eddie-lin
+    actual: "\u2014"
   - person: Joy Hollingsworth
     field: email
     expected_label: Council President District 3
@@ -5392,6 +5628,12 @@ mismatches:
     expected_label: Council President District 3
     actual_label: Council President District 3
     expected: (206) 684-8888
+    actual: "\u2014"
+  - person: Joy Hollingsworth
+    field: url
+    expected_label: Council President District 3
+    actual_label: Council President District 3
+    expected: https://seattle.gov/council/members/joy-hollingsworth
     actual: "\u2014"
   - person: Maritza Rivera
     field: email
@@ -5405,6 +5647,12 @@ mismatches:
     actual_label: Councilmember District 4
     expected: (206) 684-8888
     actual: "\u2014"
+  - person: Maritza Rivera
+    field: url
+    expected_label: Councilmember District 4
+    actual_label: Councilmember District 4
+    expected: https://seattle.gov/council/members/maritza-rivera
+    actual: "\u2014"
   - person: Rob Saka
     field: email
     expected_label: Councilmember District 1
@@ -5417,87 +5665,166 @@ mismatches:
     actual_label: Councilmember District 1
     expected: (206) 684-8888
     actual: "\u2014"
+  - person: Rob Saka
+    field: url
+    expected_label: Councilmember District 1
+    actual_label: Councilmember District 1
+    expected: https://seattle.gov/council/members/rob-saka
+    actual: "\u2014"
+  vacant_positions_council:
+  - person: Alysa Jarvis
+    field: primary_role
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Alysa Jarvis
+    field: roles
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Alysa Jarvis
+    field: role_words
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - 'Alderman: Alderman'
+    actual:
+    - 'Council Member: Council'
+  - person: Kenneth Reese
+    field: primary_role
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Kenneth Reese
+    field: roles
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Kenneth Reese
+    field: role_words
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - 'Alderman: Alderman'
+    actual:
+    - 'Council Member: Council'
+  - person: Tracey Johnson
+    field: primary_role
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Tracey Johnson
+    field: roles
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - Alderman
+    actual:
+    - Council Member
+  - person: Tracey Johnson
+    field: role_words
+    expected_label: Alderman
+    actual_label: Council
+    expected:
+    - 'Alderman: Alderman'
+    actual:
+    - 'Council Member: Council'
 case_prompts:
-  austin_city_manager_staff: b0eac98b72fb
-  austin_council: b0eac98b72fb
-  austin_district7_council_member: b0eac98b72fb
-  board_of_aldermen: b0eac98b72fb
-  burlington_city_council__pick: e22b38270b6e
-  coleman_council: b0eac98b72fb
-  county_alameda__commission__known_titles__pick: 1f13520fffc0
-  county_alameda__commission__no_titles__pick: b9dbb236c315
-  county_alameda__commission__suggested_titles__pick: af507a0eeaab
-  county_allegan__place_leighton__township_board__known_titles__pick: 2809454b27d4
-  county_allegan__place_leighton__township_board__no_titles__pick: 930b80180267
-  county_allegan__place_leighton__township_board__suggested_titles__pick: 50e7dce5f12e
-  county_allegan__place_leighton__unscoped__known_titles: 7a452afc0e5c
-  county_allegan__place_leighton__unscoped__no_titles: 28624ffe6916
-  county_allegan__place_leighton__unscoped__township_board__suggested_titles: a23c7876a46d
-  county_hunterdon__place_alexandria__township_board__known_titles__pick: 124d2dec0096
-  county_hunterdon__place_alexandria__township_board__no_titles__pick: 08e97d397a1a
-  county_hunterdon__place_alexandria__township_board__suggested_titles__pick: 7e277abad716
-  county_hunterdon__place_alexandria__unscoped__known_titles: 46d50fa00f84
-  county_hunterdon__place_alexandria__unscoped__no_titles: 28624ffe6916
-  county_hunterdon__place_alexandria__unscoped__township_board__suggested_titles: a23c7876a46d
-  county_kauai__county_executive__known_titles__pick: 95ae6aa83507
-  county_kauai__county_executive__no_titles__pick: 617f899f284e
-  county_kauai__county_executive__suggested_titles__pick: d1058b33d1b1
-  county_king__county_executive__known_titles__pick: 4137d67a0eee
-  county_king__county_executive__no_titles__pick: 22c9fccbf36a
-  county_king__county_executive__suggested_titles__pick: 5d3c301ff5fb
-  golinda_mixed_city_county: b0eac98b72fb
-  inverted_name_format: b0eac98b72fb
-  jackson_mayors_office__pick: 31a810d4ecc9
-  la_porte_council: b0eac98b72fb
-  mixed_current_past: b0eac98b72fb
-  nav_links_no_names: b0eac98b72fb
-  place_abernathy__unscoped__council_manager__suggested_titles: ea88552b78da
-  place_abernathy__unscoped__known_titles: 607407aa9cc4
-  place_abernathy__unscoped__no_titles: 89d5e9b8be47
-  place_acton__open_town_meeting__known_titles__pick: e32c552caab5
-  place_acton__open_town_meeting__no_titles__pick: deac03723ec7
-  place_acton__open_town_meeting__suggested_titles__pick: 45c7ade56ad4
-  place_amador_city__council_manager__known_titles__pick: 5f7dc9359ea5
-  place_amador_city__council_manager__no_titles__pick: 070440c6f45e
-  place_amador_city__council_manager__suggested_titles__pick: a9b9b15b4cee
-  place_amador_city__mayor_council__known_titles__pick: 0a8cacab5388
-  place_amador_city__mayor_council__no_titles__pick: 53a5b755262b
-  place_amador_city__mayor_council__suggested_titles__pick: 6fd42df429d5
-  place_amador_city__unscoped__commission__suggested_titles: 46da0f2dadee
-  place_amador_city__unscoped__council_manager__suggested_titles: 658a8d8b2f37
-  place_amador_city__unscoped__known_titles: 3baeab98f3a2
-  place_amador_city__unscoped__no_titles: 4e35ef794150
-  place_armada__unscoped__no_titles: 28624ffe6916
-  place_armada__unscoped__township_board__suggested_titles: a23c7876a46d
-  place_athena__council_manager__known_titles__pick: f4e5f7df53de
-  place_athens__open_town_meeting__known_titles__pick: 66f462bb259a
-  place_belle_meade__unscoped__commission__suggested_titles: e38a8031e178
-  place_belle_meade__unscoped__council_manager__suggested_titles: 68618ec8f162
-  place_belle_meade__unscoped__known_titles: c1e3912f08af
-  place_belle_meade__unscoped__no_titles: 942fa0ff7cff
-  place_bellows_falls__village_board__known_titles__pick: 238e7bd0041a
-  place_essex__open_town_meeting__known_titles__pick: b72294062bd9
-  place_gibbsboro__mayor_council__no_titles__pick: 3771ccde8417
-  place_gibbsboro__mayor_council__suggested_titles__pick: 0bf23298d56e
-  place_greenwood_village__mayor_council__known_titles__pick: f84eed3ecffc
-  place_greenwood_village__mayor_council__no_titles__pick: 922c3928bfb9
-  place_greenwood_village__mayor_council__suggested_titles__pick: 28561deddf3d
-  place_greenwood_village__unscoped__known_titles: 552afbd5587c
-  place_greenwood_village__unscoped__no_titles: 28624ffe6916
-  place_meridian__mayor_council__known_titles__pick: 1012718f4ca2
-  place_meridian__mayor_council__no_titles__pick: fdabceaefb50
-  place_meridian__mayor_council__suggested_titles__pick: be7c38c0fd1c
-  place_millbury__open_town_meeting__known_titles__pick: 72888324cf7b
-  place_millbury__open_town_meeting__no_titles__pick: f960fee50de4
-  place_millbury__open_town_meeting__suggested_titles__pick: 68b5a9832a9c
-  place_millbury__representative_town_meeting__known_titles__pick: 72888324cf7b
-  place_millbury__representative_town_meeting__no_titles__pick: f960fee50de4
-  place_millbury__representative_town_meeting__suggested_titles__pick: 2b2b7ff13eb0
-  place_payette__unscoped__no_titles: 28624ffe6916
-  placeholder_name_council: b0eac98b72fb
-  raisin_township_clerk: 3c5976e21b6c
-  raisin_township_supervisor: 3c5976e21b6c
-  redundant_place_role: b0eac98b72fb
-  seattle_council_pick_list_missing_president__pick: 1ca908997c9c
-  seattle_council_separate_mayor__pick: 13205dce94ff
-  vacant_positions_council: b0eac98b72fb
+  austin_city_manager_staff: da2e7cd407b2
+  austin_council: da2e7cd407b2
+  austin_district7_council_member: da2e7cd407b2
+  board_of_aldermen: da2e7cd407b2
+  burlington_city_council__pick: 58e2ba744368
+  coleman_council: da2e7cd407b2
+  county_alameda__commission__known_titles__pick: 8e16c8e39d6b
+  county_alameda__commission__no_titles__pick: 7a297832fc8b
+  county_alameda__commission__suggested_titles__pick: 5f6433530dac
+  county_allegan__place_leighton__township_board__known_titles__pick: 5c1e7bc6a7ea
+  county_allegan__place_leighton__township_board__no_titles__pick: 7119664c6c2f
+  county_allegan__place_leighton__township_board__suggested_titles__pick: 3cef0409d387
+  county_allegan__place_leighton__unscoped__known_titles: 93ec01b802c2
+  county_allegan__place_leighton__unscoped__no_titles: 39c6232ddd28
+  county_allegan__place_leighton__unscoped__township_board__suggested_titles: 12638df09f50
+  county_hunterdon__place_alexandria__township_board__known_titles__pick: b76ad95ebfa8
+  county_hunterdon__place_alexandria__township_board__no_titles__pick: 044f1bbd99fd
+  county_hunterdon__place_alexandria__township_board__suggested_titles__pick: 311763274ae4
+  county_hunterdon__place_alexandria__unscoped__known_titles: 91e48ec258df
+  county_hunterdon__place_alexandria__unscoped__no_titles: 39c6232ddd28
+  county_hunterdon__place_alexandria__unscoped__township_board__suggested_titles: 12638df09f50
+  county_kauai__county_executive__known_titles__pick: 6dadb05c2c98
+  county_kauai__county_executive__no_titles__pick: e46275f5fb68
+  county_kauai__county_executive__suggested_titles__pick: b118f3ce06d8
+  county_king__county_executive__known_titles__pick: 15744b9f14f9
+  county_king__county_executive__no_titles__pick: 3536444d8c45
+  county_king__county_executive__suggested_titles__pick: ed71c2e0137b
+  golinda_mixed_city_county: da2e7cd407b2
+  inverted_name_format: da2e7cd407b2
+  jackson_mayors_office__pick: 18b0b5c4e413
+  la_porte_council: da2e7cd407b2
+  mixed_current_past: da2e7cd407b2
+  nav_links_no_names: da2e7cd407b2
+  place_abernathy__unscoped__council_manager__suggested_titles: 249f649b578f
+  place_abernathy__unscoped__known_titles: 1e767589495a
+  place_abernathy__unscoped__no_titles: 7682e7ab1a2e
+  place_acton__open_town_meeting__known_titles__pick: 6fb8de245869
+  place_acton__open_town_meeting__no_titles__pick: b89c1a3c4336
+  place_acton__open_town_meeting__suggested_titles__pick: af52d5a7c180
+  place_amador_city__council_manager__known_titles__pick: e8487bad1a78
+  place_amador_city__council_manager__no_titles__pick: 05109e6b76e5
+  place_amador_city__council_manager__suggested_titles__pick: 9bbefadc51a6
+  place_amador_city__mayor_council__known_titles__pick: dc58a31a2902
+  place_amador_city__mayor_council__no_titles__pick: c12d011436fe
+  place_amador_city__mayor_council__suggested_titles__pick: 869a6846b975
+  place_amador_city__unscoped__commission__suggested_titles: b1c894687929
+  place_amador_city__unscoped__council_manager__suggested_titles: 8a79976a2200
+  place_amador_city__unscoped__known_titles: 6bd8ec471c50
+  place_amador_city__unscoped__no_titles: 7cfa870fc24c
+  place_armada__unscoped__no_titles: 39c6232ddd28
+  place_armada__unscoped__township_board__suggested_titles: 12638df09f50
+  place_athena__council_manager__known_titles__pick: bd2648c899ca
+  place_athens__open_town_meeting__known_titles__pick: 293c75f68a86
+  place_belle_meade__unscoped__commission__suggested_titles: 92bbd2a96884
+  place_belle_meade__unscoped__council_manager__suggested_titles: 349866e18e6e
+  place_belle_meade__unscoped__known_titles: a2940df652d2
+  place_belle_meade__unscoped__no_titles: 23df892f81c3
+  place_bellows_falls__village_board__known_titles__pick: 928f593d27d8
+  place_essex__open_town_meeting__known_titles__pick: 513c6e61f4f9
+  place_gibbsboro__mayor_council__no_titles__pick: ffc31646abfb
+  place_gibbsboro__mayor_council__suggested_titles__pick: 205b1bed8139
+  place_greenwood_village__mayor_council__known_titles__pick: 974e8e050ac9
+  place_greenwood_village__mayor_council__no_titles__pick: b42f29f26a5a
+  place_greenwood_village__mayor_council__suggested_titles__pick: a026919933aa
+  place_greenwood_village__unscoped__known_titles: 4ad1d33d3132
+  place_greenwood_village__unscoped__no_titles: 39c6232ddd28
+  place_meridian__mayor_council__known_titles__pick: 67f833459bfd
+  place_meridian__mayor_council__no_titles__pick: 10801e0ac121
+  place_meridian__mayor_council__suggested_titles__pick: 08c5b7b94317
+  place_millbury__open_town_meeting__known_titles__pick: e47a0ed9cce1
+  place_millbury__open_town_meeting__no_titles__pick: 6d172f6b4ca6
+  place_millbury__open_town_meeting__suggested_titles__pick: 5f7babb553f3
+  place_millbury__representative_town_meeting__known_titles__pick: e47a0ed9cce1
+  place_millbury__representative_town_meeting__no_titles__pick: 6d172f6b4ca6
+  place_millbury__representative_town_meeting__suggested_titles__pick: be5641922cde
+  place_payette__unscoped__no_titles: 39c6232ddd28
+  placeholder_name_council: da2e7cd407b2
+  raisin_township_clerk: 93d43b3a047d
+  raisin_township_supervisor: 93d43b3a047d
+  redundant_place_role: da2e7cd407b2
+  seattle_council_pick_list_missing_president__pick: d230ec03478e
+  seattle_council_separate_mayor__pick: 5c6b66c4641c
+  vacant_positions_council: da2e7cd407b2

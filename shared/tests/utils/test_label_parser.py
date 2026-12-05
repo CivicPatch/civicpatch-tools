@@ -160,6 +160,21 @@ def test_parse_label_keeps_the_losing_role():
     assert parsed.other_designations == ["Place 2"]
 
 
+@pytest.mark.parametrize(
+    "label, role_words",
+    [
+        ("Councilman, District 6", {"Council Member": "Councilman"}),
+        ("Mayor Pro-Tem (Ward 2)", {"Mayor Pro Tempore": "Mayor Pro-Tem"}),
+        ("Alderman Ward Eight and Council President", {"Council Member": "Alderman", "Council President": "Council President"}),
+        ("Mayor; Councilmember", {"Mayor": "Mayor", "Council Member": "Councilmember"}),
+        ("Councilmember-At-Large", {"Council Member": "Councilmember"}),
+        ("Ward 3", {}),
+    ],
+)
+def test_parse_label_keeps_each_role_s_own_words_as_the_label_writes_them(label, role_words):
+    assert parse_label(label, _TAXONOMY).role_words == role_words
+
+
 def test_parse_label_names_one_role_once():
     parsed = parse_label("Mayor", _TAXONOMY)
     assert parsed.role == "Mayor"

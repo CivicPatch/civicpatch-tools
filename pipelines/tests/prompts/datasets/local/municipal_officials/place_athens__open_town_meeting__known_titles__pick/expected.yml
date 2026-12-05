@@ -36,7 +36,7 @@ government_form_role_labels:
 - Library Trustee
 people:
 - name: David Bemis
-  label: Selectboard
+  label: Selectboard Member
   phone: 869-3268
   email: null
   url: null
@@ -45,7 +45,7 @@ people:
   image: null
   organization: Selectboard
 - name: Denise Randall
-  label: Selectboard
+  label: Selectboard Member
   phone: null
   email: null
   url: null
@@ -54,7 +54,7 @@ people:
   image: null
   organization: Selectboard
 - name: Janet Perry
-  label: Selectboard
+  label: Selectboard Member
   phone: null
   email: null
   url: null
@@ -63,7 +63,7 @@ people:
   image: null
   organization: Selectboard
 - name: Krista Gay
-  label: Selectboard
+  label: Selectboard Member
   phone: null
   email: null
   url: null
@@ -72,7 +72,7 @@ people:
   image: null
   organization: Selectboard
 - name: Danny Taylor
-  label: Selectboard
+  label: Selectboard Member
   phone: null
   email: null
   url: null

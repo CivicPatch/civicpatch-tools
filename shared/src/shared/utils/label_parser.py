@@ -61,6 +61,8 @@ class ParsedLabel(BaseModel):
     # and the loser must survive here rather than be dropped, since whether it becomes a
     # second post is still an open question.
     roles: List[str] = []
+    # Each of `roles` -> the label's own words for it, as written: "Selectperson", not the role's label.
+    role_words: Dict[str, str] = {}
     division: Optional[Division] = None
     divisions: List[Division] = []
     # Designations that name no division — "Place 3", "Position 2", "At-Large A". They pick out
@@ -75,6 +77,7 @@ class ParsedLabel(BaseModel):
 class _Word(BaseModel):
     key: str  # normalized, for matching
     token: int  # index of the original whitespace-token it came from
+    text: str  # this word as the label writes it: one piece of a hyphenated token
 
 
 def _words(label: str) -> List[_Word]:
@@ -87,9 +90,16 @@ def _words(label: str) -> List[_Word]:
     words: List[_Word] = []
     for index, token in enumerate(label.split()):
         cleaned = _EDGE_PUNCTUATION.sub("", token)
-        for key in lookup_key(cleaned).split():
-            words.append(_Word(key=key, token=index))
+        for key, text in zip(lookup_key(cleaned).split(), cleaned.replace("-", " ").split()):
+            words.append(_Word(key=key, token=index, text=text))
     return words
+
+
+def _written(matched: List[_Word]) -> str:
+    """The matched words as the label writes them, only the matched pieces of a hyphenated token:
+    "Councilmember" from "Councilmember-At-Large", "Pro-Tem" whole."""
+    tokens = dict.fromkeys(word.token for word in matched)
+    return " ".join("-".join(word.text for word in matched if word.token == token) for token in tokens)
 
 
 def _find_alias(
@@ -256,6 +266,7 @@ def parse_label(label: str, taxonomy: Taxonomy) -> ParsedLabel:
     parts = [_parse_segment(part, taxonomy) for part in _segments(label)]
 
     roles: List[str] = []
+    role_words: Dict[str, str] = {}
     divisions: List[Division] = []
     other_designations: List[str] = []
     unmatched: List[str] = []
@@ -263,6 +274,7 @@ def parse_label(label: str, taxonomy: Taxonomy) -> ParsedLabel:
         for role in part.roles:
             if role not in roles:
                 roles.append(role)
+                role_words[role] = part.role_words[role]
         for division in part.divisions:
             if division not in divisions:
                 divisions.append(division)
@@ -279,6 +291,7 @@ def parse_label(label: str, taxonomy: Taxonomy) -> ParsedLabel:
     return ParsedLabel(
         role=_highest_priority(roles, taxonomy),
         roles=roles,
+        role_words=role_words,
         division=_primary_division(divisions),
         divisions=divisions,
         other_designations=other_designations,
@@ -341,14 +354,16 @@ def _parse_segment(label: str, taxonomy: Taxonomy) -> ParsedLabel:
         found = _find_alias(words, designation_aliases, start=max(span) + 1)
 
     roles: List[str] = []
+    role_words: Dict[str, str] = {}
     # Each role's original tokens, by its last token: what a qualifier after it attaches to.
     role_spans: Dict[int, List[int]] = {}
     role_match = _find_alias(words, taxonomy.role_aliases)
     while role_match:
         canonical, first, last = role_match
+        span = sorted({words[i].token for i in range(first, last + 1)})
         if canonical not in roles:
             roles.append(canonical)
-        span = sorted({words[i].token for i in range(first, last + 1)})
+            role_words[canonical] = _written(words[first : last + 1])
         used.update(span)
         role_spans[span[-1]] = span
         role_match = _find_alias(words, taxonomy.role_aliases, start=last + 1)
@@ -356,6 +371,7 @@ def _parse_segment(label: str, taxonomy: Taxonomy) -> ParsedLabel:
     return ParsedLabel(
         role=_highest_priority(roles, taxonomy),
         roles=roles,
+        role_words=role_words,
         division=_primary_division(divisions),
         divisions=divisions,
         other_designations=other_designations,

@@ -1,7 +1,7 @@
 people:
 - name: Mark Bentley
   label: Mayor
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: mayorbentley@meadowlakestx.us
   url: https://meadowlakestexas.org/government/city_council.php
@@ -10,7 +10,7 @@ people:
   image: null
 - name: Mike Shaw
   label: Council Member Place 1
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: shawm1949@gmail.com
   url: https://meadowlakestexas.org/government/city_council.php
@@ -19,7 +19,7 @@ people:
   image: null
 - name: Barbara Peskin
   label: Council Member Place 2
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: bpeskin@meadowlakestx.us
   url: https://meadowlakestexas.org/government/city_council.php
@@ -28,7 +28,7 @@ people:
   image: null
 - name: Carolyn Richmond
   label: Council Member Place 3 and Mayor Pro-Tem
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: crichmond@meadowlakestx.us
   url: https://meadowlakestexas.org/government/city_council.php
@@ -37,7 +37,7 @@ people:
   image: null
 - name: Bruce Johnson
   label: Council Member Place 4
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: bjohnson@meadowlakestx.us
   url: https://meadowlakestexas.org/government/city_council.php
@@ -46,7 +46,7 @@ people:
   image: null
 - name: Garrett Wood
   label: Council Member Place 5 and Mayor
-  organization_label: City of Meadowlakes
+  organization_label: null
   phone: null
   email: gwood@meadowlakestx.us
   url: https://meadowlakestexas.org/government/city_council.php

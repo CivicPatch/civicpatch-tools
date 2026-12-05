@@ -23,7 +23,7 @@ divisions:
 - district 9
 people:
 - name: Rod Dembowski
-  label: Council Member, District 1
+  label: Councilmember, District 1
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rod-dembowski
@@ -32,7 +32,7 @@ people:
   image: null
   organization: County Council
 - name: Rhonda Lewis
-  label: Council Member, District 2
+  label: Councilmember, District 2
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/rhonda-lewis
@@ -41,7 +41,7 @@ people:
   image: null
   organization: County Council
 - name: Sarah Perry
-  label: Council Member, District 3
+  label: Councilmember, District 3
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/sarah-perry
@@ -50,7 +50,7 @@ people:
   image: null
   organization: County Council
 - name: Jorge L. Barón
-  label: Council Member, District 4
+  label: Councilmember, District 4
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/jorge-l-baron
@@ -59,7 +59,7 @@ people:
   image: null
   organization: County Council
 - name: Steffanie Fain
-  label: Council Member, District 5
+  label: Councilmember, District 5
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/steffanie-fain
@@ -68,7 +68,7 @@ people:
   image: null
   organization: County Council
 - name: Claudia Balducci
-  label: Council Member, District 6
+  label: Councilmember, District 6
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/claudia-balducci
@@ -77,7 +77,7 @@ people:
   image: null
   organization: County Council
 - name: Pete von Reichbauer
-  label: Council Member, District 7
+  label: Councilmember, District 7
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/pete-von-reichbauer
@@ -86,7 +86,7 @@ people:
   image: null
   organization: County Council
 - name: Teresa Mosqueda
-  label: Council Member, District 8
+  label: Councilmember, District 8
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/teresa-mosqueda
@@ -95,7 +95,7 @@ people:
   image: null
   organization: County Council
 - name: Reagan Dunn
-  label: Council Member, District 9
+  label: Councilmember, District 9
   phone: null
   email: null
   url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts/reagan-dunn

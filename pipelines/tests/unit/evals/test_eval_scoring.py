@@ -170,6 +170,15 @@ def test_different_wording_that_decomposes_the_same_is_correct():
     assert [d.value for d in found["designations_other"]] == ["correct"]
 
 
+def test_a_body_s_name_for_the_title_passes_roles_and_fails_role_words():
+    found = _dispositions(
+        [extracted_person_factory("A", "Board of Supervisors, 1st District")],
+        [extracted_person_factory("A", "Supervisor, District 1")],
+    )
+    assert [d.value for d in found["roles"]] == ["correct"]
+    assert sorted(d.value for d in found["role_words"]) == ["false_negative", "false_positive"]
+
+
 @pytest.mark.parametrize(
     "field, produced, fixture",
     [

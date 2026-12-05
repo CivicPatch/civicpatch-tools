@@ -19,7 +19,7 @@ export function focusedCaseElementId(caseId) {
 }
 const NOT_ARCHIVED = "(not archived)";
 const LOADING = "loading…";
-const LABEL_FIELDS = new Set(["primary_role", "roles", "district", "designations_other"]);
+const LABEL_FIELDS = new Set(["primary_role", "roles", "role_words", "district", "designations_other"]);
 
 function isSelectedRun(version, run, selection) {
   return version.prompt_sha256 === selection.prompt_sha256
