@@ -1,48 +1,47 @@
 #!/usr/bin/env bash
-# The suites a commit touches, run at once: they are independent, and in sequence a shared/
-# change took ~47 s against ~30 s for the slowest of them. Each task's output is kept whole and
-# printed when it ends, so a failure reads as it did before.
+# Only the tests and files a commit touches (scripts/touched_tests.py): a whole suite per commit
+# took too long. The full suites stay `mise run tcp`, `tpipes`, `pytest-shared`.
 set -e
 trap 'echo; echo "Tests failed. To skip: git commit --no-verify"' ERR
 
-changed=$(git diff --cached --name-only)
+changed=$(git diff --cached --name-only --diff-filter=ACMR)
+here=$(dirname "$0")
 
-touches_civicpatch=$(echo "$changed" | grep -q "^pipelines/\|^shared/" && echo 1 || echo 0)
-touches_shared=$(echo "$changed" | grep -q "^shared/" && echo 1 || echo 0)
-touches_api=$(echo "$changed" | grep -q "^civicpatch\.org/\|^shared/" && echo 1 || echo 0)
+tests_in() { echo "$changed" | "$here/touched_tests.py" "$1" "$2"; }
+python_in() { echo "$changed" | grep "^$1/.*\.py$" | sed "s|^$1/||" || true; }
 
-tasks=()
-if [ "$touches_civicpatch" = "1" ]; then
-    tasks+=(tpipes typecheck-pipelines)
-fi
-if [ "$touches_shared" = "1" ]; then
-    tasks+=(pytest-shared)
-fi
-if [ "$touches_api" = "1" ]; then
-    tasks+=(tcp typecheck-cp)
-fi
-[ "${#tasks[@]}" -eq 0 ] && exit 0
-
-logs=$(mktemp -d)
-trap 'rm -rf "$logs"' EXIT
-pids=()
-for task in "${tasks[@]}"; do
-    mise run "$task" > "$logs/$task" 2>&1 &
-    pids+=($!)
-done
-
+PYTEST_NO_TESTS=5
 failed=0
-for i in "${!tasks[@]}"; do
-    task=${tasks[$i]}
-    if wait "${pids[$i]}"; then
-        echo "$task: ok ($(grep -v '^[[:space:]]*$' "$logs/$task" | tail -n 1))"
+run() {
+    local name=$1; shift
+    local status=0
+    output=$("$@" 2>&1) || status=$?
+    if [ "$status" = 0 ] || [ "$status" = "$PYTEST_NO_TESTS" ]; then
+        echo "$name: ok ($(echo "$output" | grep -E 'passed|no tests|[0-9]+ errors?' | tail -n 1))"
     else
         failed=1
-        echo; echo "=== $task failed ==="; cat "$logs/$task"
+        echo; echo "=== $name failed ==="; echo "$output"
     fi
-done
+}
+
+api_tests=$(tests_in civicpatch.org tests/unit)
+[ -n "$api_tests" ] && run tcp mise run tcp -- $api_tests
+api_python=$(python_in civicpatch.org)
+[ -n "$api_python" ] && run typecheck-cp mise run typecheck-cp -- $api_python
+
+# tpipes names tests/unit itself, so a file list would run the whole suite beside it.
+pipeline_tests=$(tests_in pipelines tests/unit)
+[ -n "$pipeline_tests" ] && run tpipes bash -c "cd pipelines && uv run pytest $(echo $pipeline_tests)"
+pipeline_python=$(python_in pipelines)
+[ -n "$pipeline_python" ] && run typecheck-pipelines mise run typecheck-pipelines -- $pipeline_python
+
+shared_tests=$(tests_in shared tests)
+[ -n "$shared_tests" ] && run pytest-shared mise run pytest-shared -- $shared_tests
+shared_python=$(python_in shared)
+[ -n "$shared_python" ] && run typecheck-shared mise run typecheck-shared -- $shared_python
 
 if [ "$failed" = "1" ]; then
     echo; echo "Tests failed. To skip: git commit --no-verify"
     exit 1
 fi
+exit 0
