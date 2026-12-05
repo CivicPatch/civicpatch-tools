@@ -12,13 +12,10 @@ and leaves the key off when neither has one. `updated_at` is not editable, so no
 reads what it wrote.
 """
 
-from collections.abc import Mapping, Sequence
-from types import MappingProxyType
+from collections.abc import Sequence
 
 from shared.utils.taxonomy import Taxonomy
 
-from core.membership_label import post_label
-from core.projection.facts import PostKey
 from core.projection.membership_details import MembershipSource
 from core.projection.people import Membership, Person
 from core.projection.roster import Roster
@@ -38,22 +35,12 @@ def _latest(memberships: Sequence[Membership]) -> Membership | None:
     )
 
 
-# The name a human gave a post, keyed by the post's identity. `database.post_claims.with_label`
-# spells the same rule: a derived name is the fallback, not the display name.
-PostLabels = Mapping[tuple[str, str, str], str]
-
-
-def _post_label(post: PostKey, role_label: str, claimed: PostLabels) -> str:
-    named = claimed.get((post.organization_id, post.role_id, post.division_ocdid))
-    return post_label(role_label, post.division_ocdid, named)
-
-
 def _membership_row(
     membership: Membership,
     jurisdiction_ocdid: str,
     role_labels: dict[str, str],
     role_priorities: dict[str, int],
-    claimed: PostLabels,
+    post_labels: dict[str, str],
 ) -> dict:
     role_label = role_labels.get(membership.post.role_id, membership.post.role_id)
     return {
@@ -71,7 +58,7 @@ def _membership_row(
         ),
         "start_date": membership.start_date,
         "end_date": membership.end_date,
-        "post_label": _post_label(membership.post, role_label, claimed),
+        "post_label": post_labels[membership.post.post_id],
     }
 
 
@@ -80,7 +67,7 @@ def _person_row(
     jurisdiction_ocdid: str,
     role_labels: dict[str, str],
     role_priorities: dict[str, int],
-    claimed: PostLabels,
+    post_labels: dict[str, str],
 ) -> dict:
     memberships = list(person.memberships)
     latest = _latest(memberships)
@@ -112,7 +99,7 @@ def _person_row(
         "division_ocdid": latest.post.division_ocdid if latest else None,
         "memberships": [
             _membership_row(
-                membership, jurisdiction_ocdid, role_labels, role_priorities, claimed
+                membership, jurisdiction_ocdid, role_labels, role_priorities, post_labels
             )
             for membership in ordered_memberships
         ],
@@ -123,16 +110,16 @@ def display_rows(
     roster: Roster,
     jurisdiction_ocdid: str,
     taxonomy: Taxonomy,
-    claimed_post_labels: PostLabels = MappingProxyType({}),
 ) -> list[dict]:
     role_labels = {role_id: label for label, role_id in taxonomy.role_ids.items()}
+    post_labels = roster.post_labels()
     return [
         _person_row(
             person,
             jurisdiction_ocdid,
             role_labels,
             taxonomy.role_priority,
-            claimed_post_labels,
+            post_labels,
         )
         for person in sorted(roster.people, key=lambda person: (person.name or "", person.id))
     ]

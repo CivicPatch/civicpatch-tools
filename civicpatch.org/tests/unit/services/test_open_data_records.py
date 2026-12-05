@@ -86,6 +86,7 @@ def _projected() -> dict:
                 "role_id": "mayor",
                 "priority": 10,
                 "role_label": "Mayor",
+                "post_label": "Mayor",
                 "division_ocdid": "ocd-division/country:us/state:wa/place:zz",
                 "label": "Mayor",
                 "source_labels": ["Mayor"],

@@ -16,10 +16,8 @@ import services.activity as activity_service
 from core.activity import changes_from_diff
 from core.changeset_lifecycle import REVIEW_POOL_KINDS
 from core.images import artifacts_key, promoted_key
-from core.membership_label import post_label
 from core.projection.diff import on_roster, roster_diff
 from core.projection.roster import Roster
-from database import post_claims as post_claims_db
 from database import projection as projection_db
 from database.changesets import get_changeset_kind
 from database.database import get_pool
@@ -124,37 +122,15 @@ async def write_roster_changes(
             before,
             after,
             roster_diff(before, after),
-            await _post_labels(jurisdiction_ocdid, before, after),
+            _post_labels(before, after),
         ),
     )
 
 
-async def _post_labels(
-    jurisdiction_ocdid: str, *rosters: Roster
-) -> dict[str, str]:
-    """Every post these rosters name, by id, as a person should read it: the name a human gave
-    it where there is one, else the derived one. What keeps a membership move out of the log as
-    `post: <uuid> -> <uuid>`."""
-    posts = {
-        membership.post.post_id: membership.post
-        for roster in rosters
-        for person in roster.people
-        for membership in person.memberships
-    }
-    if not posts:
-        return {}
-    taxonomy = await get_taxonomy_for(jurisdiction_ocdid)
-    pool = await get_pool()
-    async with pool.connection() as conn, conn.cursor() as cur:
-        claimed = await post_claims_db.claimed_labels_by_key(cur, jurisdiction_ocdid)
-    return {
-        post_id: post_label(
-            taxonomy.role_labels.get(post.role_id, post.role_id),
-            post.division_ocdid,
-            claimed.get((post.organization_id, post.role_id, post.division_ocdid)),
-        )
-        for post_id, post in posts.items()
-    }
+def _post_labels(*rosters: Roster) -> dict[str, str]:
+    """Every post these rosters name, by id, as a person reads it. What keeps a membership move
+    out of the log as `post: <uuid> -> <uuid>`."""
+    return {post_id: label for roster in rosters for post_id, label in roster.post_labels().items()}
 
 
 async def _published_roster(jurisdiction_ocdid: str) -> Roster:

@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timezone
 from typing import NamedTuple
 
-from core.display_rows import PostLabels, display_rows
+from core.display_rows import display_rows
 from core.changeset_lifecycle import PARTIAL_KINDS
 from core.people_edits import source_values_overridden, with_claimed_values
 from core.people_roster import partial_roster, roster_from_source_records
@@ -12,7 +12,6 @@ from core.projection.facts import Facts
 from core.projection.roster import Roster, overridden_page_values
 from database import claims, source_pages
 from database import changesets as changesets_db
-from database import post_claims as post_claims_db
 from database import post_listings as post_listings_db
 from database import projection as projection_db
 from database.database import get_pool
@@ -60,8 +59,7 @@ async def _fold_for_card(
         roster, facts = await projection_db.derived_roster_and_facts(
             cur, jurisdiction_ocdid, including=including, taxonomy=taxonomy
         )
-        post_labels = await post_claims_db.claimed_labels_by_key(cur, jurisdiction_ocdid)
-    rows = display_rows(on_roster(roster), jurisdiction_ocdid, taxonomy, post_labels)
+    rows = display_rows(on_roster(roster), jurisdiction_ocdid, taxonomy)
     return rows, facts, taxonomy
 
 
@@ -100,9 +98,6 @@ class CardFold(NamedTuple):
     known_person_ids: set[str]
     proposed_facts: Facts
     taxonomy: Taxonomy
-    # A post a human named. The fold cannot see these — naming a post is a claim on the POST
-    # entity and `database/facts.py` does not load those until step 10 — so they overlay here.
-    post_labels: PostLabels
 
 
 async def card_fold(changeset_id: str, jurisdiction_ocdid: str) -> CardFold:
@@ -127,24 +122,22 @@ async def card_fold(changeset_id: str, jurisdiction_ocdid: str) -> CardFold:
             as_of=as_of,
             taxonomy=taxonomy,
         )
-        post_labels = await post_claims_db.claimed_labels_by_key(cur, jurisdiction_ocdid)
     return CardFold(
         published=on_roster(published),
         proposed=on_roster(proposed),
         known_person_ids={person.id for person in published.people},
         proposed_facts=proposed_facts,
         taxonomy=taxonomy,
-        post_labels=post_labels,
     )
 
 
 def sides_of(fold: CardFold, jurisdiction_ocdid: str) -> CardSides:
     return CardSides(
         existing=display_rows(
-            fold.published, jurisdiction_ocdid, fold.taxonomy, fold.post_labels
+            fold.published, jurisdiction_ocdid, fold.taxonomy
         ),
         proposed=display_rows(
-            fold.proposed, jurisdiction_ocdid, fold.taxonomy, fold.post_labels
+            fold.proposed, jurisdiction_ocdid, fold.taxonomy
         ),
         overridden=overridden_page_values(fold.proposed_facts),
     )

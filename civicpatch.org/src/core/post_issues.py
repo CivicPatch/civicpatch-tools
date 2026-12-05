@@ -14,7 +14,6 @@ from collections.abc import Mapping, Sequence
 from shared.schemas import POST_FIELD, Issue, IssueCode
 from shared.utils.statuses import OrganizationPlacedBy
 
-from core.membership_label import derive_post_label
 from core.projection.diff import RosterDiff
 from core.projection.facts import PostKey, SourceRecord
 from core.projection.roster import Roster
@@ -41,21 +40,13 @@ def _by_person_and_organization(
     return grouped
 
 
-def _post_name_from_key(post: PostKey, role_labels: Mapping[str, str]) -> str:
-    return derive_post_label(
-        role_labels.get(post.role_id, post.role_id), post.division_ocdid
-    )
-
-
 def moved_person_issues_from_roster(
     published: Roster,
     proposed: Roster,
     diff: RosterDiff,
-    role_labels: Mapping[str, str],
 ) -> list[Issue]:
-    """A move is one organization's post changing for one person. `RosterDiff` names posts by id
-    and the message names them by role and division, so the keys come from the rosters and the
-    role labels from the taxonomy.
+    """A move is one organization's post changing for one person. `RosterDiff` names posts by id,
+    so the keys and the posts' labels come from the rosters.
 
     A change of organization is an absence and an arrival, not a move: `propose` compared posts
     within one organization, and a body's person turning up in another body was not a move.
@@ -63,12 +54,13 @@ def moved_person_issues_from_roster(
     index = _post_index(published, proposed)
     before = _by_person_and_organization(diff.memberships_only_before, index)
     after = _by_person_and_organization(diff.memberships_only_after, index)
+    labels = {**published.post_labels(), **proposed.post_labels()}
     return [
         Issue(
             code=IssueCode.MOVED_PERSON,
             message=(
-                f"Moved from {_post_name_from_key(from_post, role_labels)} "
-                f"to {_post_name_from_key(to_post, role_labels)}"
+                f"Moved from {labels[from_post.post_id]} "
+                f"to {labels[to_post.post_id]}"
             ),
             person_ids=[person_id],
             field=POST_FIELD,
@@ -83,7 +75,6 @@ def new_post_issues_from_roster(
     proposed: Roster,
     existing_post_ids: set[str],
     organization_role_labels: Mapping[str, Mapping[str, str]],
-    role_labels: Mapping[str, str],
     organization_names: Mapping[str, str],
 ) -> list[Issue]:
     """Each post the proposed roster fills that does not exist yet, once, on everyone filling it, and
@@ -97,21 +88,21 @@ def new_post_issues_from_roster(
                 continue
             posts.setdefault(post.post_id, post)
             holders.setdefault(post.post_id, []).append(person.id)
+    labels = proposed.post_labels()
     return [
-        _new_post_issue(post, holders[post_id], organization_role_labels, role_labels, organization_names)
+        _new_post_issue(post, labels[post_id], holders[post_id], organization_role_labels, organization_names)
         for post_id, post in posts.items()
     ]
 
 
 def _new_post_issue(
     post: PostKey,
+    name: str,
     person_ids: list[str],
     organization_role_labels: Mapping[str, Mapping[str, str]],
-    role_labels: Mapping[str, str],
     organization_names: Mapping[str, str],
 ) -> Issue:
     known = organization_role_labels.get(post.organization_id, {})
-    name = _post_name_from_key(post, {**role_labels, **known})
     organization = organization_names.get(post.organization_id) or "one organization"
     unknown = "" if post.role_id in known else ", not in this place's law or config"
     return Issue(

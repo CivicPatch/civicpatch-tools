@@ -15,13 +15,16 @@ from datetime import datetime, timezone
 import pytest
 
 from core.projection.diff import roster_diff
-from core.projection.facts import PostKey
+from core.projection.facts import Facts, PostKey
+from core.projection.jurisdiction_context import JurisdictionContext
 from core.projection.people import Membership, Person
-from core.projection.roster import Roster
+from core.projection.roster import roster_of
 from core.review_summary import fold_card_summary, roster_summary
-from shared.schemas import Issue, IssueCode
+from shared.schemas import Issue, IssueCode, RoleConfig
+from shared.utils.taxonomy import build_taxonomy
 
 OCDID = "ocd-jurisdiction/country:us/state:tx/place:alpha/government"
+_CONTEXT = JurisdictionContext(jurisdiction_ocdid=OCDID, taxonomy=build_taxonomy(RoleConfig(roles=[])), organization_role_labels={})
 
 
 # ── The fold's own models ─────────────────────────────────────────────────────
@@ -51,8 +54,8 @@ def _fold_person(
 def _fold_summary(
     published_people, proposed_people, unique_role_ids=frozenset(), retired_ids=frozenset()
 ):
-    published = Roster(people=tuple(published_people))
-    proposed = Roster(people=tuple(proposed_people))
+    published = roster_of(tuple(published_people), Facts(), _CONTEXT)
+    proposed = roster_of(tuple(proposed_people), Facts(), _CONTEXT)
     known = {person.id for person in published_people} | set(retired_ids)
     return roster_summary(
         published, proposed, roster_diff(published, proposed), known, set(unique_role_ids)
@@ -197,8 +200,8 @@ def test_roster_checks_come_first_and_post_checks_after():
     now reads `fold_card_summary`, which takes the two rosters the fold derives, because the
     proposal layer is gone — the claim about ordering is unchanged.
     """
-    published = Roster()
-    proposed = Roster(people=(_fold_person("a", "Ann Lee"),))
+    published = roster_of((), Facts(), _CONTEXT)
+    proposed = roster_of((_fold_person("a", "Ann Lee"),), Facts(), _CONTEXT)
 
     summary = fold_card_summary(
         published,
@@ -206,7 +209,6 @@ def test_roster_checks_come_first_and_post_checks_after():
         roster_diff(published, proposed),
         known_person_ids=set(),
         read_organization_ids=set(),
-        role_labels={},
         unique_role_ids=set(),
         organization_names={},
         existing_post_ids=set(),

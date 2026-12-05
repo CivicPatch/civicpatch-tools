@@ -13,6 +13,7 @@ from core.people_edits import POSTS_FIELD
 from core.projection.canonical_ids import SAME_AS
 from core.projection.facts import Claim, ClaimKind, Facts, PostKey, SourcePage, SourceRecord
 from core.projection.person_ids import PERSON_ID
+from core.projection.post_labels import POST_LABEL_FIELD
 from database.changeset_predicates import OPEN_REVIEW_EDIT
 from database.database import get_pool
 from shared.utils.statuses import ChangesetKind
@@ -101,7 +102,8 @@ _MEMBERSHIP_CLAIMS = f"""
 """
 
 # A deleted post's `same_as`, valued the post taking its memberships (`core.projection.post_merges`),
-# resolved to that post's key like a `posts` claim. By jurisdiction: the deleted post's row is gone.
+# resolved to that post's key like a `posts` claim, and a reviewer's name for a post, which joins no post.
+# By jurisdiction: the deleted post's row is gone.
 _POST_MERGE_CLAIMS = f"""
     SELECT claims.id::text, claims.changeset_id::text, claims.created_at,
            claims.entity_type, claims.entity_id::text, claims.field_path,
@@ -111,7 +113,7 @@ _POST_MERGE_CLAIMS = f"""
     LEFT JOIN posts ON posts.id::text = claims.value #>> '{{}}'
     {_PUBLISHED_OR_INCLUDED}
       AND claims.entity_type = 'post'
-      AND claims.field_path = '{SAME_AS}'
+      AND claims.field_path IN ('{SAME_AS}', '{POST_LABEL_FIELD}')
       AND changesets.jurisdiction_ocdid = %(jurisdiction_ocdid)s
 """
 

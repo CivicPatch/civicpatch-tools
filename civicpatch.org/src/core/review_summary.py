@@ -160,7 +160,6 @@ def fold_card_summary(
     diff: RosterDiff,
     known_person_ids: set[str],
     read_organization_ids: set[str],
-    role_labels: dict[str, str],
     unique_role_ids: set[str],
     organization_names: dict[str, str],
     existing_post_ids: set[str],
@@ -173,12 +172,12 @@ def fold_card_summary(
     return ReviewSummary(
         issues=[
             *roster.issues,
-            *moved_person_issues_from_roster(published, proposed, diff, role_labels),
+            *moved_person_issues_from_roster(published, proposed, diff),
             *organizations_nobody_was_found_in_from_roster(
                 published, proposed, read_organization_ids, organization_names
             ),
             *new_post_issues_from_roster(
-                proposed, existing_post_ids, organization_role_labels, role_labels, organization_names
+                proposed, existing_post_ids, organization_role_labels, organization_names
             ),
             *uncertain_organization_issues_from_records(proposed, changeset_records, organization_names),
         ],

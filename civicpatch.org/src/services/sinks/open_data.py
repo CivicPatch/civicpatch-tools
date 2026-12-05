@@ -20,7 +20,6 @@ import logging
 import lib.github.api as github_service
 import lib.github.git_data as git_data
 import shared.utils.id_utils
-from core.membership_label import derive_post_label
 from core.output_hash import hash_text
 from core.sinks.open_data_commit import commit_body
 from database import output_hashes as output_hashes_db
@@ -76,10 +75,8 @@ def _as_published(person: dict) -> dict:
     roles = [
         {
             **seat,
-            # The seat's own name, not the bare role: "Council Member, District 5".
-            "name": derive_post_label(
-                seat.get("role_label") or "", seat.get("division_ocdid") or ""
-            ),
+            # The post's own name, as `database.people.labelled` gives it: "Council Member, District 5".
+            "name": seat["post_label"],
         }
         for seat in seats
     ]
