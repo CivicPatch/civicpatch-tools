@@ -78,6 +78,19 @@ export interface GoverningLaw {
   cost_usd: string | null;
 }
 
+// Mirrors shared.schemas.LawSourceKind.
+export type LawSourceKind = "constitution" | "statute" | "charter" | "code" | "chosen_form" | "ballot_choice";
+
+// Mirrors shared.schemas.LawSource: where a place's law is, and the list that says so. A field with no value is
+// absent: issue data is stored without nulls.
+export interface LawSource {
+  kind: LawSourceKind;
+  url?: string;
+  listed_by?: string;
+  listed_by_url?: string;
+  as_of?: string;
+}
+
 export interface GoverningLawSource {
   url: string;
   // The quote, word for word from the law's text.

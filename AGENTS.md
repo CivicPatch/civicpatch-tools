@@ -28,8 +28,28 @@ These rules keep diffs small enough for a human to reason about one thing at a t
 - Python naming: `snake_case` for variables, functions, modules; `PascalCase` for classes.
 - No abbreviations on data-layer names: DB columns, API fields, cross-boundary keys use full words (`pull_request_url`, not `pr_url`).
 - No magic strings: a literal that is compared, dispatched, stored under or repeated gets a named module-level constant. One-off display strings are fine.
-- `mise run lint` enforces the rest: function length, imports at the top, bare and blind excepts, boolean flag arguments, magic numbers. Run it before saying a task is done. An import that must sit inside a function (circular import, optional heavy dependency) carries `# noqa: PLC0415` and the reason.
+- Plain over clever: explicit loops and a few named steps, never a dense one-liner, walrus or set algebra.
+- No speculative optionality: a value the context guarantees is required, not `| None` with a fallback. Before adding a fallback or empty-state branch, check the state can occur; if it can't, don't add it.
+- Replace, don't keep both: when new code supersedes old, move every caller and delete the old path in the same change. No deprecation shims.
+- Ambiguous input is refused with the reason, for a person to settle. No chains of guesses.
+- Prefer immutable data: frozen models, and append-only rows over overwriting in place.
+- `get_` reads our database; `fetch_` calls a third party.
+- `mise run lint` enforces the rest: function length, imports at the top, bare and blind excepts, boolean flag arguments, magic numbers. An import that must sit inside a function (circular import, optional heavy dependency) carries `# noqa: PLC0415` and the reason.
 - `mise run hotspots` ranks files by commits times complexity. A change that lands in a top-ten file is a reason to simplify that file first, or to say why not.
+
+## Testing
+
+- Every new function has a test. Pure functions are tested directly with no mocks; mock only real process boundaries (database, network, third-party APIs). More than two mocks for one check means the wrong layer.
+- A test observes the behaviour the change alters, not a proxy for it. Say plainly what no test covers.
+- Always `mise run <task>`, never `uv run pytest`: `tpipes`, `pytest-shared`, `tcp`, `tcp-integration`. `evals` are paid: never run unasked.
+- Typechecks: `typecheck-cp`, `typecheck-pipelines`, `typecheck-shared`, `typecheck-fe`. `LiteralString` in SQL is the injection guard; keep it typing.
+
+## Done
+
+Before saying a change is done, unasked:
+
+1. Reread the whole diff as a reviewer: names, layers, duplication, anything untested. Fix what that finds.
+2. Run the tests, typechecks and `mise run lint` for what changed, and report the results, failures included. Green tests are not the review.
 
 ## Security
 
@@ -46,7 +66,6 @@ These rules keep diffs small enough for a human to reason about one thing at a t
 
 - uv workspace: `pipelines`, `civicpatch.org`, `shared` are sibling packages. Cross-cutting logic goes in `shared`. Each project's `src/` is the package root, so no `src.` prefix in imports.
 - Schema questions: `mise run psql -- -c "\d <table>"`. Never infer schema from migration files.
-- Tests: always `mise run <task>`, never `uv run pytest`. `tpipes` (pipelines), `pytest-shared`, `tcp` (civicpatch.org), `evals` (LLM evals, paid).
 
 ## Domain words
 

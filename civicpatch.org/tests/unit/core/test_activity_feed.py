@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from core.activity_feed import KIND_BY_TYPE, activity_types_for, fold_lines, includes_runs
+from core.activity_feed import KIND_BY_TYPE, activity_types_for, changed_fields, fold_lines, includes_runs, name_with_state
 from schemas.activity import (
     ActivityEntry,
     ActivityKind,
@@ -18,9 +18,16 @@ pytestmark = pytest.mark.unit
 OCDID = "ocd-jurisdiction/country:us/state:vt/place:georgia/government"
 CHANGESET = "changeset-1"
 T0 = datetime(2026, 12, 2, 17, 0, tzinfo=UTC)
+LABELS = {"emails": "Email", "end_date": "Term end"}
 
 
-def _entry(entry_id: str, activity_type: ActivityType, minutes: int, changeset_id: str | None = None) -> ActivityEntry:
+def _entry(
+    entry_id: str,
+    activity_type: ActivityType,
+    minutes: int,
+    changeset_id: str | None = None,
+    changes: dict | None = None,
+) -> ActivityEntry:
     return ActivityEntry(
         id=entry_id,
         type=activity_type,
@@ -28,7 +35,7 @@ def _entry(entry_id: str, activity_type: ActivityType, minutes: int, changeset_i
         jurisdiction_name="Georgia town",
         jurisdiction_path=OCDID,
         changeset_id=changeset_id,
-        changes=None,
+        changes=changes,
         author_name="michelle",
         author_role="admins",
         is_system=False,
@@ -86,24 +93,24 @@ def test_a_run_is_one_scrape_line_from_start_to_finish():
     run = _run("run-1", "SUCCESS")
     page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[run])
 
-    [line] = fold_lines(page)
+    [line] = fold_lines(page, LABELS)
 
     assert line.kind == ActivityKind.SCRAPES
-    assert line.summary == "Ran pipeline 3: people. Finds who holds each post."
+    assert line.summary == "People scrape."
     assert (line.started_at, line.ended_at) == (run.created_at, run.finished_at)
 
 
 def test_a_failed_run_says_so():
     page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[_run("run-1", "ERROR")])
 
-    assert fold_lines(page)[0].summary == "Ran pipeline 3: people. Failed."
+    assert fold_lines(page, LABELS)[0].summary == "People scrape failed."
 
 
-def test_a_running_run_says_it_started_and_what_for():
+def test_a_running_run_says_it_started():
     run = _run("run-1", "FETCH_PAGES", finished_at=None)
     page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[run])
 
-    assert fold_lines(page)[0].summary == "Started pipeline 3: people. Finds who holds each post."
+    assert fold_lines(page, LABELS)[0].summary == "People scrape started."
 
 
 def test_a_publish_of_a_scraped_changeset_folds_its_rows_and_names_its_run():
@@ -118,7 +125,7 @@ def test_a_publish_of_a_scraped_changeset_folds_its_rows_and_names_its_run():
         total=1, keys=[_key(CHANGESET, ActivityLineSource.ACTIVITY)], entries=entries, runs=[source_run]
     )
 
-    [line] = fold_lines(page)
+    [line] = fold_lines(page, LABELS)
 
     assert line.kind == ActivityKind.PUBLISHES
     assert line.summary == "summary of p, 2 people added, 1 post added"
@@ -133,7 +140,7 @@ def test_a_publish_of_a_hand_edit_names_no_run():
     ]
     page = ActivityLinePage(total=1, keys=[_key(CHANGESET, ActivityLineSource.ACTIVITY)], entries=entries, runs=[])
 
-    [line] = fold_lines(page)
+    [line] = fold_lines(page, LABELS)
 
     assert line.summary == "summary of p, 1 person edited"
     assert line.from_run_at is None
@@ -147,7 +154,7 @@ def test_a_lone_edit_is_its_own_line_with_nothing_to_fold():
         runs=[],
     )
 
-    [line] = fold_lines(page)
+    [line] = fold_lines(page, LABELS)
 
     assert (line.kind, line.summary, line.entries) == (ActivityKind.EDITS, "summary of lone", [])
 
@@ -164,4 +171,40 @@ def test_lines_keep_the_page_order_and_drop_a_key_with_no_rows():
         runs=[_run("run-1", "SUCCESS")],
     )
 
-    assert [line.id for line in fold_lines(page)] == ["lone", "run-1"]
+    assert [line.id for line in fold_lines(page, LABELS)] == ["lone", "run-1"]
+
+
+def test_a_jurisdiction_is_named_with_its_state():
+    assert name_with_state("Georgia town", OCDID) == "Georgia town, Vermont"
+
+
+def test_a_state_is_not_named_twice():
+    assert name_with_state("Vermont", "ocd-jurisdiction/country:us/state:vt/government") == "Vermont"
+
+
+def test_a_line_with_no_jurisdiction_has_no_name():
+    assert name_with_state(None, None) is None
+
+
+def test_a_line_names_its_jurisdiction_with_its_state():
+    page = ActivityLinePage(total=1, keys=[_key("run-1", ActivityLineSource.RUN)], entries=[], runs=[_run("run-1", "SUCCESS")])
+
+    assert fold_lines(page, LABELS)[0].jurisdiction_name == "Georgia town, Vermont"
+
+
+def test_changed_fields_use_the_editors_labels_and_keep_an_unlabelled_key():
+    entry = _entry("e", ActivityType.EDIT_PERSON, 0, changes={"fields": [{"field": "emails"}, {"field": "end_date"}, {"field": "label"}]})
+
+    assert changed_fields(entry, LABELS) == ["email", "term end", "label"]
+
+
+def test_a_folded_row_carries_its_changed_fields():
+    entries = [
+        _entry("e", ActivityType.EDIT_PERSON, 0, CHANGESET, changes={"fields": [{"field": "emails"}]}),
+        _entry("p", ActivityType.PUBLISH_REVIEW, 1, CHANGESET),
+    ]
+    page = ActivityLinePage(total=1, keys=[_key(CHANGESET, ActivityLineSource.ACTIVITY)], entries=entries, runs=[])
+
+    [line] = fold_lines(page, LABELS)
+
+    assert [entry.changed_fields for entry in line.entries] == [["email"]]

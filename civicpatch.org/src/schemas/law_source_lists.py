@@ -1,10 +1,11 @@
 from datetime import date
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from schemas.law_sources import SavedLawSource
-from shared.schemas import LawSourceKind
+from shared.schemas import JurisdictionLevel, LawSourceKind
 
 MAX_LIST_ENTRIES = 5000
 
@@ -26,6 +27,9 @@ class LawSourceList(BaseModel):
     listed_by: str = Field(min_length=1)
     listed_by_url: str = Field(min_length=1)
     as_of: date | None = None
+    # The one level the list covers, so a name is matched there only (a charter-cities list: "Fresno" is the
+    # city, never the county); None matches both, as a code directory needs.
+    level: Literal[JurisdictionLevel.LOCAL, JurisdictionLevel.COUNTIES] | None = None
     entries: list[ListEntry] = Field(min_length=1, max_length=MAX_LIST_ENTRIES)
 
 

@@ -1,6 +1,7 @@
 {% extends "layouts/base.html" %}
 {% block scripts %}<script type="module" src="{{ vite_asset('assets/activity.ts') }}"></script>{% endblock %}
 {% block styles %}{% for href in vite_css('assets/activity.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %} {% block title %}Activity{% endblock %}
+{% block head %}<link rel="alternate" type="application/atom+xml" title="{{ feed_title }}" href="{{ feed_path }}">{% endblock %}
 {% block content %}
 
 <activity-page user='{{ user | tojson }}'></activity-page>

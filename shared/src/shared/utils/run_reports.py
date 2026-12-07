@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import Generic, List, Optional, TypeVar, Union
 
 from pydantic import BaseModel, TypeAdapter
-from shared.schemas import FoundBy
+from shared.schemas import FoundBy, LawSource
 from shared.utils.layered_config import GovernedBy
 
 
@@ -59,6 +59,8 @@ class MissDetail(IssueDetail):
     missing: Missing
     tried: List[TriedUrl]
     skipped_urls: List[str]
+    # The place's law sources the run started from: which link or list said what should have been found.
+    law_sources: List[LawSource] = []
 
 
 class NavigationFailureReason(StrEnum):
@@ -110,6 +112,7 @@ class GoverningLawRunReport(BaseModel, Generic[TSearch]):
     governed_by: Optional[GovernedBy] = None
     # A `charter` law source names the place as chartered: a list or a person said so.
     charter_listed: bool = False
+    law_sources: List[LawSource] = []
 
     @property
     def stored_anything(self) -> bool:

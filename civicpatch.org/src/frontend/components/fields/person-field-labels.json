@@ -1,0 +1,12 @@
+{
+  "image": "Photo",
+  "name": "Name",
+  "other_names": "Other names",
+  "post_id": "Post",
+  "start_date": "Term start",
+  "end_date": "Term end",
+  "emails": "Email",
+  "phones": "Phone",
+  "urls": "Links",
+  "source_urls": "Source urls"
+}

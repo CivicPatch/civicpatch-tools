@@ -35,8 +35,11 @@ async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, co
     jurisdiction_ocdid = context.data.jurisdiction_ocdid
     answer = await finders.find(context.data.config, context.pipeline_run_id, jurisdiction_ocdid, logger)
     logger.info(f"{answer.found_by}: {len(answer.urls_of(LawKind.CHARTER))} charter url(s), {len(answer.urls_of(LawKind.STATUTE))} general law url(s)")
-    charter_listed = finders.charter_listed(context.data.config.law_sources)
-    next_context = _next(context, answer=answer, governed_by=_governed_by(context, answer), charter_listed=charter_listed)
+    law_sources = context.data.config.law_sources
+    charter_listed = finders.charter_listed(law_sources)
+    next_context = _next(
+        context, answer=answer, governed_by=_governed_by(context, answer), charter_listed=charter_listed, law_sources=law_sources
+    )
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
 
 

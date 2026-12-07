@@ -5,6 +5,7 @@ import database.activity_lines as activity_lines_database
 from core.activity_feed import activity_types_for, fold_lines, includes_runs
 from fastapi import APIRouter, Depends, Query
 from lib.auth import require_route_access
+from lib.person_field_labels import read_person_field_labels
 from schemas.activity import ActivityKind, ActivityLineCounts, ActivityWho, PublicPublication
 from schemas.common import RouteCategory
 from schemas.pagination import paginated_response, pagination_offset
@@ -28,7 +29,7 @@ def get_router() -> APIRouter:
             limit=per_page,
             offset=pagination_offset(page, per_page),
         )
-        return paginated_response(lines.total, page, per_page, fold_lines(lines))
+        return paginated_response(lines.total, page, per_page, fold_lines(lines, read_person_field_labels()))
 
     @router.get("/counts", include_in_schema=False)
     async def get_activity_counts_endpoint(

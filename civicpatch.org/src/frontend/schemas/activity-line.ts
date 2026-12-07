@@ -36,7 +36,7 @@ export interface ActivityEntry {
   type: string;
   summary: string;
   created_at: string;
-  changes: { fields?: { field: string; before: unknown; after: unknown }[] } | null;
+  changed_fields: string[];
 }
 
 export interface ActivityLine {

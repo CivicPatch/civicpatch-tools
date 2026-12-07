@@ -67,8 +67,9 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
     server.add_tool(
         save_law_source_list,
         description=(
-            "Save one list's law sources in one call; settle and save each list before starting the next: the list (state, kind, listed_by, listed_by_url, as_of) and "
-            "every place it names. Send each entry's name as the place's own (\"City of Alameda\", not a chapter "
+            "Save one list's law sources in one call; settle and save each list before starting the next: the list "
+            "(state, kind, listed_by, listed_by_url, as_of, and level when it covers only cities or only counties) "
+            "and every place it names. Send each entry's name as the place's own (\"City of Alameda\", not a chapter "
             "heading), and a jurisdiction_ocdid only where you are sure. An entry with no single jurisdiction refuses "
             "the whole call, nothing saved: settle each, by investigating if needed, and send the list again. "
             "Answers with every row added or changed (before and after: check any that look wrong), rows already "

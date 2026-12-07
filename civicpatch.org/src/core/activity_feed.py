@@ -11,8 +11,11 @@ from schemas.activity import (
     ActivityLinePage,
     ActivityLineKey,
     ActivityLineSource,
+    FieldChange,
     RunEntry,
 )
+from shared.schemas import JurisdictionLevel
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_name
 from shared.utils.statuses import ActivityType, PipelineRunKind, PipelineRunStatus
 
 # Every type belongs to one kind; a run's start and end are scrapes, shown by the run's own line.
@@ -44,15 +47,9 @@ RUN_ACTIVITY_TYPES = frozenset({ActivityType.PIPELINE_RUN_START, ActivityType.PI
 _CLOSING_TYPES = (ActivityType.PUBLISH_REVIEW, ActivityType.DISMISS_REVIEW)
 
 _PIPELINE_NAMES: dict[PipelineRunKind, str] = {
-    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "pipeline 1: governing law",
-    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "pipeline 2: organizations",
-    PipelineRunKind.PEOPLE_COLLECTOR: "pipeline 3: people",
-}
-
-_PIPELINE_PURPOSES: dict[PipelineRunKind, str] = {
-    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "Finds the law that governs the place.",
-    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "Reads the posts that law sets up.",
-    PipelineRunKind.PEOPLE_COLLECTOR: "Finds who holds each post.",
+    PipelineRunKind.GOVERNING_LAW_COLLECTOR: "Governing law",
+    PipelineRunKind.ORGANIZATIONS_COLLECTOR: "Organizations",
+    PipelineRunKind.PEOPLE_COLLECTOR: "People",
 }
 
 # How a folded row is counted under its publish: (one, many).
@@ -94,10 +91,27 @@ def _counts(entries: list[ActivityEntry]) -> str:
 def _run_summary(run: RunEntry) -> str:
     name = _PIPELINE_NAMES[run.kind]
     if run.finished_at is None:
-        return f"Started {name}. {_PIPELINE_PURPOSES[run.kind]}"
+        return f"{name} scrape started."
     if run.status != PipelineRunStatus.SUCCESS:
-        return f"Ran {name}. Failed."
-    return f"Ran {name}. {_PIPELINE_PURPOSES[run.kind]}"
+        return f"{name} scrape failed."
+    return f"{name} scrape."
+
+
+def name_with_state(jurisdiction_name: str | None, jurisdiction_ocdid: str | None) -> str | None:
+    """The name with its state, unless it is the state."""
+    if not jurisdiction_name or not jurisdiction_ocdid:
+        return jurisdiction_name
+    if parse_jurisdiction_ocdid(jurisdiction_ocdid).level == JurisdictionLevel.STATE:
+        return jurisdiction_name
+    return f"{jurisdiction_name}, {state_name(jurisdiction_ocdid)}"
+
+
+def changed_fields(entry: ActivityEntry, field_labels: dict[str, str]) -> list[str]:
+    """The fields an entry changed, by the editor's labels; a field the editor doesn't show keeps its key."""
+    if entry.changes is None:
+        return []
+    fields = [FieldChange(**field) for field in entry.changes.get("fields") or []]
+    return [field_labels.get(field.field, field.field).lower() for field in fields]
 
 
 def _run_line(run: RunEntry) -> ActivityLine:
@@ -107,7 +121,7 @@ def _run_line(run: RunEntry) -> ActivityLine:
         kind=ActivityKind.SCRAPES,
         summary=summary,
         jurisdiction_ocdid=run.jurisdiction_ocdid,
-        jurisdiction_name=run.jurisdiction_name,
+        jurisdiction_name=name_with_state(run.jurisdiction_name, run.jurisdiction_ocdid),
         jurisdiction_path=run.jurisdiction_ocdid,
         author_name=run.author_name,
         author_role=run.author_role,
@@ -117,7 +131,9 @@ def _run_line(run: RunEntry) -> ActivityLine:
     )
 
 
-def _entries_line(line_id: str, entries: list[ActivityEntry], source_run: RunEntry | None) -> ActivityLine:
+def _entries_line(
+    line_id: str, entries: list[ActivityEntry], source_run: RunEntry | None, field_labels: dict[str, str]
+) -> ActivityLine:
     closing = next((entry for entry in entries if entry.type in _CLOSING_TYPES), None)
     lead = closing or entries[0]
     rest = [entry for entry in entries if entry is not closing]
@@ -132,7 +148,7 @@ def _entries_line(line_id: str, entries: list[ActivityEntry], source_run: RunEnt
         kind=KIND_BY_TYPE[lead.type],
         summary=summary,
         jurisdiction_ocdid=lead.jurisdiction_ocdid,
-        jurisdiction_name=lead.jurisdiction_name,
+        jurisdiction_name=name_with_state(lead.jurisdiction_name, lead.jurisdiction_ocdid),
         jurisdiction_path=lead.jurisdiction_path,
         author_name=lead.author_name,
         author_role=lead.author_role,
@@ -141,11 +157,15 @@ def _entries_line(line_id: str, entries: list[ActivityEntry], source_run: RunEnt
         ended_at=max(entry.created_at for entry in entries),
         pull_request_url=lead.pull_request_url,
         from_run_at=source_run.created_at if source_run else None,
-        entries=rest if len(entries) > 1 else [],
+        entries=[_labelled(entry, field_labels) for entry in rest] if len(entries) > 1 else [],
     )
 
 
-def _line(key: ActivityLineKey, page: ActivityLinePage) -> ActivityLine | None:
+def _labelled(entry: ActivityEntry, field_labels: dict[str, str]) -> ActivityEntry:
+    return entry.model_copy(update={"changed_fields": changed_fields(entry, field_labels)})
+
+
+def _line(key: ActivityLineKey, page: ActivityLinePage, field_labels: dict[str, str]) -> ActivityLine | None:
     if key.source == ActivityLineSource.RUN:
         run = next((run for run in page.runs if run.id == key.line_id), None)
         return _run_line(run) if run else None
@@ -153,10 +173,10 @@ def _line(key: ActivityLineKey, page: ActivityLinePage) -> ActivityLine | None:
     if not entries:
         return None
     source_run = next((run for run in page.runs if run.changeset_id == key.line_id), None)
-    return _entries_line(key.line_id, entries, source_run)
+    return _entries_line(key.line_id, entries, source_run, field_labels)
 
 
-def fold_lines(page: ActivityLinePage) -> list[ActivityLine]:
+def fold_lines(page: ActivityLinePage, field_labels: dict[str, str]) -> list[ActivityLine]:
     """The page's lines in its order. A key whose rows vanished between the two reads is dropped."""
-    lines = [_line(key, page) for key in page.keys]
+    lines = [_line(key, page, field_labels) for key in page.keys]
     return [line for line in lines if line is not None]

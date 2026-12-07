@@ -239,6 +239,7 @@ DELIBERATELY_OPEN: dict[tuple[str, str], str] = {
     ("GET", "/api/permissions"): "the caller's own permission flags, all false when signed out",
     ("GET", "/api/v1/me"): "the caller's own identity, or none",
     ("GET", "/api/v1/activities/recent-publications"): "public per README",
+    ("GET", "/activities.xml"): "the public Atom feed of activity, per README",
     ("GET", "/api/v1/memberships/{jurisdiction_ocdid:path}"): "public per README",
     ("GET", "/api/v1/organizations/{jurisdiction_ocdid:path}"): "public per README",
     ("GET", "/api/v1/roles"): "public per README",

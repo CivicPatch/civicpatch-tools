@@ -348,6 +348,14 @@ def test_the_activities_page_renders_for_a_maintainer(permissions_client):
 
 
 @pytest.mark.unit
+def test_the_activities_page_links_its_feed(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = _maintainer
+    response = TestClient(permissions_client).get("/activities")
+
+    assert '<link rel="alternate" type="application/atom+xml" title="CivicPatch activity" href="/activities.xml">' in response.text
+
+
+@pytest.mark.unit
 def test_the_changesets_page_renders_for_a_maintainer(permissions_client):
     permissions_client.dependency_overrides[get_optional_user] = _maintainer
     client = TestClient(permissions_client)

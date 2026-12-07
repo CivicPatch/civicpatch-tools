@@ -44,7 +44,7 @@ def _missed_charter(report: GoverningLawReport) -> bool:
 
 def _miss(report: GoverningLawReport, missing: Missing) -> Issue:
     tried = report.answer.tried if report.answer else []
-    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls)
+    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls, law_sources=report.law_sources)
     if report.blocked:
         return SourceBlockedIssue(data=detail)
     return LawMissIssue(data=detail)

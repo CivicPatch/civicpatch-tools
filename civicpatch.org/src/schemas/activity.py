@@ -80,6 +80,8 @@ class ActivityEntry(BaseModel):
     is_system: bool
     created_at: datetime
     summary: str
+    # The editor's labels for the fields it changed, filled in by `core.activity_feed`.
+    changed_fields: list[str] = []
 
 
 class ActivityWho(StrEnum):
@@ -152,6 +154,7 @@ class ActivityLine(BaseModel):
     kind: ActivityKind
     summary: str
     jurisdiction_ocdid: str | None
+    # With its state ("Oregon City city, Oregon"), unlike an entry's.
     jurisdiction_name: str | None
     jurisdiction_path: str | None
     author_name: str | None
@@ -162,6 +165,15 @@ class ActivityLine(BaseModel):
     pull_request_url: str | None = None
     from_run_at: datetime | None = None
     entries: list[ActivityEntry] = []
+
+
+class ActivityFeedLinks(BaseModel):
+    """The URLs in the Atom feed."""
+
+    instance_url: str
+    feed_url: str
+    page_url: str
+    stylesheet_urls: list[str]
 
 
 class ActivityLineCounts(BaseModel):
