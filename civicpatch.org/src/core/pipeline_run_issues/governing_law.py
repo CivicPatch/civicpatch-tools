@@ -32,9 +32,11 @@ def read(data: dict[str, Any]) -> Optional[Issue]:
 def _missed_charter(report: GoverningLawReport) -> bool:
     """A search found no charter where the place may have one. Only where every place has one
     (`charter`) is a clean search that found none a miss; where only some do (Maine's towns, Oregon's
-    counties) it is the answer, and the general law governs."""
+    counties) it is the answer, and the general law governs, unless the state's list names the place."""
     if report.answer is None or report.answer.found_by != FoundBy.SEARCH or report.charter_source_page_ids:
         return False
+    if report.charter_listed:
+        return True
     if report.governed_by in (None, GovernedBy.GENERAL_LAW):
         return False
     return report.blocked or report.governed_by == GovernedBy.CHARTER

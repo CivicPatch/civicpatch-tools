@@ -5,6 +5,7 @@ from typing import Any, List
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel, Field, field_validator, model_validator
 from schemas.activity import RosterChange
+from schemas.law_sources import SavedLawSource
 from shared.schemas import GoverningLaw, GoverningLawOrganizations, GovernmentForm
 from shared.utils.statuses import PipelineIssueStatus
 
@@ -27,6 +28,7 @@ class JurisdictionDetailsFields(BaseModel):
     extras_government_form: GovernmentForm | None
     extras_governing_law: GoverningLaw | None
     extras_organizations: GoverningLawOrganizations | None
+    law_sources: List[SavedLawSource]
 
 
 class OrganizationRosterSourceUrls(BaseModel):

@@ -34,14 +34,28 @@ _REFUSED = [TriedUrl(url="https://library.municode.com/or/carlton/codes/code_of_
 
 
 def _report(
-    governed_by: GovernedBy, tried: list[TriedUrl], charter_ids=(), general_law_ids=("statute-row",), found_by=FoundBy.SEARCH
+    governed_by: GovernedBy, tried: list[TriedUrl], charter_ids=(), general_law_ids=("statute-row",), found_by=FoundBy.SEARCH, charter_listed=False
 ) -> GoverningLawReport:
     return GoverningLawReport(
         answer=GoverningLawSearch(found_by=found_by, classification="place", tried=tried),
         charter_source_page_ids=list(charter_ids),
         general_law_source_page_ids=list(general_law_ids),
         governed_by=governed_by,
+        charter_listed=charter_listed,
     )
+
+
+def test_a_listed_charter_city_whose_clean_search_found_none_is_not_found():
+    """Adelanto: the state's list names its charter, the search found only the general law."""
+    issue = governing_law_issue(_report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_listed=True))
+
+    assert issue is not None
+    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
+    assert _stored(issue)["missing"] == Missing.CHARTER
+
+
+def test_a_listed_charter_city_whose_charter_was_found_files_nothing():
+    assert governing_law_issue(_report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_ids=("charter-row",), charter_listed=True)) is None
 
 
 def test_a_county_with_no_charter_found_by_a_clean_search_reads_the_general_law_with_no_issue():

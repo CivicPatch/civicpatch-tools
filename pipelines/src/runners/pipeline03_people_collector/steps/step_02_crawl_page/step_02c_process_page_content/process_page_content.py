@@ -45,9 +45,9 @@ from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_proce
 )
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.person_placement import (
     PageHeadings,
-    Placement,
+    PersonOrganizationPlacement,
     page_headings,
-    placed_names,
+    person_organization_placements,
 )
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.organization_progress import (
     organization_needs,
@@ -487,7 +487,7 @@ async def rematched_records(
     if not labelled:
         return list(records)
     placements = iter(
-        await placed_names(
+        await person_organization_placements(
             [(record.organization_label, record.label) for record in labelled],
             organizations,
             build_taxonomy(context.data.role_config),
@@ -506,10 +506,10 @@ async def rematched_records(
     ]
 
 
-def _placed(record: PersonSourceRecord, placement: Placement, organizations: List[KnownOrganization]) -> PersonSourceRecord:
+def _placed(record: PersonSourceRecord, placement: PersonOrganizationPlacement, organizations: List[KnownOrganization]) -> PersonSourceRecord:
     return record.model_copy(
         update={
-            "organization_id": organization_id_by_name(placement.name, organizations),
+            "organization_id": organization_id_by_name(placement.organization_name, organizations),
             "organization_placed_by": placement.placed_by,
         }
     )
@@ -655,7 +655,7 @@ async def process_with_llm(
         chunk_count=chunk_count,
     )
     people = cast(PeopleArrayLLMResponseSchema, response).people
-    placements = await placed_names(
+    placements = await person_organization_placements(
         [(person.organization_label, person.label) for person in people],
         organizations,
         taxonomy,
@@ -670,7 +670,7 @@ async def process_with_llm(
 
 
 def _source_record(
-    person: ExtractedPersonRecord, source_url: str, placement: Placement, organizations: List[KnownOrganization]
+    person: ExtractedPersonRecord, source_url: str, placement: PersonOrganizationPlacement, organizations: List[KnownOrganization]
 ) -> PersonSourceRecord | None:
     """One extracted person as the record cp.org receives; None for a nameless one. Every field
     the model gave passes through, so a field added later reaches cp.org without a line here."""
@@ -687,7 +687,7 @@ def _source_record(
             else None,
             "image": _downloaded_image(person.image),
             "source_url": source_url,
-            "organization_id": organization_id_by_name(placement.name, organizations),
+            "organization_id": organization_id_by_name(placement.organization_name, organizations),
             "organization_placed_by": placement.placed_by,
         }
     )

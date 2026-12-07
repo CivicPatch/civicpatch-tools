@@ -1,16 +1,15 @@
-"""What governs a jurisdiction, and where its texts are. The state's index first, where it has
-one; else a search for the charter, starting from the url its charter links file lists, with the
-classification's general law beside it; a state with no law block at all finds nothing."""
+"""What governs a jurisdiction, and where its texts are: a search for the charter, starting from the urls its law
+sources give, with the classification's general law beside it; a state with no law block at all finds nothing."""
 
-from . import classification, page_check, search, state_index
-from ..charter_links import CharterLinks
+from . import classification, page_check, search
 from ..schemas import FinderAnswer, GoverningLawCollectorConfig, LawKind, LawTarget, as_law_urls
-from shared.schemas import FoundBy
+from shared.schemas import FoundBy, LawSource, LawSourceKind
 from shared.utils.layered_config import GoverningLawConfig, resolve_classification
 from utils.log_utils import PipelineRunLogger
 
 CHARTER_DESCRIPTION = "municipal or county charter"
 CHARTER_SKIP_WORDS = ["school"]
+SEARCH_STARTS = (LawSourceKind.CHARTER, LawSourceKind.CODE)
 
 
 def charter_target(governing_law: GoverningLawConfig) -> LawTarget:
@@ -24,19 +23,22 @@ def charter_target(governing_law: GoverningLawConfig) -> LawTarget:
 
 
 async def find(
-    config: GoverningLawCollectorConfig, charter_links: CharterLinks, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
+    config: GoverningLawCollectorConfig, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
 ) -> FinderAnswer:
     governing_law = config.governing_law
     if governing_law is None:
         return classification.find(governing_law, config.name)
-    if charter_links.charter_link_list is not None:
-        return await state_index.find(charter_links.charter_link_list, governing_law, config.name)
-    return await _by_search(governing_law, config, listed_charter(charter_links, jurisdiction_ocdid), pipeline_run_id, jurisdiction_ocdid, logger)
+    return await _by_search(governing_law, config, listed_urls(config.law_sources), pipeline_run_id, jurisdiction_ocdid, logger)
 
 
-def listed_charter(charter_links: CharterLinks, jurisdiction_ocdid: str) -> list[str]:
-    charter_url = charter_links.jurisdictions.get(jurisdiction_ocdid)
-    return [charter_url] if charter_url else []
+def listed_urls(law_sources: list[LawSource]) -> list[str]:
+    """A charter's or code library's url, where the search starts."""
+    return [source.url for source in law_sources if source.url and source.kind in SEARCH_STARTS]
+
+
+def charter_listed(law_sources: list[LawSource]) -> bool:
+    """A list or a person says the place has a charter, so a search that finds none is a miss."""
+    return any(source.kind == LawSourceKind.CHARTER for source in law_sources)
 
 
 async def _by_search(

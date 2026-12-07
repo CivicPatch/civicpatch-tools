@@ -82,12 +82,12 @@ snippet of a source with a link to its section.
      `Website`): an agent cannot open it, plain or by browser (Cloudflare, 403). Stop and hand the
      api url over to be opened in a browser and the JSON saved; never work around the block.
 
-   Match each entry to the state's places (`jurisdictions.yml` names, "Albany city") with pipeline
-   1's own `charter_title_matches`
-   (`pipelines/src/runners/pipeline01_governing_law_collector/finders/state_index.py`), titles
-   "{lsad} of {place}" and "{place} {lsad}"; Municode's `ClientName` is the bare place, so
-   "{place}". Don't write a new matcher. Report the matched, the ambiguous (more than one entry
-   fits) and the unmatched by name form (Oregon: Dunes City, Lincoln City, Mt. Angel, Monroe).
+   Save each directory as a list of law sources with the MCP tool `save_law_source_list` (kind
+   `code`; listed_by the directory, listed_by_url its page for the state; one entry per place with
+   the place's own name, "City of Albany", and its code url). Send names as the list gives them; the
+   tool matches them to the state's places and refuses the whole list on any name it can't place,
+   with candidates. Settle each by investigating and send the ocdid; never guess one. Its answer
+   lists every row added or changed: check them.
 
    A listed code is a lead, not a charter: check its front page or table of contents for a charter
    heading, and record per host what a fetch allowed on this run. Hosts change what they allow
@@ -95,17 +95,20 @@ snippet of a source with a link to its section.
    don't work around a refusal. American Legal has been browser only; `*.municipal.codes` and
    Municode refuse agents, so those are a person's.
 
-   Then build the state's charter links files, which pipeline 1's search starts from:
-
-       mise run build-charter-links -- <state> <open-data data_source dir>
-
-   Without a saved Municode export it prints the URL to open and where to save it, then stops;
-   a state with no Municode clients saves `[]`.
-   It matches both directories as above, writes `jurisdictions:` into
-   `pipelines/src/runners/pipeline01_governing_law_collector/charter_links/<state>/local.yml`
-   and `counties.yml`, and prints each entry it left out: no jurisdiction, several, or a
-   jurisdiction two entries name. Those go to a person; a name the directory got wrong is not
-   fixed by a new matcher.
+   Then the state's charter places, so a search that misses a known charter raises an issue
+   instead of reading the place as general law. Start from
+   `plans/research/charter-lists/2026-12-06-research-state-charter-lists.md` and its state note in `notes/`, and recheck the
+   list's date. One of four applies per classification:
+   - every place has a charter (by statute or the constitution): `governed_by: charter` in the
+     config, which already raises a miss;
+   - none can: `governed_by: general_law`;
+   - the state publishes a list: save it with `save_law_source_list` (kind `charter`; listed_by
+     and listed_by_url the list and its page, as_of its date; names as the list gives them, a url
+     where it links the text), and check its count against the list's own. A name the state spells
+     another way than the Census ("Ventura", "San Buenaventura (Ventura)") is settled by its ocdid,
+     never by a new matching rule;
+   - only a filing office holds them: no `charters:`; say so in the research doc, since a records
+     request is a person's call.
 
    Output: a table in the research doc of each place, its host, its code url and whether the
    charter is in the code (yes / no / not checked, and why), with counts per host. A listed

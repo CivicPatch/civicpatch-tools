@@ -55,7 +55,7 @@ def _patch(client, identity, body, raises=None):
     client.app.dependency_overrides[get_optional_user] = identity
     details = JurisdictionDetailsFields(
         government_form=None, government_form_options=[], open_pull_request_url=None,
-        extras_government_form=None, extras_governing_law=None, extras_organizations=None,
+        extras_government_form=None, extras_governing_law=None, extras_organizations=None, law_sources=[],
     )
     with patch.object(
         jurisdiction_extras_service, "save_jurisdiction_extras", new=AsyncMock(side_effect=raises)

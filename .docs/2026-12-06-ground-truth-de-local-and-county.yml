@@ -1,0 +1,106 @@
+# Delaware ground truth for the state-offices skill's scoring step. Only offices Delaware's config collects, and only
+# holders a source names as that office. A president or vice-mayor chosen by the members: method A.
+# Wilmington and New Castle County are missing: both sites returned 403 on 2026-12-06.
+
+cities:
+  ocd-jurisdiction/country:us/state:de/place:dover/government:
+    - office: mayor
+      holders: [Robin R. Christiansen]
+      method: E
+      source: "https://www.cityofdover.gov/profiles-for-council-mayor"
+      as_of: "2026-12-06"
+    - office: council-member
+      holders: [Andre M. Boggerty, Julia M. Pillsbury, Gerald L. Rocha Sr., Brian E. Lewis, Donyale M. Hall,
+                Tricia K. Arndt, Fred A. Neil, David L. Anderson, Roy Sudler Jr.]
+      method: E
+      source: "https://www.cityofdover.gov/profiles-for-council-mayor"
+      as_of: "2026-12-06"
+    - office: council-president
+      holders: [Fred A. Neil]
+      method: A
+      source: "https://www.cityofdover.gov/profiles-for-council-mayor"
+      as_of: "2026-12-06"
+    - office: city-manager
+      holders: [Sharon J. Duca]
+      method: A
+      source: "https://www.cityofdover.gov/city-manager"
+      as_of: "2026-12-06"
+
+towns:
+  ocd-jurisdiction/country:us/state:de/place:camden/government:
+    - office: mayor
+      holders: [Darlene Sturgeon]
+      method: E
+      source: "https://camden.delaware.gov/town-council/"
+      as_of: "2026-12-06"
+    - office: council-member
+      holders: [Vicki Rhodes, Mary Ellen Gray, Daniel Ridgely, Sharon Morgan]
+      method: E
+      source: "https://camden.delaware.gov/town-council/"
+      as_of: "2026-12-06"
+    - office: town-manager
+      holders: [Harold Scott Jr.]
+      method: A
+      source: "https://camden.delaware.gov/administration/"
+      as_of: "2026-12-06"
+  ocd-jurisdiction/country:us/state:de/place:bethany_beach/government:
+    - office: mayor
+      holders: [Ron Calef]
+      method: A
+      source: "https://www.townofbethanybeach.com/123/Council-Members"
+      as_of: "2026-12-06"
+    - office: vice-mayor
+      holders: [Jerry Morris]
+      method: A
+      source: "https://www.townofbethanybeach.com/123/Council-Members"
+      as_of: "2026-12-06"
+    - office: council-member
+      holders: [Ron Calef, Jerry Morris, Theresa Keil, Mickey Hinman, Rich McHugh, Bob Rush, Marc Tanowitz]
+      method: E
+      source: "https://www.townofbethanybeach.com/123/Council-Members"
+      as_of: "2026-12-06"
+    - office: town-manager
+      holders: [Cliff Graviet]
+      method: A
+      source: "https://www.townofbethanybeach.com/129/Town-Managers-Office"
+      as_of: "2026-12-06"
+
+counties:
+  ocd-jurisdiction/country:us/state:de/county:kent/government:
+    - office: commissioner
+      holders: [Joanne Masten, Robert J. Scott, Terry Pepper, Jeffrey W. Hall, Allan F. Angel, 'George "Jody" Sweeney',
+                Paul Hertz]
+      method: E
+      source: "https://www.kentcountyde.gov/My-Government/Elected-Officials"
+      as_of: "2026-12-06"
+    - office: president
+      holders: [Joanne Masten]
+      method: A
+      source: "https://www.kentcountyde.gov/My-Government/Elected-Officials"
+      as_of: "2026-12-06"
+    - office: county-administrator
+      holders: [Kevin R. Sipple]
+      method: A
+      source: "https://www.kentcountyde.gov/My-Government/Departments/Administration"
+      as_of: "2026-12-06"
+  ocd-jurisdiction/country:us/state:de/county:sussex/government:
+    - office: council-member
+      holders: [Matt Lloyd, Steve C. McCarron, Jane Gruenebaum, Douglas B. Hudson, John L. Rieley]
+      method: E
+      source: "https://sussexcountyde.gov/county-council"
+      as_of: "2026-12-06"
+    - office: council-president
+      holders: [Douglas B. Hudson]
+      method: A
+      source: "https://sussexcountyde.gov/county-council"
+      as_of: "2026-12-06"
+    - office: vice-president
+      holders: [John L. Rieley]
+      method: A
+      source: "https://sussexcountyde.gov/county-council"
+      as_of: "2026-12-06"
+    - office: county-administrator
+      holders: [Todd F. Lawson]
+      method: A
+      source: "https://sussexcountyde.gov/county-administration"
+      as_of: "2026-12-06"

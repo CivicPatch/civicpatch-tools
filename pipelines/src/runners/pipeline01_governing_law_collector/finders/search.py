@@ -1,4 +1,4 @@
-"""A search for one kind of law, the target: the charter links file's url and grounded Gemini's are
+"""A search for one kind of law, the target: the place's law source urls and grounded Gemini's are
 starting points, and one crawl takes them and the place's own site under a budget, keeping each page
 that passes the page test."""
 

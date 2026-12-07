@@ -36,22 +36,22 @@ class PageHeadings(BaseModel):
     first_heading: str | None = None
 
 
-class RulePlacement(BaseModel):
-    # False when the rules cannot say and a model must; `name` None then, or for "no listed body".
+class RulesPersonOrganizationPlacement(BaseModel):
+    # False when the rules cannot say and a model must; `organization_name` None then, or for "no listed body".
     settled: bool
-    name: str | None = None
+    organization_name: str | None = None
     placed_by: OrganizationPlacedBy | None = None
 
 
-class Placement(BaseModel):
+class PersonOrganizationPlacement(BaseModel):
     # None for "no listed body": ingest places the record in the default organization.
-    name: str | None
+    organization_name: str | None
     placed_by: OrganizationPlacedBy | None
 
 
-_OPEN = RulePlacement(settled=False)
+_OPEN = RulesPersonOrganizationPlacement(settled=False)
 # Open with no listed body to ask about: ingest places it.
-_UNPLACED = Placement(name=None, placed_by=None)
+_UNPLACED = PersonOrganizationPlacement(organization_name=None, placed_by=None)
 
 
 def page_headings(html: str | bytes) -> PageHeadings:
@@ -102,22 +102,22 @@ def _reading(label: str, place: PlaceWords, taxonomy: Taxonomy) -> LabelReading:
     return LabelReading(post_roles=post_roles, organizations=organizations, only_post_roles=only_post_roles)
 
 
-def _in_default(place: PlaceWords) -> RulePlacement:
+def _in_default(place: PlaceWords) -> RulesPersonOrganizationPlacement:
     default = place.defaults[0].name if place.defaults else None
-    return RulePlacement(settled=True, name=default, placed_by=OrganizationPlacedBy.ROLE)
+    return RulesPersonOrganizationPlacement(settled=True, organization_name=default, placed_by=OrganizationPlacedBy.ROLE)
 
 
-def _by_heading(organization_label: str | None, place: PlaceWords) -> RulePlacement:
+def _by_heading(organization_label: str | None, place: PlaceWords) -> RulesPersonOrganizationPlacement:
     named = _named(organization_label, place) if organization_label else None
     if named is None:
         return _OPEN
-    return RulePlacement(settled=True, name=named, placed_by=OrganizationPlacedBy.HEADING)
+    return RulesPersonOrganizationPlacement(settled=True, organization_name=named, placed_by=OrganizationPlacedBy.HEADING)
 
 
-def placed_by_rules(organization_label: str | None, label: str, place: PlaceWords, taxonomy: Taxonomy) -> RulePlacement:
+def placed_by_rules(organization_label: str | None, label: str, place: PlaceWords, taxonomy: Taxonomy) -> RulesPersonOrganizationPlacement:
     reading = _reading(label, place, taxonomy)
     if len(reading.organizations) == 1:
-        return RulePlacement(settled=True, name=reading.organizations[0], placed_by=OrganizationPlacedBy.ROLE)
+        return RulesPersonOrganizationPlacement(settled=True, organization_name=reading.organizations[0], placed_by=OrganizationPlacedBy.ROLE)
     if reading.post_roles and not reading.organizations:
         return _in_default(place) if reading.only_post_roles else _OPEN
     return _by_heading(organization_label, place)
@@ -131,7 +131,7 @@ async def _asked(
     jurisdiction_ocdid: str,
     place_name: str,
     source_url: str,
-) -> Placement:
+) -> PersonOrganizationPlacement:
     organization_label, label = person
     choices = [known.name for known in candidates]
     state = {
@@ -151,7 +151,7 @@ async def _asked(
         open_router_prompts.person_organization_criteria(candidates),
     )
     if (jev.confidence or 0) >= JEV_CONFIDENCE_FLOOR:
-        return Placement(name=jev.choice if jev.choice in choices else None, placed_by=OrganizationPlacedBy.JEV)
+        return PersonOrganizationPlacement(organization_name=jev.choice if jev.choice in choices else None, placed_by=OrganizationPlacedBy.JEV)
     answer = await open_router_llm.run_prompt(
         pipeline_run_id,
         jurisdiction_ocdid,
@@ -168,10 +168,10 @@ async def _asked(
     log_utils.get_pipeline_run_logger(jurisdiction_ocdid).warning(
         f"Organization by the model, Jev unsure ({jev.confidence}): {label!r} under {organization_label!r} -> {picked}"
     )
-    return Placement(name=picked if picked in choices else None, placed_by=OrganizationPlacedBy.LLM)
+    return PersonOrganizationPlacement(organization_name=picked if picked in choices else None, placed_by=OrganizationPlacedBy.LLM)
 
 
-async def placed_names(
+async def person_organization_placements(
     people: Sequence[tuple[str | None, str]],
     organizations: List[KnownOrganization],
     taxonomy: Taxonomy,
@@ -180,7 +180,7 @@ async def placed_names(
     jurisdiction_ocdid: str,
     place_name: str,
     source_url: str,
-) -> List[Placement]:
+) -> List[PersonOrganizationPlacement]:
     """Each (organization label, label)'s organization and what decided it; one ask per distinct open pair."""
     place = place_words(with_role_aliases(organizations, taxonomy), taxonomy, place_name)
     by_rules = [placed_by_rules(organization_label, label, place, taxonomy) for organization_label, label in people]
@@ -191,8 +191,8 @@ async def placed_names(
     asked = await asyncio.gather(
         *[_asked(person, candidates, headings, pipeline_run_id, jurisdiction_ocdid, place_name, source_url) for person in open_people]
     )
-    answers: Dict[tuple[str | None, str], Placement] = dict(zip(open_people, asked))
+    answers: Dict[tuple[str | None, str], PersonOrganizationPlacement] = dict(zip(open_people, asked))
     return [
-        Placement(name=placement.name, placed_by=placement.placed_by) if placement.settled else answers.get(person, _UNPLACED)
+        PersonOrganizationPlacement(organization_name=placement.organization_name, placed_by=placement.placed_by) if placement.settled else answers.get(person, _UNPLACED)
         for person, placement in zip(people, by_rules)
     ]

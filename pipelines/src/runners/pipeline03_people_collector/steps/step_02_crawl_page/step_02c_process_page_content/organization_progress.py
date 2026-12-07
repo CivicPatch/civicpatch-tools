@@ -5,7 +5,7 @@ from typing import List
 
 from ....schemas import (
     ExpectedMembership,
-    OrganizationNeed,
+    OrganizationShortfall,
     OrganizationProgress,
     PeopleByName,
     PersonSourceRecord,
@@ -52,7 +52,7 @@ def organization_needs(
     memberships: List[ExpectedMembership],
     records: PeopleByName,
     taxonomy: Taxonomy,
-) -> List[OrganizationNeed]:
+) -> List[OrganizationShortfall]:
     """Every organization, a single one included: its missing posts still steer the crawl."""
     complete = _complete(records, taxonomy)
     return [
@@ -86,14 +86,14 @@ def _organization_need(
     memberships: List[ExpectedMembership],
     found: List[List[PersonSourceRecord]],
     taxonomy: Taxonomy,
-) -> OrganizationNeed:
+) -> OrganizationShortfall:
     held = _held_in(organization, memberships)
     target = required_to_be_done(len(held))
     shortfall = max(0, target - len(found)) / target
     missing = _missing_phrases(held, found, taxonomy)
     if shortfall:
         missing = missing + organization_phrases([organization])
-    return OrganizationNeed(
+    return OrganizationShortfall(
         organization_id=organization.id,
         shortfall=shortfall,
         # A cold start has no posts and a generic name, so what it expects is its only wording.

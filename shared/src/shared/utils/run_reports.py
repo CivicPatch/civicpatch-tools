@@ -108,6 +108,8 @@ class GoverningLawRunReport(BaseModel, Generic[TSearch]):
     skipped_urls: List[str] = []
     # How the place's classification is governed, from the state's config; None with no classification.
     governed_by: Optional[GovernedBy] = None
+    # A `charter` law source names the place as chartered: a list or a person said so.
+    charter_listed: bool = False
 
     @property
     def stored_anything(self) -> bool:

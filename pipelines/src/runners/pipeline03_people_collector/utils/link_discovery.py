@@ -6,7 +6,7 @@ from runners.pipeline03_people_collector.schemas import (
     Link,
     LinkFrontier,
     LinkStatus,
-    OrganizationNeed,
+    OrganizationShortfall,
     PeopleByName,
     PersonSourceRecord,
 )
@@ -177,13 +177,13 @@ def _serves(link: Link, terms: List[str]) -> bool:
     )
 
 
-def _neediest_served(link: Link, needs: List[OrganizationNeed]) -> Optional[OrganizationNeed]:
+def _neediest_served(link: Link, needs: List[OrganizationShortfall]) -> Optional[OrganizationShortfall]:
     served = [need for need in needs if _serves(link, need.terms)]
     return max(served, key=lambda need: need.shortfall, default=None)
 
 
 def _pending_sort_key(
-    link: Link, needs: List[OrganizationNeed], names: List[str], designations: List[str]
+    link: Link, needs: List[OrganizationShortfall], names: List[str], designations: List[str]
 ) -> tuple:
     if link.is_source_url:
         return (0,)
@@ -207,7 +207,7 @@ def add_relevant_urls(
     urls: List[str],
     frontier: LinkFrontier,
     domain: str,
-    needs: List[OrganizationNeed],
+    needs: List[OrganizationShortfall],
     names: Optional[List[str]] = None,
     designations: Optional[List[str]] = None,
     logger=None,
@@ -322,7 +322,7 @@ def update_website_links(
     role_names: List[str],
     frontier: LinkFrontier,
     records: PeopleByName,
-    needs: List[OrganizationNeed],
+    needs: List[OrganizationShortfall],
 ) -> LinkFrontier:
     found_websites = extract_websites_from_processed_data(logger, taxonomy, records)
     names, designations = extract_names_and_designations(records)
@@ -339,7 +339,7 @@ def update_links(
     taxonomy: Taxonomy,
     role_names: List[str],
     records: PeopleByName,
-    needs: List[OrganizationNeed],
+    needs: List[OrganizationShortfall],
 ) -> LinkFrontier:
     """Mark processed page as DONE and add new website links from LLM records."""
     frontier = frontier.mark_status(processed_page.url, LinkStatus.DONE)
