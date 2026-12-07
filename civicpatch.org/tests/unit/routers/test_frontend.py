@@ -251,6 +251,7 @@ def test_the_jurisdiction_page_carries_its_government_form(permissions_client):
         extras_government_form=GovernmentForm.TOWNSHIP_BOARD,
         extras_governing_law=None,
         extras_organizations=None,
+        law_sources=[],
     )
     with (
         patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {"name": "Macomb"}}),
@@ -281,6 +282,7 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_collected(permissio
             cost_usd=None,
         ),
         extras_organizations=None,
+        law_sources=[],
     )
     with (
         patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {"name": "Stowe"}}),

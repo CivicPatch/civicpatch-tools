@@ -13,7 +13,7 @@ import json
 import pathlib
 from typing import Callable, Iterable
 
-from runners.pipeline03_people_collector.schemas import Link, LinkFrontier, LinkStatus, OrganizationNeed
+from runners.pipeline03_people_collector.schemas import Link, LinkFrontier, LinkStatus, OrganizationShortfall
 from shared.utils.url_utils import canonical_url
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.organization_progress import (
     required_to_be_done,
@@ -96,7 +96,7 @@ def ordered(
     )
 
 
-def shipped_key(needs: list[OrganizationNeed]) -> Callable:
+def shipped_key(needs: list[OrganizationShortfall]) -> Callable:
     """`_pending_sort_key` with a run's organizations bound, in the shape candidates share."""
     return lambda link, names, designations: _pending_sort_key(link, needs, names, designations)
 
@@ -189,9 +189,9 @@ def path_shape_key(link: Link, names: list[str], designations: list[str]) -> tup
 
 def _need(
     organization_id: str, required: int, found: int, phrases: list[str], missing: list[str]
-) -> OrganizationNeed:
+) -> OrganizationShortfall:
     target = required_to_be_done(required)
-    return OrganizationNeed(
+    return OrganizationShortfall(
         organization_id=organization_id,
         shortfall=max(0, target - found) / target,
         terms=as_tokens(phrases),

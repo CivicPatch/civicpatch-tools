@@ -17,6 +17,8 @@ from starlette.testclient import TestClient
 
 from lib.supabase_tokens import TokenRejected
 from routers import mcp as mcp_router
+from routers import mcp_caller
+from routers import mcp_roster_comparisons as roster_tools
 from schemas.common import ApiKeyScope, Identity, UserRole
 from schemas.jurisdictions import JurisdictionSearchResult
 from schemas.roster_comparisons import (
@@ -53,7 +55,7 @@ def _run() -> RosterComparisonRun:
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_the_server_lists_its_read_tools_and_names_itself_in_the_instructions():
+async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions():
     async with mcp.Client(mcp_router.build_server(_INSTANCE)) as client:
         tools = {tool.name for tool in (await client.list_tools()).tools}
         instructions = client.instructions
@@ -71,6 +73,13 @@ async def test_the_server_lists_its_read_tools_and_names_itself_in_the_instructi
         "add_roster_comparison_rows",
         "finish_roster_comparison",
         "list_jurisdictions",
+        "get_jurisdiction",
+        "update_jurisdiction",
+        "add_law_source",
+        "update_law_source",
+        "remove_law_source",
+        "get_law_source_lists",
+        "save_law_source_list",
     }
     assert f"{_INSTANCE}/api/v1/roster-comparisons" in (instructions or "")
     assert "$CIVICPATCH_API_KEY" in (instructions or "")
@@ -102,8 +111,8 @@ async def test_a_runs_summary_is_the_routes_summary():
         compared_organizations=[],
         nickname_matches=[],
     )
-    with patch.object(mcp_router.roster_comparisons, "get_run_summary", AsyncMock(return_value=summary)) as get:
-        result = await mcp_router.get_roster_comparison(_RUN_ID, ["Selectboard"])
+    with patch.object(roster_tools.roster_comparisons, "get_run_summary", AsyncMock(return_value=summary)) as get:
+        result = await roster_tools.get_roster_comparison(_RUN_ID, ["Selectboard"])
 
     get.assert_awaited_once_with(_RUN_ID, ["Selectboard"])
     assert result == summary.model_dump(mode="json")
@@ -113,10 +122,10 @@ async def test_a_runs_summary_is_the_routes_summary():
 @pytest.mark.unit
 async def test_listing_runs_is_the_routes_list_with_its_page_size_capped():
     listed = RosterComparisonListPage(total_items=0, page=1, total_pages=1, data=[])
-    with patch.object(mcp_router.roster_comparisons, "list_runs", AsyncMock(return_value=listed)) as list_runs:
-        result = await mcp_router.list_roster_comparisons(page=0, per_page=5000)
+    with patch.object(roster_tools.roster_comparisons, "list_runs", AsyncMock(return_value=listed)) as list_runs:
+        result = await roster_tools.list_roster_comparisons(page=0, per_page=5000)
 
-    list_runs.assert_awaited_once_with(1, mcp_router.RUN_PAGE_LIMIT)
+    list_runs.assert_awaited_once_with(1, roster_tools.RUN_PAGE_LIMIT)
     assert result == listed.model_dump(mode="json")
 
 
@@ -128,19 +137,19 @@ def _caller() -> Identity:
 
 def _ctx(identity) -> SimpleNamespace:
     """What a tool's Context carries: the request the gated `/mcp` route forwarded."""
-    state = SimpleNamespace(**{mcp_router.CALLER_STATE: identity})
+    state = SimpleNamespace(**{mcp_caller.CALLER_STATE: identity})
     return SimpleNamespace(request_context=SimpleNamespace(request=SimpleNamespace(state=state)))
 
 
 @pytest.mark.unit
 def test_the_caller_is_the_user_the_gate_let_in():
-    assert mcp_router.caller_id(_ctx(_caller())) == _caller().user_id
+    assert mcp_caller.caller_id(_ctx(_caller())) == _caller().user_id
 
 
 @pytest.mark.unit
 def test_a_request_without_a_caller_is_refused():
     with pytest.raises(PermissionError):
-        mcp_router.caller_id(_ctx(None))
+        mcp_caller.caller_id(_ctx(None))
 
 
 @pytest.mark.asyncio
@@ -149,8 +158,8 @@ async def test_a_batch_of_rows_goes_to_the_callers_draft():
     caller = _caller()
     draft = RosterComparisonDraft(id="d", rows=1, expires_at="2026-10-24T00:00:00+00:00")
     row = {"source_row": 2, "jurisdiction_ocdid": "ocd-jurisdiction/x", "name": "Jane Doe"}
-    with patch.object(mcp_router.drafts, "add_draft_rows", AsyncMock(return_value=draft)) as add:
-        result = await mcp_router.add_roster_comparison_rows("d", [IncomingRow.model_validate(row)], _ctx(caller))
+    with patch.object(roster_tools.drafts, "add_draft_rows", AsyncMock(return_value=draft)) as add:
+        result = await roster_tools.add_roster_comparison_rows("d", [IncomingRow.model_validate(row)], _ctx(caller))
 
     draft_id, rows, owner = add.await_args.args
     assert (draft_id, [r.name for r in rows], owner) == ("d", ["Jane Doe"], caller.user_id)
@@ -162,8 +171,8 @@ async def test_a_batch_of_rows_goes_to_the_callers_draft():
 async def test_finishing_is_the_routes_finish_for_the_caller():
     caller = _caller()
     created = RosterComparisonCreated(id=_RUN_ID, page_url="p", rates=ComparisonRates(), markdown="report")
-    with patch.object(mcp_router.drafts, "finish_draft", AsyncMock(return_value=created)) as finish:
-        result = await mcp_router.finish_roster_comparison("d", [], _ctx(caller))
+    with patch.object(roster_tools.drafts, "finish_draft", AsyncMock(return_value=created)) as finish:
+        result = await roster_tools.finish_roster_comparison("d", [], _ctx(caller))
 
     finish.assert_awaited_once_with("d", caller.user_id, DraftFinish(corrections=[]))
     assert result["id"] == _RUN_ID
@@ -174,53 +183,53 @@ async def test_finishing_is_the_routes_finish_for_the_caller():
 async def test_a_refused_batch_reaches_the_agent_with_its_reasons():
     row = IncomingRow.model_validate({"source_row": 560, "jurisdiction_ocdid": "ocd-jurisdiction/x", "name": "Jane Doe"})
     rejected = RejectedRow(source_row=560, jurisdiction_ocdid="ocd-jurisdiction/x", reason=RejectedReason.UNKNOWN_JURISDICTION)
-    with patch.object(mcp_router.drafts, "add_draft_rows", AsyncMock(side_effect=RowsOutsideState("vt", [rejected]))):
+    with patch.object(roster_tools.drafts, "add_draft_rows", AsyncMock(side_effect=RowsOutsideState("vt", [rejected]))):
         with pytest.raises(ToolError, match="rows 560: ocd-jurisdiction/x"):
-            await mcp_router.add_roster_comparison_rows("d", [row], _ctx(_caller()))
+            await roster_tools.add_roster_comparison_rows("d", [row], _ctx(_caller()))
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_bad_header_is_an_error_the_agent_can_read():
     with pytest.raises(ToolError, match="state"):
-        await mcp_router.start_roster_comparison("Vermont", {}, _ctx(_caller()))
+        await roster_tools.start_roster_comparison("Vermont", {}, _ctx(_caller()))
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_an_unknown_run_is_an_error_the_agent_can_read():
     missing = AsyncMock(side_effect=RunNotFound(_RUN_ID))
-    with patch.object(mcp_router.roster_comparisons, "get_run_people", missing):
+    with patch.object(roster_tools.roster_comparisons, "get_run_people", missing):
         with pytest.raises(ToolError, match="No roster comparison"):
-            await mcp_router.get_roster_comparison_jurisdiction(_RUN_ID, "ocd-jurisdiction/x")
+            await roster_tools.get_roster_comparison_jurisdiction(_RUN_ID, "ocd-jurisdiction/x")
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_field_without_a_level_is_an_error_the_agent_can_read():
     with pytest.raises(ToolError, match="field and level go together"):
-        await mcp_router.get_roster_comparison_people(_RUN_ID, field=ComparedField.EMAILS)
+        await roster_tools.get_roster_comparison_people(_RUN_ID, field=ComparedField.EMAILS)
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_the_people_tool_keeps_page_and_size_in_range():
     page = RunPeoplePage(total_items=0, page=1, total_pages=1, data=[])
-    with patch.object(mcp_router.roster_comparisons, "get_run_people_page", AsyncMock(return_value=page)) as get:
-        await mcp_router.get_roster_comparison_people(
+    with patch.object(roster_tools.roster_comparisons, "get_run_people_page", AsyncMock(return_value=page)) as get:
+        await roster_tools.get_roster_comparison_people(
             _RUN_ID, field=ComparedField.EMAILS, level=FieldFilter.CONFLICT, page=0, per_page=5000
         )
 
     people_filter = PeopleFilter(field=ComparedField.EMAILS, level=FieldFilter.CONFLICT)
-    get.assert_awaited_once_with(_RUN_ID, people_filter, None, 1, mcp_router.PEOPLE_PAGE_LIMIT)
+    get.assert_awaited_once_with(_RUN_ID, people_filter, None, 1, roster_tools.PEOPLE_PAGE_LIMIT)
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_the_people_tool_lists_one_outcome():
     page = RunPeoplePage(total_items=0, page=1, total_pages=1, data=[])
-    with patch.object(mcp_router.roster_comparisons, "get_run_people_page", AsyncMock(return_value=page)) as get:
-        await mcp_router.get_roster_comparison_people(_RUN_ID, outcome=PersonOutcome.ONLY_IN_UPLOADED_DATA)
+    with patch.object(roster_tools.roster_comparisons, "get_run_people_page", AsyncMock(return_value=page)) as get:
+        await roster_tools.get_roster_comparison_people(_RUN_ID, outcome=PersonOutcome.ONLY_IN_UPLOADED_DATA)
 
     get.assert_awaited_once_with(_RUN_ID, PeopleFilter(outcome=PersonOutcome.ONLY_IN_UPLOADED_DATA), None, 1, 50)
 
@@ -255,7 +264,7 @@ async def test_a_tool_call_is_logged_by_name_and_outcome_without_its_arguments(c
     with (
         caplog.at_level("INFO", logger=mcp_router.__name__),
         patch.object(mcp_router, "search_in_state", AsyncMock(return_value=(1, [found]))),
-        patch.object(mcp_router.roster_comparisons, "get_run_summary", missing),
+        patch.object(roster_tools.roster_comparisons, "get_run_summary", missing),
     ):
         async with mcp.Client(mcp_router.build_server(_INSTANCE)) as client:
             await client.call_tool("find_jurisdiction", {"state": "vt", "name": "Barre"})
@@ -352,7 +361,7 @@ def _client() -> TestClient:
 
 
 async def _echo_caller(scope, receive, send):
-    caller = getattr(Request(scope).state, mcp_router.CALLER_STATE)
+    caller = getattr(Request(scope).state, mcp_caller.CALLER_STATE)
     await PlainTextResponse(caller.user_id)(scope, receive, send)
 
 
@@ -462,8 +471,8 @@ def test_the_gate_leaves_the_checked_caller_on_the_request_for_the_tools():
 async def test_finishing_passes_the_corrections_made_while_sending():
     caller = _caller()
     created = RosterComparisonCreated(id=_RUN_ID, page_url="p", rates=ComparisonRates(), markdown="report")
-    with patch.object(mcp_router.drafts, "finish_draft", AsyncMock(return_value=created)) as finish:
-        await mcp_router.finish_roster_comparison("d", ["row 9: Montpellier to Montpelier"], _ctx(caller), [4])
+    with patch.object(roster_tools.drafts, "finish_draft", AsyncMock(return_value=created)) as finish:
+        await roster_tools.finish_roster_comparison("d", ["row 9: Montpellier to Montpelier"], _ctx(caller), [4])
 
     finish.assert_awaited_once_with(
         "d", caller.user_id, DraftFinish(corrections=["row 9: Montpellier to Montpelier"], left_out_rows=[4])

@@ -4,7 +4,7 @@ from typing import List, Optional
 
 from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, Field
-from shared.schemas import GoverningLaw
+from shared.schemas import GoverningLaw, LawSource
 from shared.utils.layered_config import GoverningLawConfig
 # TriedReason and TriedUrl are re-exported: pipeline 1 has always imported them from here.
 from shared.utils.run_reports import GoverningLawRunReport, GoverningLawSearch, TriedReason, TriedUrl  # noqa: F401
@@ -32,6 +32,8 @@ class GoverningLawCollectorConfig(BaseModel):
     pipeline_run_cap_usd: Optional[Decimal] = None
     # The state's merged block; None for a state that has none yet, which finds nothing.
     governing_law: Optional[GoverningLawConfig]
+    # Empty from a cp.org older than the field, so either may deploy first.
+    law_sources: list[LawSource] = []
 
 
 class LawKind(StrEnum):

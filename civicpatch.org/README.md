@@ -104,9 +104,15 @@ A page the visitor can't view redirects to `/`.
   `GET /api/v1/reviews/{changeset_id}/pages`. Hidden from everyone below.
 - Edit a jurisdiction's published data (opens a PR), and edit the live roster directly.
 - Edit any jurisdiction field cp.org owns, saved at once with no PR, through
-  `PATCH /api/v1/jurisdictions/{ocdid}`: its government form, governing law and the
-  organizations its law sets up. One rule for every one of them: maintainers and the service
-  key, nobody else.
+  `PATCH /api/v1/jurisdictions/{ocdid}`, or the MCP tool `update_jurisdiction`, which takes the same
+  body: its government form, governing law and the organizations its law sets up; maintainers and the
+  service key. Its law sources, one row at a time, through `POST /api/v1/jurisdictions/{ocdid}/law_sources`
+  and `PUT` or `DELETE` `.../law_sources/{id}`, or the MCP tools `add_law_source`, `update_law_source` and
+  `remove_law_source`; maintainers only, since a row added by hand is its maintainer's. A whole list's law
+  sources at once through `POST /api/v1/law_source_lists`, or the MCP tool `save_law_source_list`, and a state's
+  saved lists read through `GET /api/v1/law_source_lists?state=` or `get_law_source_lists`; maintainers only,
+  the same as one row. A maintainer's agent key reaches all of them only
+  through the MCP tools; the routes refuse it.
 - Edit a post's headcount and tracked state; delete a post, or fold it into another.
 - Choose a jurisdiction's default organization. (Creating, editing and deleting organizations is
   off while they come only from the config sync.)
@@ -144,7 +150,8 @@ and starting a state's map build (`POST /api/admin/maps/{state}`).
 
 A key acts as its owner, at its owner's level, but only as far as its access allows:
 
-- **Agent** (the default): `/mcp`, the roster-comparison routes and public routes. Every other
+- **Agent** (the default): `/mcp` (whose jurisdiction tools edit jurisdictions for a maintainer),
+  the roster-comparison routes and public routes. Every other
   route refuses it, whatever its owner's level. A route takes agent keys only by passing
   `agent_key=AgentKey.ACCEPTED` to `require_route_access`, and every such route is listed in
   `AGENT_KEY_ROUTES` (`tests/unit/test_route_gates.py`), which fails if the two disagree.
@@ -227,6 +234,41 @@ The tools: `find_jurisdiction`, `list_jurisdictions`, `get_jurisdiction_people`,
 for batched uploads `start_roster_comparison`, `add_roster_comparison_rows`,
 `finish_roster_comparison`. Each mirrors one `/api/v1/` route. A draft belongs to whoever started
 it and expires after a day.
+
+### Save a list's law sources
+
+A list (a publisher's code directory, a state's charter list) becomes law source rows through the MCP tool
+`save_law_source_list`; a maintainer's agent key reaches it only through MCP. The agent reads each list from
+its source; nothing is kept in a file.
+
+1. Deploy: a PR from `dev` to `main`. It worked when `get_jurisdiction` lists `law_sources` for any place.
+2. Connect your agent (above).
+3. For each state, ask your agent to save its lists:
+   > Save `<state>`'s law source lists with `save_law_source_list`, one call per list:
+   > ICC Code Solutions' text library (https://www.icccodesolutions.org/text-library/, the state's
+   > `div.state` links) as kind `code`, listed_by `ICC Code Solutions`; and each charter list in
+   > `plans/research/charter-lists/2026-12-06-research-state-charter-lists.md` for the state as kind
+   > `charter`, with its source, date and names as the list gives them. Settle any refused entry by
+   > investigating, then show me what changed.
+
+   Also ask for Municode's (kind `code`, listed_by `Municode`, listed_by_url
+   `https://library.municode.com/<xx>`). Municode refuses agents, so the tool tells the agent to hand
+   you its url (`https://api.municode.com/Clients/stateAbbr?stateAbbr=<XX>`): open it in a browser and
+   paste the JSON back.
+
+   For Vermont, also its charter index:
+   > Save https://legislature.vermont.gov/statutes/title/24APPENDIX as kind `charter`: each chapter's
+   > place name ("Town of Stowe", without "Chapter 153 :") and its `/statutes/fullchapter/` url; leave
+   > out repealed chapters.
+4. It worked when the answer's `added` names the list's places and nothing is left refused. Saving the
+   same list again answers with no changes.
+
+A session that stops halfway loses nothing saved: ask again, and the agent reads which lists are saved
+(`get_law_source_lists`) and does the rest. Later rounds are prompts too:
+- Once a year, per state: "Recheck `<state>`'s law source lists: fetch each saved list again from its url
+  and save it." Each answer shows only what changed.
+- When a state's publishers or lists may have changed: "Re-research `<state>`'s law sources with the
+  state-offices skill, then save every list found."
 
 ## Local setup
 

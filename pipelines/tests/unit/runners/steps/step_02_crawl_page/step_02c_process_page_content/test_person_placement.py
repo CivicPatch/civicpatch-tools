@@ -1,4 +1,4 @@
-"""Placement of one scraped person: the rules settle what they can; Jev, then the model, the rest."""
+"""PersonOrganizationPlacement of one scraped person: the rules settle what they can; Jev, then the model, the rest."""
 
 from unittest.mock import AsyncMock, patch
 
@@ -13,11 +13,11 @@ from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_proce
 )
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.person_placement import (
     PageHeadings,
-    Placement,
-    RulePlacement,
+    PersonOrganizationPlacement,
+    RulesPersonOrganizationPlacement,
     page_headings,
     placed_by_rules,
-    placed_names,
+    person_organization_placements,
 )
 from services.open_router.decisions import ChoiceAnswer
 from shared.schemas import KnownOrganization, Role, RoleConfig, SelectionMethod
@@ -56,7 +56,7 @@ _TOWN = [_SELECTBOARD, _TOWN_MEETING, _TOWN_OFFICERS]
 _NO_HEADINGS = PageHeadings()
 
 
-def _rules(organization_label, label, organizations=_TOWN, place_name="Georgia town") -> RulePlacement:
+def _rules(organization_label, label, organizations=_TOWN, place_name="Georgia town") -> RulesPersonOrganizationPlacement:
     place = place_words(with_role_aliases(organizations, _TAXONOMY), _TAXONOMY, place_name)
     return placed_by_rules(organization_label, label, place, _TAXONOMY)
 
@@ -69,27 +69,27 @@ def test_a_page_s_title_and_first_heading_are_read_and_missing_ones_are_none():
 
 
 def test_a_member_of_a_board_the_town_does_not_have_is_left_to_the_models_not_put_on_the_selectboard():
-    assert _rules("Library Board of Trustees", "Library Trustee Chair") == RulePlacement(settled=False)
+    assert _rules("Library Board of Trustees", "Library Trustee Chair") == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_a_bare_member_under_a_heading_naming_no_body_is_left_to_the_models():
-    assert _rules("Library Board of Trustees", "Member") == RulePlacement(settled=False)
+    assert _rules("Library Board of Trustees", "Member") == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_an_officer_listed_under_a_board_s_heading_goes_to_the_default():
     village = [_TRUSTEES, _VILLAGE_OFFICERS]
 
-    assert _rules("Board of Trustees", "Treasurer", village, place_name="Barton village") == RulePlacement(
-        settled=True, name="Village Officers", placed_by=OrganizationPlacedBy.ROLE
+    assert _rules("Board of Trustees", "Treasurer", village, place_name="Barton village") == RulesPersonOrganizationPlacement(
+        settled=True, organization_name="Village Officers", placed_by=OrganizationPlacedBy.ROLE
     )
 
 
 def test_a_chair_beside_a_post_role_no_board_holds_is_left_to_the_models():
-    assert _rules("Selectboard", "Chair and Road Commissioner") == RulePlacement(settled=False)
+    assert _rules("Selectboard", "Chair and Road Commissioner") == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_a_board_member_beside_a_post_role_no_board_holds_is_left_to_the_models():
-    assert _rules("Town Officials", "Select Board Clerk, Justice of the Peace") == RulePlacement(settled=False)
+    assert _rules("Town Officials", "Select Board Clerk, Justice of the Peace") == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_a_plantation_selectman_who_is_also_an_overseer_is_left_to_the_models_not_put_in_the_default():
@@ -106,35 +106,35 @@ def test_a_plantation_selectman_who_is_also_an_overseer_is_left_to_the_models_no
     officers = KnownOrganization(id="po", name="Plantation Officers", role_labels=[], meta_is_default=True)
     place = place_words(with_role_aliases([board, officers], taxonomy), taxonomy, "Baring plantation")
 
-    assert placed_by_rules("Plantation Board", "Selectman, Assessor, Overseer of the Poor", place, taxonomy) == RulePlacement(settled=False)
+    assert placed_by_rules("Plantation Board", "Selectman, Assessor, Overseer of the Poor", place, taxonomy) == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_a_role_one_listed_body_holds_places_there_whatever_the_heading_says():
-    assert _rules(None, "Town Moderator") == RulePlacement(settled=True, name="Town Meeting", placed_by=OrganizationPlacedBy.ROLE)
-    assert _rules("Mayor & City Council", "Mayor", [_COUNCIL, _MAYOR], place_name="Greenwood Village city").name == "Office of the Mayor"
-    assert _rules("Contact Us", "Lister", [_LISTERS, _TOWN_OFFICERS], place_name="Athens town").name == "Board of Listers"
+    assert _rules(None, "Town Moderator") == RulesPersonOrganizationPlacement(settled=True, organization_name="Town Meeting", placed_by=OrganizationPlacedBy.ROLE)
+    assert _rules("Mayor & City Council", "Mayor", [_COUNCIL, _MAYOR], place_name="Greenwood Village city").organization_name == "Office of the Mayor"
+    assert _rules("Contact Us", "Lister", [_LISTERS, _TOWN_OFFICERS], place_name="Athens town").organization_name == "Board of Listers"
 
 
 def test_a_seat_on_a_board_beside_an_officer_role_places_on_the_board():
-    assert _rules(None, "Select Board Member and Road Commissioner").name == "Selectboard"
+    assert _rules(None, "Select Board Member and Road Commissioner").organization_name == "Selectboard"
 
 
 def test_a_deputy_of_a_role_a_board_holds_is_left_to_the_models_not_put_on_the_board():
     board = KnownOrganization(id="b", name="Board", role_labels=["Clerk", "Treasurer", "Trustee"])
 
-    assert _rules("Board", "Deputy Treasurer", [board], place_name="Leighton township") == RulePlacement(settled=False)
+    assert _rules("Board", "Deputy Treasurer", [board], place_name="Leighton township") == RulesPersonOrganizationPlacement(settled=False)
 
 
 def test_a_bare_position_with_no_organization_label_is_left_to_the_models_whatever_the_page_is_called():
-    assert _rules(None, "Vice Chair", place_name="Hinesburg town") == RulePlacement(settled=False)
+    assert _rules(None, "Vice Chair", place_name="Hinesburg town") == RulesPersonOrganizationPlacement(settled=False)
 
 
 @pytest.mark.asyncio
 async def test_what_the_rules_settle_asks_no_model():
     with patch(f"{_MODULE}.decisions.choose", new=AsyncMock()) as choose, patch(f"{_MODULE}.open_router_llm.run_prompt", new=AsyncMock()) as run_prompt:
-        names = await placed_names([(None, "Town Moderator")], _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
+        names = await person_organization_placements([(None, "Town Moderator")], _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
 
-    assert names == [Placement(name="Town Meeting", placed_by=OrganizationPlacedBy.ROLE)]
+    assert names == [PersonOrganizationPlacement(organization_name="Town Meeting", placed_by=OrganizationPlacedBy.ROLE)]
     choose.assert_not_awaited()
     run_prompt.assert_not_awaited()
 
@@ -145,9 +145,9 @@ async def test_a_sure_jev_decides_once_per_distinct_person_and_the_model_is_not_
     people = [("Board", "Member"), ("Board", "Member")]
 
     with patch(f"{_MODULE}.decisions.choose", new=choose), patch(f"{_MODULE}.open_router_llm.run_prompt", new=AsyncMock()) as run_prompt:
-        names = await placed_names(people, _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
+        names = await person_organization_placements(people, _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
 
-    assert names == [Placement(name="Selectboard", placed_by=OrganizationPlacedBy.JEV)] * 2
+    assert names == [PersonOrganizationPlacement(organization_name="Selectboard", placed_by=OrganizationPlacedBy.JEV)] * 2
     assert choose.await_count == 1
     run_prompt.assert_not_awaited()
 
@@ -158,9 +158,9 @@ async def test_an_unsure_jev_hands_the_person_to_the_capped_model_whose_none_is_
     run_prompt = AsyncMock(return_value=match_response_schema(["Selectboard", "Town Meeting"]).model_validate({"organization": "none"}))
 
     with patch(f"{_MODULE}.decisions.choose", new=choose), patch(f"{_MODULE}.open_router_llm.run_prompt", new=run_prompt):
-        names = await placed_names([("Board", "Member")], _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
+        names = await person_organization_placements([("Board", "Member")], _TOWN, _TAXONOMY, _NO_HEADINGS, "run", "ocd-jurisdiction/country:us/state:vt/place:georgia/government", "Georgia town", "https://x.gov")
 
-    assert names == [Placement(name=None, placed_by=OrganizationPlacedBy.LLM)]
+    assert names == [PersonOrganizationPlacement(organization_name=None, placed_by=OrganizationPlacedBy.LLM)]
     assert run_prompt.await_args is not None
     assert run_prompt.await_args.kwargs["max_output_tokens"] == MATCH_MAX_OUTPUT_TOKENS
 

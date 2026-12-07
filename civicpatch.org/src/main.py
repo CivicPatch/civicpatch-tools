@@ -18,6 +18,7 @@ import routers.api.elections as api_elections_router
 import routers.api.jurisdictions as api_jurisdictions_router
 import routers.api.collector_runs as api_collector_runs_router
 import routers.api.governing_law_source_pages as api_governing_law_source_pages_router
+import routers.api.law_sources as api_law_sources_router
 import routers.api.leaderboard as api_leaderboard_router
 import routers.api.claims as api_claims_router
 import routers.api.memberships as api_memberships_router
@@ -181,6 +182,9 @@ app.include_router(
     dependencies=[Depends(require_route_access(RouteCategory.TEAM_REQUIRED, service_key=ServiceKey.ACCEPTED))],
     include_in_schema=False,
 )
+
+# Each route gates itself: maintainers only, refusing the service key.
+app.include_router(api_law_sources_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
 
 app.include_router(
     api_people_router.get_router(),

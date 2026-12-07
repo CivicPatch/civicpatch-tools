@@ -1,4 +1,4 @@
-"""Every url a state's config and charter links name for its law, fetched and converted as a run would: does it
+"""Every url a state's config names for its law, fetched and converted as a run would: does it
 fetch, and is it more than a shell? Needs the network, so a task to run by hand, never CI.
 
     mise run check-law-urls -- /home/witch/open-data/data_source
@@ -15,7 +15,6 @@ from pydantic import BaseModel
 
 from shared.utils.layered_config import ConfigFile
 from . import converters
-from .charter_links import CHARTER_LINKS_DIR, CHARTER_LINKS_FILES, CharterLinks, parse_charter_links
 from .fetchers import RefusedByHost, plain
 import services.polite as polite
 
@@ -49,12 +48,6 @@ def config_urls(config_path: str, config: ConfigFile) -> list[ConfigUrl]:
     return [ConfigUrl(config_path=config_path, url=url) for url in dict.fromkeys(general_law)]
 
 
-def charter_links_urls(path: str, charter_links: CharterLinks) -> list[ConfigUrl]:
-    if charter_links.charter_link_list is None:
-        return []
-    return [ConfigUrl(config_path=path, url=charter_links.charter_link_list.url)]
-
-
 async def check(config_url: ConfigUrl) -> UrlCheck:
     try:
         page = await plain.fetch(config_url.url)
@@ -72,8 +65,6 @@ def read_config_urls(data_source: Path) -> list[ConfigUrl]:
     for path in sorted(data_source.glob(STATE_FILES)):
         config = ConfigFile.model_validate(yaml.safe_load(path.read_text()) or {})
         urls = [*urls, *config_urls(str(path.relative_to(data_source)), config)]
-    for path in sorted(CHARTER_LINKS_DIR.glob(CHARTER_LINKS_FILES)):
-        urls = [*urls, *charter_links_urls(str(path.relative_to(CHARTER_LINKS_DIR)), parse_charter_links(path.read_text()))]
     return urls
 
 

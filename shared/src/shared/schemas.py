@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum, StrEnum
 from typing import List, Optional
@@ -616,6 +616,35 @@ class GoverningLawOrganizations(BaseModel):
     def selection_methods(self) -> dict[str, SelectionMethod]:
         """Role id -> how this jurisdiction's law fills it, for the posts whose clause was found."""
         return {post.role: post.extras.selection_method for post in self.posts if post.extras.selection_method is not None}
+
+
+class LawSourceKind(StrEnum):
+    """Set by where a row came from, never by reading the text."""
+
+    # A state's constitution, on the state jurisdiction.
+    CONSTITUTION = "constitution"
+    # A state's statutes, on the state jurisdiction.
+    STATUTE = "statute"
+    # The place's own charter, passed by the legislature or adopted by its voters.
+    CHARTER = "charter"
+    # A code library: where to look, and it may hold the charter.
+    CODE = "code"
+    # A form from the state's menu chosen by vote: New Jersey's Faulkner Act, Pennsylvania's optional plans.
+    CHOSEN_FORM = "chosen_form"
+    # One choice a vote made: an elected mayor where the general law lets the council choose.
+    BALLOT_CHOICE = "ballot_choice"
+
+
+class LawSource(BaseModel):
+    """One row of the `law_sources` table, as a list or a person states it."""
+
+    kind: LawSourceKind
+    # Where the text is; None when a list only says it exists.
+    url: str | None = None
+    # The list that says so; None on a row a person added.
+    listed_by: str | None = Field(default=None, min_length=1)
+    listed_by_url: str | None = None
+    as_of: date | None = None
 
 
 class JurisdictionExtras(BaseModel):

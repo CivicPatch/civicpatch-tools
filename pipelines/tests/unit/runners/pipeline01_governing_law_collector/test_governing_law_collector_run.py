@@ -24,7 +24,7 @@ from runners.pipeline01_governing_law_collector.transitions.graph import (
     GOVERNING_LAW_COLLECTOR_TRANSITIONS,
 )
 from runners.pipeline01_governing_law_collector.transitions.main import TRANSITION_MAP
-from shared.schemas import FoundBy, GoverningLawKind
+from shared.schemas import FoundBy, GoverningLawKind, LawSource, LawSourceKind
 from shared.utils.layered_config import GovernedBy, GoverningLawConfig
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 
@@ -130,8 +130,21 @@ async def test_a_search_that_confirmed_no_charter_writes_the_statutes_it_stored_
 
     assert context.current_state == PipelineRunStatus.SUCCESS
     assert context.data.governed_by == GovernedBy.CHARTER_ELSE_GENERAL_LAW
+    assert context.data.charter_listed is False
     written = context.data.governing_law
     assert written is not None and written.kind == GoverningLawKind.GENERAL_LAW
+
+
+@pytest.mark.asyncio
+async def test_a_place_the_states_charter_list_names_is_reported_as_listed():
+    answer = FinderAnswer(found_by=FoundBy.SEARCH, classification="county", law_urls=_law(statutes=(_STATUTE,)))
+    fetch = AsyncMock(side_effect=lambda url, by_browser: _html(url, _TEXT))
+    listed = LawSource(kind=LawSourceKind.CHARTER, listed_by="Blue Book")
+    config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, law_sources=[listed])
+
+    context, _ = await _run(answer, fetch, config=config)
+
+    assert context.data.charter_listed is True
 
 
 @pytest.mark.asyncio

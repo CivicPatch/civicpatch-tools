@@ -248,6 +248,18 @@ erDiagram
         timestamptz     collected_at        "default now()"
     }
 
+    law_sources {
+        uuid            id                  PK  "274: where a place's law is and what lists say it has (shared.schemas.LawSource), changed one row at a time; read by pipeline 1. default gen_random_uuid()"
+        text            jurisdiction_ocdid  FK  "idx: unique (jurisdiction_ocdid, kind, url)"
+        text            kind                "unchecked: the model's LawSourceKind is the list"
+        text_null       url                 "check: <> ''; NULL when a list only says it exists"
+        text_null       listed_by           "check: <> ''. The list that says so; check: set with listed_by_url. check: exactly one of listed_by_url, added_by_user_id"
+        text_null       listed_by_url       "idx: unique (jurisdiction_ocdid, listed_by_url) where not null; check: <> ''. Saving a list finds its rows by it"
+        date_null       as_of               "the list's date, not the document's version"
+        uuid_null       added_by_user_id    FK  "the person who added it, by hand or through their agent"
+        timestamptz     created_at          "default now()"
+    }
+
     source_pages {
         uuid            id                          PK  "241: one row per url per run; unique: (pipeline_run_id, source_url)"
         text            source_url                  "idx: (source_url, created_at DESC); check: <> ''"
@@ -421,6 +433,8 @@ erDiagram
     jurisdictions ||--o{ source_pages : "jurisdiction_ocdid"
     pipeline_runs ||--o{ source_pages : "pipeline_run_id"
     jurisdictions ||--o{ governing_law_source_pages : "jurisdiction_ocdid"
+    jurisdictions ||--o{ law_sources : "jurisdiction_ocdid"
+    users ||--o{ law_sources : "added_by_user_id"
     changesets ||--o{ source_pages : "changeset_id"
     source_pages ||--o{ source_pages : "unchanged_since_source_page_id"
     jurisdictions ||--o{ changesets : "jurisdiction_ocdid"

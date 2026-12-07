@@ -44,7 +44,7 @@ class OrganizationProgress(BaseModel):
     found: int
 
 
-class OrganizationNeed(BaseModel):
+class OrganizationShortfall(BaseModel):
     """What the frontier ranks an organization's links by."""
 
     organization_id: str

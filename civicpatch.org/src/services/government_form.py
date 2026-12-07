@@ -3,6 +3,7 @@ import database.changesets as changesets_db
 import database.government_forms as government_forms_db
 import services.extras_organizations as extras_organizations_service
 import services.governing_law as governing_law_service
+import services.law_sources as law_sources_service
 import database.jurisdiction_configs as jurisdiction_configs_db
 import database.jurisdictions as jurisdictions_db
 import database.organizations as organizations_db
@@ -170,4 +171,5 @@ async def jurisdiction_details_fields(jurisdiction_ocdid: str) -> JurisdictionDe
         extras_government_form=saved.government_form if saved else None,
         extras_governing_law=await governing_law_service.get_governing_law(jurisdiction_ocdid),
         extras_organizations=await extras_organizations_service.get_extras_organizations(jurisdiction_ocdid),
+        law_sources=await law_sources_service.get_law_sources(jurisdiction_ocdid),
     )

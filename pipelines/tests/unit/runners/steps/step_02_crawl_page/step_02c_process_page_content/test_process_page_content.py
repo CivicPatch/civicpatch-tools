@@ -6,7 +6,7 @@ from runners.pipeline03_people_collector.schemas import (
     Link,
     LinkFrontier,
     LinkStatus,
-    OrganizationNeed,
+    OrganizationShortfall,
     PersonSourceRecord,
     PeopleArrayLLMResponseSchema,
     ExtractedPersonRecord,
@@ -797,8 +797,8 @@ def test_add_relevant_urls_serves_the_neediest_organization_first():
         ),
     )
     needs = [
-        OrganizationNeed(organization_id="council", shortfall=0.0, terms=["council"], missing_terms=[]),
-        OrganizationNeed(
+        OrganizationShortfall(organization_id="council", shortfall=0.0, terms=["council"], missing_terms=[]),
+        OrganizationShortfall(
             organization_id="mayor", shortfall=1.0, terms=["mayor"], missing_terms=["mayor"]
         ),
     ]
@@ -824,7 +824,7 @@ def test_add_relevant_urls_ranks_a_missing_post_within_its_organization():
         ),
     )
     needs = [
-        OrganizationNeed(
+        OrganizationShortfall(
             organization_id="council",
             shortfall=0.25,
             terms=["council", "member", "mayor"],
@@ -840,7 +840,7 @@ def test_add_relevant_urls_ranks_a_missing_post_within_its_organization():
 def test_add_relevant_urls_matches_organizations_on_the_path_not_the_domain():
     """"Bay City Council" must not make every link on cityofbaycity.org the council's."""
     link = Link(url="https://cityofbaycity.org/news", status=LinkStatus.PENDING.value)
-    need = OrganizationNeed(
+    need = OrganizationShortfall(
         organization_id="council", shortfall=1.0, terms=["cityofbaycity"], missing_terms=[]
     )
 

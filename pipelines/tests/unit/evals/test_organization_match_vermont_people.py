@@ -48,8 +48,8 @@ def _answers() -> list[Answer]:
         default = next(known.name for known in organizations if known.meta_is_default)
         placement = placed_by_rules(case["organization_label"], case["label"], place_words(organizations, taxonomy, place["name"]), taxonomy)
         # None leaves the record to ingest, which keeps it in the default organization.
-        right = placement.settled and (placement.name or default) == case["expected"]
-        answers.append(Answer(case, placement.settled, placement.name, right))
+        right = placement.settled and (placement.organization_name or default) == case["expected"]
+        answers.append(Answer(case, placement.settled, placement.organization_name, right))
     return answers
 
 

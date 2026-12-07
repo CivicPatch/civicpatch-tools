@@ -19,7 +19,7 @@ from eval_utils import (
 from runners.pipeline03_people_collector.schemas import PeopleArrayLLMResponseSchema
 from runners.pipeline03_people_collector.steps.step_02_crawl_page.step_02c_process_page_content.person_placement import (
     PageHeadings,
-    placed_names,
+    person_organization_placements,
 )
 from services.open_router.llm import run_prompt as run_together_prompt
 from services.open_router.prompts import elected_officials_prompt
@@ -170,9 +170,9 @@ async def _run_single_case(model_client, case, ocdid):
         )
         f.write(yaml_output)
 
-    # Placement as in production. A case keeps only the cleaned markdown, whose first line is the page title.
+    # PersonOrganizationPlacement as in production. A case keeps only the cleaned markdown, whose first line is the page title.
     organizations = _organizations(case["expected"])
-    by_organization_label = await placed_names(
+    by_organization_label = await person_organization_placements(
         [(person.organization_label, person.label) for person in actual.people],
         organizations,
         EVAL_TAXONOMY,
@@ -183,7 +183,7 @@ async def _run_single_case(model_client, case, ocdid):
         case.get("case_path", "unknown_case"),
     )
     placed = {
-        name_utils.name_grouping_key(person.name): placement.name
+        name_utils.name_grouping_key(person.name): placement.organization_name
         for person, placement in zip(actual.people, by_organization_label)
     }
     people = counted_actual(actual.people, case["expected"]["people"])
