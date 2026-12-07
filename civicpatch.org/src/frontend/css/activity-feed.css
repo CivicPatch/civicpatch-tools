@@ -1,0 +1,94 @@
+/* /activities.xml in a browser. System colours, since the site palette needs <html data-theme>.
+   Spacing follows blog.css. */
+
+/* Page */
+
+feed {
+  color-scheme: light dark;
+  display: block;
+  max-width: 70ch;
+  margin: 2rem auto;
+  padding: 0 var(--page-gutter);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  background: Canvas;
+  color: CanvasText;
+}
+
+feed > title {
+  display: block;
+  margin-bottom: 1.5rem;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+/* Entries */
+
+entry {
+  display: block;
+  padding: 1.3rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+
+entry:first-of-type {
+  border-top: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+
+entry > content {
+  display: block;
+  font-size: var(--font-size-lg);
+}
+
+/* The kind and the folded rows, as activity-page.css shows them */
+
+entry > content > div > span:first-child {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: GrayText;
+}
+
+entry > content code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: GrayText;
+}
+
+entry > content details {
+  font-size: var(--font-size-sm);
+}
+
+entry > content summary {
+  color: GrayText;
+  cursor: pointer;
+}
+
+entry > content ul {
+  margin: 0.2rem 0;
+  padding: 0;
+}
+
+entry > content li {
+  list-style: none;
+}
+
+entry > content li > span + span {
+  color: GrayText;
+}
+
+entry > author,
+entry > updated {
+  display: block;
+  color: GrayText;
+}
+
+/* Hidden */
+
+id,
+entry > title,
+feed > author,
+published,
+link,
+feed > updated {
+  display: none;
+}

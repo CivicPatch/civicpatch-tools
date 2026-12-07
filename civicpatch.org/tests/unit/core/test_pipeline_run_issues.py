@@ -3,7 +3,7 @@ pipeline 2's runs that read nothing, stopped at the cap or quoted no charter, an
 capped or short rosters."""
 
 import pytest
-from shared.schemas import FoundBy
+from shared.schemas import FoundBy, LawSource, LawSourceKind
 from shared.utils.layered_config import GovernedBy
 from shared.utils.run_reports import CostCapDetail, GoverningLawReport, GoverningLawSearch, OrganizationsRunReport, PeopleRunReport, RunFailure, Shortfall, TriedReason, TriedUrl
 from shared.utils.issue_types import IssueType
@@ -54,6 +54,16 @@ def test_a_listed_charter_city_whose_clean_search_found_none_is_not_found():
     assert _stored(issue)["missing"] == Missing.CHARTER
 
 
+def test_a_miss_names_the_law_sources_the_run_started_from():
+    listed = LawSource(kind=LawSourceKind.CHARTER, listed_by="CA DIR compliant charter cities", listed_by_url="https://dir.ca.gov/charters.pdf")
+    report = _report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_listed=True).model_copy(update={"law_sources": [listed]})
+
+    issue = governing_law_issue(report)
+
+    assert issue is not None
+    assert _stored(issue)["law_sources"] == [listed.model_dump(mode="json", exclude_none=True)]
+
+
 def test_a_listed_charter_city_whose_charter_was_found_files_nothing():
     assert governing_law_issue(_report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_ids=("charter-row",), charter_listed=True)) is None
 
@@ -80,7 +90,7 @@ def test_a_county_whose_search_was_refused_is_source_blocked():
 
     assert issue is not None
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
-    assert _stored(issue) == {"missing": Missing.CHARTER, "tried": [entry.model_dump(mode="json") for entry in _REFUSED], "skipped_urls": []}
+    assert _stored(issue) == {"missing": Missing.CHARTER, "tried": [entry.model_dump(mode="json") for entry in _REFUSED], "skipped_urls": [], "law_sources": []}
 
 
 def test_a_city_that_kept_a_page_but_was_kept_out_of_its_charter_pdf_is_source_blocked():
@@ -182,6 +192,7 @@ def test_a_pipeline_2_run_whose_charter_no_post_quotes_files_the_charter_as_not_
         "missing": Missing.CHARTER.value,
         "tried": [{"url": "https://www.cityofestacada.org/departments/administration/city-manager/", "reason": "not_the_target"}],
         "skipped_urls": [],
+        "law_sources": [],
     }
 
 

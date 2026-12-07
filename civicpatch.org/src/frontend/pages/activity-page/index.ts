@@ -9,6 +9,7 @@ import {
   RailFilterGroup,
   RailFilterChoice,
   RailFilterCheck,
+  ACTIVITY_FEED_PATH,
 } from "../../components/section-nav/index.js";
 import "./activity-page.css";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -34,7 +35,7 @@ function ActivityPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [who, setWho] = useState<ActivityWhoKey>(ActivityWho.PEOPLE);
+  const [who, setWho] = useState<ActivityWhoKey>(ActivityWho.EVERYONE);
   const [kinds, setKinds] = useState<ActivityKindKey[]>(ACTIVITY_KINDS);
   const [counts, setCounts] = useState<ActivityLineCounts | null>(null);
   const { listRef, scrollToTop } = usePagerRef<HTMLElement>();
@@ -120,7 +121,7 @@ function ActivityPage() {
           <div class="activity-page__section" ${ref(listRef)}>
             <div class="page-head">
               <h1 class="page-head__title">Activities</h1>
-              <span class="page-head__desc">${total} ${total === 1 ? "line" : "lines"}, newest first</span>
+              <span class="page-head__desc">${total} ${total === 1 ? "line" : "lines"}, newest first. <a href=${ACTIVITY_FEED_PATH}>Feed</a></span>
               ${pager}
             </div>
             ${renderActivityLines(lines, canViewProfiles, new Date())}

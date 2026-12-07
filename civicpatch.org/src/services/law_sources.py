@@ -16,6 +16,7 @@ from shared.utils.list_matching import Jurisdiction
 from shared.utils.statuses import ActivityType
 
 LAW_SOURCE_FIELD = "law_source"
+LIST_LEVELS = (JurisdictionLevel.LOCAL, JurisdictionLevel.COUNTIES)
 DuplicateLawSource = law_sources_db.DuplicateLawSource
 
 
@@ -79,7 +80,7 @@ async def get_law_source_lists(state: str) -> list[SavedListSummary]:
 
 async def save_law_source_list(law_source_list: LawSourceList, user_id: str) -> SavedList:
     """Rows of other lists and people's rows are never changed."""
-    jurisdictions = await _state_jurisdictions(law_source_list.state)
+    jurisdictions = await _state_jurisdictions(law_source_list)
     result = placed(law_source_list.entries, jurisdictions)
     if result.problems:
         raise ListRefused(law_source_list.state, result.problems)
@@ -107,10 +108,11 @@ async def save_law_source_list(law_source_list: LawSourceList, user_id: str) -> 
     )
 
 
-async def _state_jurisdictions(state: str) -> list[Jurisdiction]:
+async def _state_jurisdictions(law_source_list: LawSourceList) -> list[Jurisdiction]:
+    levels = (law_source_list.level,) if law_source_list.level else LIST_LEVELS
     jurisdictions = []
-    for level in (JurisdictionLevel.LOCAL, JurisdictionLevel.COUNTIES):
-        for jurisdiction in await jurisdictions_db.get_state_jurisdictions(state, level):
+    for level in levels:
+        for jurisdiction in await jurisdictions_db.get_state_jurisdictions(law_source_list.state, level):
             jurisdictions.append(Jurisdiction(id=jurisdiction.jurisdiction_ocdid, name=jurisdiction.name))
     return jurisdictions
 

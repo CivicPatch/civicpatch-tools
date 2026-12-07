@@ -29,7 +29,15 @@ _STATE = "zz"
 _CITY = "ocd-jurisdiction/country:us/state:zz/place:zylaw/government"
 _CITY_TOWN = "ocd-jurisdiction/country:us/state:zz/place:zylaw_town/government"
 _OTHER_CITY = "ocd-jurisdiction/country:us/state:zz/place:quorn/government"
-_PLACES = ((_CITY, "Zylaw city"), (_CITY_TOWN, "Zylaw town"), (_OTHER_CITY, "Quorn city"))
+_BREA = "ocd-jurisdiction/country:us/state:zz/place:brea/government"
+_BREA_COUNTY = "ocd-jurisdiction/country:us/state:zz/county:brea/government"
+_PLACES = (
+    (_CITY, "Zylaw city", "local"),
+    (_CITY_TOWN, "Zylaw town", "local"),
+    (_OTHER_CITY, "Quorn city", "local"),
+    (_BREA, "Brea city", "local"),
+    (_BREA_COUNTY, "Brea County", "counties"),
+)
 _UNKNOWN = "ocd-jurisdiction/country:us/state:zz/place:zylaw_nowhere/government"
 _USER_EMAIL = "law-sources-service@example.com"
 _CHARTER = LawSourceChange(kind=LawSourceKind.CHARTER, url="https://zylaw.example/charter.pdf")
@@ -46,7 +54,7 @@ def _list(*entries: ListEntry) -> LawSourceList:
 async def _wipe():
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        for ocdid, _ in _PLACES:
+        for ocdid, _, _ in _PLACES:
             await cur.execute("DELETE FROM law_sources WHERE jurisdiction_ocdid = %s", (ocdid,))
             await cur.execute("DELETE FROM activity WHERE jurisdiction_ocdid = %s", (ocdid,))
             await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = %s", (ocdid,))
@@ -87,11 +95,11 @@ async def _user_id():
     await _wipe()
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        for ocdid, name in _PLACES:
+        for ocdid, name, level in _PLACES:
             await cur.execute(
                 "INSERT INTO jurisdictions (jurisdiction_ocdid, state, name, level, data, updated_at) "
-                "VALUES (%s, %s, %s, 'local', %s, now())",
-                (ocdid, _STATE, name, json.dumps({"name": name})),
+                "VALUES (%s, %s, %s, %s, %s, now())",
+                (ocdid, _STATE, name, level, json.dumps({"name": name})),
             )
         await cur.execute(
             "INSERT INTO users (email, provider, provider_user_id, username, role) "
@@ -296,3 +304,17 @@ async def test_a_states_saved_lists_come_back_with_their_counts(_user_id):
         ("Zz cities", LawSourceKind.CHARTER, 1),
     ]
     assert await get_law_source_lists("yy") == []
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_list_of_one_level_matches_a_name_there_only(_user_id):
+    both = _list(ListEntry(name="Brea"))
+    cities = both.model_copy(update={"level": "local"})
+
+    with pytest.raises(ListRefused) as refused:
+        await save_law_source_list(both, _user_id)
+    saved = await save_law_source_list(cities, _user_id)
+
+    assert refused.value.problems[0].jurisdiction_ocdids == [_BREA, _BREA_COUNTY]
+    assert [row.jurisdiction_ocdid for row in saved.added] == [_BREA]

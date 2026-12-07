@@ -1,6 +1,6 @@
 // Mirrors civicpatch.org/src/core/pipeline_run_issues/issue.py and schemas/issues.py.
 import { ISSUE_TYPE } from "./issue-types.js";
-import type { TriedUrl } from "./governing-law.js";
+import type { LawSource, TriedUrl } from "./governing-law.js";
 
 export interface LastSeen {
   status: string;
@@ -21,6 +21,8 @@ export interface MissDetail extends IssueDetail {
   missing: string;
   tried: TriedUrl[];
   skipped_urls: string[];
+  // Absent on issues filed before misses carried them.
+  law_sources?: LawSource[];
 }
 
 export interface NavigationFailureDetail extends IssueDetail {

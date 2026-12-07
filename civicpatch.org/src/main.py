@@ -12,6 +12,7 @@ import routers.api.api_keys as api_keys_router
 import routers.api.connected_apps as connected_apps_router
 import routers.api.blog as api_blog_router
 import routers.api.activity as api_activity_router
+import routers.activity_feed as activity_feed_router
 import routers.api.coverage as api_coverage_router
 import routers.api.data as api_data_router
 import routers.api.elections as api_elections_router
@@ -488,6 +489,9 @@ async def websocket_endpoint(websocket: WebSocket):
 app.include_router(mcp_router.get_router(mcp_app))
 # Where Supabase's OAuth server sends an MCP client's user to approve it.
 app.include_router(oauth_consent_router.get_router(templates))
+
+# Public: see README's Permissions.
+app.include_router(activity_feed_router.get_router())
 
 # Must be last: contains a /{path:path} catch-all for jurisdiction pages
 app.include_router(frontend_router(templates))

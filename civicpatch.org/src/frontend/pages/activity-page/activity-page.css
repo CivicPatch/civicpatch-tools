@@ -38,6 +38,13 @@
   color: var(--text-muted);
 }
 
+.activity-lines__ocdid {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
 /* A publish's rows, closed until asked for: a plain link-like toggle, not the global details box */
 .activity-lines__fold {
   margin: 0;

@@ -102,6 +102,8 @@ export function RailFilterCheck(name: string, filter: RailFilter): TemplateResul
 
 // Mirror ACTIVITIES_PATH and CALENDAR_PATH in routers/frontend.py.
 export const ACTIVITIES_PATH = "/activities";
+// Mirror ACTIVITY_FEED_PATH in routers/frontend.py.
+export const ACTIVITY_FEED_PATH = "/activities.xml";
 export const CALENDAR_PATH = "/calendar";
 // Mirror PIPELINE_ISSUES_PATH and REPORTED_ISSUES_PATH in routers/frontend.py.
 export const PIPELINE_ISSUES_PATH = "/issues/pipeline";

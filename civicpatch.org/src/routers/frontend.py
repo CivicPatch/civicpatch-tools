@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from core.activity_atom import FEED_TITLE
 from database.jurisdictions import get_jurisdiction
 from services.government_form import jurisdiction_details_fields
 from database.users import get_user_by_username
@@ -53,6 +54,7 @@ CONNECT_PATH = "/connect"
 PIPELINE_ISSUES_PATH = "/issues/pipeline"
 REPORTED_ISSUES_PATH = "/issues/reported"
 ACTIVITIES_PATH = "/activities"
+ACTIVITY_FEED_PATH = "/activities.xml"
 CALENDAR_PATH = "/calendar"
 
 
@@ -226,7 +228,10 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
     async def activity_page(
         request: Request, user: dict = Depends(require_page_permission("can_view_activity_page"))
     ):
-        return templates.TemplateResponse("pages/activity.html", {"request": request, "user": user})
+        return templates.TemplateResponse(
+            "pages/activity.html",
+            {"request": request, "user": user, "feed_path": ACTIVITY_FEED_PATH, "feed_title": FEED_TITLE},
+        )
 
     @router.get("/roles", response_class=HTMLResponse, include_in_schema=False)
     async def roles_page(

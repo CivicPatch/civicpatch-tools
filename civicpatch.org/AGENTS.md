@@ -158,15 +158,11 @@ a prefix.
 
 ## Testing
 
-- Framework: pytest
-- **Pick the test layer deliberately.** Before writing a test, ask: what behavior am I trying to lock down, and what's the cheapest layer that exercises it honestly? Mocking is for crossing process boundaries you can't cross in the test environment (external APIs, network, sometimes the DB); it is not a tool for isolating in-process code from itself. A test that mocks five things to verify one thing is a sign you picked the wrong layer — either move down (unit-test the pure function directly with no mocks) or up (integration test with real collaborators). Don't add mocks to make a test pass; if a real call from the layer under test feels wrong to make, the layering itself is probably the issue.
-- **Unit test business logic functions directly** — import and call them, mock only external boundaries (GitHub API, Redis, DB). Do not test logic through the HTTP layer.
+The root `AGENTS.md` sets the general rules (test every new function, pick the layer, the commands). Here:
+
 - **Route handler tests are thin** — verify the HTTP contract only (status code, response shape). Mock the background task function itself; don't re-test its logic in route tests.
 - Mock external services (GitHub, Redis, DB) at the service-call boundary — patch the module-level function, not internal implementation details.
-- Tests are part of the feature — do not ship a new function or endpoint without corresponding tests unless explicitly told to skip them.
 - Before writing tests, read `tests/factories/` and existing tests in the relevant `tests/unit/` directory to understand available builders and patterns.
-- After writing tests, run them and fix any failures before considering the task done.
-- Run tests: `mise run tcp`
 - **Integration tests must not be modified unless the behavior they test has genuinely changed.** If an integration test fails during a refactor, stop and flag it before proceeding — do not edit the test to make it pass. Integration tests describe observable behavior; a failing integration test means the refactor changed behavior, which requires explicit sign-off.
 - **When tests must change alongside a refactor:** enumerate each test to be changed, the behavior it previously described, and the behavior it now describes. A test is not fixed by removing assertions — that is a regression. Every test change requires a one-sentence justification: "This test verified [old claim]. It now verifies [new claim] because [reason]." If that sentence cannot be completed, the test does not change.
 

@@ -6,6 +6,8 @@
 // in field-validation.
 
 import { type Person } from "../edit-people/person-edit-utils.js";
+// Also read by the server (lib/person_field_labels.py), so the activity feed says what the editor says.
+import FIELD_LABELS from "./person-field-labels.json";
 
 // Either side may be absent: no old = added, no new = the scrape didn't find them.
 export type DiffRecord = Partial<Person> | null | undefined;
@@ -51,24 +53,24 @@ export const LABEL_FIELD = "label";
 export const FIELD_SCHEMA: FieldSpec[] = [
   // Order follows the mockup: photo, identity, post, term, contacts, sources.
   // Compared by `photoHash`, the file's name, so the same bytes rehosted are no change.
-  { key: "image", label: "Photo", type: "image" },
-  { key: "name", label: "Name", type: "text", required: true },
-  { key: "other_names", label: "Other names", type: "multi" },
+  { key: "image", label: FIELD_LABELS.image, type: "image" },
+  { key: "name", label: FIELD_LABELS.name, type: "text", required: true },
+  { key: "other_names", label: FIELD_LABELS.other_names, type: "multi" },
   // Not `required: true` — the pipeline never sets `post_id`; `fieldError` asks only when
   // nothing can derive one.
   //
   // NOT `labels`. Those are what the source said — evidence, never edited — and putting them
   // here showed a person named twice by one page as two entries in the Office field, which
   // reads as a duplicate because it is two spellings of one answer.
-  { key: "post_id", label: "Post", type: "text" },
-  { key: "start_date", label: "Term start", type: "date" },
-  { key: "end_date", label: "Term end", type: "date" },
-  { key: "emails", label: "Email", type: "multi" },
-  { key: "phones", label: "Phone", type: "multi" },
-  { key: "urls", label: "Links", type: "multi" },
+  { key: "post_id", label: FIELD_LABELS.post_id, type: "text" },
+  { key: "start_date", label: FIELD_LABELS.start_date, type: "date" },
+  { key: "end_date", label: FIELD_LABELS.end_date, type: "date" },
+  { key: "emails", label: FIELD_LABELS.emails, type: "multi" },
+  { key: "phones", label: FIELD_LABELS.phones, type: "multi" },
+  { key: "urls", label: FIELD_LABELS.urls, type: "multi" },
   // Required: a published record with no source is unverifiable. Never compared
   // (`diff: false`) — it is the evidence, not a change.
-  { key: "source_urls", label: "Source urls", type: "multi", required: true, diff: false, context: true },
+  { key: "source_urls", label: FIELD_LABELS.source_urls, type: "multi", required: true, diff: false, context: true },
 ];
 
 export function getFieldValue(person: DiffRecord, key: string): unknown {

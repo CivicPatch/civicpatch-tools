@@ -1,5 +1,4 @@
 import { html, nothing } from "lit-html";
-import { FIELD_SCHEMA } from "../../components/fields/field-schema.js";
 import { jurisdictionOcdidToPath } from "../../components/ocdid-utils.js";
 import { activityRow, type ActivityRowTone } from "../../components/activity-row/activity-row.js";
 import { pane } from "../../components/panel/pane.js";
@@ -10,14 +9,9 @@ import { groupByDay, timeOfDay } from "./activity-days.js";
 // The author role whose changes are unreviewed. The system user has it too, but is no new account.
 const QUARANTINED_ROLE = "default";
 
-// The editor's own label, so the feed says "Post" where the editor said "Post". Falls back to
-// the key for anything the schema does not name — a field can be logged without being editable.
-const fieldLabel = (key: string) =>
-  FIELD_SCHEMA.find((field) => field.key === key)?.label ?? key;
-
-// The fields an entry changed, by the editor's own names; the values stay on the jurisdiction page.
+// The fields an entry changed, named by the server; the values stay on the jurisdiction page.
 function fieldNames(entry: ActivityEntry): string {
-  return (entry.changes?.fields ?? []).map((f) => fieldLabel(f.field).toLowerCase()).join(", ");
+  return entry.changed_fields.join(", ");
 }
 
 // A publish's rows, closed until asked for: each with its own field diff.
@@ -63,7 +57,8 @@ function renderLine(line: ActivityLine, canViewProfiles: boolean) {
       ${line.jurisdiction_path
         ? html`<a href="/${jurisdictionOcdidToPath(line.jurisdiction_path)}">${line.jurisdiction_name}</a>`
         : (line.jurisdiction_name ?? "")}
-      ${line.summary} <span class="activity-lines__meta">${meta(line)}</span>`,
+      ${line.summary} <span class="activity-lines__meta">${meta(line)}</span>
+      ${line.jurisdiction_ocdid ? html`<code class="activity-lines__ocdid">${line.jurisdiction_ocdid}</code>` : nothing}`,
     trail: [
       line.pull_request_url
         ? html`<a href=${line.pull_request_url} target="_blank" rel="noopener">commit</a>`

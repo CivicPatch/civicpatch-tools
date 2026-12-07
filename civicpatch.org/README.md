@@ -76,6 +76,7 @@ A page the visitor can't view redirects to `/`.
 
 - View a jurisdiction page and all its data: people, history, roles, posts, organizations and
   memberships.
+- Read the activity as an Atom feed at `/activities.xml`, with who did what.
 - Read the OAuth discovery documents MCP clients start from: `/.well-known/oauth-protected-resource`
   and Supabase's authorization-server document, served on our origin.
 
@@ -248,7 +249,8 @@ its source; nothing is kept in a file.
    > ICC Code Solutions' text library (https://www.icccodesolutions.org/text-library/, the state's
    > `div.state` links) as kind `code`, listed_by `ICC Code Solutions`; and each charter list in
    > `plans/research/charter-lists/2026-12-06-research-state-charter-lists.md` for the state as kind
-   > `charter`, with its source, date and names as the list gives them. Settle any refused entry by
+   > `charter`, with its source, date and names as the list gives them, and `level` `local` or `counties`
+   > when the list covers only one. Settle any refused entry by
    > investigating, then show me what changed.
 
    Also ask for Municode's (kind `code`, listed_by `Municode`, listed_by_url
