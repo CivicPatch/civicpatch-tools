@@ -147,7 +147,7 @@ _LAWLESS_TOWN = "ocd-jurisdiction/country:us/state:zz/place:route_lawless_town/g
 _APPOINTED_CLERK = json.dumps({
     "posts": [{"role": "zz-route-clerk", "label": "Town Clerk", "organization_id": "Town Officers",
                "sources": [{"url": "https://example.gov/clerk", "note": "the board appoints a clerk",
-                            "extras": {"source_page_id": "p1", "matched_in": "sentence"}}],
+                            "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
                "extras": {"selection_method": "appointed"}}],
     "extras": {"governing_law_collected_at": "2026-12-04T00:00:00Z"},
 })

@@ -32,7 +32,7 @@ erDiagram
         text_null       geoid               "240: the entry's geoid, written by the sync"
         text_null       wiki_url            "240: the entry's wiki_url, written by the sync"
         text_null       extras_government_form "cp.org's own, set by a person or a scrape, never by the open-data sync; check: the ten GovernmentForm values (251 added village_board, 265 county_court, 268 plantation, each a state's own form); null = the config files decide"
-        jsonb_null      extras_governing_law "247: what law governs the place (charter, general law, none found), as the governing_law_collector last found it; shape is shared.schemas.GoverningLaw, which points at its governing_law_source_pages rows by id; its collected_at is the collector's early-exit check; null = never collected"
+        jsonb_null      extras_governing_law "247: what law governs the place (charter, general law, none found), as the governing_law_collector last found it; shape is shared.schemas.GoverningLaw, which points at its law_versions rows by id; its collected_at is the collector's early-exit check; null = never collected"
         jsonb_null      extras_organizations "252: what the governing law says the government is made of, a flat list of OCD Posts each naming its organization_id (shared.schemas.GoverningLawOrganizations); written only by the organizations collector; its posts' selection_method overrides the role's for this jurisdiction's fold; null = not yet read"
         timestamptz_null updated_at
     }
@@ -239,19 +239,29 @@ erDiagram
         timestamptz     created_at          "default: now()"
     }
 
-    governing_law_source_pages {
-        uuid            id                  PK  "247: the governing_law_collector's own pages, apart from source_pages (the people scrape's), whose run, changeset and relevance columns mean nothing here. default gen_random_uuid()"
+    law_versions {
+        uuid            id                  PK  "247: the texts the governing_law_collector read, apart from source_pages (the people scrape's), whose run, changeset and relevance columns mean nothing here. default gen_random_uuid()"
         text            jurisdiction_ocdid  FK  "idx. The jurisdiction it was collected for"
         text            source_url          "check: <> ''"
-        text            page_hash           "sha256 of the markdown"
-        text            cache_path          "governing_law/<sha256>.md in the artifacts bucket: content-addressed, so a statute collected for many jurisdictions is one object and many rows"
+        text            kind                "278: a LawKind, unchecked"
+        uuid            text_blob_id        FK  "278: blobs; the markdown. A reuse points at the same blob"
         timestamptz     collected_at        "default now()"
     }
 
-    law_sources {
-        uuid            id                  PK  "274: where a place's law is and what lists say it has (shared.schemas.LawSource), changed one row at a time; read by pipeline 1. default gen_random_uuid()"
+    blobs {
+        uuid            id                  PK  "275: one row per stored object; a table that needs a file points here by blob_id. default gen_random_uuid()"
+        text            bucket              "idx: unique (bucket, key); check: <> ''"
+        text            key                 "the content's sha256: the same bytes in a bucket are one object and one row; check: <> ''"
+        text            sha256              "check: <> ''"
+        text            content_type        "check: <> ''"
+        bigint          size_bytes          "check: >= 0"
+        timestamptz     created_at          "default now()"
+    }
+
+    laws {
+        uuid            id                  PK  "274: where a place's law is and what lists say it has (shared.schemas.Law), changed one row at a time; read by pipeline 1. default gen_random_uuid()"
         text            jurisdiction_ocdid  FK  "idx: unique (jurisdiction_ocdid, kind, url)"
-        text            kind                "unchecked: the model's LawSourceKind is the list"
+        text            kind                "unchecked: the model's LawKind is the list"
         text_null       url                 "check: <> ''; NULL when a list only says it exists"
         text_null       listed_by           "check: <> ''. The list that says so; check: set with listed_by_url. check: exactly one of listed_by_url, added_by_user_id"
         text_null       listed_by_url       "idx: unique (jurisdiction_ocdid, listed_by_url) where not null; check: <> ''. Saving a list finds its rows by it"
@@ -432,9 +442,10 @@ erDiagram
     jurisdictions ||--o{ source_records : "jurisdiction_ocdid"
     jurisdictions ||--o{ source_pages : "jurisdiction_ocdid"
     pipeline_runs ||--o{ source_pages : "pipeline_run_id"
-    jurisdictions ||--o{ governing_law_source_pages : "jurisdiction_ocdid"
-    jurisdictions ||--o{ law_sources : "jurisdiction_ocdid"
-    users ||--o{ law_sources : "added_by_user_id"
+    jurisdictions ||--o{ law_versions : "jurisdiction_ocdid"
+    blobs ||--o{ law_versions : "text_blob_id"
+    jurisdictions ||--o{ laws : "jurisdiction_ocdid"
+    users ||--o{ laws : "added_by_user_id"
     changesets ||--o{ source_pages : "changeset_id"
     source_pages ||--o{ source_pages : "unchanged_since_source_page_id"
     jurisdictions ||--o{ changesets : "jurisdiction_ocdid"

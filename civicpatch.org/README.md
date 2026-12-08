@@ -107,11 +107,11 @@ A page the visitor can't view redirects to `/`.
 - Edit any jurisdiction field cp.org owns, saved at once with no PR, through
   `PATCH /api/v1/jurisdictions/{ocdid}`, or the MCP tool `update_jurisdiction`, which takes the same
   body: its government form, governing law and the organizations its law sets up; maintainers and the
-  service key. Its law sources, one row at a time, through `POST /api/v1/jurisdictions/{ocdid}/law_sources`
-  and `PUT` or `DELETE` `.../law_sources/{id}`, or the MCP tools `add_law_source`, `update_law_source` and
-  `remove_law_source`; maintainers only, since a row added by hand is its maintainer's. A whole list's law
-  sources at once through `POST /api/v1/law_source_lists`, or the MCP tool `save_law_source_list`, and a state's
-  saved lists read through `GET /api/v1/law_source_lists?state=` or `get_law_source_lists`; maintainers only,
+  service key. Its laws, one row at a time, through `POST /api/v1/jurisdictions/{ocdid}/laws`
+  and `PUT` or `DELETE` `.../laws/{id}`, or the MCP tools `add_law_source`, `update_law_source` and
+  `remove_law_source`; maintainers only, since a row added by hand is its maintainer's. A whole list's
+  laws at once through `POST /api/v1/law_lists`, or the MCP tool `save_law_source_list`, and a state's
+  saved lists read through `GET /api/v1/law_lists?state=` or `get_law_source_lists`; maintainers only,
   the same as one row. A maintainer's agent key reaches all of them only
   through the MCP tools; the routes refuse it.
 - Edit a post's headcount and tracked state; delete a post, or fold it into another.
@@ -121,7 +121,7 @@ A page the visitor can't view redirects to `/`.
   `POST /api/v1/claims` with entity `organization`, field `roles` and value `{role, label}`.
   Accept adds a role its law and config miss (an office made by ordinance); reject removes one
   (an office voted away). A rerun of the organizations collector never undoes it.
-- Store a collected governing-law source page; the service key may too.
+- Store a collected law version; the service key may too.
 - Scrape a single jurisdiction; read pipeline run details; resume a paused run.
 - Run a curated-sheet import and publish what it produced. Starting one is paused in the UI;
   `POST /api/v1/imports` still accepts it.
@@ -236,41 +236,39 @@ for batched uploads `start_roster_comparison`, `add_roster_comparison_rows`,
 `finish_roster_comparison`. Each mirrors one `/api/v1/` route. A draft belongs to whoever started
 it and expires after a day.
 
-### Save a list's law sources
+### Save a list's laws
 
-A list (a publisher's code directory, a state's charter list) becomes law source rows through the MCP tool
+A list (a publisher's code directory, a state's charter list) becomes law rows through the MCP tool
 `save_law_source_list`; a maintainer's agent key reaches it only through MCP. The agent reads each list from
 its source; nothing is kept in a file.
 
-1. Deploy: a PR from `dev` to `main`. It worked when `get_jurisdiction` lists `law_sources` for any place.
+1. Deploy: a PR from `dev` to `main`. It worked when `get_jurisdiction` lists `laws` for any place.
 2. Connect your agent (above).
-3. For each state, ask your agent to save its lists:
-   > Save `<state>`'s law source lists with `save_law_source_list`, one call per list:
-   > ICC Code Solutions' text library (https://www.icccodesolutions.org/text-library/, the state's
-   > `div.state` links) as kind `code`, listed_by `ICC Code Solutions`; and each charter list in
-   > `plans/research/charter-lists/2026-12-06-research-state-charter-lists.md` for the state as kind
-   > `charter`, with its source, date and names as the list gives them, and `level` `local` or `counties`
-   > when the list covers only one. Settle any refused entry by
-   > investigating, then show me what changed.
-
-   Also ask for Municode's (kind `code`, listed_by `Municode`, listed_by_url
-   `https://library.municode.com/<xx>`). Municode refuses agents, so the tool tells the agent to hand
-   you its url (`https://api.municode.com/Clients/stateAbbr?stateAbbr=<XX>`): open it in a browser and
-   paste the JSON back.
-
-   For Vermont, also its charter index:
-   > Save https://legislature.vermont.gov/statutes/title/24APPENDIX as kind `charter`: each chapter's
-   > place name ("Town of Stowe", without "Chapter 153 :") and its `/statutes/fullchapter/` url; leave
-   > out repealed chapters.
+3. For each state, ask your agent: "Save `<state>`'s law lists." The tool tells it where the lists
+   are (ICC's text library, Municode, the state's own charter lists) and to ask you for any it can't fetch:
+   it hands you the url to open in a browser, and you paste what it shows back.
 4. It worked when the answer's `added` names the list's places and nothing is left refused. Saving the
    same list again answers with no changes.
 
 A session that stops halfway loses nothing saved: ask again, and the agent reads which lists are saved
 (`get_law_source_lists`) and does the rest. Later rounds are prompts too:
-- Once a year, per state: "Recheck `<state>`'s law source lists: fetch each saved list again from its url
+- Once a year, per state: "Recheck `<state>`'s law lists: fetch each saved list again from its url
   and save it." Each answer shows only what changed.
-- When a state's publishers or lists may have changed: "Re-research `<state>`'s law sources with the
+- When a state's publishers or lists may have changed: "Re-research `<state>`'s laws with the
   state-offices skill, then save every list found."
+
+### The blobs bucket (one time, before the first deploy that stores blobs)
+
+Every stored file is a `blobs` row over the private `civicpatch-blobs` bucket (`lib/buckets.py`).
+
+1. Make the buckets: `cd ~/CivicPatch/cp-infrastructure && mise run tf-plan`, then `mise run tf-apply`. It worked
+   when a second `mise run tf-plan` shows no changes.
+2. If the app's R2 token lists its buckets, add `civicpatch-blobs` to it in the Cloudflare dashboard. It worked
+   when a put and a presigned get of a test object in that bucket succeed with the app's key.
+3. Deploy cp-infrastructure's `apps/civicpatch` manifests, which set `STORAGE_BLOBS_BUCKET`. It worked when
+   `kubectl exec` into the app and a worker prints `civicpatch-blobs` for `printenv STORAGE_BLOBS_BUCKET`.
+4. Dev: `cd ~/CivicPatch/civicpatch-tools && docker compose up -d civicpatch-org-s2 civicpatch-org-s2-proxy`. It
+   worked when `docker compose logs civicpatch-org-s2` lists `civicpatch-blobs-nonprod` among its buckets.
 
 ## Local setup
 

@@ -55,4 +55,17 @@
 .governing-law__quote p {
   margin: 0.5rem 0;
 }
+
+/* Laws: kind, link, source and a control; each row is a `governing-law__row`. */
+.governing-law__laws {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr) auto auto;
+  column-gap: 1rem;
+}
+
+.governing-law__error {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--error);
+}
 }

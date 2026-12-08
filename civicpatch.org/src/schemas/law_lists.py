@@ -4,8 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from schemas.law_sources import SavedLawSource
-from shared.schemas import JurisdictionLevel, LawSourceKind
+from schemas.laws import SavedLaw
+from shared.schemas import JurisdictionLevel, LawKind
 
 MAX_LIST_ENTRIES = 5000
 
@@ -19,11 +19,11 @@ class ListEntry(BaseModel, frozen=True):
     jurisdiction_ocdid: str | None = None
 
 
-class LawSourceList(BaseModel):
-    """`POST /api/v1/law_source_lists`: one list, every place it names. Its rows are found again by `listed_by_url`."""
+class LawList(BaseModel):
+    """`POST /api/v1/law_lists`: one list, every place it names. Its rows are found again by `listed_by_url`."""
 
     state: str = Field(pattern=r"^[a-z]{2}$")
-    kind: LawSourceKind
+    kind: LawKind
     listed_by: str = Field(min_length=1)
     listed_by_url: str = Field(min_length=1)
     as_of: date | None = None
@@ -38,7 +38,7 @@ class SavedListSummary(BaseModel):
 
     listed_by: str
     listed_by_url: str
-    kind: LawSourceKind
+    kind: LawKind
     as_of: date | None
     row_count: int
 
@@ -63,16 +63,16 @@ class ListRefusedDetail(BaseModel):
     problems: list[EntryProblem]
 
 
-class ChangedLawSource(BaseModel):
-    before: SavedLawSource
-    after: SavedLawSource
+class ChangedLaw(BaseModel):
+    before: SavedLaw
+    after: SavedLaw
 
 
 class SavedList(BaseModel):
-    added: list[SavedLawSource]
-    changed: list[ChangedLawSource]
+    added: list[SavedLaw]
+    changed: list[ChangedLaw]
     unchanged_count: int
     # Another row of the place already has the entry's link: a person's or another list's.
-    already_present: list[SavedLawSource]
+    already_present: list[SavedLaw]
     # The list named these places before and doesn't now; their rows are kept.
-    no_longer_listed: list[SavedLawSource]
+    no_longer_listed: list[SavedLaw]

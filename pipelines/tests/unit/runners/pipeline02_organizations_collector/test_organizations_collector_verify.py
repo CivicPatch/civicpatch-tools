@@ -46,7 +46,7 @@ _LAW = GoverningLaw(
     kind=GoverningLawKind.CHARTER,
     classification="town",
     found_by=FoundBy.STATE_INDEX,
-    source_page_ids=["charter", "statute"],
+    law_version_ids=["charter", "statute"],
     collected_at=datetime(2026, 10, 20, tzinfo=timezone.utc),
     cost_usd=None,
 )
@@ -74,7 +74,7 @@ def test_one_quoted_answer_of_two_makes_the_post():
     assert (member.role, member.organization_id) == ("member", "Select Board")
     assert member.extras.selection_method == SelectionMethod.ELECTED_BY_VOTERS
     [source] = member.sources
-    assert (source.url, source.extras.source_page_id) == (_CHARTER.source_url, "charter")
+    assert (source.url, source.extras.law_version_id) == (_CHARTER.source_url, "charter")
     assert source.note == "The Selectboard shall consist of five members elected at large."
     assert source.extras.matched_in == QuoteScope.SENTENCE
 
@@ -139,14 +139,14 @@ def test_the_charter_wins_over_the_general_law():
 
     [clerk] = outcomes.posts
     assert clerk.extras.selection_method == SelectionMethod.APPOINTED
-    assert [source.extras.source_page_id for source in clerk.sources] == ["charter", "statute"]
+    assert [source.extras.law_version_id for source in clerk.sources] == ["charter", "statute"]
 
 
 def test_the_general_law_answers_where_the_charter_is_silent():
     outcomes = _outcomes([_claim(_CLERK, "The town clerk shall be elected at the annual meeting", FilledBy.ELECTED_BY_VOTERS)] * 2)
 
     [clerk] = outcomes.posts
-    assert [source.extras.source_page_id for source in clerk.sources] == ["statute"]
+    assert [source.extras.law_version_id for source in clerk.sources] == ["statute"]
 
 
 def test_a_stated_method_wins_over_not_stated():
@@ -191,7 +191,7 @@ def test_a_page_that_shows_the_method_wins_over_one_that_only_names_the_office()
 
     found = citation(_claim(_MANAGER, _CHOOSE, FilledBy.APPOINTED), pages, _LAW, _VERMONT)
 
-    assert found is not None and (found.source_page_id, found.selection_method) == ("appoints", SelectionMethod.APPOINTED)
+    assert found is not None and (found.law_version_id, found.selection_method) == ("appoints", SelectionMethod.APPOINTED)
 
 
 def test_the_same_quote_twice_is_cited_once():

@@ -6,7 +6,8 @@ import json
 import pytest
 from runners.pipeline01_governing_law_collector import converters
 from runners.pipeline01_governing_law_collector.finders import crawl, ecode360
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawKind, LawTarget
+from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawTarget
+from shared.schemas import LawKind
 
 pytestmark = pytest.mark.unit
 

@@ -7,7 +7,7 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from shared.utils.email_utils import is_valid_email
 from shared.utils.phone_utils import normalize_phone_number
-from shared.utils.url_utils import is_web_url
+from shared.utils.url_utils import is_web_url, refuse_non_web_url
 from shared.utils.statuses import OrganizationPlacedBy
 
 
@@ -527,17 +527,6 @@ class FoundBy(StrEnum):
     MAINTAINER = "maintainer"
 
 
-class GoverningLawSourcePage(BaseModel):
-    """A `governing_law_source_pages` row, as the API answers it: the text is fetched by id."""
-
-    id: str
-    jurisdiction_ocdid: str
-    source_url: str
-    page_hash: str
-    cache_path: str
-    collected_at: datetime
-
-
 class GoverningLaw(BaseModel):
     """What law governs a jurisdiction, as the governing_law_collector last found it: the
     contract of `jurisdictions.extras_governing_law`."""
@@ -545,8 +534,8 @@ class GoverningLaw(BaseModel):
     kind: GoverningLawKind
     classification: str | None
     found_by: FoundBy
-    # Its `governing_law_source_pages` rows; empty for none_found.
-    source_page_ids: List[str] = []
+    # Its `law_versions` rows; empty for none_found.
+    law_version_ids: List[str] = []
     collected_at: datetime
     # None when the provider stated no cost, as grounded Gemini does.
     cost_usd: Decimal | None
@@ -567,8 +556,8 @@ class QuoteScope(StrEnum):
 
 
 class SourceExtras(BaseModel):
-    # The cached text the quote was checked against.
-    source_page_id: str
+    # The law version the quote was checked against.
+    law_version_id: str
     matched_in: QuoteScope
 
 
@@ -618,7 +607,7 @@ class GoverningLawOrganizations(BaseModel):
         return {post.role: post.extras.selection_method for post in self.posts if post.extras.selection_method is not None}
 
 
-class LawSourceKind(StrEnum):
+class LawKind(StrEnum):
     """Set by where a row came from, never by reading the text."""
 
     # A state's constitution, on the state jurisdiction.
@@ -635,16 +624,32 @@ class LawSourceKind(StrEnum):
     BALLOT_CHOICE = "ballot_choice"
 
 
-class LawSource(BaseModel):
-    """One row of the `law_sources` table, as a list or a person states it."""
+class LawVersion(BaseModel):
+    """A `law_versions` row, as the API answers it: the text is fetched by id."""
 
-    kind: LawSourceKind
+    id: str
+    jurisdiction_ocdid: str
+    source_url: str
+    kind: LawKind
+    text_blob_id: str
+    collected_at: datetime
+
+
+class Law(BaseModel):
+    """One row of the `laws` table, as a list or a person states it."""
+
+    kind: LawKind
     # Where the text is; None when a list only says it exists.
     url: str | None = None
     # The list that says so; None on a row a person added.
     listed_by: str | None = Field(default=None, min_length=1)
     listed_by_url: str | None = None
     as_of: date | None = None
+
+    @field_validator("url", "listed_by_url")
+    @classmethod
+    def validate_links(cls, url: str | None) -> str | None:
+        return refuse_non_web_url(url)
 
 
 class JurisdictionExtras(BaseModel):

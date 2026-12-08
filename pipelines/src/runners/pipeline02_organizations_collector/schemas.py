@@ -90,7 +90,7 @@ class Citation(BaseModel):
     answers: which kind of page it is on, and the method it supports."""
 
     quote: SupportingQuote
-    source_page_id: str
+    law_version_id: str
     source_url: str
     page_kind: GoverningLawKind
     # None when it only establishes the office.

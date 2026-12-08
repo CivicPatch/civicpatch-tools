@@ -9,10 +9,10 @@ import database.jurisdictions as jurisdictions_db
 import services.extras_organizations as extras_organizations_service
 import services.government_form as government_form_service
 import services.jurisdiction_extras as jurisdiction_extras_service
-import services.law_sources as law_sources_service
+import services.laws as laws_service
 from routers.mcp_caller import maintainer_id
-from schemas.law_source_lists import LawSourceList
-from schemas.law_sources import LawSourceChange
+from schemas.law_lists import LawList
+from schemas.laws import LawChange
 from shared.schemas import JurisdictionExtras
 
 # Raised as a ToolError so the agent reads why; the SDK hides any other exception's message.
@@ -22,17 +22,17 @@ AGENT_REFUSALS = (
     *jurisdiction_extras_service.UNKNOWN_JURISDICTION,
     government_form_service.GovernmentFormNotAtLevel,
     extras_organizations_service.UnknownRole,
-    law_sources_service.UnknownJurisdiction,
-    law_sources_service.UnknownLawSource,
-    law_sources_service.DuplicateLawSource,
-    law_sources_service.ListRefused,
+    laws_service.UnknownJurisdiction,
+    laws_service.UnknownLaw,
+    laws_service.DuplicateLaw,
+    laws_service.ListRefused,
 )
 
 
 def add_jurisdiction_tools(server: MCPServer) -> None:
     server.add_tool(
         get_jurisdiction,
-        description="A jurisdiction's own fields: government form, governing law, organizations and law sources.",
+        description="A jurisdiction's own fields: government form, governing law, organizations, and its law sources under `laws`.",
     )
     server.add_tool(
         update_jurisdiction,
@@ -52,7 +52,7 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
     server.add_tool(
         update_law_source,
         description=(
-            "Set one law source's kind and url, named by its id from get_jurisdiction; who listed or added it stays. "
+            "Set one law source's kind and url, named by its id in get_jurisdiction's `laws`; who listed or added it stays. "
             "Other rows are untouched. "
             "Returns the jurisdiction's law sources."
         ),
@@ -73,14 +73,22 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
             "heading), and a jurisdiction_ocdid only where you are sure. An entry with no single jurisdiction refuses "
             "the whole call, nothing saved: settle each, by investigating if needed, and send the list again. "
             "Answers with every row added or changed (before and after: check any that look wrong), rows already "
-            "present elsewhere, and places the list no longer names, which keep their rows. A list whose page "
-            "refuses you (a 403, a challenge) is the user's to fetch: give them its url to open in a browser, ask "
-            "them to paste what it shows, and save that. Never work around a refusal."
+            "present elsewhere, and places the list no longer names, which keep their rows. A state's lists: the two "
+            "code directories, ICC Code Solutions' text library (https://www.icccodesolutions.org/text-library/, the "
+            "state's div.state links) and Municode (https://api.municode.com/Clients/stateAbbr?stateAbbr=<XX>), both "
+            "kind code and no level; and the state's own charter lists, from its Secretary of State, legislature or "
+            "municipal league, kind charter and the level each covers. Leave out special districts and agencies. "
+            "Before saving a charter list, check what it is for and whether it names every charter place of its "
+            "level: a list kept for another purpose can be a subset. Tell the user what you found, and look for a "
+            "fuller list to save beside it. "
+            "Try every list yourself. For any you can't get (refused, challenged, not found, unreadable), tell the "
+            "user what failed and exactly how to resolve it, such as a url to open in a browser and paste back, "
+            "then save what they give you. Never work around a refusal."
         ),
     )
     server.add_tool(
         remove_law_source,
-        description="Remove one law source, named by its id from get_jurisdiction. Returns the jurisdiction's law sources.",
+        description="Remove one law source, named by its id in get_jurisdiction's `laws`. Returns the jurisdiction's law sources.",
     )
 
 
@@ -102,30 +110,30 @@ async def update_jurisdiction(jurisdiction_ocdid: str, extras: JurisdictionExtra
     return details.model_dump(mode="json")
 
 
-async def add_law_source(jurisdiction_ocdid: str, law_source: LawSourceChange, ctx: Context) -> dict:
+async def add_law_source(jurisdiction_ocdid: str, law_source: LawChange, ctx: Context) -> dict:
     try:
-        await law_sources_service.add_law_source(jurisdiction_ocdid, law_source, maintainer_id(ctx))
+        await laws_service.add_law(jurisdiction_ocdid, law_source, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
     return await _law_sources(jurisdiction_ocdid)
 
 
-async def update_law_source(jurisdiction_ocdid: str, law_source_id: str, law_source: LawSourceChange, ctx: Context) -> dict:
+async def update_law_source(jurisdiction_ocdid: str, law_source_id: str, law_source: LawChange, ctx: Context) -> dict:
     try:
-        await law_sources_service.update_law_source(jurisdiction_ocdid, law_source_id, law_source, maintainer_id(ctx))
+        await laws_service.update_law(jurisdiction_ocdid, law_source_id, law_source, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
     return await _law_sources(jurisdiction_ocdid)
 
 
 async def get_law_source_lists(state: str) -> dict:
-    lists = await law_sources_service.get_law_source_lists(state)
+    lists = await laws_service.get_law_lists(state)
     return {"law_source_lists": [summary.model_dump(mode="json") for summary in lists]}
 
 
-async def save_law_source_list(law_source_list: LawSourceList, ctx: Context) -> dict:
+async def save_law_source_list(law_source_list: LawList, ctx: Context) -> dict:
     try:
-        answer = await law_sources_service.save_law_source_list(law_source_list, maintainer_id(ctx))
+        answer = await laws_service.save_law_list(law_source_list, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
     return answer.model_dump(mode="json")
@@ -133,12 +141,12 @@ async def save_law_source_list(law_source_list: LawSourceList, ctx: Context) -> 
 
 async def remove_law_source(jurisdiction_ocdid: str, law_source_id: str, ctx: Context) -> dict:
     try:
-        await law_sources_service.remove_law_source(jurisdiction_ocdid, law_source_id, maintainer_id(ctx))
+        await laws_service.remove_law(jurisdiction_ocdid, law_source_id, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
     return await _law_sources(jurisdiction_ocdid)
 
 
 async def _law_sources(jurisdiction_ocdid: str) -> dict:
-    law_sources = await law_sources_service.get_law_sources(jurisdiction_ocdid)
+    law_sources = await laws_service.get_laws(jurisdiction_ocdid)
     return {"law_sources": [law_source.model_dump(mode="json") for law_source in law_sources]}

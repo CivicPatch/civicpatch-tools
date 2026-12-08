@@ -93,3 +93,11 @@ def test_same_domain_rejects_another_host():
 
 def test_same_domain_rejects_a_link_with_no_host():
     assert not url_utils.same_domain("https://townofrowley.net/", "/board-selectmen")
+
+
+def test_a_link_must_be_a_web_address_or_absent():
+    assert url_utils.refuse_non_web_url(None) is None
+    assert url_utils.refuse_non_web_url("https://library.municode.com/ca/fresno") == "https://library.municode.com/ca/fresno"
+    for bad in ("javascript:alert(1)", "ftp://example.gov/charter", "https://localhost/charter"):
+        with pytest.raises(ValueError):
+            url_utils.refuse_non_web_url(bad)

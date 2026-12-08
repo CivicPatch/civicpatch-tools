@@ -3,10 +3,10 @@ only, never another list's or a person's."""
 
 import pytest
 
-from core.law_source_lists import placed, refusal_message, save_plan
-from schemas.law_source_lists import EntryProblemKind, LawSourceList, ListEntry
-from schemas.law_sources import SavedLawSource
-from shared.schemas import LawSourceKind
+from core.law_lists import placed, refusal_message, save_plan
+from schemas.law_lists import EntryProblemKind, LawList, ListEntry
+from schemas.laws import SavedLaw
+from shared.schemas import LawKind
 from shared.utils.list_matching import Jurisdiction
 
 pytestmark = pytest.mark.unit
@@ -16,15 +16,15 @@ ALAMEDA_COUNTY = Jurisdiction(id="ocd-jurisdiction/country:us/state:ca/county:al
 FRESNO = Jurisdiction(id="ocd-jurisdiction/country:us/state:ca/place:fresno/government", name="Fresno city")
 STATE = [ALAMEDA, ALAMEDA_COUNTY, FRESNO]
 LIST_URL = "https://library.municode.com/ca"
-CODES = LawSourceList(
-    state="ca", kind=LawSourceKind.CODE, listed_by="Municode", listed_by_url=LIST_URL, entries=[ListEntry(name="Fresno")]
+CODES = LawList(
+    state="ca", kind=LawKind.CODE, listed_by="Municode", listed_by_url=LIST_URL, entries=[ListEntry(name="Fresno")]
 )
 FRESNO_URL = "https://library.municode.com/ca/fresno"
 
 
-def _row(ocdid: str, url: str | None, listed_by_url: str | None = LIST_URL, row_id: str = "row-1") -> SavedLawSource:
+def _row(ocdid: str, url: str | None, listed_by_url: str | None = LIST_URL, row_id: str = "row-1") -> SavedLaw:
     listed = {"listed_by": "Municode", "listed_by_url": listed_by_url} if listed_by_url else {"added_by_user_id": "user-1"}
-    return SavedLawSource(id=row_id, jurisdiction_ocdid=ocdid, kind=LawSourceKind.CODE, url=url, **listed)
+    return SavedLaw(id=row_id, jurisdiction_ocdid=ocdid, kind=LawKind.CODE, url=url, **listed)
 
 
 def test_a_name_one_jurisdiction_has_is_placed_there():
@@ -72,7 +72,7 @@ def test_the_refusal_names_each_entry_and_its_candidates():
 def test_a_new_place_is_added():
     plan = save_plan(CODES, {FRESNO.id: ListEntry(name="Fresno", url=FRESNO_URL)}, [])
 
-    assert [(ocdid, law_source.url, law_source.listed_by_url) for ocdid, law_source in plan.added] == [(FRESNO.id, FRESNO_URL, LIST_URL)]
+    assert [(ocdid, law.url, law.listed_by_url) for ocdid, law in plan.added] == [(FRESNO.id, FRESNO_URL, LIST_URL)]
 
 
 def test_the_lists_own_row_is_left_alone_if_the_same_and_changed_if_not():

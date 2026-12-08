@@ -21,7 +21,7 @@ _CHARTER = GoverningLaw(
     kind=GoverningLawKind.CHARTER,
     classification="town",
     found_by=FoundBy.STATE_INDEX,
-    source_page_ids=["5d3e2c6a-0c4b-4b8e-9a2d-1f6e7c8b9a01"],
+    law_version_ids=["5d3e2c6a-0c4b-4b8e-9a2d-1f6e7c8b9a01"],
     collected_at=datetime(2026, 10, 18, 12, tzinfo=timezone.utc),
     cost_usd=None,
 )
@@ -29,7 +29,7 @@ _GENERAL_LAW = GoverningLaw(
     kind=GoverningLawKind.GENERAL_LAW,
     classification="town",
     found_by=FoundBy.SEARCH,
-    source_page_ids=[],
+    law_version_ids=[],
     collected_at=datetime(2027, 10, 18, 12, tzinfo=timezone.utc),
     cost_usd=Decimal("0.0031"),
 )

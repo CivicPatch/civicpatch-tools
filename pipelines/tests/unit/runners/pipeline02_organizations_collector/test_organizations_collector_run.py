@@ -64,12 +64,12 @@ _CONFIG = merged_config(
 _STATUTE = "- **§ 871. Officers**\nThe town officers shall be elected at the annual meeting.\n"
 
 
-def _governing_law(source_page_ids: list[str], kind: GoverningLawKind = GoverningLawKind.CHARTER) -> GoverningLaw:
+def _governing_law(law_version_ids: list[str], kind: GoverningLawKind = GoverningLawKind.CHARTER) -> GoverningLaw:
     return GoverningLaw(
-        kind=kind if source_page_ids else GoverningLawKind.NONE_FOUND,
+        kind=kind if law_version_ids else GoverningLawKind.NONE_FOUND,
         classification="town",
         found_by=FoundBy.STATE_INDEX,
-        source_page_ids=source_page_ids,
+        law_version_ids=law_version_ids,
         collected_at=datetime(2026, 10, 19, tzinfo=timezone.utc),
         cost_usd=None,
     )
@@ -121,7 +121,7 @@ async def _walk(
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
-    api.get_governing_law_source_page = AsyncMock(
+    api.get_law_version = AsyncMock(
         side_effect=lambda _client, _logger, _ocdid, page_id: {"id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "text": pages[page_id]}
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=stored)
@@ -224,7 +224,7 @@ def _stored_answer() -> GoverningLawOrganizations:
     """Another town's answer from the same page: it cites that town's row for the page."""
     member = GoverningLawPost(
         role="member", label="Selectboard member", organization_id="Select Board", maximum_memberships=5,
-        sources=[Source(url=f"{_CHAPTERS}/page-1", note="five members", extras=SourceExtras(source_page_id="other-town-row", matched_in=QuoteScope.SENTENCE))],
+        sources=[Source(url=f"{_CHAPTERS}/page-1", note="five members", extras=SourceExtras(law_version_id="other-town-row", matched_in=QuoteScope.SENTENCE))],
     )
     return GoverningLawOrganizations(
         posts=[member], extras=GoverningLawOrganizationsExtras(governing_law_collected_at=datetime(2026, 10, 1, tzinfo=timezone.utc), input_hash="7c21")
@@ -240,7 +240,7 @@ async def test_an_answer_read_from_the_same_inputs_is_copied_without_asking_the_
     [call] = run.api.patch_jurisdiction_extras.await_args_list
     written = call.args[2].extras_organizations
     assert [post.label for post in written.posts] == ["Selectboard member"]
-    assert written.posts[0].sources[0].extras.source_page_id == "page-1"
+    assert written.posts[0].sources[0].extras.law_version_id == "page-1"
     assert written.extras.governing_law_collected_at == datetime(2026, 10, 19, tzinfo=timezone.utc)
     assert written.extras.input_hash == run.api.get_extras_organizations_by_input_hash.await_args.args[3]
 
@@ -281,7 +281,7 @@ async def _walk_asking(model_answers: list[Exception | dict]) -> _Run:
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
-    api.get_governing_law_source_page = AsyncMock(
+    api.get_law_version = AsyncMock(
         return_value={"id": "page-1", "source_url": f"{_CHAPTERS}/page-1", "text": _SHORT_CHARTER}
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=None)

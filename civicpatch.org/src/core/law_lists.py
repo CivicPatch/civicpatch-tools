@@ -5,9 +5,9 @@ from collections import defaultdict
 
 from pydantic import BaseModel
 
-from schemas.law_source_lists import EntryProblem, EntryProblemKind, LawSourceList, ListEntry
-from schemas.law_sources import SavedLawSource
-from shared.schemas import LawSource
+from schemas.law_lists import EntryProblem, EntryProblemKind, LawList, ListEntry
+from schemas.laws import SavedLaw
+from shared.schemas import Law
 from shared.utils.list_matching import CHARTER_NAME_TITLES, Jurisdiction, named
 
 MAX_PROBLEMS_LISTED = 50
@@ -19,11 +19,11 @@ class Placed(BaseModel, frozen=True):
 
 
 class SavePlan(BaseModel, frozen=True):
-    added: list[tuple[str, LawSource]]
-    changed: list[tuple[SavedLawSource, LawSource]]
-    unchanged: list[SavedLawSource]
-    already_present: list[SavedLawSource]
-    no_longer_listed: list[SavedLawSource]
+    added: list[tuple[str, Law]]
+    changed: list[tuple[SavedLaw, Law]]
+    unchanged: list[SavedLaw]
+    already_present: list[SavedLaw]
+    no_longer_listed: list[SavedLaw]
 
 
 def placed(entries: list[ListEntry], jurisdictions: list[Jurisdiction]) -> Placed:
@@ -72,22 +72,22 @@ def _problem_line(problem: EntryProblem) -> str:
     return f"{problem.entry.name}: {problem.problem.value}{ocdids}"
 
 
-def save_plan(law_source_list: LawSourceList, entries: dict[str, ListEntry], existing: list[SavedLawSource]) -> SavePlan:
+def save_plan(law_list: LawList, entries: dict[str, ListEntry], existing: list[SavedLaw]) -> SavePlan:
     """`existing`: every row of the entries' places, and every row of this list."""
-    ours = {row.jurisdiction_ocdid: row for row in existing if row.listed_by_url == law_source_list.listed_by_url}
-    added: list[tuple[str, LawSource]] = []
-    changed: list[tuple[SavedLawSource, LawSource]] = []
-    unchanged: list[SavedLawSource] = []
-    already_present: list[SavedLawSource] = []
+    ours = {row.jurisdiction_ocdid: row for row in existing if row.listed_by_url == law_list.listed_by_url}
+    added: list[tuple[str, Law]] = []
+    changed: list[tuple[SavedLaw, Law]] = []
+    unchanged: list[SavedLaw] = []
+    already_present: list[SavedLaw] = []
     for ocdid, entry in entries.items():
-        wanted = _law_source(law_source_list, entry)
+        wanted = _law(law_list, entry)
         other = _other_with_link(existing, ocdid, wanted)
         row = ours.get(ocdid)
         if other is not None:
             already_present.append(other)
         elif row is None:
             added.append((ocdid, wanted))
-        elif row.law_source() == wanted:
+        elif row.law() == wanted:
             unchanged.append(row)
         else:
             changed.append((row, wanted))
@@ -95,17 +95,17 @@ def save_plan(law_source_list: LawSourceList, entries: dict[str, ListEntry], exi
     return SavePlan(added=added, changed=changed, unchanged=unchanged, already_present=already_present, no_longer_listed=no_longer_listed)
 
 
-def _law_source(law_source_list: LawSourceList, entry: ListEntry) -> LawSource:
-    return LawSource(
-        kind=law_source_list.kind,
+def _law(law_list: LawList, entry: ListEntry) -> Law:
+    return Law(
+        kind=law_list.kind,
         url=entry.url,
-        listed_by=law_source_list.listed_by,
-        listed_by_url=law_source_list.listed_by_url,
-        as_of=law_source_list.as_of,
+        listed_by=law_list.listed_by,
+        listed_by_url=law_list.listed_by_url,
+        as_of=law_list.as_of,
     )
 
 
-def _other_with_link(existing: list[SavedLawSource], ocdid: str, wanted: LawSource) -> SavedLawSource | None:
+def _other_with_link(existing: list[SavedLaw], ocdid: str, wanted: Law) -> SavedLaw | None:
     # The database holds one row per place, kind and url; a link-less row never collides.
     if wanted.url is None:
         return None

@@ -76,7 +76,7 @@ _TAXONOMY = build_taxonomy(
 
 
 def _answer(*posts: tuple[str, str, str]) -> GoverningLawOrganizations:
-    source = {"url": "https://example.gov/charter", "note": "the quote", "extras": {"source_page_id": "p1", "matched_in": "sentence"}}
+    source = {"url": "https://example.gov/charter", "note": "the quote", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}
     return GoverningLawOrganizations.model_validate(
         {
             "posts": [{"role": role, "label": label, "organization_id": name, "sources": [source]} for name, role, label in posts],

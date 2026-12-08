@@ -7,7 +7,8 @@ import pytest
 from runners.pipeline01_governing_law_collector.fetchers import RefusedByHost, plain
 import services.polite as polite
 from runners.pipeline01_governing_law_collector.finders import search
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawKind, LawTarget, LawUrl, TriedReason, TriedUrl
+from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawTarget, LawUrl, TriedReason, TriedUrl
+from shared.schemas import LawKind
 
 pytestmark = pytest.mark.unit
 

@@ -82,7 +82,7 @@ snippet of a source with a link to its section.
      `Website`): an agent cannot open it, plain or by browser (Cloudflare, 403). Stop and hand the
      api url over to be opened in a browser and the JSON saved; never work around the block.
 
-   Save each directory as a list of law sources with the MCP tool `save_law_source_list` (kind
+   Save each directory as a list of laws with the MCP tool `save_law_source_list` (kind
    `code`; listed_by the directory, listed_by_url its page for the state; one entry per place with
    the place's own name, "City of Albany", and its code url). Send names as the list gives them; the
    tool matches them to the state's places and refuses the whole list on any name it can't place,

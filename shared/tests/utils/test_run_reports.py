@@ -3,7 +3,7 @@
 import pytest
 
 from shared.schemas import FoundBy
-from shared.utils.run_reports import GoverningLawReport, GoverningLawSearch, TriedReason, TriedUrl
+from shared.utils.run_reports import GoverningLawReport, GoverningLawSearch, MissDetail, TriedReason, TriedUrl
 
 pytestmark = pytest.mark.unit
 

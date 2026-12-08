@@ -24,7 +24,7 @@ from runners.pipeline01_governing_law_collector.transitions.graph import (
     GOVERNING_LAW_COLLECTOR_TRANSITIONS,
 )
 from runners.pipeline01_governing_law_collector.transitions.main import TRANSITION_MAP
-from shared.schemas import FoundBy, GoverningLawKind, LawSource, LawSourceKind
+from shared.schemas import FoundBy, GoverningLawKind, Law, LawKind
 from shared.utils.layered_config import GovernedBy, GoverningLawConfig
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 
@@ -52,7 +52,7 @@ def _context(config: GoverningLawCollectorConfig | None = None) -> GoverningLawC
         pipeline_run_id="run-1",
         current_state=PipelineRunStatus.INIT,
         data=GoverningLawCollectorData(
-            jurisdiction_ocdid=_OCDID, config=config or GoverningLawCollectorConfig(name="Stowe town", governing_law=None)
+            jurisdiction_ocdid=_OCDID, config=config or GoverningLawCollectorConfig(name="Stowe town", governing_law=None, laws=[])
         ),
     )
 
@@ -68,8 +68,8 @@ async def _run(
     stored = iter(f"page-{n}" for n in range(1, 10))
     reusable = reusable or {}
     api = MagicMock()
-    api.reuse_governing_law_source_page = AsyncMock(side_effect=lambda _client, _ocdid, url: {"id": reusable[url]} if url in reusable else None)
-    api.store_governing_law_source_page = AsyncMock(side_effect=lambda *_: {"id": next(stored)})
+    api.reuse_law_version = AsyncMock(side_effect=lambda _client, _ocdid, url, _kind: {"id": reusable[url]} if url in reusable else None)
+    api.store_law_version = AsyncMock(side_effect=lambda *_: {"id": next(stored)})
     api.patch_jurisdiction_extras = AsyncMock()
     engine_api = MagicMock()
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
@@ -100,10 +100,10 @@ async def test_a_charter_is_fetched_converted_stored_and_written():
     context, api = await _run(answer, fetch)
 
     assert context.current_state == PipelineRunStatus.SUCCESS
-    stored_text = api.store_governing_law_source_page.await_args.args[3]
+    stored_text = api.store_law_version.await_args.args[4]
     assert "<" not in stored_text and "Corporate existence retained" in stored_text
     written = api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law
-    assert (written.kind, written.found_by, written.classification, written.source_page_ids) == (
+    assert (written.kind, written.found_by, written.classification, written.law_version_ids) == (
         GoverningLawKind.CHARTER, FoundBy.STATE_INDEX, "town", ["page-1"]
     )
 
@@ -126,7 +126,7 @@ async def test_a_search_that_confirmed_no_charter_writes_the_statutes_it_stored_
     answer = FinderAnswer(found_by=FoundBy.SEARCH, classification="county", law_urls=_law(statutes=(_STATUTE,)), tried=tried)
     fetch = AsyncMock(side_effect=lambda url, by_browser: _html(url, _TEXT))
 
-    context, _ = await _run(answer, fetch, config=GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON))
+    context, _ = await _run(answer, fetch, config=GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, laws=[]))
 
     assert context.current_state == PipelineRunStatus.SUCCESS
     assert context.data.governed_by == GovernedBy.CHARTER_ELSE_GENERAL_LAW
@@ -139,8 +139,8 @@ async def test_a_search_that_confirmed_no_charter_writes_the_statutes_it_stored_
 async def test_a_place_the_states_charter_list_names_is_reported_as_listed():
     answer = FinderAnswer(found_by=FoundBy.SEARCH, classification="county", law_urls=_law(statutes=(_STATUTE,)))
     fetch = AsyncMock(side_effect=lambda url, by_browser: _html(url, _TEXT))
-    listed = LawSource(kind=LawSourceKind.CHARTER, listed_by="Blue Book")
-    config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, law_sources=[listed])
+    listed = Law(kind=LawKind.CHARTER, listed_by="Blue Book")
+    config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, laws=[listed])
 
     context, _ = await _run(answer, fetch, config=config)
 
@@ -162,7 +162,7 @@ async def test_a_refusal_skips_that_url_and_is_never_retried_by_browser():
     assert [call.args for call in spy.await_args_list] == [(_CHARTER,), (_STATUTE,)]
     assert all(call.kwargs == {"by_browser": False} for call in spy.await_args_list)
     assert context.data.skipped_urls == [_CHARTER]
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.source_page_ids == ["page-1"]
+    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.law_version_ids == ["page-1"]
 
 
 @pytest.mark.asyncio
@@ -189,7 +189,7 @@ async def test_a_url_that_fails_to_fetch_is_skipped_and_the_next_one_stored(erro
     assert context.current_state == PipelineRunStatus.SUCCESS
     assert context.data.skipped_urls == [_CHARTER]
     written = api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law
-    assert (written.kind, written.source_page_ids) == (GoverningLawKind.GENERAL_LAW, ["page-1"])
+    assert (written.kind, written.law_version_ids) == (GoverningLawKind.GENERAL_LAW, ["page-1"])
 
 
 @pytest.mark.asyncio
@@ -201,7 +201,7 @@ async def test_a_dropped_connection_is_tried_again_and_the_page_stored():
 
     assert spy.await_count == 3
     assert context.data.skipped_urls == []
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.source_page_ids == ["page-1"]
+    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.law_version_ids == ["page-1"]
 
 
 @pytest.mark.asyncio
@@ -239,7 +239,7 @@ async def test_a_page_with_no_converter_is_skipped_and_the_next_one_stored():
     assert context.current_state == PipelineRunStatus.SUCCESS
     assert [call.args for call in spy.await_args_list] == [(_CHARTER,), (_STATUTE,)]
     assert context.data.skipped_urls == [_CHARTER]
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.source_page_ids == ["page-1"]
+    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.law_version_ids == ["page-1"]
 
 
 @pytest.mark.asyncio
@@ -253,7 +253,7 @@ async def test_a_nearly_empty_page_is_fetched_once_more_by_browser():
     context, _ = await _run(answer, spy)
 
     assert [call.kwargs["by_browser"] for call in spy.await_args_list] == [False, True]
-    assert context.data.charter_source_page_ids == ["page-1"]
+    assert context.data.charter_law_version_ids == ["page-1"]
 
 
 @pytest.mark.asyncio
@@ -277,7 +277,8 @@ async def test_a_charter_with_its_general_law_is_a_charter_with_both_pages():
     _, api = await _run(answer, fetch)
 
     written = api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law
-    assert (written.kind, written.source_page_ids) == (GoverningLawKind.CHARTER, ["page-1", "page-2"])
+    assert (written.kind, written.law_version_ids) == (GoverningLawKind.CHARTER, ["page-1", "page-2"])
+    assert [call.args[3] for call in api.store_law_version.await_args_list] == [LawKind.CHARTER, LawKind.STATUTE]
 
 
 
@@ -290,8 +291,9 @@ async def test_a_page_another_run_stored_today_is_not_fetched_again():
     context, api = await _run(answer, fetch, reusable={_STATUTE: "stowes-statute"})
 
     assert [call.args for call in fetch.await_args_list] == [(_CHARTER,)]
-    assert context.data.general_law_source_page_ids == ["stowes-statute"]
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.source_page_ids == ["page-1", "stowes-statute"]
+    assert api.reuse_law_version.await_args_list[-1].args[2:] == (_STATUTE, LawKind.STATUTE)
+    assert context.data.general_law_version_ids == ["stowes-statute"]
+    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.law_version_ids == ["page-1", "stowes-statute"]
 
 
 @pytest.mark.asyncio
@@ -303,9 +305,9 @@ async def test_text_the_search_already_read_is_stored_with_no_fetch_and_no_reuse
     context, api = await _run(answer, fetch)
 
     assert [call.args for call in fetch.await_args_list] == [(_STATUTE,)]
-    assert [call.args[2] for call in api.reuse_governing_law_source_page.await_args_list] == [_STATUTE]
-    assert api.store_governing_law_source_page.await_args_list[0].args[3] == _TEXT
-    assert context.data.charter_source_page_ids == ["page-1"]
+    assert [call.args[2] for call in api.reuse_law_version.await_args_list] == [_STATUTE]
+    assert api.store_law_version.await_args_list[0].args[4] == _TEXT
+    assert context.data.charter_law_version_ids == ["page-1"]
 
 
 @pytest.mark.asyncio
@@ -318,7 +320,7 @@ async def test_a_page_nearly_empty_even_by_browser_is_skipped():
     context, _ = await _run(answer, AsyncMock(side_effect=fetch))
 
     assert context.data.skipped_urls == [_CHARTER]
-    assert context.data.general_law_source_page_ids == ["page-1"]
+    assert context.data.general_law_version_ids == ["page-1"]
 
 
 def test_the_text_is_left_out_of_a_dumped_context():

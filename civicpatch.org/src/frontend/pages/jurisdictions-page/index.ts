@@ -38,6 +38,8 @@ import { buildPersonCards } from "../../components/people/person-cards.js";
 import { groupCardsByOrganization, peopleIn } from "./roster-organization-grouping.js";
 import { rosterLede } from "./jurisdiction-lede.js";
 import { renderGoverningLaw } from "./governing-law/governing-law.js";
+import { renderLaws } from "./governing-law/laws.js";
+import { useLaws } from "./governing-law/use-laws.js";
 import { renderRosterDisplay } from "./roster-section.js";
 import { renderCountyLocalities } from "./county-localities.js";
 import { isCountyOcdid, localitiesInCounty } from "./county-localities-model.js";
@@ -184,6 +186,8 @@ function JurisdictionPage({
   });
 
   const renderedData = jurisdiction_data ? JSON.parse(jurisdiction_data) : null;
+  // Kept apart from `jurisdictionData`: each law write answers only its own row.
+  const lawsState = useLaws(jurisdiction_ocdid, renderedData?.laws ?? []);
   // The page is server-rendered; a saved government form answers with the details as they now are.
   const jurisdictionData = renderedData && savedDetails ? { ...renderedData, ...savedDetails } : renderedData;
   // Split rather than decorate: a scrape in flight is a different thing from one waiting on a
@@ -349,6 +353,7 @@ function JurisdictionPage({
                   publishedGroups,
                 )
               : nothing}
+            ${isSignedIn ? renderLaws(lawsState.laws, !!permissions.can_write_config, lawsState.writing, lawsState.error, lawsState.handlers) : nothing}
             ${countyLocalities}
           </div>
         </div>

@@ -125,7 +125,7 @@ services:
     container_name: civicpatch-org-s2
     image: mojatter/s2-server:0.27.0
     environment:
-      S2_SERVER_BUCKETS: civicpatch-artifacts-nonprod,civicpatch-nonprod,civicpatch-debug-nonprod
+      S2_SERVER_BUCKETS: civicpatch-artifacts-nonprod,civicpatch-nonprod,civicpatch-debug-nonprod,civicpatch-blobs-nonprod
     ports:
       - "9001:9001"
     volumes:

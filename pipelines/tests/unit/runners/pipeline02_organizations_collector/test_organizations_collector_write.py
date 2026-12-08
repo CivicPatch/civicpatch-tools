@@ -31,11 +31,11 @@ _OCDID = "ocd-jurisdiction/country:us/state:vt/place:stowe/government"
 _COLLECTED_AT = datetime(2026, 10, 19, tzinfo=timezone.utc)
 _LAW = GoverningLaw(
     kind=GoverningLawKind.CHARTER, classification="town", found_by=FoundBy.STATE_INDEX,
-    source_page_ids=["charter"], collected_at=_COLLECTED_AT, cost_usd=None,
+    law_version_ids=["charter"], collected_at=_COLLECTED_AT, cost_usd=None,
 )
 _MEMBER = GoverningLawPost(
     role="member", label="Selectboard member", organization_id="Select Board", maximum_memberships=5,
-    sources=[Source(url="https://example.gov/charter", note="five members elected at large", extras=SourceExtras(source_page_id="charter", matched_in=QuoteScope.SENTENCE))],
+    sources=[Source(url="https://example.gov/charter", note="five members elected at large", extras=SourceExtras(law_version_id="charter", matched_in=QuoteScope.SENTENCE))],
 )
 
 

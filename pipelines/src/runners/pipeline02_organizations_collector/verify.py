@@ -69,7 +69,7 @@ def unquoted_charter_urls(
     charter_pages = [page for page in pages if page_kind(page, governing_law, governing_law_config) == GoverningLawKind.CHARTER]
     charter_page_ids = {page.id for page in charter_pages}
     governing_posts = [post for post in posts if post.organization_id in governing_bodies]
-    if any(source.extras.source_page_id in charter_page_ids for post in governing_posts for source in post.sources):
+    if any(source.extras.law_version_id in charter_page_ids for post in governing_posts for source in post.sources):
         return []
     return [page.source_url for page in charter_pages]
 
@@ -99,7 +99,7 @@ def citation(
             if quote is not None:
                 return Citation(
                     quote=quote,
-                    source_page_id=page.id,
+                    law_version_id=page.id,
                     source_url=page.source_url,
                     page_kind=page_kind(page, governing_law, governing_law_config),
                     selection_method=wanted,
@@ -176,7 +176,7 @@ def _source(found: Citation) -> Source:
     return Source(
         url=found.source_url,
         note=found.quote.text,
-        extras=SourceExtras(source_page_id=found.source_page_id, matched_in=found.quote.scope),
+        extras=SourceExtras(law_version_id=found.law_version_id, matched_in=found.quote.scope),
     )
 
 
