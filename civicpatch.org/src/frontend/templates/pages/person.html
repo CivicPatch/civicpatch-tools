@@ -1,0 +1,9 @@
+{% extends "layouts/base.html" %}
+{% block scripts %}<script type="module" src="{{ vite_asset('assets/person.ts') }}"></script>{% endblock %}
+{% block styles %}{% for href in vite_css('assets/person.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %}
+{% block title %}Person{% endblock %}
+{% block header %}{% if user.authenticated %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% else %}{% include "partials/navbar-logged-out.html" %}{% endif %}{% endblock %}
+{% block content %}
+
+<civ-person-page person_id="{{ person_id }}"></civ-person-page>
+{% endblock %}

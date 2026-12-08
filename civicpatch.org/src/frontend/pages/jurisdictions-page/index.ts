@@ -41,6 +41,11 @@ import { renderGoverningLaw } from "./governing-law/governing-law.js";
 import { renderLaws } from "./governing-law/laws.js";
 import { useLaws } from "./governing-law/use-laws.js";
 import { renderRosterDisplay } from "./roster-section.js";
+import { renderDataFlag, renderDetailsSection } from "./jurisdiction-record.js";
+import { formatDay } from "../../utils/day-format.js";
+import { useRosterAsOf } from "./use-roster-as-of.js";
+import { changesSince, emptyPosts, rosterMarks } from "./roster-history-model.js";
+import { renderAsOfControl, renderChangesSince, renderRosterMarks } from "./roster-as-of.js";
 import { renderCountyLocalities } from "./county-localities.js";
 import { isCountyOcdid, localitiesInCounty } from "./county-localities-model.js";
 import type { Locality } from "../municipalities-page/county-index-model.js";
@@ -66,62 +71,6 @@ interface JurisdictionPageProps {
 
 const NO_IDS = new Set<string>();
 
-// Issues nobody acts on from this page. A missing wikipedia link and a GEOID
-// suffix-fallback match are both upstream matching noise, not something a
-// maintainer fixes here, so surfacing them as a warning is pure cost. The
-// GEOID case still explains itself — see the "Notes" row in the details panel.
-const SUPPRESSED_ISSUES = new Set(["no_wiki_match", "geoid_mismatch"]);
-
-// data.issues names a problem the scrape already detected; generated_comments
-// explains it. Neither has ever been rendered, so both surface here.
-function renderDataFlag(data: any) {
-  const issues: string[] = (data?.issues ?? []).filter(
-    (issue: string) => !SUPPRESSED_ISSUES.has(issue),
-  );
-  if (!issues.length) return nothing;
-  const title = issues.map((issue) => issue.replace(/_/g, " ")).join(", ");
-
-  return html`
-    <div class="data-flag">
-      <i
-        class="fa-solid fa-triangle-exclamation data-flag__icon"
-        aria-hidden="true"
-      ></i>
-      <div>
-        <p class="data-flag__title">${title}</p>
-        ${data?.generated_comments
-          ? html`<p class="data-flag__body">${data.generated_comments}</p>`
-          : nothing}
-      </div>
-    </div>
-  `;
-}
-
-// A section, not a disclosure: this is what the record *is*, so it is always on
-// screen. Only scrape history — an archive — stays collapsible.
-function renderDetailsSection(
-  jurisdictionData: any,
-  canEditPermission: boolean,
-  onSave: (form: any) => Promise<any>,
-  onGovernmentFormChange: (value: string) => Promise<void>,
-  blockedReason: string | null,
-) {
-  return html`
-    <section class="pane">
-      <civ-jurisdiction-details
-        .data=${jurisdictionData?.data}
-        .governmentForm=${jurisdictionData?.government_form}
-        .governmentFormOptions=${jurisdictionData?.government_form_options ?? []}
-        .openPullRequestUrl=${jurisdictionData?.open_pull_request_url ?? null}
-        .canEditPermission=${canEditPermission}
-        .onSave=${onSave}
-        .onGovernmentFormChange=${onGovernmentFormChange}
-        .blockedReason=${blockedReason}
-      ></civ-jurisdiction-details>
-    </section>
-  `;
-}
-
 function JurisdictionPage({
   jurisdiction_ocdid,
   jurisdiction_data,
@@ -130,7 +79,11 @@ function JurisdictionPage({
   // appears once they land.
   const { user, permissions, loading: authLoading } = useAuth();
   const isSignedIn = !!user?.authenticated;
-  const { people, isLoading: peopleLoading, refetch: refetchPeople } = usePeople(jurisdiction_ocdid);
+  const { today, asOf, isPast, periods, first, pickDay } = useRosterAsOf(jurisdiction_ocdid);
+  const { people, isLoading: peopleLoading, refetch: refetchPeople } = usePeople(
+    jurisdiction_ocdid,
+    isPast ? asOf : null,
+  );
   const [rosterSourceUrls, setRosterSourceUrls] = useState<RosterSourceUrls[]>([]);
   const [scrapeModalOpen, setScrapeModalOpen] = useState(false);
   const [manageOrgsOpen, setManageOrgsOpen] = useState(false);
@@ -287,6 +240,14 @@ function JurisdictionPage({
     .roles=${roles}
   ></civ-roster-editor>`;
 
+  // Picking a date is a read; the editor stays on today, so it offers no date to pick.
+  const pathname = window.location.pathname;
+  const canPickDay = first !== null && !isEditing;
+  const dateControl = canPickDay ? renderAsOfControl({ asOf, today, first, pathname, onPick: pickDay }) : nothing;
+  const rosterChanges = canPickDay
+    ? renderRosterMarks({ marks: rosterMarks(periods, today), asOf, today, pathname, onPick: pickDay })
+    : nothing;
+
   // Nothing until sign-in is known, so a maintainer never sees the visitor page first.
   if (authLoading) return nothing;
   return html`
@@ -311,13 +272,15 @@ function JurisdictionPage({
                 onScrapeClick: () => setScrapeModalOpen(true),
                 canManageOrganizations: !!permissions.can_manage_organizations,
                 onManageOrganizationsClick: () => setManageOrgsOpen(true),
-                canEdit: hasEditPermission,
+                canEdit: hasEditPermission && !isPast,
                 isEditing,
                 isRosterDirty,
                 onEditClick: () => setIsEditing(!isEditing),
               }),
+              rosterChanges,
+              isPast,
             })
-          : renderVisitorRail(jurisdiction_ocdid, activityHref)}
+          : renderVisitorRail(jurisdiction_ocdid, activityHref, rosterChanges, isPast)}
         <div class="secbody">
           ${renderJurisdictionHeader({
             name: jurisdictionData?.data?.name,
@@ -332,13 +295,18 @@ function JurisdictionPage({
                   isRunInProgress: !!isRunInProgress || isTriggering,
                 })
               : nothing,
+            pastDayLabel: isPast ? formatDay(asOf) : null,
+            dateControl,
           })}
           ${isSignedIn ? renderDataFlag(jurisdictionData?.data) : nothing}
           ${scrapeError
             ? html`<p style="color: var(--diff-removed);">${scrapeError}</p>`
             : nothing}
           <div class="jurisdiction-page__body">
-            ${isEditing ? rosterEditor : renderRosterDisplay(publishedGroups, roles, peopleLoading)}
+            ${isEditing
+              ? rosterEditor
+              : renderRosterDisplay(publishedGroups, roles, peopleLoading, emptyPosts(periods, asOf))}
+            ${isPast ? renderChangesSince(asOf, changesSince(periods, asOf, today)) : nothing}
             ${renderDetailsSection(
               jurisdictionData,
               isEditing && !jurisdictionBlockers.length,

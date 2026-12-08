@@ -285,6 +285,8 @@ function RosterEditor(host: RosterEditorProps & HTMLElement) {
             openCardKey: canEdit ? openCardKey : null,
             editorFor: canEdit ? editorForIn(group.organization) : null,
             roles,
+            personHref: null,
+            emptyPosts: [],
           }),
         )}`;
   return html`

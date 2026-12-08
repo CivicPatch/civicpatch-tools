@@ -1,4 +1,4 @@
-import { html, nothing } from "lit-html";
+import { html, nothing, type TemplateResult } from "lit-html";
 import "../person-image.js";
 import "./person-card-grid.css";
 import {
@@ -20,6 +20,7 @@ import {
   type SourceMap,
 } from "../review-preview/preview-values.js";
 import { groupByRole, roleWithLabel } from "./person-card-grid-model.js";
+import { formatDayRange } from "../../utils/day-format.js";
 
 const AVATAR_SIZE = "var(--row-photo)";
 
@@ -40,6 +41,8 @@ export interface PersonCardGridOptions {
   // card's button can point `aria-controls` at it. No prefix, no `aria-controls` — a caller
   // that never opens an editor (a read-only grid) has nothing to point at.
   idPrefix?: string;
+  // Makes each name a link; only a grid whose cards never open passes it.
+  personHref?: ((card: PersonCard) => string) | null;
 }
 
 export interface CardShellOptions {
@@ -119,12 +122,22 @@ function renderFieldRow(field: FieldSpec, list: string[]) {
   </span>`;
 }
 
-function renderFields(record: DiffRecord, sources: SourceMap) {
+function renderTermRow(record: DiffRecord) {
+  const term = formatDayRange(record?.start_date ?? null, record?.end_date ?? null);
+  if (term === "") return nothing;
+  return html`<span class="pv">
+    <span class="pvk">term of office</span>
+    <span class="pvv">${term}</span>
+  </span>`;
+}
+
+// `extraRows` are rows the caller adds after the contact rows.
+export function renderFields(record: DiffRecord, sources: SourceMap, extraRows: TemplateResult | typeof nothing) {
   const populated = DETAIL_FIELDS.filter((field) => field.key !== SOURCES_KEY)
     .map((field) => [field, values(record, field)] as const)
     .filter(([, list]) => list.length > 0);
   return html`<span class="pc-vals">
-      ${populated.map(([field, list]) => renderFieldRow(field, list))}
+      ${populated.map(([field, list]) => renderFieldRow(field, list))}${extraRows}
     </span>
     <span class="pc-srcs">${renderSources(record, sources)}</span>`;
 }
@@ -157,7 +170,7 @@ function roleOf(record: DiffRecord): string {
 function renderPerson(
   card: PersonCard,
   sources: SourceMap,
-  { onOpenPerson, openCardKey, idPrefix }: PersonCardGridOptions,
+  { onOpenPerson, openCardKey, idPrefix, personHref }: PersonCardGridOptions,
 ) {
   const record = personOf(card);
   const name = record?.name || "(unnamed)";
@@ -169,7 +182,7 @@ function renderPerson(
     .filter(Boolean)
     .join(", ");
   const roles = [roleOf(record), member].filter(Boolean).join(", ");
-  const nameBlock = html`<h4 class="pc-name">${name}</h4>
+  const nameBlock = html`<h4 class="pc-name">${personHref ? html`<a href=${personHref(card)}>${name}</a>` : name}</h4>
     ${roles ? html`<span class="pc-sub">${roles}</span>` : nothing}`;
   return renderCardShell(
     {
@@ -189,7 +202,7 @@ function renderPerson(
       </span>
       <span class="pc-ident">
         <span class="pc-open">${nameBlock}</span>
-        ${renderFields(record, sources)}
+        ${renderFields(record, sources, renderTermRow(record))}
       </span>
       ${onOpenPerson
         ? html`<i

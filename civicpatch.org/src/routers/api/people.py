@@ -1,8 +1,10 @@
 import re
 import uuid
+from datetime import date
 from typing import Optional
 
 import database.jurisdictions as jurisdictions_db
+import database.membership_history as membership_history_db
 import database.people as database
 import environment
 import shared.utils.id_utils
@@ -37,7 +39,11 @@ def _to_people(rows: list[dict]) -> list[Person]:
 async def current_roster(jurisdiction_ocdid: str) -> dict:
     """The public roster read; the MCP `get_jurisdiction_people` tool calls it too."""
     people = await database.get_roster(jurisdiction_ocdid=jurisdiction_ocdid)
-    # One page for all of them: people have no page of their own, only their jurisdiction's.
+    return _roster_response(jurisdiction_ocdid, people)
+
+
+def _roster_response(jurisdiction_ocdid: str, people: list[dict]) -> dict:
+    # The roster's own page, the jurisdiction's; each person there links to their own.
     page_url = jurisdiction_page_url(environment.instance_url(), jurisdiction_ocdid)
     return {"data": _to_people(people), "page_url": page_url}
 
@@ -48,13 +54,18 @@ def get_router() -> APIRouter:
     @router.get("")
     async def list_people_endpoint(
         jurisdiction_ocdid: str,
+        as_of: date | None = None,
     ):
         """One jurisdiction's seated roster. Public, because it is the public page's own data.
 
         Unpaged on purpose: a roster is bounded by how many seats a government has, and the
         largest in the database is eighteen. Bulk reads belong on `/bulk`, which is paged.
+        `as_of` reads the roster as it stood at the end of that UTC day; without it, today's.
         """
-        return await current_roster(jurisdiction_ocdid)
+        if as_of is None:
+            return await current_roster(jurisdiction_ocdid)
+        people = await membership_history_db.get_roster_on(jurisdiction_ocdid, as_of)
+        return _roster_response(jurisdiction_ocdid, people)
 
     @router.get("/claims", include_in_schema=False)
     async def list_claims_endpoint(
@@ -133,6 +144,17 @@ def get_router() -> APIRouter:
             jurisdiction_ocdid, per_page, pagination_offset(page, per_page)
         )
         return paginated_response(total, page, per_page, people)
+
+    @router.get("/{person_id}/memberships")
+    async def get_person_memberships_endpoint(person_id: uuid.UUID):
+        """One person and every period they were listed, open and closed, newest first."""
+        person_key = str(person_id)
+        people = await database.get_people_by_ids([person_key])
+        person = people.get(person_key)
+        if person is None:
+            raise HTTPException(status_code=404, detail="person not found")
+        periods = await membership_history_db.get_for_person(person_key)
+        return {"data": {"person": person, "memberships": periods}}
 
     @router.post("/batch-resolve", include_in_schema=False)
     async def batch_resolve_people_endpoint(

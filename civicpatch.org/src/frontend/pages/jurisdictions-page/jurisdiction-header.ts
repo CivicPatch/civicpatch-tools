@@ -42,6 +42,9 @@ export interface JurisdictionHeaderProps {
   ocdid: string;
   lede: string | typeof nothing;
   status: TemplateResult | typeof nothing;
+  // "2 dec 2024" on a past date, after the name; null on today's.
+  pastDayLabel: string | null;
+  dateControl: TemplateResult | typeof nothing;
 }
 
 export interface JurisdictionStatusProps {
@@ -87,10 +90,20 @@ function renderBreadcrumb(name: string, ocdid: string) {
   `;
 }
 
-export function renderJurisdictionHeader({ name, ocdid, lede, status }: JurisdictionHeaderProps) {
+export function renderJurisdictionHeader({
+  name,
+  ocdid,
+  lede,
+  status,
+  pastDayLabel,
+  dateControl,
+}: JurisdictionHeaderProps) {
   return html`<div class="jurisdiction-page__hero">
     ${renderBreadcrumb(name, ocdid)}
-    <h1 class="jurisdiction-page__h1">${name}</h1>
+    <h1 class="jurisdiction-page__h1">
+      ${name}${pastDayLabel ? html`<span class="jurisdiction-page__h1-day"> on ${pastDayLabel}</span>` : nothing}
+    </h1>
+    ${dateControl}
     ${status}
     ${lede === nothing ? nothing : html`<p class="jurisdiction-page__lede">${lede}</p>`}
   </div>`;

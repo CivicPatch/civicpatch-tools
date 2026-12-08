@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from core.activity_atom import FEED_TITLE
 from database.jurisdictions import get_jurisdiction
+from database.people import get_people_by_ids
 from services.government_form import jurisdiction_details_fields
 from database.users import get_user_by_username
 from shared.utils.id_utils import OCDID_PREFIX
@@ -360,6 +361,15 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
         return templates.TemplateResponse(
             "pages/blog-post.html",
             {"request": request, "user": user, "post": post},
+        )
+
+    @router.get("/people/{person_id}", response_class=HTMLResponse, include_in_schema=False)
+    async def person_page(request: Request, person_id: uuid.UUID, user: dict = Depends(get_page_user)):
+        person_key = str(person_id)
+        if person_key not in await get_people_by_ids([person_key]):
+            raise HTTPException(status_code=404, detail="Person not found")
+        return templates.TemplateResponse(
+            "pages/person.html", {"request": request, "user": user, "person_id": person_key}
         )
 
     # Every level of one state. A single path segment, so only a state we hold a record for.

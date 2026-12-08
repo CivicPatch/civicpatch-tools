@@ -33,6 +33,7 @@ export default defineConfig(({ command }) => ({
         gallery: "./assets/gallery.ts",
         "user-profile": "./assets/user-profile.ts",
         "user-activity": "./assets/user-activity.ts",
+        person: "./assets/person.ts",
       },
     },
   },

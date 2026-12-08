@@ -273,6 +273,14 @@ export const SHAPES_COUNCIL = "E2E Shapes Council";
 export const SHAPES_SCHOOL_BOARD = "E2E Shapes School Board";
 export const SHAPES_PARKS_BOARD = "E2E Shapes Parks Board";
 
+// A post's history: Olive was listed from 10 jan 2024 until 7 jan 2025, when Ian replaced her.
+// Own state (ct) so its people stay out of every other spec's counts.
+export const HISTORY_JURISDICTION_OCDID =
+  "ocd-jurisdiction/country:us/state:ct/place:e2e_history/government";
+export const HISTORY_COUNCIL = "E2E History Council";
+export const HISTORY_OUTGOING = { id: "history-olive", name: "Olive Outgoing" };
+export const HISTORY_INCOMING = { id: "history-ian", name: "Ian Incoming" };
+
 export const READ_ONLY_JURISDICTION_OCDID =
   "ocd-jurisdiction/country:us/state:ri/place:e2e_read_only/government";
 export const READ_ONLY_CHANGESET_ID = "00000000-0000-0000-eeee-000000000014";
@@ -589,6 +597,43 @@ async function namedOrganization(client, ocdid, name) {
     [ocdid, name],
   );
   return rows[0].id;
+}
+
+/** One post, two holders: a closed membership, then the open one that replaced it. */
+async function seedHistory(client) {
+  const ocdid = HISTORY_JURISDICTION_OCDID;
+  await client.query(
+    `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data)
+     VALUES ($1, 'ct', 'active', '{"name":"E2E History Town","geoid":"0900009"}')
+     ON CONFLICT (jurisdiction_ocdid)
+     DO UPDATE SET state = EXCLUDED.state, data = EXCLUDED.data`,
+    [ocdid],
+  );
+  await clearRoster(client, ocdid);
+  for (const person of [HISTORY_OUTGOING, HISTORY_INCOMING]) {
+    await client.query(
+      `INSERT INTO people (id, jurisdiction_ocdid, name, source_urls, updated_at)
+       VALUES ($1, $2, $3, $4, NOW())
+       ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name`,
+      [personUuid(person.id), ocdid, person.name, ["https://example.gov/council"]],
+    );
+  }
+  await seatIn(client, ocdid, {
+    organizationName: HISTORY_COUNCIL,
+    personId: HISTORY_INCOMING.id,
+    roleId: "member",
+    division: divisionOf(ocdid),
+  });
+  await client.query(
+    `UPDATE memberships SET opened_at = '2025-01-07T12:00:00Z' WHERE person_id = $1`,
+    [personUuid(HISTORY_INCOMING.id)],
+  );
+  await client.query(
+    `INSERT INTO memberships (post_id, organization_id, person_id, opened_at, closed_at, sources)
+     SELECT post_id, organization_id, $1, '2024-01-10T12:00:00Z', '2025-01-07T12:00:00Z', '[]'::jsonb
+     FROM memberships WHERE person_id = $2`,
+    [personUuid(HISTORY_OUTGOING.id), personUuid(HISTORY_INCOMING.id)],
+  );
 }
 
 async function seatIn(client, ocdid, { organizationName, personId, roleId, division }) {
@@ -1124,6 +1169,8 @@ export async function seedE2eFixtures() {
       division: twoBodyDivision,
     });
 
+    await seedHistory(client);
+
     // A scrape of both bodies in one changeset: Ada listed under each, Bo under the council
     // only. Source records name their own organization, so one changeset spans two.
     await client.query(
@@ -1459,6 +1506,7 @@ export async function teardownE2eFixtures() {
       TWO_BODY_JURISDICTION_OCDID,
       TWO_ORG_JURISDICTION_OCDID,
       SHAPES_JURISDICTION_OCDID,
+      HISTORY_JURISDICTION_OCDID,
     ]) {
       // source_records cascades from changesets; identities cascade from source_records.
       await client.query(`DELETE FROM changesets WHERE jurisdiction_ocdid = $1`, [jOcdid]);

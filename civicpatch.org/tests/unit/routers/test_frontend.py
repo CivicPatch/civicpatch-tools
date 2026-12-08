@@ -701,3 +701,27 @@ def test_both_issues_pages_render_for_an_admin(permissions_client, path):
 
     assert response.status_code == 200
     assert "<issues-page>" in response.text
+
+
+# ── GET /people/{person_id} ──────────────────────
+
+_PERSON_ID = "f272b981-1d92-49c8-81b8-0905c2db126f"
+
+
+@pytest.mark.unit
+def test_a_persons_page_renders_for_someone_we_hold(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: None
+    client = TestClient(permissions_client)
+    with patch("routers.frontend.get_people_by_ids", new_callable=AsyncMock, return_value={_PERSON_ID: object()}):
+        response = client.get(f"/people/{_PERSON_ID}")
+    assert response.status_code == 200
+    assert f'person_id="{_PERSON_ID}"' in response.text
+
+
+@pytest.mark.unit
+def test_a_persons_page_is_not_found_for_someone_we_do_not_hold(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: None
+    client = TestClient(permissions_client)
+    with patch("routers.frontend.get_people_by_ids", new_callable=AsyncMock, return_value={}):
+        response = client.get(f"/people/{_PERSON_ID}")
+    assert response.status_code == 404
