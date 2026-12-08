@@ -24,7 +24,7 @@ _ALL = [_NEVER, _STALE, _FRESH, _STATE]
 
 
 def _collected(collected_at: str) -> str:
-    return json.dumps({"kind": "general_law", "classification": "town", "found_by": "classification", "source_page_ids": [],
+    return json.dumps({"kind": "general_law", "classification": "town", "found_by": "classification", "law_version_ids": [],
                        "collected_at": collected_at, "cost_usd": None})
 
 

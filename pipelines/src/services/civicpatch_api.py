@@ -4,7 +4,7 @@ from typing import List, Optional
 import httpx
 from fastapi import Request
 from pipelines_environment import get_env_vars
-from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization
+from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, LawKind
 from shared.utils.config_utils import (
     RoleConfig,
 )
@@ -239,35 +239,37 @@ async def patch_jurisdiction_extras(client: httpx.AsyncClient, jurisdiction_ocdi
     response.raise_for_status()
 
 
-async def store_governing_law_source_page(
-    client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str, text: str
+async def store_law_version(
+    client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str, kind: LawKind, text: str
 ) -> dict:
-    """Cache a collected page, stripped to markdown, through cp.org (the pipeline holds no
-    bucket credentials). Answers the `governing_law_source_pages` row."""
+    """Store a collected law text, stripped to markdown, through cp.org (the pipeline holds no
+    bucket credentials). Answers the `law_versions` row."""
     env = get_env_vars()
     response = await client.post(
-        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/governing_law_source_pages",
-        json={"source_url": source_url, "text": text},
+        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions",
+        json={"source_url": source_url, "kind": kind, "text": text},
     )
     response.raise_for_status()
     return response.json()["data"]
 
 
-async def reuse_governing_law_source_page(client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str) -> dict | None:
-    """A page another run stored from this url within a day, as this jurisdiction's row; None when
+async def reuse_law_version(
+    client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str, kind: LawKind
+) -> dict | None:
+    """A law version another run stored from this url within a day, as this jurisdiction's row; None when
     there is none, and the url has to be fetched."""
     env = get_env_vars()
     response = await client.post(
-        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/governing_law_source_pages/reuse",
-        json={"source_url": source_url},
+        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions/reuse",
+        json={"source_url": source_url, "kind": kind},
     )
     response.raise_for_status()
     return response.json()["data"]
 
-async def get_governing_law_source_page(client: httpx.AsyncClient, logger, jurisdiction_ocdid: str, source_page_id: str) -> dict:
+async def get_law_version(client: httpx.AsyncClient, logger, jurisdiction_ocdid: str, law_version_id: str) -> dict:
     """The row with its text."""
     env = get_env_vars()
-    url = f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/governing_law_source_pages/{source_page_id}"
+    url = f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions/{law_version_id}"
     response = await with_retry(logger, func=lambda: client.get(url))
     response.raise_for_status()
     return response.json()["data"]

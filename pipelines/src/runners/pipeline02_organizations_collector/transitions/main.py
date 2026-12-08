@@ -73,14 +73,14 @@ async def start(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: 
 
 async def select_sections(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
     governing_law = context.data.config.governing_law
-    if governing_law is None or not governing_law.source_page_ids:
+    if governing_law is None or not governing_law.law_version_ids:
         logger.info("no cached law to read")
         return context, OrganizationsCollectorStep.WRITE
     pages = [
         sections.GoverningLawPage.model_validate(
-            await civicpatch_api.get_governing_law_source_page(client, logger, context.data.jurisdiction_ocdid, page_id)
+            await civicpatch_api.get_law_version(client, logger, context.data.jurisdiction_ocdid, page_id)
         )
-        for page_id in governing_law.source_page_ids
+        for page_id in governing_law.law_version_ids
     ]
     config = context.data.config
     law = sections.pages_by_kind(pages, governing_law, config.jurisdiction_config.governing_law)
@@ -115,7 +115,7 @@ def with_page_ids(posts: List[GoverningLawPost], pages: List[sections.GoverningL
 
 
 def _with_page_id(source: Source, page_ids: dict[str, str]) -> Source:
-    return source.model_copy(update={"extras": source.extras.model_copy(update={"source_page_id": page_ids[source.url]})})
+    return source.model_copy(update={"extras": source.extras.model_copy(update={"law_version_id": page_ids[source.url]})})
 
 
 async def _selected_governing_law_text(context: OrganizationsCollectorContext, logger: PipelineRunLogger, pages: List[sections.GoverningLawPage]) -> str:

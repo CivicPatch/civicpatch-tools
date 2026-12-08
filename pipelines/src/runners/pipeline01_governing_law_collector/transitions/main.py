@@ -8,8 +8,8 @@ from typing import List, Optional
 import httpx
 import services.civicpatch_api as civicpatch_api
 from runners.pipeline01_governing_law_collector import converters, fetchers, finders
-from ..schemas import FinderAnswer, GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawKind, LawUrl
-from shared.schemas import GoverningLaw, GoverningLawKind, JurisdictionExtras, PipelineRunLimits
+from ..schemas import FinderAnswer, GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawUrl
+from shared.schemas import GoverningLaw, GoverningLawKind, JurisdictionExtras, LawKind, PipelineRunLimits
 from shared.utils.layered_config import GovernedBy
 from shared.utils.statuses import PipelineRunStatus
 from utils import cost_utils
@@ -35,10 +35,10 @@ async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, co
     jurisdiction_ocdid = context.data.jurisdiction_ocdid
     answer = await finders.find(context.data.config, context.pipeline_run_id, jurisdiction_ocdid, logger)
     logger.info(f"{answer.found_by}: {len(answer.urls_of(LawKind.CHARTER))} charter url(s), {len(answer.urls_of(LawKind.STATUTE))} general law url(s)")
-    law_sources = context.data.config.law_sources
-    charter_listed = finders.charter_listed(law_sources)
+    laws = context.data.config.laws
+    charter_listed = finders.charter_listed(laws)
     next_context = _next(
-        context, answer=answer, governed_by=_governed_by(context, answer), charter_listed=charter_listed, law_sources=law_sources
+        context, answer=answer, governed_by=_governed_by(context, answer), charter_listed=charter_listed, laws=laws
     )
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
 
@@ -58,30 +58,30 @@ async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, c
     general_law: List[str] = []
     skipped: List[str] = []
     for law_url in answer.law_urls:
-        source_page_id = await _source_page_id(client, context.data.jurisdiction_ocdid, law_url, logger)
-        if source_page_id is None:
+        law_version_id = await _law_version_id(client, context.data.jurisdiction_ocdid, law_url, logger)
+        if law_version_id is None:
             skipped.append(law_url.url)
         elif law_url.kind == LawKind.CHARTER:
-            charter.append(source_page_id)
+            charter.append(law_version_id)
         else:
-            general_law.append(source_page_id)
-    next_context = _next(context, charter_source_page_ids=charter, general_law_source_page_ids=general_law, skipped_urls=skipped)
+            general_law.append(law_version_id)
+    next_context = _next(context, charter_law_version_ids=charter, general_law_version_ids=general_law, skipped_urls=skipped)
     return next_context, GoverningLawCollectorStep.WRITE_GOVERNING_LAW
 
 
-async def _source_page_id(client: httpx.AsyncClient, jurisdiction_ocdid: str, law_url: LawUrl, logger: PipelineRunLogger) -> Optional[str]:
+async def _law_version_id(client: httpx.AsyncClient, jurisdiction_ocdid: str, law_url: LawUrl, logger: PipelineRunLogger) -> Optional[str]:
     """Text a search already read is stored as it is. Any other url is reused if another run stored
     it within a day, else fetched. None when it could not be read."""
     markdown = law_url.markdown
     if markdown is None:
-        reused = await civicpatch_api.reuse_governing_law_source_page(client, jurisdiction_ocdid, law_url.url)
+        reused = await civicpatch_api.reuse_law_version(client, jurisdiction_ocdid, law_url.url, law_url.kind)
         if reused is not None:
             logger.info(f"{law_url.url}: stored by another run within a day, not fetched again")
             return reused["id"]
         markdown = await _read(law_url.url, logger)
     if markdown is None:
         return None
-    stored = await civicpatch_api.store_governing_law_source_page(client, jurisdiction_ocdid, law_url.url, markdown)
+    stored = await civicpatch_api.store_law_version(client, jurisdiction_ocdid, law_url.url, law_url.kind, markdown)
     return stored["id"]
 
 
@@ -131,13 +131,13 @@ def governing_law_from(context: GoverningLawCollectorContext) -> GoverningLaw:
     stored, else general law if a statute was, else none found."""
     answer = context.data.answer
     assert answer is not None, "FIND_SOURCES always answers before WRITE_GOVERNING_LAW"
-    charter, general_law = context.data.charter_source_page_ids, context.data.general_law_source_page_ids
+    charter, general_law = context.data.charter_law_version_ids, context.data.general_law_version_ids
     kind = GoverningLawKind.CHARTER if charter else GoverningLawKind.GENERAL_LAW if general_law else GoverningLawKind.NONE_FOUND
     return GoverningLaw(
         kind=kind,
         classification=answer.classification,
         found_by=answer.found_by,
-        source_page_ids=[*charter, *general_law],
+        law_version_ids=[*charter, *general_law],
         collected_at=datetime.now(timezone.utc),
         cost_usd=cost_utils.total_cost(context.pipeline_run_id),
     )

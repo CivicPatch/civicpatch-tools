@@ -27,7 +27,7 @@ pytestmark = pytest.mark.unit
 _SOURCE = Source(
     url="https://example.gov/charter",
     note="five members",
-    extras=SourceExtras(source_page_id="charter", matched_in=QuoteScope.SENTENCE),
+    extras=SourceExtras(law_version_id="charter", matched_in=QuoteScope.SENTENCE),
 )
 
 

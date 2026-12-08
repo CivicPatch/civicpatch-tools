@@ -75,3 +75,9 @@ The model is Popolo. One word per concept, so searches find all the code.
 - **post** (the position) or **membership** (someone holding it), never "seat". Don't mass-rename old "seat" wording.
 - **post role** (the role that wins and names the post) and **member roles** (the rest, on the membership), never "title".
 
+Law follows ELI's levels (FRBR's Work, Expression, Item) in American words.
+
+- **law**: a constitution, statute, charter or code (ELI LegalResource), never "law source" or "legal resource".
+- **law version**: a text of a law as read (`law_versions`), never "source page" or "legal expression".
+- **blob**: a stored file, law or not.
+

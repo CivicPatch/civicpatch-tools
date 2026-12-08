@@ -6,7 +6,7 @@ from shared.schemas import (
     GoverningLawOrganizations,
     GoverningLawOrganizationsExtras,
     GoverningLawPost,
-    LawSourceKind,
+    LawKind,
     PublishedSourcePage,
     QuoteScope,
     Source,
@@ -22,7 +22,7 @@ from core.pipeline_run_issues.issue import ShortfallIssue
 from core.spend_limits import Cap
 from schemas.common import Identity, UserRole
 from schemas.issues import RunIssueRow
-from schemas.law_sources import SavedLawSource
+from schemas.laws import SavedLaw
 from lib.auth import get_optional_user
 from routers.api import pipeline_runs as pipeline_runs_router
 from routers.api.pipeline_runs import USE_CACHE_ARGUMENT
@@ -479,27 +479,27 @@ def _as(client, role):
 
 @pytest.mark.unit
 def test_a_collector_run_is_told_its_kinds_config_and_its_cap(service_client):
-    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", url="https://townofstowevt.org", governing_law=None, law_sources=[]))
+    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", url="https://townofstowevt.org", governing_law=None, laws=[]))
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "pipeline_run_cap_usd": "0.5000", "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,
     }), patch.dict("routers.api.pipeline_runs.COLLECTOR_CONFIGS", {PipelineRunKind.GOVERNING_LAW_COLLECTOR: collector_config}):
         response = service_client.get(f"/pipeline_runs/{TEST_CHANGESET_ID}/collector_config")
 
     assert response.status_code == 200, response.text
-    assert response.json() == {"name": "Stowe town", "url": "https://townofstowevt.org", "governing_law": None, "law_sources": [], "pipeline_run_cap_usd": "0.5000"}
+    assert response.json() == {"name": "Stowe town", "url": "https://townofstowevt.org", "governing_law": None, "laws": [], "pipeline_run_cap_usd": "0.5000"}
     collector_config.assert_awaited_once_with(TEST_OCDID)
 
 
 @pytest.mark.unit
-def test_a_collector_run_gets_its_law_sources_without_their_ids_or_adders(service_client):
-    saved = SavedLawSource(id="row-1", jurisdiction_ocdid=TEST_OCDID, kind=LawSourceKind.CODE, url="https://library.municode.com/vt/stowe", added_by_user_id="user-1")
-    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", url=None, governing_law=None, law_sources=[saved]))
+def test_a_collector_run_gets_its_laws_without_their_ids_or_adders(service_client):
+    saved = SavedLaw(id="row-1", jurisdiction_ocdid=TEST_OCDID, kind=LawKind.CODE, url="https://library.municode.com/vt/stowe", added_by_user_id="user-1")
+    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", url=None, governing_law=None, laws=[saved]))
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "pipeline_run_cap_usd": "0.5000", "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,
     }), patch.dict("routers.api.pipeline_runs.COLLECTOR_CONFIGS", {PipelineRunKind.GOVERNING_LAW_COLLECTOR: collector_config}):
         response = service_client.get(f"/pipeline_runs/{TEST_CHANGESET_ID}/collector_config")
 
-    assert response.json()["law_sources"] == [
+    assert response.json()["laws"] == [
         {"kind": "code", "url": "https://library.municode.com/vt/stowe", "listed_by": None, "listed_by_url": None, "as_of": None}
     ]
 
@@ -509,7 +509,7 @@ def test_a_collector_run_gets_its_law_sources_without_their_ids_or_adders(servic
 def test_a_people_run_is_told_the_posts_its_governing_law_establishes(service_client, collected):
     member = GoverningLawPost(
         role="member", label="Selectboard member", organization_id="Selectboard", maximum_memberships=5,
-        sources=[Source(url="https://example.gov/charter", note="five members", extras=SourceExtras(source_page_id="charter", matched_in=QuoteScope.SENTENCE))],
+        sources=[Source(url="https://example.gov/charter", note="five members", extras=SourceExtras(law_version_id="charter", matched_in=QuoteScope.SENTENCE))],
     )
     organizations = GoverningLawOrganizations(
         posts=[member], extras=GoverningLawOrganizationsExtras(governing_law_collected_at=datetime(2026, 10, 22, tzinfo=timezone.utc))

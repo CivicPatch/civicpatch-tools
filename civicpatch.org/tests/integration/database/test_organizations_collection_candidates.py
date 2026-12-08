@@ -28,7 +28,7 @@ _ALL = [_NEVER_ORG, _STALE_ORG, _FRESH_ORG, _NO_LAW, _STATE]
 def _governing_law(collected_at: str, kind: str = "charter") -> str:
     return json.dumps({
         "kind": kind, "classification": "town", "found_by": "classification",
-        "source_page_ids": [], "collected_at": collected_at, "cost_usd": None,
+        "law_version_ids": [], "collected_at": collected_at, "cost_usd": None,
     })
 
 

@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from services.civicpatch_api import (
     fetch_collector_config,
     get_extras_organizations_by_input_hash,
-    get_governing_law_source_page,
+    get_law_version,
     get_organizations,
     get_role_config,
     get_roster_source_urls,
     patch_jurisdiction_extras,
-    store_governing_law_source_page,
+    store_law_version,
 )
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, JurisdictionExtras
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, JurisdictionExtras, LawKind
 
 pytestmark = pytest.mark.unit
 
@@ -113,21 +113,21 @@ async def test_get_organizations_keeps_each_bodys_posts_under_it():
 
 
 @pytest.mark.asyncio
-async def test_a_governing_law_source_page_is_stored_through_cp_org_and_read_back_by_id():
-    row = {"id": "row-1", "jurisdiction_ocdid": _OCDID, "source_url": "https://x.gov/charter", "page_hash": "abc", "cache_path": "governing_law/abc.md"}
+async def test_a_law_version_is_stored_through_cp_org_and_read_back_by_id():
+    row = {"id": "row-1", "jurisdiction_ocdid": _OCDID, "source_url": "https://x.gov/charter", "kind": "charter", "text_blob_id": "blob-1"}
     client = MagicMock()
     client.post = AsyncMock(return_value=_response(row))
     client.get = AsyncMock(return_value=_response({**row, "text": "§ 1."}))
 
     with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
-        stored = await store_governing_law_source_page(client, _OCDID, "https://x.gov/charter", "§ 1.")
-        found = await get_governing_law_source_page(client, MagicMock(), _OCDID, "row-1")
+        stored = await store_law_version(client, _OCDID, "https://x.gov/charter", LawKind.CHARTER, "§ 1.")
+        found = await get_law_version(client, MagicMock(), _OCDID, "row-1")
 
     client.post.assert_awaited_once_with(
-        f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/governing_law_source_pages",
-        json={"source_url": "https://x.gov/charter", "text": "§ 1."},
+        f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/law_versions",
+        json={"source_url": "https://x.gov/charter", "kind": LawKind.CHARTER, "text": "§ 1."},
     )
-    client.get.assert_awaited_once_with(f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/governing_law_source_pages/row-1")
+    client.get.assert_awaited_once_with(f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/law_versions/row-1")
     assert stored == row
     assert found["text"] == "§ 1."
 

@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import Generic, List, Optional, TypeVar, Union
 
 from pydantic import BaseModel, TypeAdapter
-from shared.schemas import FoundBy, LawSource
+from shared.schemas import FoundBy, Law
 from shared.utils.layered_config import GovernedBy
 
 
@@ -59,8 +59,8 @@ class MissDetail(IssueDetail):
     missing: Missing
     tried: List[TriedUrl]
     skipped_urls: List[str]
-    # The place's law sources the run started from: which link or list said what should have been found.
-    law_sources: List[LawSource] = []
+    # The place's laws the run started from: which link or list said what should have been found.
+    laws: List[Law] = []
 
 
 class NavigationFailureReason(StrEnum):
@@ -104,19 +104,19 @@ TSearch = TypeVar("TSearch", bound=GoverningLawSearch)
 
 class GoverningLawRunReport(BaseModel, Generic[TSearch]):
     answer: Optional[TSearch] = None
-    charter_source_page_ids: List[str] = []
-    general_law_source_page_ids: List[str] = []
+    charter_law_version_ids: List[str] = []
+    general_law_version_ids: List[str] = []
     # Urls a host refused (403, 429), or that stayed empty even by browser. Never retried.
     skipped_urls: List[str] = []
     # How the place's classification is governed, from the state's config; None with no classification.
     governed_by: Optional[GovernedBy] = None
-    # A `charter` law source names the place as chartered: a list or a person said so.
+    # A `charter` law names the place as chartered: a list or a person said so.
     charter_listed: bool = False
-    law_sources: List[LawSource] = []
+    laws: List[Law] = []
 
     @property
     def stored_anything(self) -> bool:
-        return bool(self.charter_source_page_ids or self.general_law_source_page_ids)
+        return bool(self.charter_law_version_ids or self.general_law_version_ids)
 
     @property
     def blocked(self) -> bool:

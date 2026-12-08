@@ -24,7 +24,7 @@ ORGANIZATIONS = {
     "posts": [{
         "role": "vice-mayor", "label": "Vice Mayor", "organization_id": "Metropolitan Council",
         "extras": {"selection_method": "elected_by_voters"},
-        "sources": [{"url": "https://example.gov/charter", "note": "The vice mayor shall be elected", "extras": {"source_page_id": "p1", "matched_in": "sentence"}}],
+        "sources": [{"url": "https://example.gov/charter", "note": "The vice mayor shall be elected", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
     }],
     "extras": {"governing_law_collected_at": "2026-10-19T00:00:00Z"},
 }
@@ -55,7 +55,7 @@ def _patch(client, identity, body, raises=None):
     client.app.dependency_overrides[get_optional_user] = identity
     details = JurisdictionDetailsFields(
         government_form=None, government_form_options=[], open_pull_request_url=None,
-        extras_government_form=None, extras_governing_law=None, extras_organizations=None, law_sources=[],
+        extras_government_form=None, extras_governing_law=None, extras_organizations=None, laws=[],
     )
     with patch.object(
         jurisdiction_extras_service, "save_jurisdiction_extras", new=AsyncMock(side_effect=raises)

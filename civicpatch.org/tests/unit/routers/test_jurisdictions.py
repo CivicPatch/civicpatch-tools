@@ -33,7 +33,7 @@ def always_miss_cache():
 @pytest.fixture(autouse=True)
 def no_form_options_or_waiting_pull_request():
     """The jurisdiction GET also asks for the form options, a waiting PR, cp.org's three
-    `extras_*` columns and its law sources; all of them read the DB."""
+    `extras_*` columns and its laws; all of them read the DB."""
     with patch(
         "services.government_form.government_form_options", new_callable=AsyncMock, return_value=[]
     ), patch(
@@ -53,7 +53,7 @@ def no_form_options_or_waiting_pull_request():
         new_callable=AsyncMock,
         return_value=None,
     ), patch(
-        "services.government_form.law_sources_service.get_law_sources",
+        "services.government_form.laws_service.get_laws",
         new_callable=AsyncMock,
         return_value=[],
     ):

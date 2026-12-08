@@ -31,6 +31,13 @@ def is_web_url(url: str) -> bool:
     return bool(parsed.netloc) and "." in parsed.netloc
 
 
+def refuse_non_web_url(url: str | None) -> str | None:
+    """For a pydantic validator: None passes, anything else must be `is_web_url`, since pages link it."""
+    if url is not None and not is_web_url(url):
+        raise ValueError(f"A link must be an http:// or https:// address with a domain, got: '{url}'")
+    return url
+
+
 def format_url(url: str):
     """
     Formats a URL into a canonical form for storage:

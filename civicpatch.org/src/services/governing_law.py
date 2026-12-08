@@ -3,14 +3,14 @@ maintainer, always replacing the last answer."""
 
 import database.governing_law as governing_law_db
 import database.jurisdiction_configs as jurisdiction_configs_db
-import database.law_sources as law_sources_db
+import database.laws as laws_db
 from database.activity import record_change
 from database.database import get_pool
 from database.governing_law import GoverningLawRow
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from pydantic import BaseModel
-from shared.schemas import GoverningLaw, JurisdictionLevel, LawSource
+from shared.schemas import GoverningLaw, JurisdictionLevel, Law
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 from shared.utils.layered_config import GoverningLawConfig, jurisdiction_config
 from shared.utils.statuses import ActivityType
@@ -29,7 +29,7 @@ class CollectorConfig(BaseModel):
     url: str | None
     governing_law: GoverningLawConfig | None
     # Where its law is and what lists say it has: where the search starts, and whether a miss is one.
-    law_sources: list[LawSource]
+    laws: list[Law]
 
 
 async def set_governing_law(jurisdiction_ocdid: str, governing_law: GoverningLaw, user_id: str | None) -> None:
@@ -75,10 +75,10 @@ async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
     if row is None:
         raise UnknownJurisdiction(jurisdiction_ocdid)
     parsed = parse_jurisdiction_ocdid(jurisdiction_ocdid)
-    # Annotated as LawSource, a row dumps without its id: the pipeline's input carries none.
-    law_sources: list[LawSource] = list(await law_sources_db.get_law_sources(jurisdiction_ocdid))
+    # Annotated as Law, a row dumps without its id: the pipeline's input carries none.
+    laws: list[Law] = list(await laws_db.get_laws(jurisdiction_ocdid))
     if parsed.level == JurisdictionLevel.STATE:
-        return CollectorConfig(name=row.name, url=row.url, governing_law=None, law_sources=law_sources)
+        return CollectorConfig(name=row.name, url=row.url, governing_law=None, laws=laws)
     configs = await jurisdiction_configs_db.get_jurisdiction_configs()
     governing_law = jurisdiction_config(configs, parsed.state, parsed.level).governing_law
-    return CollectorConfig(name=row.name, url=row.url, governing_law=governing_law, law_sources=law_sources)
+    return CollectorConfig(name=row.name, url=row.url, governing_law=governing_law, laws=laws)

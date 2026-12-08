@@ -24,7 +24,7 @@ def _answer(*organizations: str) -> GoverningLawOrganizations:
             {
                 "role": "member", "label": "Member", "organization_id": organization,
                 "sources": [{"url": "https://example.gov/charter", "note": "five members",
-                             "extras": {"source_page_id": "p1", "matched_in": "sentence"}}],
+                             "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
             }
             for organization in organizations
         ],

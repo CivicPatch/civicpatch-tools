@@ -9,14 +9,14 @@ from mcp.server.mcpserver.exceptions import ToolError
 from routers import mcp_caller
 from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
-from schemas.law_source_lists import EntryProblem, EntryProblemKind, LawSourceList, ListEntry, SavedList
-from schemas.law_sources import LawSourceChange, SavedLawSource
-from shared.schemas import GovernmentForm, JurisdictionExtras, LawSourceKind
+from schemas.law_lists import EntryProblem, EntryProblemKind, LawList, ListEntry, SavedList
+from schemas.laws import LawChange, SavedLaw
+from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
 _EXTRAS = JurisdictionExtras(extras_government_form=GovernmentForm.MAYOR_COUNCIL)
-_LAW_SOURCE = LawSourceChange(kind=LawSourceKind.CODE, url="https://library.municode.com/ca/fresno")
-_SAVED = SavedLawSource(id="row-1", jurisdiction_ocdid=_OCDID, added_by_user_id="u-1", **_LAW_SOURCE.model_dump())
+_LAW_SOURCE = LawChange(kind=LawKind.CODE, url="https://library.municode.com/ca/fresno")
+_SAVED = SavedLaw(id="row-1", jurisdiction_ocdid=_OCDID, added_by_user_id="u-1", **_LAW_SOURCE.model_dump())
 
 
 def _ctx(role: UserRole) -> SimpleNamespace:
@@ -83,10 +83,10 @@ async def test_reading_an_unknown_jurisdiction_is_an_error_not_empty_fields():
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_maintainers_new_law_source_is_saved_as_theirs_and_the_rows_come_back():
-    service = mcp_jurisdictions.law_sources_service
+    service = mcp_jurisdictions.laws_service
     with (
-        patch.object(service, "add_law_source", AsyncMock(return_value=_SAVED)) as add,
-        patch.object(service, "get_law_sources", AsyncMock(return_value=[_SAVED])),
+        patch.object(service, "add_law", AsyncMock(return_value=_SAVED)) as add,
+        patch.object(service, "get_laws", AsyncMock(return_value=[_SAVED])),
     ):
         result = await mcp_jurisdictions.add_law_source(_OCDID, _LAW_SOURCE, _ctx(UserRole.MAINTAINERS))
 
@@ -97,10 +97,10 @@ async def test_a_maintainers_new_law_source_is_saved_as_theirs_and_the_rows_come
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_contributors_law_source_change_is_refused_before_anything_is_saved():
-    service = mcp_jurisdictions.law_sources_service
+    service = mcp_jurisdictions.laws_service
     with (
-        patch.object(service, "update_law_source", AsyncMock()) as update,
-        patch.object(service, "remove_law_source", AsyncMock()) as remove,
+        patch.object(service, "update_law", AsyncMock()) as update,
+        patch.object(service, "remove_law", AsyncMock()) as remove,
     ):
         with pytest.raises(ToolError, match="maintainer"):
             await mcp_jurisdictions.update_law_source(_OCDID, "row-1", _LAW_SOURCE, _ctx(UserRole.CONTRIBUTORS))
@@ -114,15 +114,15 @@ async def test_a_contributors_law_source_change_is_refused_before_anything_is_sa
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_an_unknown_law_source_is_an_error_the_agent_can_read():
-    service = mcp_jurisdictions.law_sources_service
-    unknown = service.UnknownLawSource("No law source row-9")
-    with patch.object(service, "remove_law_source", AsyncMock(side_effect=unknown)):
+    service = mcp_jurisdictions.laws_service
+    unknown = service.UnknownLaw("No law source row-9")
+    with patch.object(service, "remove_law", AsyncMock(side_effect=unknown)):
         with pytest.raises(ToolError, match="No law source row-9"):
             await mcp_jurisdictions.remove_law_source(_OCDID, "row-9", _ctx(UserRole.MAINTAINERS))
 
 
-_LIST = LawSourceList(
-    state="ca", kind=LawSourceKind.CODE, listed_by="Municode", listed_by_url="https://library.municode.com/ca", entries=[ListEntry(name="Fresno")]
+_LIST = LawList(
+    state="ca", kind=LawKind.CODE, listed_by="Municode", listed_by_url="https://library.municode.com/ca", entries=[ListEntry(name="Fresno")]
 )
 
 
@@ -130,8 +130,8 @@ _LIST = LawSourceList(
 @pytest.mark.unit
 async def test_a_maintainers_saved_list_is_theirs_and_answers_with_what_changed():
     answer = SavedList(added=[], changed=[], unchanged_count=1, already_present=[], no_longer_listed=[])
-    service = mcp_jurisdictions.law_sources_service
-    with patch.object(service, "save_law_source_list", AsyncMock(return_value=answer)) as save:
+    service = mcp_jurisdictions.laws_service
+    with patch.object(service, "save_law_list", AsyncMock(return_value=answer)) as save:
         result = await mcp_jurisdictions.save_law_source_list(_LIST, _ctx(UserRole.MAINTAINERS))
 
     save.assert_awaited_once_with(_LIST, "u-1")
@@ -141,8 +141,8 @@ async def test_a_maintainers_saved_list_is_theirs_and_answers_with_what_changed(
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_refused_list_names_its_entries_to_the_agent():
-    service = mcp_jurisdictions.law_sources_service
+    service = mcp_jurisdictions.laws_service
     problem = EntryProblem(entry=ListEntry(name="Dunes City"), problem=EntryProblemKind.NO_MATCH)
-    with patch.object(service, "save_law_source_list", AsyncMock(side_effect=service.ListRefused("ca", [problem]))):
+    with patch.object(service, "save_law_list", AsyncMock(side_effect=service.ListRefused("ca", [problem]))):
         with pytest.raises(ToolError, match="Dunes City: no_match"):
             await mcp_jurisdictions.save_law_source_list(_LIST, _ctx(UserRole.MAINTAINERS))

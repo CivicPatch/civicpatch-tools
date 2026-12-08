@@ -19,7 +19,7 @@ _LAW_POST = {
     "label": "Moderator",
     "organization_id": "Town Meeting",
     "maximum_memberships": 1,
-    "sources": [{"url": "https://x.gov", "note": "a moderator", "extras": {"source_page_id": "p", "matched_in": "sentence"}}],
+    "sources": [{"url": "https://x.gov", "note": "a moderator", "extras": {"law_version_id": "p", "matched_in": "sentence"}}],
     "extras": {"selection_method": "elected_by_voters"},
 }
 

@@ -43,6 +43,7 @@ services:
           - civicpatch-artifacts-nonprod.s2.localhost
           - civicpatch-nonprod.s2.localhost
           - civicpatch-debug-nonprod.s2.localhost
+          - civicpatch-blobs-nonprod.s2.localhost
 
   api-frontend:
     build:

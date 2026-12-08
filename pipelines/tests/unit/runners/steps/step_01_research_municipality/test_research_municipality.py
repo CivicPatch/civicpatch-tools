@@ -247,7 +247,7 @@ _MAYOR = KnownOrganization(id="mayor", name="Office of the Mayor")
 def _law_post(role: str, organization_name: str, maximum_memberships: int | None = None) -> GoverningLawPost:
     return GoverningLawPost(
         role=role, label=role, organization_id=organization_name, maximum_memberships=maximum_memberships,
-        sources=[Source(url="https://x.gov/charter", note="quoted", extras=SourceExtras(source_page_id="charter", matched_in=QuoteScope.SENTENCE))],
+        sources=[Source(url="https://x.gov/charter", note="quoted", extras=SourceExtras(law_version_id="charter", matched_in=QuoteScope.SENTENCE))],
     )
 
 

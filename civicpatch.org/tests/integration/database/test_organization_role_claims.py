@@ -28,7 +28,7 @@ _BOARD = "Selectboard"
 
 
 def _answer(collected_at: str, *roles: str) -> GoverningLawOrganizations:
-    source = {"url": "https://example.gov/charter", "note": "the quote", "extras": {"source_page_id": "p1", "matched_in": "sentence"}}
+    source = {"url": "https://example.gov/charter", "note": "the quote", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}
     return GoverningLawOrganizations.model_validate(
         {
             "posts": [{"role": role, "label": role.title(), "organization_id": _BOARD, "sources": [source]} for role in roles],

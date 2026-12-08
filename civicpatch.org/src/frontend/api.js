@@ -483,6 +483,27 @@ export const setGovernmentForm = async (jurisdictionOcdid, governmentForm) => {
   return body;
 };
 
+// A place's laws: each answers the saved row, or null for a removal; maintainers only.
+const lawsRequest = async (jurisdictionOcdid, path, method, change) => {
+  const res = await fetch(`/api/v1/jurisdictions/${jurisdictionOcdid}/laws${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": getCsrfCookie(),
+    },
+    body: change ? JSON.stringify(change) : undefined,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(errorDetail(body, res.status));
+  return body.data;
+};
+
+export const addLaw = (jurisdictionOcdid, change) => lawsRequest(jurisdictionOcdid, "", "POST", change);
+export const updateLaw = (jurisdictionOcdid, lawId, change) =>
+  lawsRequest(jurisdictionOcdid, `/${lawId}`, "PUT", change);
+export const removeLaw = (jurisdictionOcdid, lawId) => lawsRequest(jurisdictionOcdid, `/${lawId}`, "DELETE", null);
+
 export const fetchPeopleClaims = async (jurisdictionOcdid) => {
   const params = new URLSearchParams({ jurisdiction_ocdid: jurisdictionOcdid });
   const res = await fetch(`/api/v1/people/claims?${params}`, {

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from shared.schemas import GoverningLawOrganizations, Issue, IssueCode, JurisdictionLevel, SelectionMethod, SubmittedPersonRecord
+from shared.schemas import GoverningLawOrganizations, Issue, IssueCode, JurisdictionLevel, Law, SelectionMethod, SubmittedPersonRecord
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 
 
@@ -133,7 +133,7 @@ def _organizations(*posts: dict) -> GoverningLawOrganizations:
     })
 
 
-_SOURCE = {"url": "https://example.gov/charter", "note": "a quote", "extras": {"source_page_id": "p1", "matched_in": "sentence"}}
+_SOURCE = {"url": "https://example.gov/charter", "note": "a quote", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}
 
 
 def test_a_jurisdictions_selection_methods_come_from_posts_whose_clause_was_found():
@@ -153,3 +153,10 @@ def test_a_post_holds_at_least_one_person():
 def test_a_post_the_law_was_not_quoted_for_is_refused():
     with pytest.raises(ValidationError):
         _organizations({"role": "council-member", "label": "Council member", "sources": []})
+
+
+def test_a_law_from_a_list_refuses_a_link_that_is_not_a_web_address():
+    with pytest.raises(ValidationError):
+        Law(kind="charter", url="javascript:alert(1)")
+    with pytest.raises(ValidationError):
+        Law(kind="charter", listed_by="A list", listed_by_url="javascript:alert(1)")

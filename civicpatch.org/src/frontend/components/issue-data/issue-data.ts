@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from "lit-html";
 import { ISSUE_TYPE } from "../../schemas/issue-types.js";
-import { TRIED_REASON_LABEL, type LawSource, type TriedUrl } from "../../schemas/governing-law.js";
+import { TRIED_REASON_LABEL, type Law, type TriedUrl } from "../../schemas/governing-law.js";
 import type { CostCapIssue, LastSeen, RunIssue } from "../../schemas/issues.js";
 import "./issue-data.css";
 
@@ -18,13 +18,13 @@ const triedList = (tried: TriedUrl[]) =>
 const urlList = (urls: string[]) =>
   html`<ul class="issue-data__urls">${urls.map((url) => html`<li>${link(url)}</li>`)}</ul>`;
 
-const lawSourceItem = (source: LawSource) =>
+const lawItem = (source: Law) =>
   html`<li>
     ${source.kind}${source.url ? html` ${link(source.url)}` : ""}${source.listed_by ? `, listed by ${source.listed_by}` : ""}
   </li>`;
 
-const lawSourceRows = (sources: LawSource[] | undefined): IssueDataRow[] =>
-  sources?.length ? [["law sources", html`<ul class="issue-data__urls">${sources.map(lawSourceItem)}</ul>`]] : [];
+const lawRows = (sources: Law[] | undefined): IssueDataRow[] =>
+  sources?.length ? [["laws", html`<ul class="issue-data__urls">${sources.map(lawItem)}</ul>`]] : [];
 
 const optional = (label: string, value: string | null | undefined): IssueDataRow[] =>
   value ? [[label, code(value)]] : [];
@@ -59,7 +59,7 @@ function typeRows(issue: RunIssue): IssueDataRow[] {
         ["missing", issue.data.missing],
         ...(issue.data.tried.length ? [["tried", triedList(issue.data.tried)] as IssueDataRow] : []),
         ...(issue.data.skipped_urls.length ? [["skipped", urlList(issue.data.skipped_urls)] as IssueDataRow] : []),
-        ...lawSourceRows(issue.data.law_sources),
+        ...lawRows(issue.data.laws),
       ];
     case ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR:
       return [["failure", code(issue.data.failure_reason)], ...optional("failure source", issue.data.failure_source)];

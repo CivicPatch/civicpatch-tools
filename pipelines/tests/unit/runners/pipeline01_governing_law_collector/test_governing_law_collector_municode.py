@@ -5,7 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 from runners.pipeline01_governing_law_collector.finders import crawl, municode, publishers
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawKind, LawTarget
+from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawTarget
+from shared.schemas import LawKind
 from utils.page_links import PageLink
 
 pytestmark = pytest.mark.unit

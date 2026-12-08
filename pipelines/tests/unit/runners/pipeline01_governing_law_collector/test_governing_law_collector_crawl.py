@@ -3,7 +3,8 @@ names the charter, links off-site and to subdomains, and a budget."""
 
 import pytest
 from runners.pipeline01_governing_law_collector.finders import crawl
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawKind, LawTarget
+from runners.pipeline01_governing_law_collector.schemas import FetchedPage, LawTarget
+from shared.schemas import LawKind
 
 pytestmark = pytest.mark.unit
 

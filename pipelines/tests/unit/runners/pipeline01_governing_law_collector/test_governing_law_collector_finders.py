@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from runners.pipeline01_governing_law_collector import finders
 from runners.pipeline01_governing_law_collector.finders import classification
-from runners.pipeline01_governing_law_collector.schemas import GoverningLawCollectorConfig, LawKind, LawUrl, SearchResult
-from shared.schemas import FoundBy, LawSource, LawSourceKind
+from runners.pipeline01_governing_law_collector.schemas import GoverningLawCollectorConfig, LawUrl, SearchResult
+from shared.schemas import FoundBy, Law, LawKind
 from shared.utils.layered_config import GoverningLawConfig
 
 _OREGON_CITY = "ocd-jurisdiction/country:us/state:or/place:oregon_city/government"
@@ -48,7 +48,7 @@ _OREGON = GoverningLawConfig.model_validate({
 
 @pytest.mark.asyncio
 async def test_a_place_searches_for_the_charter_with_the_statutes_beside():
-    config = GoverningLawCollectorConfig(name="Lane County", url="https://www.lanecountyor.gov", governing_law=_OREGON)
+    config = GoverningLawCollectorConfig(name="Lane County", url="https://www.lanecountyor.gov", governing_law=_OREGON, laws=[])
     charter = LawUrl(url="https://www.lanecountyor.gov/charter", kind=LawKind.CHARTER)
     searched = AsyncMock(return_value=SearchResult(law_urls=[charter]))
 
@@ -63,8 +63,8 @@ async def test_a_place_searches_for_the_charter_with_the_statutes_beside():
 
 @pytest.mark.asyncio
 async def test_a_place_with_a_code_library_starts_its_search_there():
-    code = LawSource(kind=LawSourceKind.CODE, url="https://library.municode.com/or/lane_county", listed_by="Municode")
-    config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, law_sources=[code])
+    code = Law(kind=LawKind.CODE, url="https://library.municode.com/or/lane_county", listed_by="Municode")
+    config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, laws=[code])
     searched = AsyncMock(return_value=SearchResult(law_urls=[]))
 
     with patch(f"{FINDERS}.search.find", new=searched):
@@ -75,13 +75,13 @@ async def test_a_place_with_a_code_library_starts_its_search_there():
 
 @pytest.mark.asyncio
 async def test_a_vermont_place_with_a_charter_row_starts_its_search_at_its_chapter():
-    chapter = LawSource(
-        kind=LawSourceKind.CHARTER,
+    chapter = Law(
+        kind=LawKind.CHARTER,
         url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/153",
         listed_by="Vermont Statutes, Title 24 Appendix",
         listed_by_url="https://legislature.vermont.gov/statutes/title/24APPENDIX",
     )
-    config = GoverningLawCollectorConfig(name="Stowe town", governing_law=_OREGON, law_sources=[chapter])
+    config = GoverningLawCollectorConfig(name="Stowe town", governing_law=_OREGON, laws=[chapter])
     searched = AsyncMock(return_value=SearchResult(law_urls=[]))
 
     with patch(f"{FINDERS}.search.find", new=searched):
@@ -91,27 +91,26 @@ async def test_a_vermont_place_with_a_charter_row_starts_its_search_at_its_chapt
 
 
 def test_the_search_starts_at_a_places_code_and_charter_urls_only():
-    code = LawSource(kind=LawSourceKind.CODE, url="https://library.municode.com/or/oregon_city/codes/municipal_code", listed_by="Municode")
-    listed_only = LawSource(kind=LawSourceKind.CHARTER, listed_by="League of Oregon Cities")
-    ballot = LawSource(kind=LawSourceKind.BALLOT_CHOICE, url="https://sos.example/results.pdf", listed_by="CEDA")
+    code = Law(kind=LawKind.CODE, url="https://library.municode.com/or/oregon_city/codes/municipal_code", listed_by="Municode")
+    listed_only = Law(kind=LawKind.CHARTER, listed_by="League of Oregon Cities")
+    ballot = Law(kind=LawKind.BALLOT_CHOICE, url="https://sos.example/results.pdf", listed_by="CEDA")
 
     assert finders.listed_urls([code, listed_only, ballot]) == [code.url]
 
 
 def test_a_place_is_charter_listed_by_a_charter_row_alone():
-    code = LawSource(kind=LawSourceKind.CODE, url="https://library.municode.com/ca/alameda", listed_by="Municode")
-    charter = LawSource(kind=LawSourceKind.CHARTER, listed_by="CA DIR compliant charter cities")
+    code = Law(kind=LawKind.CODE, url="https://library.municode.com/ca/alameda", listed_by="Municode")
+    charter = Law(kind=LawKind.CHARTER, listed_by="CA DIR compliant charter cities")
 
     assert (finders.charter_listed([code]), finders.charter_listed([code, charter])) == (False, True)
 
 
 @pytest.mark.asyncio
 async def test_a_state_with_no_law_block_finds_nothing_and_asks_no_model():
-    config = GoverningLawCollectorConfig(name="Averys gore", governing_law=None)
+    config = GoverningLawCollectorConfig(name="Averys gore", governing_law=None, laws=[])
 
     with patch(f"{FINDERS}.search.find", new=AsyncMock()) as searched:
         answer = await finders.find(config, "run-1", "ocd-jurisdiction/country:us/state:vt/place:averys_gore/government", MagicMock())
 
     searched.assert_not_awaited()
     assert (answer.found_by, answer.urls) == (FoundBy.CLASSIFICATION, [])
-

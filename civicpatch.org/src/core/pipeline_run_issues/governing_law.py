@@ -33,7 +33,7 @@ def _missed_charter(report: GoverningLawReport) -> bool:
     """A search found no charter where the place may have one. Only where every place has one
     (`charter`) is a clean search that found none a miss; where only some do (Maine's towns, Oregon's
     counties) it is the answer, and the general law governs, unless the state's list names the place."""
-    if report.answer is None or report.answer.found_by != FoundBy.SEARCH or report.charter_source_page_ids:
+    if report.answer is None or report.answer.found_by != FoundBy.SEARCH or report.charter_law_version_ids:
         return False
     if report.charter_listed:
         return True
@@ -44,7 +44,7 @@ def _missed_charter(report: GoverningLawReport) -> bool:
 
 def _miss(report: GoverningLawReport, missing: Missing) -> Issue:
     tried = report.answer.tried if report.answer else []
-    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls, law_sources=report.law_sources)
+    detail = MissDetail(missing=missing, tried=tried, skipped_urls=report.skipped_urls, laws=report.laws)
     if report.blocked:
         return SourceBlockedIssue(data=detail)
     return LawMissIssue(data=detail)

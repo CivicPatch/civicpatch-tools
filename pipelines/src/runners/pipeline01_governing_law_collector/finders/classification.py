@@ -1,7 +1,7 @@
 from typing import Optional
 
-from ..schemas import FinderAnswer, LawKind, as_law_urls
-from shared.schemas import FoundBy
+from ..schemas import FinderAnswer, as_law_urls
+from shared.schemas import FoundBy, LawKind
 from shared.utils.layered_config import GoverningLawConfig, resolve_classification
 
 

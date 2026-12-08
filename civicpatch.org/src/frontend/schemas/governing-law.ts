@@ -73,18 +73,29 @@ export interface GoverningLaw {
   kind: GoverningLawKind;
   classification: string | null;
   found_by: FoundBy;
-  source_page_ids: string[];
+  law_version_ids: string[];
   collected_at: string;
   cost_usd: string | null;
 }
 
-// Mirrors shared.schemas.LawSourceKind.
-export type LawSourceKind = "constitution" | "statute" | "charter" | "code" | "chosen_form" | "ballot_choice";
+// Mirrors shared.schemas.LawKind.
+export type LawKind = "constitution" | "statute" | "charter" | "code" | "chosen_form" | "ballot_choice";
 
-// Mirrors shared.schemas.LawSource: where a place's law is, and the list that says so. A field with no value is
+export const LAW_KIND_LABEL: Record<LawKind, string> = {
+  constitution: "Constitution",
+  statute: "Statute",
+  charter: "Charter",
+  code: "Code library",
+  chosen_form: "Chosen form",
+  ballot_choice: "Ballot choice",
+};
+
+export const LAW_KINDS = Object.keys(LAW_KIND_LABEL) as LawKind[];
+
+// Mirrors shared.schemas.Law: where a place's law is, and the list that says so. A field with no value is
 // absent: issue data is stored without nulls.
-export interface LawSource {
-  kind: LawSourceKind;
+export interface Law {
+  kind: LawKind;
   url?: string;
   listed_by?: string;
   listed_by_url?: string;
@@ -109,4 +120,22 @@ export interface GoverningLawPost {
 
 export interface GoverningLawOrganizations {
   posts: GoverningLawPost[];
+}
+
+// Mirrors schemas.laws.SavedLaw as the page's JSON carries it: a field with no value is null.
+export interface SavedLaw {
+  id: string;
+  jurisdiction_ocdid: string;
+  kind: LawKind;
+  url: string | null;
+  listed_by: string | null;
+  listed_by_url: string | null;
+  as_of: string | null;
+  added_by_user_id: string | null;
+}
+
+// Mirrors schemas.laws.LawChange: what a person sets on a law.
+export interface LawChange {
+  kind: LawKind;
+  url: string | null;
 }

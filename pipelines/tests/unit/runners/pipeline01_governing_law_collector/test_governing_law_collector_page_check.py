@@ -7,7 +7,8 @@ from unittest.mock import patch
 import pytest
 from pytest_httpx import HTTPXMock
 from runners.pipeline01_governing_law_collector.finders import page_check
-from runners.pipeline01_governing_law_collector.schemas import LawKind, LawTarget
+from runners.pipeline01_governing_law_collector.schemas import LawTarget
+from shared.schemas import LawKind
 from services.open_router import decisions
 from utils import cost_utils
 
