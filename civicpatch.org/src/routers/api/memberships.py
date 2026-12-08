@@ -1,6 +1,6 @@
 from datetime import date
 
-from database import memberships
+from database import membership_history, memberships
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from lib.auth import require_route_access
@@ -26,8 +26,16 @@ def get_router() -> APIRouter:
             "total_pages": pagination_total_pages(total, per_page),
         }
 
-    # Declared after `/unmatched` — `:path` matches greedily, so the reverse order would make
-    # this swallow it and read "unmatched" as a jurisdiction ocdid.
+    @router.get("/history/{jurisdiction_ocdid:path}")
+    async def list_membership_history_endpoint(jurisdiction_ocdid: str):
+        """Every period anyone was listed in this jurisdiction, open and closed, as UTC days.
+
+        Days, not the timestamps `/{jurisdiction_ocdid}` gives: a roster date names a day.
+        """
+        return {"data": {"memberships": await membership_history.get_for_jurisdiction(jurisdiction_ocdid)}}
+
+    # Declared after `/unmatched` and `/history`: `:path` matches greedily, so the reverse order
+    # would read "unmatched" or "history" as the start of a jurisdiction ocdid.
     @router.get("/{jurisdiction_ocdid:path}")
     async def list_memberships_endpoint(
         jurisdiction_ocdid: str,

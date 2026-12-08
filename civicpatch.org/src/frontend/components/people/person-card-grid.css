@@ -173,6 +173,10 @@
     overflow-wrap: anywhere;
   }
 
+  .pc-name a {
+    color: inherit;
+  }
+
   .pc-sub {
     font-size: var(--font-size-sm); /* 11px, same tier as .pc-vals — the mock has no per-person subtitle
                            of its own, this is the nearest sibling size */

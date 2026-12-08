@@ -23,6 +23,11 @@
   text-transform: lowercase;
 }
 
+.jurisdiction-page__h1-day {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
 /* One line under the title: freshness, publish date, a running scrape. */
 .jurisdiction-page__status {
   display: flex;

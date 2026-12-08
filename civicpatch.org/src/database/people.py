@@ -84,6 +84,7 @@ PERSON_LABELS = """COALESCE((
 
 # The shape `data` had, assembled from columns. Verified byte-identical across all 20,712 dev
 # rows, so readers moved without their callers noticing.
+# Every fragment reads `memberships` unaliased: `membership_history.get_roster_on` shadows it with a past day.
 PERSON_JSON = f"""jsonb_build_object(
     'id', people.id::text,
     'name', people.name,

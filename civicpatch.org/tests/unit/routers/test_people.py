@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from core.people_edits import PeopleValidationError
 from fastapi import FastAPI
@@ -84,6 +86,21 @@ def test_the_public_read_stays_one_jurisdiction_and_unpaged(client):
     [row] = response.json()["data"]
     assert (row["id"], row["name"]) == ("1", "Ada Whitfield")
     get_roster.assert_awaited_once_with(jurisdiction_ocdid=TEST_OCDID)
+
+
+@pytest.mark.unit
+def test_the_public_read_with_a_date_reads_the_roster_on_that_day(client):
+    with patch(
+        "routers.api.people.membership_history_db.get_roster_on",
+        new_callable=AsyncMock,
+        return_value=[_row("2", "Bo Lindqvist")],
+    ) as get_roster_on:
+        response = client.get(f"/people?jurisdiction_ocdid={TEST_OCDID}&as_of=2024-12-02")
+
+    assert response.status_code == 200
+    [row] = response.json()["data"]
+    assert row["name"] == "Bo Lindqvist"
+    get_roster_on.assert_awaited_once_with(TEST_OCDID, date(2024, 12, 2))
 
 
 @pytest.mark.unit
@@ -185,3 +202,34 @@ def test_claims_are_not_public_though_the_roster_beside_them_is(client):
         assert client.get(
             "/people", params={"jurisdiction_ocdid": TEST_OCDID}
         ).status_code == 200
+
+
+_PERSON_ID = "f272b981-1d92-49c8-81b8-0905c2db126f"
+
+
+@pytest.mark.unit
+def test_a_persons_memberships_carry_the_person_and_every_period(client):
+    person = people_router.Person(**_row(_PERSON_ID, "Ada Whitfield"))
+    with patch(
+        "routers.api.people.database.get_people_by_ids",
+        new_callable=AsyncMock,
+        return_value={_PERSON_ID: person},
+    ), patch(
+        "routers.api.people.membership_history_db.get_for_person",
+        new_callable=AsyncMock,
+        return_value=[],
+    ) as get_for_person:
+        response = client.get(f"/people/{_PERSON_ID}/memberships")
+
+    assert response.status_code == 200
+    assert response.json()["data"]["person"]["name"] == "Ada Whitfield"
+    assert response.json()["data"]["memberships"] == []
+    get_for_person.assert_awaited_once_with(_PERSON_ID)
+
+
+@pytest.mark.unit
+def test_a_person_we_do_not_hold_is_not_found(client):
+    with patch("routers.api.people.database.get_people_by_ids", new_callable=AsyncMock, return_value={}):
+        response = client.get(f"/people/{_PERSON_ID}/memberships")
+
+    assert response.status_code == 404

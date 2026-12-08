@@ -1,6 +1,14 @@
 import { useState, useEffect } from "haunted";
+import { AS_OF_PARAM } from "../schemas/membership-period.ts";
 
-export function usePeople(jurisdiction_ocdid) {
+// `asOf` ("YYYY-MM-DD") reads the roster as it stood that day; null reads today's.
+function peopleUrl(jurisdiction_ocdid, asOf) {
+  const query = new URLSearchParams({ jurisdiction_ocdid });
+  if (asOf !== null) query.set(AS_OF_PARAM, asOf);
+  return `/api/v1/people?${query}`;
+}
+
+export function usePeople(jurisdiction_ocdid, asOf) {
   const [people, setPeople] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -15,9 +23,8 @@ export function usePeople(jurisdiction_ocdid) {
     setError(null);
 
     try {
-      const encodedOcdid = encodeURIComponent(jurisdiction_ocdid);
       const response = await fetch(
-        `/api/v1/people?jurisdiction_ocdid=${encodedOcdid}`,
+        peopleUrl(jurisdiction_ocdid, asOf),
       );
 
       if (!response.ok) {
@@ -46,9 +53,8 @@ export function usePeople(jurisdiction_ocdid) {
       setError(null);
 
       try {
-        const encodedOcdid = encodeURIComponent(jurisdiction_ocdid);
         const response = await fetch(
-          `/api/v1/people?jurisdiction_ocdid=${encodedOcdid}`,
+          peopleUrl(jurisdiction_ocdid, asOf),
         );
 
         if (!response.ok) {
@@ -76,7 +82,7 @@ export function usePeople(jurisdiction_ocdid) {
     return () => {
       cancelled = true;
     };
-  }, [jurisdiction_ocdid]);
+  }, [jurisdiction_ocdid, asOf]);
 
   return { people, isLoading, error, refetch };
 }

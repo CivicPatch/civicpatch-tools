@@ -27,6 +27,24 @@ from schemas.claims import (
 )
 
 
+# A membership with its post, person and organization, aliased `m`, `p`, `pe` and `o`.
+MEMBERSHIP_JOINS = """
+    FROM memberships m
+    JOIN posts p ON p.id = m.post_id
+    JOIN people pe ON pe.id = m.person_id
+    JOIN organizations o ON o.id = p.organization_id
+"""
+
+# The end of the UTC day `%(as_of)s`: listed on that day is opened before it, closed at or after.
+END_OF_AS_OF = "(%(as_of)s::date + 1)::timestamp AT TIME ZONE 'UTC'"
+
+
+def with_post_label(row: dict) -> dict:
+    """A row read with `claimed_label_sql`, its claimed label swapped for the composed post label."""
+    kept = {key: value for key, value in row.items() if key != CLAIMED_LABEL_KEY}
+    return {**kept, "post_label": post_label(row["role_label"], row["division_ocdid"], row[CLAIMED_LABEL_KEY])}
+
+
 async def list_for_jurisdiction(
     cur, jurisdiction_ocdid: str, as_of: date | None = None
 ) -> list[dict]:
@@ -43,26 +61,16 @@ async def list_for_jurisdiction(
                p.organization_id::text, o.name AS organization_name,
                p.role_label,
                {claimed_label_sql("m.post_id")} AS {CLAIMED_LABEL_KEY}
-        FROM memberships m
-        JOIN posts p ON p.id = m.post_id
-        JOIN people pe ON pe.id = m.person_id
-        JOIN organizations o ON o.id = p.organization_id
+        {MEMBERSHIP_JOINS}
         WHERE p.jurisdiction_ocdid = %(jurisdiction_ocdid)s
-          AND m.opened_at < COALESCE(%(as_of)s::date + 1, now())
-          AND (m.closed_at IS NULL OR m.closed_at >= COALESCE(%(as_of)s::date + 1, now()))
+          AND m.opened_at < COALESCE({END_OF_AS_OF}, now())
+          AND (m.closed_at IS NULL OR m.closed_at >= COALESCE({END_OF_AS_OF}, now()))
         ORDER BY pe.name, p.role_id
         """,
         {"jurisdiction_ocdid": jurisdiction_ocdid, "as_of": as_of},
     )
     columns = [column.name for column in cur.description or []]
-    rows = [dict(zip(columns, row)) for row in await cur.fetchall()]
-    return [
-        {
-            **{key: value for key, value in row.items() if key != CLAIMED_LABEL_KEY},
-            "post_label": post_label(row["role_label"], row["division_ocdid"], row[CLAIMED_LABEL_KEY]),
-        }
-        for row in rows
-    ]
+    return [with_post_label(dict(zip(columns, row))) for row in await cur.fetchall()]
 
 
 async def list_by_person(

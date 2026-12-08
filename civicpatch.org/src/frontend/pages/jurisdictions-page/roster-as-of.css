@@ -1,0 +1,133 @@
+@layer components {
+/* Date picker under the title */
+
+.roster-as-of {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.roster-as-of__input {
+  width: auto;
+  margin: 0;
+}
+
+.roster-as-of__aside {
+  font-size: var(--font-size-sm);
+}
+
+.roster-as-of__note {
+  margin: 0.4rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Sidebar change list */
+
+.roster-marks {
+  margin: 0;
+  padding: 0 0.85rem 0.6rem;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.roster-marks__item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem 0;
+}
+
+.roster-marks__readonly {
+  margin: 0;
+  padding: 0 0.85rem 0.6rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Empty post */
+
+.roster-empty-post {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Name links read as names, as the design draws them. */
+.roster-changes__name,
+.roster-empty-post a {
+  color: inherit;
+}
+
+/* Changed since */
+
+.roster-changes {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.roster-changes__summary {
+  padding: 0.6rem 0 0.5rem;
+  cursor: pointer;
+}
+
+.roster-changes__title {
+  display: inline;
+  margin: 0 0.75rem 0 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.roster-changes__day {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.roster-changes__date {
+  flex: 0 0 6.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.roster-changes__lines {
+  display: flex;
+  flex: 999 1 26rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.roster-changes__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+}
+
+.roster-changes__kind {
+  flex: 0 0 6.5rem;
+}
+
+.roster-changes__organization {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.roster-changes__people {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster-changes__people li {
+  overflow-wrap: anywhere;
+}
+}

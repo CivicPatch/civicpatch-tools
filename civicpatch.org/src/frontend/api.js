@@ -254,6 +254,24 @@ export const fetchRoles = async ({ level = "", state = "", jurisdictionOcdid = "
   return res.json();
 };
 
+// Every period anyone was listed in this jurisdiction, open and closed.
+export const fetchMembershipHistory = async (jurisdictionOcdid) => {
+  const res = await fetch(`/api/v1/memberships/history/${jurisdictionOcdid}`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+// One person and every period they were listed.
+export const fetchPersonMemberships = async (personId) => {
+  const res = await fetch(`/api/v1/people/${personId}/memberships`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
 export const fetchMemberships = async (jurisdictionOcdid, asOf = null) => {
   const query = asOf ? `?as_of=${asOf}` : "";
   const res = await fetch(

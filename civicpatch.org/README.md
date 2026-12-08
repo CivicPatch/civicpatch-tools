@@ -75,7 +75,9 @@ A page the visitor can't view redirects to `/`.
 ### Public (not signed in)
 
 - View a jurisdiction page and all its data: people, history, roles, posts, organizations and
-  memberships.
+  memberships, including the roster on a past date and every membership period.
+- View a person's page, `/people/{person_id}`, and every membership they held. Anyone ever
+  published is a public person: their record, contacts included, stays public after they leave.
 - Read the activity as an Atom feed at `/activities.xml`, with who did what.
 - Read the OAuth discovery documents MCP clients start from: `/.well-known/oauth-protected-resource`
   and Supabase's authorization-server document, served on our origin.
