@@ -22,7 +22,7 @@ from runners.pipeline02_organizations_collector.sections import (
     split_sections,
     unheaded_share,
 )
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, LawKind
 from shared.utils.layered_config import Classification, GovernedBy, GoverningLawConfig
 
 pytestmark = pytest.mark.unit
@@ -30,6 +30,7 @@ pytestmark = pytest.mark.unit
 BURLINGTON = GoverningLawPage(
     id="page-1",
     source_url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003",
+    kind=LawKind.CHARTER,
     text=(Path(__file__).parent / "fixtures" / "vt_burlington_excerpt.md").read_text(),
 )
 
@@ -52,6 +53,7 @@ def test_every_section_anchor_starts_a_section():
 LAKEVIEW = GoverningLawPage(
     id="page-3",
     source_url="https://www.townoflakeview.org/charter.pdf",
+    kind=LawKind.CHARTER,
     text=(
         "THE CHARTER FOR THE TOWN OF LAKEVIEW\n"
         "WE THE PEOPLE of Lakeview, Oregon, confer upon our Town the following powers.\n"
@@ -199,7 +201,7 @@ def test_charters_up_to_burlingtons_length_fit_whole():
 _STATUTE_URL = "https://legislature.vermont.gov/statutes/section/24/033/00871"
 _VERMONT = GoverningLawConfig(
     charter_terms=["charter"],
-    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW, general_law=[_STATUTE_URL])},
+    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW)},
 )
 
 
@@ -214,30 +216,26 @@ def _law(kind: GoverningLawKind, classification: str | None = "town") -> Governi
     )
 
 
-def test_a_charter_jurisdictions_page_at_its_classifications_general_law_url_is_general_law():
-    statute = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, text="")
+_STATUTE = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="")
 
-    assert page_kind(statute, _law(GoverningLawKind.CHARTER), _VERMONT) == GoverningLawKind.GENERAL_LAW
+
+def test_a_charter_jurisdictions_statute_page_is_general_law():
+    assert page_kind(_STATUTE, _law(GoverningLawKind.CHARTER)) == GoverningLawKind.GENERAL_LAW
 
 
 def test_a_charter_jurisdictions_other_pages_are_its_charter():
-    assert page_kind(BURLINGTON, _law(GoverningLawKind.CHARTER), _VERMONT) == GoverningLawKind.CHARTER
+    assert page_kind(BURLINGTON, _law(GoverningLawKind.CHARTER)) == GoverningLawKind.CHARTER
 
 
-def test_with_no_classification_every_page_of_a_charter_jurisdiction_is_its_charter():
-    statute = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, text="")
-
-    assert page_kind(statute, _law(GoverningLawKind.CHARTER, classification=None), _VERMONT) == GoverningLawKind.CHARTER
+def test_with_no_classification_a_statute_page_is_still_general_law():
+    assert page_kind(_STATUTE, _law(GoverningLawKind.CHARTER, classification=None)) == GoverningLawKind.GENERAL_LAW
 
 
 def test_a_general_law_jurisdictions_pages_are_general_law():
-    assert page_kind(BURLINGTON, _law(GoverningLawKind.GENERAL_LAW), _VERMONT) == GoverningLawKind.GENERAL_LAW
-
-
-_STATUTE = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, text="")
+    assert page_kind(BURLINGTON, _law(GoverningLawKind.GENERAL_LAW)) == GoverningLawKind.GENERAL_LAW
 _OREGON = GoverningLawConfig(
     charter_terms=["Charter"],
-    classifications={"county": Classification(governed_by=GovernedBy.CHARTER_ELSE_GENERAL_LAW, general_law=[_STATUTE_URL])},
+    classifications={"county": Classification(governed_by=GovernedBy.CHARTER_ELSE_GENERAL_LAW)},
 )
 
 

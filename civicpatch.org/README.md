@@ -109,13 +109,10 @@ A page the visitor can't view redirects to `/`.
 - Edit any jurisdiction field cp.org owns, saved at once with no PR, through
   `PATCH /api/v1/jurisdictions/{ocdid}`, or the MCP tool `update_jurisdiction`, which takes the same
   body: its government form, governing law and the organizations its law sets up; maintainers and the
-  service key. Its laws, one row at a time, through `POST /api/v1/jurisdictions/{ocdid}/laws`
-  and `PUT` or `DELETE` `.../laws/{id}`, or the MCP tools `add_law_source`, `update_law_source` and
-  `remove_law_source`; maintainers only, since a row added by hand is its maintainer's. A whole list's
-  laws at once through `POST /api/v1/law_lists`, or the MCP tool `save_law_source_list`, and a state's
-  saved lists read through `GET /api/v1/law_lists?state=` or `get_law_source_lists`; maintainers only,
-  the same as one row. A maintainer's agent key reaches all of them only
-  through the MCP tools; the routes refuse it.
+  service key. Its laws: one place's law of a kind set through `PUT /api/v1/jurisdictions/{ocdid}/laws`
+  and removed through `DELETE .../laws/{id}`, or a place's or a whole state's at once through the MCP tool
+  `save_laws`, with `get_laws` and `remove_law`; maintainers only, since a law saved by hand is its
+  maintainer's. A maintainer's agent key reaches them only through the MCP tools; the routes refuse it.
 - Edit a post's headcount and tracked state; delete a post, or fold it into another.
 - Choose a jurisdiction's default organization. (Creating, editing and deleting organizations is
   off while they come only from the config sync.)
@@ -238,26 +235,25 @@ for batched uploads `start_roster_comparison`, `add_roster_comparison_rows`,
 `finish_roster_comparison`. Each mirrors one `/api/v1/` route. A draft belongs to whoever started
 it and expires after a day.
 
-### Save a list's laws
+### Save a state's laws
 
-A list (a publisher's code directory, a state's charter list) becomes law rows through the MCP tool
-`save_law_source_list`; a maintainer's agent key reaches it only through MCP. The agent reads each list from
-its source; nothing is kept in a file.
+Each place's laws, one per kind (its charter, its code, its ballot measures), become `laws` rows through the MCP
+tool `save_laws`: the link to each law's table of contents, not a chapter. The state's own constitution and
+statutes are saved on the state's jurisdiction (`ocd-jurisdiction/country:us/state:<state>/government`); pipeline
+1 reads them for every place in the state. A maintainer's agent key reaches it
+only through MCP; the agent finds each link itself, and nothing is kept in a file.
 
-1. Deploy: a PR from `dev` to `main`. It worked when `get_jurisdiction` lists `laws` for any place.
+1. Deploy: a PR from `dev` to `main`. It worked when `get_laws` answers for any state.
 2. Connect your agent (above).
-3. For each state, ask your agent: "Save `<state>`'s law lists." The tool tells it where the lists
-   are (ICC's text library, Municode, the state's own charter lists) and to ask you for any it can't fetch:
-   it hands you the url to open in a browser, and you paste what it shows back.
-4. It worked when the answer's `added` names the list's places and nothing is left refused. Saving the
-   same list again answers with no changes.
+3. For each state, ask your agent: "Save `<state>`'s laws." It hands you the url of any page it can't fetch to
+   open in a browser, and you paste what it shows back.
+4. It worked when the answer's `added` names the state's places and the state itself (its statutes), and nothing
+   is refused. Saving the same laws
+   again answers with every law under `unchanged`.
 
-A session that stops halfway loses nothing saved: ask again, and the agent reads which lists are saved
-(`get_law_source_lists`) and does the rest. Later rounds are prompts too:
-- Once a year, per state: "Recheck `<state>`'s law lists: fetch each saved list again from its url
-  and save it." Each answer shows only what changed.
-- When a state's publishers or lists may have changed: "Re-research `<state>`'s laws with the
-  state-offices skill, then save every list found."
+A session that stops halfway loses nothing saved: ask again, and the agent reads which places and kinds are set
+(`get_laws`) and does the rest. When a state's publishers may have changed: "Re-research `<state>`'s laws with
+the state-offices skill, then save what changed."
 
 ### The blobs bucket (one time, before the first deploy that stores blobs)
 

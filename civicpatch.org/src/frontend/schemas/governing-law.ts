@@ -79,27 +79,27 @@ export interface GoverningLaw {
 }
 
 // Mirrors shared.schemas.LawKind.
-export type LawKind = "constitution" | "statute" | "charter" | "code" | "chosen_form" | "ballot_choice";
+export type LawKind = "constitution" | "statute" | "charter" | "code" | "optional_plan" | "ballot_measure";
 
 export const LAW_KIND_LABEL: Record<LawKind, string> = {
   constitution: "Constitution",
   statute: "Statute",
   charter: "Charter",
   code: "Code library",
-  chosen_form: "Chosen form",
-  ballot_choice: "Ballot choice",
+  optional_plan: "Optional plan",
+  ballot_measure: "Ballot measures",
 };
 
 export const LAW_KINDS = Object.keys(LAW_KIND_LABEL) as LawKind[];
 
-// Mirrors shared.schemas.Law: where a place's law is, and the list that says so. A field with no value is
-// absent: issue data is stored without nulls.
+// Mirrors shared.schemas.Law: a law's table of contents. A field with no value is absent: issue data is
+// stored without nulls.
 export interface Law {
   kind: LawKind;
-  url?: string;
-  listed_by?: string;
-  listed_by_url?: string;
-  as_of?: string;
+  url: string;
+  name?: string;
+  citation?: string;
+  source_url?: string;
 }
 
 export interface GoverningLawSource {
@@ -127,15 +127,11 @@ export interface SavedLaw {
   id: string;
   jurisdiction_ocdid: string;
   kind: LawKind;
-  url: string | null;
-  listed_by: string | null;
-  listed_by_url: string | null;
-  as_of: string | null;
+  url: string;
+  name: string | null;
+  citation: string | null;
+  source_url: string | null;
   added_by_user_id: string | null;
-}
-
-// Mirrors schemas.laws.LawChange: what a person sets on a law.
-export interface LawChange {
-  kind: LawKind;
-  url: string | null;
+  pipeline_run_id: string | null;
+  part_of_law_id: string | null;
 }

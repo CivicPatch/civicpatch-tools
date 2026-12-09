@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from shared.schemas import GoverningLawOrganizations, Issue, IssueCode, JurisdictionLevel, Law, SelectionMethod, SubmittedPersonRecord
-from shared.utils.id_utils import parse_jurisdiction_ocdid
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
 
 
 def make_official(**overrides):
@@ -121,6 +121,11 @@ class TestJurisdictionLevel:
         )
         assert parsed.level is JurisdictionLevel.STATE
 
+    def test_a_states_own_jurisdiction_parses_as_state_level(self):
+        parsed = parse_jurisdiction_ocdid(state_jurisdiction_ocdid("vt"))
+
+        assert (parsed.state, parsed.level) == ("vt", JurisdictionLevel.STATE)
+
     def test_level_is_the_open_data_directory_name(self):
         # Interpolated straight into a repo path, so the string value is the contract.
         assert f"{JurisdictionLevel.COUNTIES}" == "counties"
@@ -155,8 +160,8 @@ def test_a_post_the_law_was_not_quoted_for_is_refused():
         _organizations({"role": "council-member", "label": "Council member", "sources": []})
 
 
-def test_a_law_from_a_list_refuses_a_link_that_is_not_a_web_address():
+def test_a_law_refuses_a_link_that_is_not_a_web_address():
     with pytest.raises(ValidationError):
         Law(kind="charter", url="javascript:alert(1)")
     with pytest.raises(ValidationError):
-        Law(kind="charter", listed_by="A list", listed_by_url="javascript:alert(1)")
+        Law(kind="charter", url="https://example.gov/charter", source_url="javascript:alert(1)")

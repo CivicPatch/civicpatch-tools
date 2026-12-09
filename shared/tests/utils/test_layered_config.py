@@ -409,12 +409,10 @@ _VERMONT_GOVERNING_LAW = {
         "town": {
             "lsad": ["town", "city"],
             "governed_by": "charter_or_general_law",
-            "general_law": ["https://legislature.vermont.gov/statutes/section/17/055/02646"],
         },
         "village": {
             "lsad": ["village"],
             "governed_by": "charter_or_general_law",
-            "general_law": ["https://legislature.vermont.gov/statutes/section/24/039/01304"],
         },
     },
 }
@@ -424,7 +422,7 @@ _TEXAS_GOVERNING_LAW = GoverningLawConfig(
     charter_terms=["Home Rule Charter", "Charter"],
     classifications={
         "home_rule": Classification(governed_by="charter"),
-        "type_a": Classification(governed_by="general_law", general_law=["https://statutes.capitol.texas.gov/Docs/LG/htm/LG.22.htm"]),
+        "type_a": Classification(governed_by="general_law"),
     },
 )
 
@@ -435,6 +433,14 @@ def test_a_state_file_carries_its_governing_law_into_the_merge():
     governing_law = merged_config(_LEVEL, state).governing_law
 
     assert governing_law == GoverningLawConfig.model_validate(_VERMONT_GOVERNING_LAW)
+
+
+def test_a_state_file_still_listing_statute_urls_parses_without_them():
+    listed = {"lsad": ["town"], "governed_by": "general_law", "general_law": ["https://zz.gov/statutes/1"]}
+
+    classification = Classification.model_validate(listed)
+
+    assert classification == Classification(lsad=["town"], governed_by="general_law")
 
 
 def test_an_lsad_allows_the_classifications_that_list_it():

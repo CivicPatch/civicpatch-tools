@@ -33,7 +33,7 @@ class OrganizationsCollectorConfig(BaseModel):
     # The jurisdiction's `extras_governing_law`: which cached texts to read. None before plan 1's run.
     governing_law: Optional[GoverningLaw]
     # The country's files merged with the state's: its roles, its forms' organizations, and its
-    # governing law block, whose classifications list which cached pages are statute.
+    # governing law block, whose classifications say whether a charter replaces the statutes.
     jurisdiction_config: MergedConfig
     # The jurisdiction's `extras_government_form`; None asks about every form its name allows.
     government_form: Optional[GovernmentForm]

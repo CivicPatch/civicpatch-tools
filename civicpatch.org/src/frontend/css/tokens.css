@@ -23,8 +23,8 @@
 
 /* ── Control icons ───────────────────────────────────────────────────────────
    Inline SVGs used as `background-image` by the form controls in elements.css.
-   Only the three we actually render are here — a select chevron (35 files), a
-   checkbox tick (5), and the date-field glyph (1). The framework these came from
+   Only the ones we actually render are here. A date field shows the browser's own
+   calendar button, so it has no glyph here. The framework these came from
    also shipped close/loading/minus/search/time/valid/invalid, none of which
    appear anywhere in this app.
 
@@ -33,9 +33,7 @@
    making them theme-aware means re-encoding each SVG and is its own change. */
 
 :root {
-  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  --icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
-}
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");}
 
 /* ── Source-url accent ramp ──────────────────────────────────────────────── */
 /* Ten slots, assigned by position (or by url hash as a fallback) in

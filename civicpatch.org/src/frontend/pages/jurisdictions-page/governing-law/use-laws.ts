@@ -1,10 +1,10 @@
 // The laws pane's state: the page's own `laws`, each write's answer folded in, one write at a time.
 
 import { useState } from "haunted";
-import { addLaw, removeLaw, updateLaw } from "../../../api.js";
-import type { LawChange, LawKind, SavedLaw } from "../../../schemas/governing-law.js";
+import { removeLaw, saveLaw } from "../../../api.js";
+import type { Law, SavedLaw } from "../../../schemas/governing-law.js";
 import type { LawsHandlers } from "./laws.js";
-import { withAdded, withChanged, without } from "./laws-model.js";
+import { withSaved, without } from "./laws-model.js";
 
 export interface LawsState {
   laws: SavedLaw[];
@@ -34,15 +34,10 @@ export function useLaws(jurisdictionOcdid: string, initial: SavedLaw[]): LawsSta
   };
 
   const handlers: LawsHandlers = {
-    onAdd: (change: LawChange) =>
+    onSave: (law: Law) =>
       runWrite(async () => {
-        const added = await addLaw(jurisdictionOcdid, change);
-        setLaws((current: SavedLaw[]) => withAdded(current, added));
-      }),
-    onKindChange: (law: SavedLaw, kind: LawKind) =>
-      runWrite(async () => {
-        const changed = await updateLaw(jurisdictionOcdid, law.id, { kind, url: law.url });
-        setLaws((current: SavedLaw[]) => withChanged(current, changed));
+        const saved = await saveLaw(jurisdictionOcdid, law);
+        setLaws((current: SavedLaw[]) => withSaved(current, saved));
       }),
     onRemove: (law: SavedLaw) =>
       runWrite(async () => {

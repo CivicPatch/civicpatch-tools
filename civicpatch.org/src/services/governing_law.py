@@ -11,7 +11,7 @@ from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from pydantic import BaseModel
 from shared.schemas import GoverningLaw, JurisdictionLevel, Law
-from shared.utils.id_utils import parse_jurisdiction_ocdid
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
 from shared.utils.layered_config import GoverningLawConfig, jurisdiction_config
 from shared.utils.statuses import ActivityType
 
@@ -28,7 +28,7 @@ class CollectorConfig(BaseModel):
     # The place's own site from the registry; None when it has none.
     url: str | None
     governing_law: GoverningLawConfig | None
-    # Where its law is and what lists say it has: where the search starts, and whether a miss is one.
+    # Its own laws, then its state's (a state's are its own): what pipeline 1 collects.
     laws: list[Law]
 
 
@@ -69,8 +69,8 @@ async def _record_governing_law(
 
 
 async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
-    """The jurisdiction's name and its state's merged governing_law block for its level; no
-    block for a state, or a state whose file has none yet."""
+    """The jurisdiction's name, its laws and its state's (the statutes), and its state's merged
+    governing_law block for its level; no block for a state, or a state whose file has none yet."""
     row = await governing_law_db.get_governing_law_row(jurisdiction_ocdid)
     if row is None:
         raise UnknownJurisdiction(jurisdiction_ocdid)
@@ -79,6 +79,7 @@ async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
     laws: list[Law] = list(await laws_db.get_laws(jurisdiction_ocdid))
     if parsed.level == JurisdictionLevel.STATE:
         return CollectorConfig(name=row.name, url=row.url, governing_law=None, laws=laws)
+    laws = [*laws, *await laws_db.get_laws(state_jurisdiction_ocdid(parsed.state))]
     configs = await jurisdiction_configs_db.get_jurisdiction_configs()
     governing_law = jurisdiction_config(configs, parsed.state, parsed.level).governing_law
     return CollectorConfig(name=row.name, url=row.url, governing_law=governing_law, laws=laws)

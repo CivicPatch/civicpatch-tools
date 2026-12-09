@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 from runners.engine import run_pipeline, terminal_states
+from runners.pipeline01_governing_law_collector import finders
 from runners.pipeline01_governing_law_collector.fetchers import OffLimits, RefusedByHost
 from runners.pipeline01_governing_law_collector.main import MACHINE
 from runners.pipeline01_governing_law_collector.schemas import (
@@ -39,7 +40,7 @@ _TEXT = "# Chapter 153\n\n" + "§ 1. Corporate existence retained. " * 20
 
 _OREGON = GoverningLawConfig.model_validate({
     "charter_terms": ["Charter"],
-    "classifications": {"county": {"lsad": ["county"], "governed_by": "charter_else_general_law", "general_law": [_STATUTE]}},
+    "classifications": {"county": {"lsad": ["county"], "governed_by": "charter_else_general_law"}},
 })
 
 
@@ -136,10 +137,23 @@ async def test_a_search_that_confirmed_no_charter_writes_the_statutes_it_stored_
 
 
 @pytest.mark.asyncio
+async def test_the_states_statutes_from_the_laws_it_is_told_are_stored():
+    config = GoverningLawCollectorConfig(name="Stowe town", governing_law=None, laws=[Law(kind=LawKind.STATUTE, url=_STATUTE)])
+    answer = await finders.find(config, "run-1", _OCDID, MagicMock())
+    fetch = AsyncMock(side_effect=lambda url, by_browser: _html(url, _TEXT))
+
+    context, api = await _run(answer, fetch, config=config)
+
+    assert context.current_state == PipelineRunStatus.SUCCESS
+    _client, ocdid, url, kind, _text = api.store_law_version.await_args.args
+    assert (ocdid, url, kind) == (_OCDID, _STATUTE, LawKind.STATUTE)
+
+
+@pytest.mark.asyncio
 async def test_a_place_the_states_charter_list_names_is_reported_as_listed():
     answer = FinderAnswer(found_by=FoundBy.SEARCH, classification="county", law_urls=_law(statutes=(_STATUTE,)))
     fetch = AsyncMock(side_effect=lambda url, by_browser: _html(url, _TEXT))
-    listed = Law(kind=LawKind.CHARTER, listed_by="Blue Book")
+    listed = Law(kind=LawKind.CHARTER, url="https://www.lanecountyor.gov/charter")
     config = GoverningLawCollectorConfig(name="Lane County", governing_law=_OREGON, laws=[listed])
 
     context, _ = await _run(answer, fetch, config=config)

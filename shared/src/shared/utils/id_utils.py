@@ -37,6 +37,10 @@ def make_id():
 OCDID_PREFIX = "ocd-jurisdiction"
 
 
+def state_jurisdiction_ocdid(state: str) -> str:
+    return f"{OCDID_PREFIX}/country:us/state:{state}/government"
+
+
 def parse_jurisdiction_ocdid(jurisdiction_ocdid: str) -> JurisdictionId:
     """
     Parses a jurisdiction ID. Supported shapes (all end in jurisdiction_type,

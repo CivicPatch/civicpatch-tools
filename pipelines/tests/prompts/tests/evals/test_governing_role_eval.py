@@ -28,7 +28,7 @@ from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.schemas import FilledBy, PresidingAnswer, RoleAnswer
 from runners.pipeline02_organizations_collector.transitions.main import ASKS_PER_QUESTION, presiding_claims
 from runners.pipeline02_organizations_collector.verify import MAX_ROUNDS
-from shared.schemas import SelectionMethod
+from shared.schemas import LawKind, SelectionMethod
 from shared.utils.citation import supporting_quote
 from utils import cost_utils
 
@@ -63,7 +63,7 @@ def _law(text: str, source_url: str) -> str:
     """As SELECT_SECTIONS reads: whole when it fits or its publisher has no section format."""
     if sections.fits_whole(text):
         return text
-    found = sections.split_sections([sections.GoverningLawPage(id="eval", source_url=source_url, text=text)])
+    found = sections.split_sections([sections.GoverningLawPage(id="eval", source_url=source_url, kind=LawKind.CHARTER, text=text)])
     if not found:
         return text
     return "# Charter\n\n" + sections.joined(sections.keyword_sections(found))

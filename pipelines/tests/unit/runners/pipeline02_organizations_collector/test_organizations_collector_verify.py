@@ -18,7 +18,7 @@ from runners.pipeline02_organizations_collector.schemas import (
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage
 from runners.pipeline02_organizations_collector.transitions.main import verify
 from runners.pipeline02_organizations_collector.verify import MAX_ROUNDS, citation, rejected_quotes, role_outcomes, role_summaries, unquoted_charter_urls
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, QuoteScope, SelectionMethod
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, LawKind, QuoteScope, SelectionMethod
 from shared.utils.layered_config import Classification, ConfigFile, GovernedBy, GoverningLawConfig, merged_config
 
 pytestmark = pytest.mark.unit
@@ -26,20 +26,22 @@ pytestmark = pytest.mark.unit
 _STATUTE_URL = "https://legislature.vermont.gov/statutes/section/24/033/00871"
 _VERMONT = GoverningLawConfig(
     charter_terms=["charter"],
-    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW, general_law=[_STATUTE_URL])},
+    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW)},
 )
 _CITY = GoverningLawConfig(
     charter_terms=["charter"],
-    classifications={"town": Classification(governed_by=GovernedBy.CHARTER, general_law=[_STATUTE_URL])},
+    classifications={"town": Classification(governed_by=GovernedBy.CHARTER)},
 )
 _CHARTER = GoverningLawPage(
     id="charter",
     source_url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/153",
+    kind=LawKind.CHARTER,
     text="- **§ 401. Officers**\nThe Selectboard shall appoint a Town Clerk. The Selectboard shall consist of five members elected at large.\n",
 )
 _STATUTE = GoverningLawPage(
     id="statute",
     source_url=_STATUTE_URL,
+    kind=LawKind.STATUTE,
     text="- **§ 871. Town officers**\nThe town clerk shall be elected at the annual meeting.\n",
 )
 _LAW = GoverningLaw(
@@ -177,11 +179,11 @@ _CHOOSE = "The select board shall choose the town manager"
 
 
 def _manager_page(page_id: str, text: str) -> GoverningLawPage:
-    return GoverningLawPage(id=page_id, source_url=f"{_STATUTE_URL}/{page_id}", text=f"- **§ 2. Manager**\n{text}\n")
+    return GoverningLawPage(id=page_id, source_url=f"{_STATUTE_URL}/{page_id}", kind=LawKind.STATUTE, text=f"- **§ 2. Manager**\n{text}\n")
 
 
 def test_a_quote_without_the_words_for_the_method_still_cites_the_office_without_one():
-    found = citation(_claim(_MANAGER, _CHOOSE, FilledBy.APPOINTED), [_manager_page("chooses", f"{_CHOOSE}.")], _LAW, _VERMONT)
+    found = citation(_claim(_MANAGER, _CHOOSE, FilledBy.APPOINTED), [_manager_page("chooses", f"{_CHOOSE}.")], _LAW)
 
     assert found is not None and found.selection_method is None
 
@@ -189,7 +191,7 @@ def test_a_quote_without_the_words_for_the_method_still_cites_the_office_without
 def test_a_page_that_shows_the_method_wins_over_one_that_only_names_the_office():
     pages = [_manager_page("chooses", f"{_CHOOSE}."), _manager_page("appoints", f"{_CHOOSE}, who is appointed for a term.")]
 
-    found = citation(_claim(_MANAGER, _CHOOSE, FilledBy.APPOINTED), pages, _LAW, _VERMONT)
+    found = citation(_claim(_MANAGER, _CHOOSE, FilledBy.APPOINTED), pages, _LAW)
 
     assert found is not None and (found.law_version_id, found.selection_method) == ("appoints", SelectionMethod.APPOINTED)
 

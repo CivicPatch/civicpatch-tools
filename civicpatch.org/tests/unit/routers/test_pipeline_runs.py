@@ -500,7 +500,7 @@ def test_a_collector_run_gets_its_laws_without_their_ids_or_adders(service_clien
         response = service_client.get(f"/pipeline_runs/{TEST_CHANGESET_ID}/collector_config")
 
     assert response.json()["laws"] == [
-        {"kind": "code", "url": "https://library.municode.com/vt/stowe", "listed_by": None, "listed_by_url": None, "as_of": None}
+        {"kind": "code", "url": "https://library.municode.com/vt/stowe", "name": None, "citation": None, "source_url": None}
     ]
 
 

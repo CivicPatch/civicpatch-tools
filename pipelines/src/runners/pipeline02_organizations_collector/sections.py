@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel
 from semantic_text_splitter import TextSplitter
 from .section_formats import SECTION_FORMATS, SectionFormat
-from shared.schemas import GoverningLaw, GoverningLawKind
+from shared.schemas import GoverningLaw, GoverningLawKind, LawKind
 from shared.utils.layered_config import GovernedBy, GoverningLawConfig
 
 # Whole text beat every pick on laws up to Burlington's 374k, at under 2 cents a place.
@@ -61,15 +61,16 @@ class GoverningLawPage(BaseModel):
     # Its `law_versions` row: what a verified quote cites.
     id: str
     source_url: str
+    kind: LawKind
     text: str
 
 
-def page_kind(page: GoverningLawPage, governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None) -> GoverningLawKind:
-    """A charter jurisdiction's pages are its charter, but for those at its classification's general
-    law urls; a general law jurisdiction's are all statute."""
+def page_kind(page: GoverningLawPage, governing_law: GoverningLaw) -> GoverningLawKind:
+    """A charter jurisdiction's pages are its charter, but for its statutes; a general law
+    jurisdiction's are all statute."""
     if governing_law.kind != GoverningLawKind.CHARTER:
         return GoverningLawKind.GENERAL_LAW
-    return GoverningLawKind.GENERAL_LAW if page.source_url in _general_law_urls(governing_law, governing_law_config) else GoverningLawKind.CHARTER
+    return GoverningLawKind.GENERAL_LAW if page.kind == LawKind.STATUTE else GoverningLawKind.CHARTER
 
 
 def pages_by_kind(
@@ -79,7 +80,7 @@ def pages_by_kind(
     Where a charter replaces the general law, a charter jurisdiction's statute pages are left out."""
     grouped: List[tuple[GoverningLawKind, List[GoverningLawPage]]] = []
     for kind in PAGE_KIND_ORDER:
-        kind_pages = [page for page in pages if page_kind(page, governing_law, governing_law_config) == kind]
+        kind_pages = [page for page in pages if page_kind(page, governing_law) == kind]
         if kind_pages:
             grouped.append((kind, kind_pages))
     if _charter_replaces_general_law(governing_law, governing_law_config) and grouped and grouped[0][0] == GoverningLawKind.CHARTER:
@@ -92,13 +93,6 @@ def _charter_replaces_general_law(governing_law: GoverningLaw, governing_law_con
         return False
     classification = governing_law_config.classifications.get(governing_law.classification)
     return classification is not None and classification.governed_by == GovernedBy.CHARTER_ELSE_GENERAL_LAW
-
-
-def _general_law_urls(governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None) -> List[str]:
-    if governing_law_config is None or governing_law.classification is None:
-        return []
-    classification = governing_law_config.classifications.get(governing_law.classification)
-    return classification.general_law if classification else []
 
 
 class Section(BaseModel):

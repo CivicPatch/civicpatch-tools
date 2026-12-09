@@ -1,54 +1,31 @@
-"""Laws, changed one row at a time or saved a list at a time: each change touches only its own rows, keeps
-their source, and is logged; a list is all or nothing, and found again by its url the next time."""
+"""Laws, saved a place or a state at a time: each save sets its place's law of a kind, keeps a replaced law's
+source, and is logged; one per kind per place, but parts beside their law."""
 
 import asyncio
 import json
 
 import pytest
 import pytest_asyncio
-from psycopg.errors import CheckViolation
+from psycopg.errors import CheckViolation, NotNullViolation, UniqueViolation
 
 from database.database import get_pool
-from schemas.law_lists import LawList, ListEntry
-from schemas.laws import LawChange
-from services.laws import (
-    DuplicateLaw,
-    ListRefused,
-    UnknownJurisdiction,
-    UnknownLaw,
-    add_law,
-    get_law_lists,
-    get_laws,
-    remove_law,
-    save_law_list,
-    update_law,
-)
+from schemas.laws import LawSave
+from services.laws import SavedTwice, UnknownJurisdiction, UnknownLaw, get_laws, get_state_laws, remove_law, save_laws
 from shared.schemas import LawKind
+from tests.integration.factories import start_run
 
 _STATE = "zz"
 _CITY = "ocd-jurisdiction/country:us/state:zz/place:zylaw/government"
-_CITY_TOWN = "ocd-jurisdiction/country:us/state:zz/place:zylaw_town/government"
 _OTHER_CITY = "ocd-jurisdiction/country:us/state:zz/place:quorn/government"
-_BREA = "ocd-jurisdiction/country:us/state:zz/place:brea/government"
-_BREA_COUNTY = "ocd-jurisdiction/country:us/state:zz/county:brea/government"
 _PLACES = (
     (_CITY, "Zylaw city", "local"),
-    (_CITY_TOWN, "Zylaw town", "local"),
     (_OTHER_CITY, "Quorn city", "local"),
-    (_BREA, "Brea city", "local"),
-    (_BREA_COUNTY, "Brea County", "counties"),
 )
 _UNKNOWN = "ocd-jurisdiction/country:us/state:zz/place:zylaw_nowhere/government"
 _USER_EMAIL = "law-sources-service@example.com"
-_CHARTER = LawChange(kind=LawKind.CHARTER, url="https://zylaw.example/charter.pdf")
-_CODE = LawChange(kind=LawKind.CODE, url="https://library.municode.example/zz/zylaw")
-_LIST_URL = "https://library.municode.example/zz"
-_CITY_CODE = _CODE.url
-_OTHER_CITY_CODE = "https://library.municode.example/zz/quorn"
-
-
-def _list(*entries: ListEntry) -> LawList:
-    return LawList(state=_STATE, kind=LawKind.CODE, listed_by="Municode", listed_by_url=_LIST_URL, entries=list(entries))
+_CHARTER = LawSave(jurisdiction_ocdid=_CITY, kind=LawKind.CHARTER, url="https://zylaw.example/charter.pdf")
+_CODE = LawSave(jurisdiction_ocdid=_CITY, kind=LawKind.CODE, url="https://library.municode.example/zz/zylaw")
+_OTHER_CITY_CODE = LawSave(jurisdiction_ocdid=_OTHER_CITY, kind=LawKind.CODE, url="https://library.municode.example/zz/quorn")
 
 
 async def _wipe():
@@ -57,6 +34,7 @@ async def _wipe():
         for ocdid, _, _ in _PLACES:
             await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = %s", (ocdid,))
             await cur.execute("DELETE FROM activity WHERE jurisdiction_ocdid = %s", (ocdid,))
+            await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = %s", (ocdid,))
             await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = %s", (ocdid,))
         await cur.execute("DELETE FROM users WHERE email = %s", (_USER_EMAIL,))
         await conn.commit()
@@ -86,8 +64,8 @@ async def _insert(columns: dict) -> str:
     return row[0]
 
 
-def _fields(rows) -> list[LawChange]:
-    return [LawChange(kind=row.kind, url=row.url) for row in rows]
+def _fields(rows) -> list[tuple[LawKind, str]]:
+    return [(row.kind, row.url) for row in rows]
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -115,78 +93,100 @@ async def _user_id():
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_none_known_until_one_is_added():
+async def test_none_known_until_one_is_saved():
     assert await get_laws(_CITY) == []
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_an_added_row_joins_the_others_records_its_person_and_is_logged(_user_id):
-    await add_law(_CITY, _CHARTER, _user_id)
-    await add_law(_CITY, _CODE, _user_id)
+async def test_saved_laws_record_their_person_and_each_is_logged(_user_id):
+    answer = await save_laws([_CHARTER, _CODE], _user_id)
 
     rows = await get_laws(_CITY)
-    assert _fields(rows) == [_CHARTER, _CODE]
-    assert [(row.added_by_user_id, row.listed_by_url) for row in rows] == [(_user_id, None), (_user_id, None)]
+    assert _fields(rows) == [(LawKind.CHARTER, _CHARTER.url), (LawKind.CODE, _CODE.url)]
+    assert [row.added_by_user_id for row in rows] == [_user_id, _user_id]
+    assert len(answer.added) == 2
     assert await _edits(_CITY) == 2
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_an_update_changes_only_its_row(_user_id):
-    charter = await add_law(_CITY, _CHARTER, _user_id)
-    await add_law(_CITY, _CODE, _user_id)
-    rekinded = _CHARTER.model_copy(update={"kind": LawKind.CHOSEN_FORM})
+async def test_saving_a_kind_again_replaces_its_law_in_place(_user_id):
+    [first] = (await save_laws([_CODE], _user_id)).added
+    newer = _CODE.model_copy(update={"url": f"{_CODE.url}/v2", "name": "Zylaw Municipal Code"})
 
-    await update_law(_CITY, charter.id, rekinded, _user_id)
+    answer = await save_laws([newer], _user_id)
 
-    assert _fields(await get_laws(_CITY)) == [rekinded, _CODE]
-    assert await _edits(_CITY) == 3
+    [row] = await get_laws(_CITY)
+    assert (row.id, row.url, row.name) == (first.id, newer.url, "Zylaw Municipal Code")
+    assert [(change.before.url, change.after.url) for change in answer.changed] == [(_CODE.url, newer.url)]
+    assert await _edits(_CITY) == 2
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_an_update_that_changes_nothing_logs_nothing(_user_id):
-    charter = await add_law(_CITY, _CHARTER, _user_id)
+async def test_saving_the_same_law_again_changes_and_logs_nothing(_user_id):
+    await save_laws([_CODE], _user_id)
 
-    await update_law(_CITY, charter.id, _CHARTER, _user_id)
+    answer = await save_laws([_CODE], _user_id)
 
+    assert (answer.added, answer.changed, len(answer.unchanged)) == ([], [], 1)
     assert await _edits(_CITY) == 1
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_removal_takes_only_its_row(_user_id):
-    charter = await add_law(_CITY, _CHARTER, _user_id)
-    await add_law(_CITY, _CODE, _user_id)
+async def test_a_states_laws_are_saved_in_one_call_and_read_back_by_state(_user_id):
+    await save_laws([_CODE, _OTHER_CITY_CODE], _user_id)
 
-    await remove_law(_CITY, charter.id, _user_id)
+    laws = await get_state_laws(_STATE)
 
-    assert _fields(await get_laws(_CITY)) == [_CODE]
+    assert sorted((law.jurisdiction_ocdid, law.url) for law in laws) == [(_OTHER_CITY, _OTHER_CITY_CODE.url), (_CITY, _CODE.url)]
+    assert await get_state_laws("yy") == []
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_two_adds_at_once_both_stay(_user_id):
-    await asyncio.gather(add_law(_CITY, _CHARTER, _user_id), add_law(_CITY, _CODE, _user_id))
+async def test_a_kind_twice_in_one_call_saves_nothing(_user_id):
+    with pytest.raises(SavedTwice):
+        await save_laws([_OTHER_CITY_CODE, _CODE, _CODE.model_copy(update={"url": f"{_CODE.url}/v2"})], _user_id)
+
+    assert await get_laws(_OTHER_CITY) == []
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_an_unknown_place_saves_nothing(_user_id):
+    with pytest.raises(UnknownJurisdiction):
+        await save_laws([_CODE, _CHARTER.model_copy(update={"jurisdiction_ocdid": _UNKNOWN})], _user_id)
+
+    assert await get_laws(_CITY) == []
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_two_saves_of_different_kinds_at_once_both_stay(_user_id):
+    await asyncio.gather(save_laws([_CHARTER], _user_id), save_laws([_CODE], _user_id))
 
     assert sorted(row.kind for row in await get_laws(_CITY)) == [LawKind.CHARTER, LawKind.CODE]
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_the_same_row_twice_is_refused(_user_id):
-    await add_law(_CITY, _CODE, _user_id)
+async def test_a_removal_takes_its_law_and_its_parts_only(_user_id):
+    [charter, code] = (await save_laws([_CHARTER, _CODE], _user_id)).added
+    await _insert({"kind": "code", "url": f"{_CODE.url}/title-1", "part_of_law_id": code.id, "added_by_user_id": _user_id})
 
-    with pytest.raises(DuplicateLaw):
-        await add_law(_CITY, _CODE, _user_id)
-    assert await _edits(_CITY) == 1
+    await remove_law(_CITY, code.id, _user_id)
+
+    assert [row.id for row in await get_laws(_CITY)] == [charter.id]
+    assert await _edits(_CITY) == 3
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_another_places_row_is_unknown_here(_user_id):
-    other = await add_law(_OTHER_CITY, _CODE, _user_id)
+async def test_another_places_law_is_unknown_here(_user_id):
+    [other] = (await save_laws([_OTHER_CITY_CODE], _user_id)).added
 
     with pytest.raises(UnknownLaw):
         await remove_law(_CITY, other.id, _user_id)
@@ -197,35 +197,29 @@ async def test_another_places_row_is_unknown_here(_user_id):
 @pytest.mark.asyncio
 async def test_an_id_that_is_not_a_uuid_is_unknown(_user_id):
     with pytest.raises(UnknownLaw):
-        await update_law(_CITY, "not-a-uuid", _CODE, _user_id)
+        await remove_law(_CITY, "not-a-uuid", _user_id)
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_an_unknown_jurisdiction_is_refused(_user_id):
-    with pytest.raises(UnknownJurisdiction):
-        await add_law(_UNKNOWN, _CHARTER, _user_id)
+async def test_a_second_law_of_a_kind_is_refused_but_a_part_of_it_is_not(_user_id):
+    [code] = (await save_laws([_CODE], _user_id)).added
 
+    with pytest.raises(UniqueViolation):
+        await _insert({"kind": "code", "url": f"{_CODE.url}/other", "added_by_user_id": _user_id})
+    await _insert({"kind": "code", "url": f"{_CODE.url}/title-1", "part_of_law_id": code.id, "added_by_user_id": _user_id})
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_an_edit_of_a_lists_row_keeps_the_list_as_its_source(_user_id):
-    saved = await save_law_list(_list(ListEntry(name="Zylaw city")), _user_id)
-
-    await update_law(_CITY, saved.added[0].id, _CODE, _user_id)
-
-    [row] = await get_laws(_CITY)
-    assert (row.url, row.listed_by_url, row.added_by_user_id) == (_CODE.url, _LIST_URL, None)
-    assert await _edits(_CITY) == 2
+    # A place's laws are listed without their parts.
+    assert [law.id for law in await get_laws(_CITY)] == [code.id]
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
 @pytest.mark.parametrize("source", ["none", "both"])
-async def test_a_row_needs_exactly_one_source(_user_id, source):
+async def test_a_law_needs_exactly_one_source(_user_id, source):
     columns = {"kind": "code", "url": _CODE.url}
     if source == "both":
-        columns |= {"listed_by": "Municode directory", "listed_by_url": _LIST_URL, "added_by_user_id": _user_id}
+        columns |= {"added_by_user_id": _user_id, "pipeline_run_id": await start_run(_CITY)}
 
     with pytest.raises(CheckViolation):
         await _insert(columns)
@@ -233,88 +227,6 @@ async def test_a_row_needs_exactly_one_source(_user_id, source):
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_name_with_two_places_refuses_the_list_and_saves_nothing(_user_id):
-    with pytest.raises(ListRefused) as refused:
-        await save_law_list(_list(ListEntry(name="Zylaw", url=_CITY_CODE), ListEntry(name="Quorn", url=_OTHER_CITY_CODE)), _user_id)
-
-    assert refused.value.problems[0].jurisdiction_ocdids == [_CITY, _CITY_TOWN]
-    assert await get_laws(_OTHER_CITY) == []
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_the_list_sent_again_with_the_settled_ocdid_saves(_user_id):
-    answer = await save_law_list(
-        _list(ListEntry(name="Zylaw", url=_CITY_CODE, jurisdiction_ocdid=_CITY), ListEntry(name="Quorn", url=_OTHER_CITY_CODE)), _user_id
-    )
-
-    assert sorted(row.jurisdiction_ocdid for row in answer.added) == [_OTHER_CITY, _CITY]
-    [row] = await get_laws(_CITY)
-    assert (row.url, row.listed_by_url, row.added_by_user_id) == (_CITY_CODE, _LIST_URL, None)
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_saving_a_list_again_updates_its_rows_and_adds_none(_user_id):
-    await save_law_list(_list(ListEntry(name="Quorn", url=_OTHER_CITY_CODE)), _user_id)
-
-    answer = await save_law_list(_list(ListEntry(name="Quorn", url=f"{_OTHER_CITY_CODE}/v2")), _user_id)
-
-    assert [(change.before.url, change.after.url) for change in answer.changed] == [(_OTHER_CITY_CODE, f"{_OTHER_CITY_CODE}/v2")]
-    assert [row.url for row in await get_laws(_OTHER_CITY)] == [f"{_OTHER_CITY_CODE}/v2"]
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_a_persons_row_survives_and_its_link_is_not_added_twice(_user_id):
-    hand_other = await add_law(_OTHER_CITY, LawChange(kind=LawKind.CHARTER, url="https://quorn.example/charter"), _user_id)
-    hand_same = await add_law(_OTHER_CITY, LawChange(kind=LawKind.CODE, url=_OTHER_CITY_CODE), _user_id)
-
-    answer = await save_law_list(_list(ListEntry(name="Quorn", url=_OTHER_CITY_CODE)), _user_id)
-
-    assert ([row.id for row in answer.already_present], answer.added) == ([hand_same.id], [])
-    assert [row.id for row in await get_laws(_OTHER_CITY)] == [hand_other.id, hand_same.id]
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_a_place_the_list_drops_is_named_and_keeps_its_row(_user_id):
-    await save_law_list(_list(ListEntry(name="Quorn", url=_OTHER_CITY_CODE), ListEntry(name="Zylaw city", url=_CITY_CODE)), _user_id)
-
-    answer = await save_law_list(_list(ListEntry(name="Quorn", url=_OTHER_CITY_CODE)), _user_id)
-
-    assert ([row.jurisdiction_ocdid for row in answer.no_longer_listed], answer.unchanged_count) == ([_CITY], 1)
-    assert len(await get_laws(_CITY)) == 1
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_a_states_saved_lists_come_back_with_their_counts(_user_id):
-    await save_law_list(_list(ListEntry(name="Quorn", url=_OTHER_CITY_CODE), ListEntry(name="Zylaw city", url=_CITY_CODE)), _user_id)
-    charters = LawList(
-        state=_STATE, kind=LawKind.CHARTER, listed_by="Zz cities", listed_by_url="https://zz.example/charters", entries=[ListEntry(name="Quorn")]
-    )
-    await save_law_list(charters, _user_id)
-    await add_law(_CITY, _CHARTER, _user_id)
-
-    lists = await get_law_lists(_STATE)
-
-    assert [(summary.listed_by, summary.kind, summary.row_count) for summary in lists] == [
-        ("Municode", LawKind.CODE, 2),
-        ("Zz cities", LawKind.CHARTER, 1),
-    ]
-    assert await get_law_lists("yy") == []
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_a_list_of_one_level_matches_a_name_there_only(_user_id):
-    both = _list(ListEntry(name="Brea"))
-    cities = both.model_copy(update={"level": "local"})
-
-    with pytest.raises(ListRefused) as refused:
-        await save_law_list(both, _user_id)
-    saved = await save_law_list(cities, _user_id)
-
-    assert refused.value.problems[0].jurisdiction_ocdids == [_BREA, _BREA_COUNTY]
-    assert [row.jurisdiction_ocdid for row in saved.added] == [_BREA]
+async def test_a_law_needs_a_link(_user_id):
+    with pytest.raises(NotNullViolation):
+        await _insert({"kind": "code", "added_by_user_id": _user_id})

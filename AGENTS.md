@@ -79,5 +79,8 @@ Law follows ELI's levels (FRBR's Work, Expression, Item) in American words.
 
 - **law**: a constitution, statute, charter or code (ELI LegalResource), never "law source" or "legal resource".
 - **law version**: a text of a law as read (`law_versions`), never "source page" or "legal expression".
+- **table of contents**: the page that lists a law's parts, the link a law is saved by, never "index" (in law
+  publishing an index is the subject index; USLM's `toc`).
+- **part**: a page of a law below its table of contents (`part_of_law_id`; schema.org `isPartOf`).
 - **blob**: a stored file, law or not.
 

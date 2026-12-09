@@ -259,14 +259,16 @@ erDiagram
     }
 
     laws {
-        uuid            id                  PK  "274: where a place's law is and what lists say it has (shared.schemas.Law), changed one row at a time; read by pipeline 1. default gen_random_uuid()"
-        text            jurisdiction_ocdid  FK  "idx: unique (jurisdiction_ocdid, kind, url)"
+        uuid            id                  PK  "274: a law's table of contents, one per kind per place, and its parts (shared.schemas.Law); read by pipeline 1. default gen_random_uuid()"
+        text            jurisdiction_ocdid  FK  "idx: unique (jurisdiction_ocdid, kind) where part_of_law_id is null"
         text            kind                "unchecked: the model's LawKind is the list"
-        text_null       url                 "check: <> ''; NULL when a list only says it exists"
-        text_null       listed_by           "check: <> ''. The list that says so; check: set with listed_by_url. check: exactly one of listed_by_url, added_by_user_id"
-        text_null       listed_by_url       "idx: unique (jurisdiction_ocdid, listed_by_url) where not null; check: <> ''. Saving a list finds its rows by it"
-        date_null       as_of               "the list's date, not the document's version"
-        uuid_null       added_by_user_id    FK  "the person who added it, by hand or through their agent"
+        text            url                 "check: <> ''"
+        text_null       name                "check: <> ''"
+        text_null       citation            "check: <> ''"
+        text_null       source_url          "check: <> ''. The page that cited the law, when it isn't the law's own"
+        uuid_null       part_of_law_id      FK  "279: ON DELETE CASCADE; set on a part, which shares its law's kind"
+        uuid_null       added_by_user_id    FK  "the person who saved it, by hand or through their agent. check: exactly one of added_by_user_id, pipeline_run_id"
+        uuid_null       pipeline_run_id     FK  "the run that found it"
         timestamptz     created_at          "default now()"
     }
 
@@ -446,6 +448,8 @@ erDiagram
     blobs ||--o{ law_versions : "text_blob_id"
     jurisdictions ||--o{ laws : "jurisdiction_ocdid"
     users ||--o{ laws : "added_by_user_id"
+    laws ||--o{ laws : "part_of_law_id (ON DELETE CASCADE)"
+    pipeline_runs ||--o{ laws : "pipeline_run_id"
     changesets ||--o{ source_pages : "changeset_id"
     source_pages ||--o{ source_pages : "unchanged_since_source_page_id"
     jurisdictions ||--o{ changesets : "jurisdiction_ocdid"

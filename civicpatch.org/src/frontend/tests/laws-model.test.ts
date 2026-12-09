@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isWebLink, linkError, sourceOf, urlOrNull, withAdded, withChanged, without } from "../pages/jurisdictions-page/governing-law/laws-model.js";
+import { isWebLink, linkError, withSaved, without } from "../pages/jurisdictions-page/governing-law/laws-model.js";
 import type { SavedLaw } from "../schemas/governing-law.js";
 
 const law = (id: string, overrides: Partial<SavedLaw> = {}): SavedLaw => ({
@@ -8,24 +8,26 @@ const law = (id: string, overrides: Partial<SavedLaw> = {}): SavedLaw => ({
   jurisdiction_ocdid: "ocd-jurisdiction/country:us/state:vt/place:stowe/government",
   kind: "charter",
   url: `https://example.gov/${id}`,
-  listed_by: null,
-  listed_by_url: null,
-  as_of: null,
+  name: null,
+  citation: null,
+  source_url: null,
   added_by_user_id: "user-1",
+  pipeline_run_id: null,
+  part_of_law_id: null,
   ...overrides,
 });
 
 describe("the laws list after a write", () => {
-  it("ends with an added law", () => {
-    expect(withAdded([law("a")], law("b")).map((each) => each.id)).toEqual(["a", "b"]);
+  it("ends with a saved law of a kind the place lacked", () => {
+    expect(withSaved([law("a")], law("b", { kind: "code" })).map((each) => each.id)).toEqual(["a", "b"]);
   });
 
-  it("swaps in a changed law where it was, leaving the rest", () => {
-    const changed = withChanged([law("a"), law("b")], law("a", { kind: "code" }));
+  it("swaps in a replaced law where it was, leaving the rest", () => {
+    const saved = withSaved([law("a"), law("b", { kind: "code" })], law("a", { url: "https://example.gov/new" }));
 
-    expect(changed.map((each) => [each.id, each.kind])).toEqual([
-      ["a", "code"],
-      ["b", "charter"],
+    expect(saved.map((each) => [each.id, each.url])).toEqual([
+      ["a", "https://example.gov/new"],
+      ["b", "https://example.gov/b"],
     ]);
   });
 
@@ -34,32 +36,15 @@ describe("the laws list after a write", () => {
   });
 });
 
-describe("a law's source", () => {
-  it("names the list that holds it, or says a person added it", () => {
-    expect(sourceOf(law("a", { listed_by: "CA DIR compliant charter cities", added_by_user_id: null }))).toBe(
-      "listed by CA DIR compliant charter cities",
-    );
-    expect(sourceOf(law("a"))).toBe("added by hand");
-  });
-});
-
-describe("the add form's link", () => {
-  it("is null when blank and trimmed otherwise", () => {
-    expect(urlOrNull("  ")).toBeNull();
-    expect(urlOrNull(" https://example.gov/charter ")).toBe("https://example.gov/charter");
-  });
-});
-
 describe("which links the list accepts and shows as links", () => {
-  it("takes a blank link or a web address, and refuses any other scheme", () => {
-    expect(linkError("")).toBeNull();
-    expect(linkError("https://example.gov/charter")).toBeNull();
+  it("takes a web address, trimmed, and refuses a blank or any other scheme", () => {
+    expect(linkError(" https://example.gov/charter ")).toBeNull();
+    expect(linkError("")).not.toBeNull();
     expect(linkError("javascript:alert(1)")).not.toBeNull();
   });
 
   it("links only a web address", () => {
     expect(isWebLink("https://example.gov/charter")).toBe(true);
     expect(isWebLink("javascript:alert(1)")).toBe(false);
-    expect(isWebLink(null)).toBe(false);
   });
 });

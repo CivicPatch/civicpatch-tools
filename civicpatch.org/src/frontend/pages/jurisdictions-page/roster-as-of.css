@@ -9,9 +9,17 @@
   margin-top: 0.75rem;
 }
 
+.roster-as-of label {
+  margin: 0;
+}
+
+/* Sized to the text around it, not the page's form fields. */
 .roster-as-of__input {
   width: auto;
+  --control-pad-y: 0.2rem;
+  --control-pad-x: 0.4rem;
   margin: 0;
+  font-size: var(--font-size-sm);
 }
 
 .roster-as-of__aside {
