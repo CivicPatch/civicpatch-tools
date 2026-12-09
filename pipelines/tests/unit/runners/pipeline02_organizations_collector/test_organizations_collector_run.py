@@ -25,6 +25,7 @@ from shared.schemas import (
     GoverningLawOrganizations,
     GoverningLawOrganizationsExtras,
     GoverningLawPost,
+    LawKind,
     QuoteScope,
     Source,
     SourceExtras,
@@ -45,10 +46,10 @@ pytestmark = pytest.mark.unit
 
 _OCDID = "ocd-jurisdiction/country:us/state:vt/place:stowe/government"
 _CHAPTERS = "https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX"
-# The fake pages' urls are `_CHAPTERS/<page id>`, so the page "statute" is the town's general law.
+# The fake pages' urls are `_CHAPTERS/<page id>`; the page "statute" is stored as a statute.
 _VERMONT = GoverningLawConfig(
     charter_terms=["charter"],
-    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW, general_law=[f"{_CHAPTERS}/statute"])},
+    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW)},
 )
 _CONFIG = merged_config(
     ConfigFile(
@@ -62,6 +63,10 @@ _CONFIG = merged_config(
     ConfigFile(governing_law=_VERMONT),
 )
 _STATUTE = "- **§ 871. Officers**\nThe town officers shall be elected at the annual meeting.\n"
+
+
+def _page_kind(page_id: str) -> LawKind:
+    return LawKind.STATUTE if page_id == "statute" else LawKind.CHARTER
 
 
 def _governing_law(law_version_ids: list[str], kind: GoverningLawKind = GoverningLawKind.CHARTER) -> GoverningLaw:
@@ -122,7 +127,9 @@ async def _walk(
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
     api.get_law_version = AsyncMock(
-        side_effect=lambda _client, _logger, _ocdid, page_id: {"id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "text": pages[page_id]}
+        side_effect=lambda _client, _logger, _ocdid, page_id: {
+            "id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "kind": _page_kind(page_id), "text": pages[page_id]
+        }
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=stored)
     api.patch_jurisdiction_extras = AsyncMock()
@@ -282,7 +289,7 @@ async def _walk_asking(model_answers: list[Exception | dict]) -> _Run:
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
     api.get_law_version = AsyncMock(
-        return_value={"id": "page-1", "source_url": f"{_CHAPTERS}/page-1", "text": _SHORT_CHARTER}
+        return_value={"id": "page-1", "source_url": f"{_CHAPTERS}/page-1", "kind": LawKind.CHARTER, "text": _SHORT_CHARTER}
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=None)
     api.patch_jurisdiction_extras = AsyncMock()

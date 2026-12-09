@@ -1,27 +1,38 @@
-from pydantic import BaseModel, Field, field_validator
-from shared.schemas import Law, LawKind
-from shared.utils.url_utils import refuse_non_web_url
+from pydantic import BaseModel, Field
+from shared.schemas import Law
 
-
-class LawChange(BaseModel):
-    """What a person sets on a law; its source is the route's to stamp, and an edit keeps it."""
-
-    kind: LawKind
-    url: str | None = Field(default=None, min_length=1)
-
-    # Here as well as on `Law`, so a bad link is the route's 422 and not a 500 from building the row.
-    @field_validator("url")
-    @classmethod
-    def validate_url(cls, url: str | None) -> str | None:
-        return refuse_non_web_url(url)
+MAX_SAVES = 5000
 
 
 class SavedLaw(Law):
-    """A law as stored: its id names it to update or remove."""
+    """A law as stored: its id names it to remove; exactly one of the person and the run is its source."""
 
     id: str
     jurisdiction_ocdid: str
     added_by_user_id: str | None = None
+    pipeline_run_id: str | None = None
+    part_of_law_id: str | None = None
 
     def law(self) -> Law:
         return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
+
+
+class LawSave(Law):
+    """One law to set as its place's law of that kind, replacing the one there."""
+
+    jurisdiction_ocdid: str = Field(min_length=1)
+
+
+class ChangedLaw(BaseModel):
+    before: SavedLaw
+    after: SavedLaw
+
+
+class SavedLaws(BaseModel):
+    added: list[SavedLaw]
+    changed: list[ChangedLaw]
+    unchanged: list[SavedLaw]
+
+    def rows(self) -> list[SavedLaw]:
+        """Every law the call saved, as it now stands."""
+        return [*self.added, *[change.after for change in self.changed], *self.unchanged]

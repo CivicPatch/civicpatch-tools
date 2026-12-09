@@ -1,5 +1,5 @@
 import re
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum, StrEnum
 from typing import List, Optional
@@ -618,10 +618,10 @@ class LawKind(StrEnum):
     CHARTER = "charter"
     # A code library: where to look, and it may hold the charter.
     CODE = "code"
-    # A form from the state's menu chosen by vote: New Jersey's Faulkner Act, Pennsylvania's optional plans.
-    CHOSEN_FORM = "chosen_form"
-    # One choice a vote made: an elected mayor where the general law lets the council choose.
-    BALLOT_CHOICE = "ballot_choice"
+    # A plan from the state's menu adopted by vote: New Jersey's Faulkner Act, Pennsylvania's optional plans.
+    OPTIONAL_PLAN = "optional_plan"
+    # The place's ballot measures: an elected mayor where the general law lets the council choose.
+    BALLOT_MEASURE = "ballot_measure"
 
 
 class LawVersion(BaseModel):
@@ -636,17 +636,16 @@ class LawVersion(BaseModel):
 
 
 class Law(BaseModel):
-    """One row of the `laws` table, as a list or a person states it."""
+    """One row of the `laws` table: a law's table of contents, as a person or a run cites it."""
 
     kind: LawKind
-    # Where the text is; None when a list only says it exists.
-    url: str | None = None
-    # The list that says so; None on a row a person added.
-    listed_by: str | None = Field(default=None, min_length=1)
-    listed_by_url: str | None = None
-    as_of: date | None = None
+    url: str = Field(min_length=1)
+    name: str | None = Field(default=None, min_length=1)
+    citation: str | None = Field(default=None, min_length=1)
+    # The page that cited the law, when it isn't the law's own.
+    source_url: str | None = None
 
-    @field_validator("url", "listed_by_url")
+    @field_validator("url", "source_url")
     @classmethod
     def validate_links(cls, url: str | None) -> str | None:
         return refuse_non_web_url(url)

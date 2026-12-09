@@ -1,13 +1,7 @@
-from typing import Optional
-
-from ..schemas import FinderAnswer, as_law_urls
-from shared.schemas import FoundBy, LawKind
-from shared.utils.layered_config import GoverningLawConfig, resolve_classification
+from ..schemas import FinderAnswer, LawUrl
+from shared.schemas import FoundBy
 
 
-def find(governing_law: Optional[GoverningLawConfig], name: str) -> FinderAnswer:
-    """General law by the name's LSAD alone. None found where the state has no block, the LSAD
-    allows no single classification, or that classification lists no general law."""
-    classification_id = resolve_classification(governing_law, name, None) if governing_law else None
-    urls = governing_law.classifications[classification_id].general_law if governing_law and classification_id else []
-    return FinderAnswer(found_by=FoundBy.CLASSIFICATION, classification=classification_id, law_urls=as_law_urls(urls, LawKind.STATUTE))
+def find(statutes: list[LawUrl]) -> FinderAnswer:
+    """A state with no law block in its config: no search, the statutes alone."""
+    return FinderAnswer(found_by=FoundBy.CLASSIFICATION, classification=None, law_urls=statutes)

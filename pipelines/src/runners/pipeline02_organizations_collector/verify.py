@@ -35,7 +35,7 @@ def role_outcomes(
     posts: List[GoverningLawPost] = []
     re_ask: List[RoleAsk] = []
     for ask, role_claims in _by_role(claims):
-        cited = _cited_claims(role_claims, pages, governing_law, governing_law_config)
+        cited = _cited_claims(role_claims, pages, governing_law)
         if cited:
             posts.append(_post(ask, cited))
             continue
@@ -66,7 +66,7 @@ def unquoted_charter_urls(
     post is not the charter: a page that only quotes a clause of it (Estacada's city manager page) included."""
     if not _charter_governs(governing_law, governing_law_config):
         return []
-    charter_pages = [page for page in pages if page_kind(page, governing_law, governing_law_config) == GoverningLawKind.CHARTER]
+    charter_pages = [page for page in pages if page_kind(page, governing_law) == GoverningLawKind.CHARTER]
     charter_page_ids = {page.id for page in charter_pages}
     governing_posts = [post for post in posts if post.organization_id in governing_bodies]
     if any(source.extras.law_version_id in charter_page_ids for post in governing_posts for source in post.sources):
@@ -83,7 +83,7 @@ def _charter_governs(governing_law: GoverningLaw, governing_law_config: Governin
 
 
 def citation(
-    claim: RoleClaim, pages: List[GoverningLawPage], governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None
+    claim: RoleClaim, pages: List[GoverningLawPage], governing_law: GoverningLaw
 ) -> Citation | None:
     """The claim's supporting quote and the page holding it; None when it says the office is not
     established or no page supports its quote."""
@@ -101,7 +101,7 @@ def citation(
                     quote=quote,
                     law_version_id=page.id,
                     source_url=page.source_url,
-                    page_kind=page_kind(page, governing_law, governing_law_config),
+                    page_kind=page_kind(page, governing_law),
                     selection_method=wanted,
                 )
     return None
@@ -144,11 +144,11 @@ def _by_role(claims: List[RoleClaim]) -> List[tuple[RoleAsk, List[RoleClaim]]]:
 
 
 def _cited_claims(
-    claims: List[RoleClaim], pages: List[GoverningLawPage], governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None
+    claims: List[RoleClaim], pages: List[GoverningLawPage], governing_law: GoverningLaw
 ) -> List[tuple[RoleClaim, Citation]]:
     cited: List[tuple[RoleClaim, Citation]] = []
     for claim in claims:
-        found = citation(claim, pages, governing_law, governing_law_config)
+        found = citation(claim, pages, governing_law)
         if found is not None:
             cited.append((claim, found))
     return cited

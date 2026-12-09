@@ -55,7 +55,7 @@ def test_a_listed_charter_city_whose_clean_search_found_none_is_not_found():
 
 
 def test_a_miss_names_the_laws_the_run_started_from():
-    listed = Law(kind=LawKind.CHARTER, listed_by="CA DIR compliant charter cities", listed_by_url="https://dir.ca.gov/charters.pdf")
+    listed = Law(kind=LawKind.CHARTER, url="https://www.oaklandca.gov/charter")
     report = _report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_listed=True).model_copy(update={"laws": [listed]})
 
     issue = governing_law_issue(report)

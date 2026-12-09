@@ -8,10 +8,11 @@ from decimal import Decimal
 import pytest
 import pytest_asyncio
 
+import database.laws as laws_db
 from database.database import get_pool
 from database.users import SYSTEM_USER_ID
 from services.governing_law import UnknownJurisdiction, collector_config, get_governing_law, set_governing_law
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, Law, LawKind
 from shared.utils.layered_config import ConfigFile
 
 _TOWN = "ocd-jurisdiction/country:us/state:vt/place:zylaw_town/government"
@@ -114,7 +115,7 @@ async def zz_governing_law():
     content = ConfigFile.model_validate({
         "governing_law": {
             "charter_terms": ["Charter"],
-            "classifications": {"town": {"lsad": ["town"], "governed_by": "charter_or_general_law", "general_law": ["https://zz.gov/statutes/1"]}},
+            "classifications": {"town": {"lsad": ["town"], "governed_by": "charter_or_general_law"}},
         }
     })
     pool = await get_pool()
@@ -146,6 +147,44 @@ async def test_a_collector_is_told_its_states_block_for_its_level(zz_governing_l
     assert (town.name, town.governing_law) == ("Zylaw town", zz_governing_law)
     # The counties file has no block, so a county is told none.
     assert (county.name, county.governing_law) == ("Zylaw County", None)
+
+
+_ZZ_STATE = "ocd-jurisdiction/country:us/state:zz/government"
+_ZZ_STATUTES = Law(kind=LawKind.STATUTE, url="https://zz.gov/statutes", name="ZZ Statutes")
+_ZZ_TOWN_CHARTER = Law(kind=LawKind.CHARTER, url="https://zylaw.gov/charter")
+
+
+@pytest_asyncio.fixture
+async def zz_statutes(zz_governing_law):
+    """The state 'zz' with its statutes saved, and the town with its charter."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            "INSERT INTO jurisdictions (jurisdiction_ocdid, state, level, data, updated_at) VALUES (%s, 'zz', 'state', %s, now())",
+            (_ZZ_STATE, json.dumps({"name": "Zedland"})),
+        )
+        await laws_db.insert_law(cur, _ZZ_STATE, _ZZ_STATUTES, SYSTEM_USER_ID)
+        await laws_db.insert_law(cur, _ZZ_TOWN, _ZZ_TOWN_CHARTER, SYSTEM_USER_ID)
+        await conn.commit()
+    yield
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = ANY(%s)", ([_ZZ_STATE, _ZZ_TOWN],))
+        await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = %s", (_ZZ_STATE,))
+        await conn.commit()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_place_is_told_its_own_laws_then_its_states(zz_statutes):
+    town = await collector_config(_ZZ_TOWN)
+    state = await collector_config(_ZZ_STATE)
+
+    assert [(law.kind, law.url) for law in town.laws] == [
+        (LawKind.CHARTER, _ZZ_TOWN_CHARTER.url),
+        (LawKind.STATUTE, _ZZ_STATUTES.url),
+    ]
+    # A state's own laws are its statutes; it isn't told them twice.
+    assert [law.url for law in state.laws] == [_ZZ_STATUTES.url]
 
 
 @pytest.mark.integration

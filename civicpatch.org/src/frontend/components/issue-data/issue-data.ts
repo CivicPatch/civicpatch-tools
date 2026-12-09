@@ -18,10 +18,8 @@ const triedList = (tried: TriedUrl[]) =>
 const urlList = (urls: string[]) =>
   html`<ul class="issue-data__urls">${urls.map((url) => html`<li>${link(url)}</li>`)}</ul>`;
 
-const lawItem = (source: Law) =>
-  html`<li>
-    ${source.kind}${source.url ? html` ${link(source.url)}` : ""}${source.listed_by ? `, listed by ${source.listed_by}` : ""}
-  </li>`;
+// An issue filed before a law needed a link carries one without.
+const lawItem = (source: Law) => html`<li>${source.kind}${source.url ? html` ${link(source.url)}` : ""}</li>`;
 
 const lawRows = (sources: Law[] | undefined): IssueDataRow[] =>
   sources?.length ? [["laws", html`<ul class="issue-data__urls">${sources.map(lawItem)}</ul>`]] : [];

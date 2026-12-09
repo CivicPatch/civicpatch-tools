@@ -24,7 +24,7 @@ const ELEVATED_USERS = [
 export const TEST_JURISDICTION_OCDID =
   "ocd-jurisdiction/country:us/state:nj/place:e2e_test/government";
 export const TEST_CHANGESET_ID = "00000000-0000-0000-eeee-000000000001";
-// A law a list names on the test jurisdiction, so a reader's laws pane has a row to show.
+// A law a maintainer saved on the test jurisdiction, so a reader's laws pane has a row to show.
 export const TEST_LAW_ID = "00000000-0000-0000-1a00-000000000001";
 export const TEST_LAW_URL = "https://e2e-laws.example.gov/code";
 // person_id is a uuid since migration 144 — the old "e2e-jane" style fails at the insert now.
@@ -818,10 +818,10 @@ export async function seedE2eFixtures() {
     );
     await seedPriorCollection(client, TEST_JURISDICTION_OCDID);
     await client.query(
-      `INSERT INTO laws (id, jurisdiction_ocdid, kind, url, listed_by, listed_by_url)
-       VALUES ($1, $2, 'code', $3, 'E2E code list', 'https://e2e-laws.example.gov/list')
+      `INSERT INTO laws (id, jurisdiction_ocdid, kind, url, name, added_by_user_id)
+       SELECT $1, $2, 'code', $3, 'E2E Municipal Code', id FROM users WHERE email = $4
        ON CONFLICT (id) DO NOTHING`,
-      [TEST_LAW_ID, TEST_JURISDICTION_OCDID, TEST_LAW_URL],
+      [TEST_LAW_ID, TEST_JURISDICTION_OCDID, TEST_LAW_URL, ELEVATED_USERS[0].email],
     );
     await client.query(
       `INSERT INTO pipeline_runs (id, kind, jurisdiction_ocdid, status, progress, changeset_id, finished_at)

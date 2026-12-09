@@ -13,7 +13,7 @@ const labels = (issue: LawMissIssue) => issueDataRows(issue).map(([label]) => la
 
 describe("a governing-law miss", () => {
   it("names the laws the run started from", () => {
-    const issue = miss([{ kind: "charter", listed_by: "CA DIR compliant charter cities" }]);
+    const issue = miss([{ kind: "charter", url: "https://www.oaklandca.gov/charter" }]);
 
     expect(labels(issue)).toEqual(["missing", "laws"]);
   });

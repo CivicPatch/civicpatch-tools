@@ -501,7 +501,7 @@ export const setGovernmentForm = async (jurisdictionOcdid, governmentForm) => {
   return body;
 };
 
-// A place's laws: each answers the saved row, or null for a removal; maintainers only.
+// A place's laws: a save answers the law as saved, a removal null; maintainers only.
 const lawsRequest = async (jurisdictionOcdid, path, method, change) => {
   const res = await fetch(`/api/v1/jurisdictions/${jurisdictionOcdid}/laws${path}`, {
     method,
@@ -517,9 +517,7 @@ const lawsRequest = async (jurisdictionOcdid, path, method, change) => {
   return body.data;
 };
 
-export const addLaw = (jurisdictionOcdid, change) => lawsRequest(jurisdictionOcdid, "", "POST", change);
-export const updateLaw = (jurisdictionOcdid, lawId, change) =>
-  lawsRequest(jurisdictionOcdid, `/${lawId}`, "PUT", change);
+export const saveLaw = (jurisdictionOcdid, law) => lawsRequest(jurisdictionOcdid, "", "PUT", law);
 export const removeLaw = (jurisdictionOcdid, lawId) => lawsRequest(jurisdictionOcdid, `/${lawId}`, "DELETE", null);
 
 export const fetchPeopleClaims = async (jurisdictionOcdid) => {

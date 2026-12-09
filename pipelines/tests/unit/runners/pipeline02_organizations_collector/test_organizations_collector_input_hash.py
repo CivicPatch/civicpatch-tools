@@ -8,16 +8,16 @@ import pytest
 from runners.pipeline02_organizations_collector.input_hash import input_hash
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage, pages_by_kind
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, LawKind
 from shared.utils.layered_config import Classification, GovernedBy, GoverningLawConfig
 
 pytestmark = pytest.mark.unit
 
 _STATUTE_URL = "https://legislature.vermont.gov/statutes/fullchapter/24/033"
-_STATUTE = GoverningLawPage(id="page-barnard", source_url=_STATUTE_URL, text="§ 2646. Town officers. The legal voters shall elect...")
+_STATUTE = GoverningLawPage(id="page-barnard", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="§ 2646. Town officers. The legal voters shall elect...")
 _VERMONT = GoverningLawConfig(
     charter_terms=["charter"],
-    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW, general_law=[_STATUTE_URL])},
+    classifications={"town": Classification(governed_by=GovernedBy.CHARTER_OR_GENERAL_LAW)},
 )
 _LISTER = RoleAsk(organization_name="Board of Listers", role_id="lister", role_label="Lister", names=["Lister", "Listers"])
 _CHAIR = RoleAsk(organization_name="Selectboard", role_id="chair", role_label="Chair", names=["Chair"])
@@ -52,8 +52,8 @@ def test_two_towns_reading_one_statute_share_a_hash():
 
 
 def test_a_page_read_as_another_kind_changes_the_hash():
-    """A charter place reads any page outside its classification's statute urls as its charter."""
-    charter_page = _STATUTE.model_copy(update={"source_url": "https://example.org/charter"})
+    """A charter place reads a page stored as a charter as its charter."""
+    charter_page = _STATUTE.model_copy(update={"kind": LawKind.CHARTER})
     charter_law = _BARNARD_LAW.model_copy(update={"kind": GoverningLawKind.CHARTER})
 
     assert _hash(pages=[charter_page], governing_law=charter_law) != _hash(pages=[charter_page])

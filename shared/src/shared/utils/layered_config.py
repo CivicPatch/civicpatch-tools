@@ -61,7 +61,6 @@ class Classification(BaseModel):
     # The Census LSAD words that are always this class; empty where a name cannot tell.
     lsad: list[str] = []
     governed_by: GovernedBy
-    general_law: list[str] = []
 
 
 
