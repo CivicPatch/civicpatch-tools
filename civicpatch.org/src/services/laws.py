@@ -9,7 +9,8 @@ from database.database import get_pool
 from psycopg import AsyncCursor
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
-from schemas.laws import ChangedLaw, LawSave, SavedLaw, SavedLaws
+from schemas.laws import ChangedLaw, LawSave, SavedLaws
+from shared.schemas import SavedLaw
 from shared.utils.statuses import ActivityType
 
 LAW_FIELD = "law"
@@ -52,6 +53,16 @@ async def save_laws(saves: list[LawSave], user_id: str) -> SavedLaws:
     return SavedLaws(added=added, changed=changed, unchanged=plan.unchanged)
 
 
+async def save_part(law_id: str, url: str, pipeline_run_id: str) -> SavedLaw:
+    """A page of a law its run read, on the law's place. Not logged as an edit: the run is its record."""
+    law = await laws_db.get_law_by_id(law_id)
+    if law is None:
+        raise UnknownLaw(f"No law {law_id}")
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        return await laws_db.insert_part(cur, law, url, pipeline_run_id)
+
+
 async def remove_law(jurisdiction_ocdid: str, law_id: str, user_id: str) -> None:
     """Its parts go with it."""
     names = await _jurisdiction_names([jurisdiction_ocdid])
@@ -77,7 +88,12 @@ async def _jurisdiction_names(jurisdiction_ocdids: list[str]) -> dict[str, str]:
 
 
 async def _record(
-    cur: AsyncCursor, jurisdiction_ocdid: str, name: str, before: SavedLaw | None, after: SavedLaw | None, user_id: str
+    cur: AsyncCursor,
+    jurisdiction_ocdid: str,
+    name: str,
+    before: SavedLaw | None,
+    after: SavedLaw | None,
+    user_id: str | None,
 ) -> None:
     await record_change(
         cur,

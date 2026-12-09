@@ -9,7 +9,7 @@ const valuesByGroup = (groups: { label: string; types: { value: string }[] }[]) 
 describe("issueTypeGroups", () => {
   it("lists a type under every pipeline that files it, and one filed by all under any run", () => {
     expect(valuesByGroup(issueTypeGroups(""))).toEqual([
-      ["any run", [ISSUE_TYPE.PIPELINE_ERROR]],
+      ["any run", [ISSUE_TYPE.PIPELINE_ERROR, ISSUE_TYPE.TIME_CAP_REACHED]],
       ["1 governing law", [ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND, ISSUE_TYPE.SOURCE_BLOCKED]],
       ["2 organizations", [ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND, ISSUE_TYPE.NO_GOVERNING_LAW, ISSUE_TYPE.COST_CAP_REACHED]],
       [

@@ -9,7 +9,8 @@ import services.laws as laws_service
 from lib.auth import get_optional_user
 from routers.api import laws as laws_router
 from schemas.common import Identity, UserRole
-from schemas.laws import LawSave, SavedLaw, SavedLaws
+from schemas.laws import LawSave, SavedLaws
+from shared.schemas import SavedLaw
 
 pytestmark = pytest.mark.unit
 

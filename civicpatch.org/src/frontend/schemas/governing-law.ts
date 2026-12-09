@@ -15,18 +15,14 @@ export const GOVERNING_LAW_KIND_LABEL: Record<GoverningLawKind, string> = {
 };
 
 export const FoundBy = {
-  STATE_INDEX: "state_index",
-  SEARCH: "search",
-  CLASSIFICATION: "classification",
   MAINTAINER: "maintainer",
+  LAWS: "laws",
 } as const;
 export type FoundBy = (typeof FoundBy)[keyof typeof FoundBy];
 
 export const FOUND_BY_LABEL: Record<FoundBy, string> = {
-  [FoundBy.STATE_INDEX]: "the state's own list",
-  [FoundBy.SEARCH]: "a search, then checked",
-  [FoundBy.CLASSIFICATION]: "its classification",
   [FoundBy.MAINTAINER]: "set by hand",
+  [FoundBy.LAWS]: "its saved laws",
 };
 
 // Mirrors TriedReason in shared/utils/run_reports.py: why pipeline 1 read nothing from a url it tried.
@@ -38,6 +34,7 @@ export const TriedReason = {
   FAILED: "failed",
   NOT_THE_TARGET: "not_the_target",
   SITE_CRAWLED: "site_crawled",
+  PARTS_UNPICKED: "parts_unpicked",
 } as const;
 export type TriedReason = (typeof TriedReason)[keyof typeof TriedReason];
 
@@ -49,6 +46,7 @@ export const TRIED_REASON_LABEL: Record<TriedReason, string> = {
   [TriedReason.FAILED]: "fetch failed",
   [TriedReason.NOT_THE_TARGET]: "read, not what was sought",
   [TriedReason.SITE_CRAWLED]: "site crawled, nothing found",
+  [TriedReason.PARTS_UNPICKED]: "parts unclear",
 };
 
 export interface TriedUrl {

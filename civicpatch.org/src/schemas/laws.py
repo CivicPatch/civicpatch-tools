@@ -1,20 +1,7 @@
 from pydantic import BaseModel, Field
-from shared.schemas import Law
+from shared.schemas import Law, SavedLaw
 
 MAX_SAVES = 5000
-
-
-class SavedLaw(Law):
-    """A law as stored: its id names it to remove; exactly one of the person and the run is its source."""
-
-    id: str
-    jurisdiction_ocdid: str
-    added_by_user_id: str | None = None
-    pipeline_run_id: str | None = None
-    part_of_law_id: str | None = None
-
-    def law(self) -> Law:
-        return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
 
 
 class LawSave(Law):

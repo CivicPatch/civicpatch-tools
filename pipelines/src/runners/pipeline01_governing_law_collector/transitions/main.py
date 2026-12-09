@@ -1,26 +1,22 @@
 """One handler per state of GOVERNING_LAW_COLLECTOR_TRANSITIONS. Each takes the context and
 answers it with the next state; the engine checks the answer against the graph."""
 
-import asyncio
 from datetime import datetime, timezone
 from typing import List, Optional
 
 import httpx
 import services.civicpatch_api as civicpatch_api
-from runners.pipeline01_governing_law_collector import converters, fetchers, finders
-from ..schemas import FinderAnswer, GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawUrl
-from shared.schemas import GoverningLaw, GoverningLawKind, JurisdictionExtras, LawKind, PipelineRunLimits
-from shared.utils.layered_config import GovernedBy
+from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawParts
+from .. import law_check, pick, read
+from ..schemas import ReadPage
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, JurisdictionExtras, LawKind, PipelineRunLimits, SavedLaw
+from shared.utils.layered_config import resolve_classification
+from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
 from utils import cost_utils
 from utils.log_utils import PipelineRunLogger
-from utils.request_utils import with_retry
 
 Step = tuple[GoverningLawCollectorContext, GoverningLawCollectorState]
-
-FETCH_RETRIES = 2
-# A host's answer stands; only a dropped connection or a timeout is tried again.
-NOT_RETRIED = (fetchers.RefusedByHost, fetchers.OffLimits, httpx.HTTPStatusError)
 
 
 def _next(context: GoverningLawCollectorContext, **data_updates) -> GoverningLawCollectorContext:
@@ -32,85 +28,88 @@ async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context:
 
 
 async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, _client: httpx.AsyncClient) -> Step:
-    jurisdiction_ocdid = context.data.jurisdiction_ocdid
-    answer = await finders.find(context.data.config, context.pipeline_run_id, jurisdiction_ocdid, logger)
-    logger.info(f"{answer.found_by}: {len(answer.urls_of(LawKind.CHARTER))} charter url(s), {len(answer.urls_of(LawKind.STATUTE))} general law url(s)")
-    laws = context.data.config.laws
-    charter_listed = finders.charter_listed(laws)
-    next_context = _next(
-        context, answer=answer, governed_by=_governed_by(context, answer), charter_listed=charter_listed, laws=laws
-    )
+    """Each law's table of contents, read, checked and its parts picked; a law that fails is tried, with why."""
+    config = context.data.config
+    law_parts: List[LawParts] = []
+    tried: List[TriedUrl] = []
+    for law in config.laws:
+        try:
+            law_parts.append(await _law_parts(law, context, logger))
+        except read.Unread as unread:
+            tried.append(TriedUrl(url=law.url, reason=unread.reason))
+    classification = resolve_classification(config.governing_law, config.name, None) if config.governing_law else None
+    logger.info(f"{len(law_parts)} of {len(config.laws)} law(s) read, {sum(len(found.part_urls) for found in law_parts)} part(s)")
+    next_context = _next(context, classification=classification, law_parts=law_parts, tried=tried, laws=[law.law() for law in config.laws])
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
 
 
-def _governed_by(context: GoverningLawCollectorContext, answer: FinderAnswer) -> Optional[GovernedBy]:
-    governing_law = context.data.config.governing_law
-    if governing_law is None or answer.classification is None:
-        return None
-    classification = governing_law.classifications.get(answer.classification)
-    return classification.governed_by if classification else None
+async def _law_parts(law: SavedLaw, context: GoverningLawCollectorContext, logger: PipelineRunLogger) -> LawParts:
+    """Raises Unread with why the law could not be read."""
+    run_id, ocdid, place = context.pipeline_run_id, context.data.jurisdiction_ocdid, context.data.config.name
+    toc = await read.read(law.url, logger)
+    if not await law_check.is_the_law(law.kind, toc.markdown, toc.page.url, place, run_id, ocdid):
+        logger.warning(f"{law.url}: not the {law.kind.value} it was saved as")
+        raise read.Unread(law.url, TriedReason.NOT_THE_TARGET)
+    try:
+        part_urls = await pick.pick(toc.page, pick.law_name(law, place, ocdid), run_id, ocdid, logger)
+    except pick.Unpicked as unpicked:
+        logger.warning(f"{law.url}: parts not picked, {unpicked.why}")
+        raise
+    return LawParts(law=law, part_urls=part_urls, whole=None if part_urls else toc)
 
 
 async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, client: httpx.AsyncClient) -> Step:
-    answer = context.data.answer
-    assert answer is not None, "FIND_SOURCES always answers before STORE_SOURCES"
     charter: List[str] = []
     general_law: List[str] = []
     skipped: List[str] = []
-    for law_url in answer.law_urls:
-        law_version_id = await _law_version_id(client, context.data.jurisdiction_ocdid, law_url, logger)
-        if law_version_id is None:
-            skipped.append(law_url.url)
-        elif law_url.kind == LawKind.CHARTER:
-            charter.append(law_version_id)
+    for found in context.data.law_parts:
+        stored, unread = await _stored_versions(found, context.pipeline_run_id, client, logger)
+        skipped.extend(unread)
+        if found.law.kind == LawKind.CHARTER:
+            charter.extend(stored)
         else:
-            general_law.append(law_version_id)
+            general_law.extend(stored)
     next_context = _next(context, charter_law_version_ids=charter, general_law_version_ids=general_law, skipped_urls=skipped)
     return next_context, GoverningLawCollectorStep.WRITE_GOVERNING_LAW
 
 
-async def _law_version_id(client: httpx.AsyncClient, jurisdiction_ocdid: str, law_url: LawUrl, logger: PipelineRunLogger) -> Optional[str]:
-    """Text a search already read is stored as it is. Any other url is reused if another run stored
-    it within a day, else fetched. None when it could not be read."""
-    markdown = law_url.markdown
-    if markdown is None:
-        reused = await civicpatch_api.reuse_law_version(client, jurisdiction_ocdid, law_url.url, law_url.kind)
-        if reused is not None:
-            logger.info(f"{law_url.url}: stored by another run within a day, not fetched again")
-            return reused["id"]
-        markdown = await _read(law_url.url, logger)
-    if markdown is None:
+async def _stored_versions(
+    found: LawParts, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger
+) -> tuple[List[str], List[str]]:
+    """The version ids stored for a law, and the part urls that could not be read."""
+    if found.whole is not None:
+        stored = await _store(client, found.law.id, found.law.url, found.whole, pipeline_run_id)
+        return [stored["id"]], []
+    stored_ids: List[str] = []
+    unread: List[str] = []
+    for url in found.part_urls:
+        part = await civicpatch_api.save_part(client, found.law.id, url, pipeline_run_id)
+        version_id = await _part_version_id(part, pipeline_run_id, client, logger)
+        if version_id is None:
+            unread.append(url)
+        else:
+            stored_ids.append(version_id)
+    return stored_ids, unread
+
+
+async def _part_version_id(part: SavedLaw, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger) -> Optional[str]:
+    """A part a run checked within a day is taken as it is, else read and stored. None when it could not be read."""
+    checked = await civicpatch_api.get_checked_law_version(client, part.id)
+    if checked is not None:
+        return checked["id"]
+    try:
+        page = await read.read(part.url, logger)
+    except read.Unread:
         return None
-    stored = await civicpatch_api.store_law_version(client, jurisdiction_ocdid, law_url.url, law_url.kind, markdown)
+    stored = await _store(client, part.id, part.url, page, pipeline_run_id)
     return stored["id"]
 
 
-async def _read(url: str, logger: PipelineRunLogger) -> Optional[str]:
-    markdown = await _read_once(url, logger, by_browser=False)
-    if markdown is None or not converters.is_nearly_empty(markdown):
-        return markdown
-    logger.info(f"{url}: nearly empty by plain GET, fetching again by browser")
-    markdown = await _read_once(url, logger, by_browser=True)
-    if markdown is not None and converters.is_nearly_empty(markdown):
-        logger.warning(f"{url}: nearly empty even by browser, skipped")
-        return None
-    return markdown
-
-
-async def _read_once(url: str, logger: PipelineRunLogger, *, by_browser: bool) -> Optional[str]:
-    try:
-        page = await with_retry(logger, fetchers.fetch, url, by_browser=by_browser, max_retries=FETCH_RETRIES, not_retried=NOT_RETRIED)
-        # In a thread, as the crawl does: a scan's OCR would hold the event loop for minutes.
-        return await asyncio.to_thread(converters.to_markdown, page)
-    except fetchers.RefusedByHost as refused:
-        logger.warning(f"{url}: refused with {refused.status_code}, not retried")
-    except fetchers.OffLimits as off_limits:
-        logger.warning(f"{off_limits}; skipped")
-    except httpx.HTTPError as error:
-        logger.warning(f"{url}: failed, {type(error).__name__}: {error}; skipped")
-    except converters.UnsupportedContentType as unsupported:
-        logger.warning(f"{unsupported}; skipped")
-    return None
+async def _store(client: httpx.AsyncClient, law_id: str, source_url: str, read_page: ReadPage, pipeline_run_id: str) -> dict:
+    page = read_page.page
+    return await civicpatch_api.store_law_version(
+        client, law_id, source_url, read_page.markdown, page.body, page.content_type, pipeline_run_id
+    )
 
 
 async def write_governing_law(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context: GoverningLawCollectorContext, client: httpx.AsyncClient) -> Step:
@@ -127,16 +126,14 @@ async def send_error(_limits: PipelineRunLimits, _logger: PipelineRunLogger, con
 
 
 def governing_law_from(context: GoverningLawCollectorContext) -> GoverningLaw:
-    """What the run stored decides the kind, not what the finder hoped for: a charter if one was
-    stored, else general law if a statute was, else none found."""
-    answer = context.data.answer
-    assert answer is not None, "FIND_SOURCES always answers before WRITE_GOVERNING_LAW"
+    """What the run stored decides the kind: a charter if one was stored, else general law if any other law was,
+    else none found."""
     charter, general_law = context.data.charter_law_version_ids, context.data.general_law_version_ids
     kind = GoverningLawKind.CHARTER if charter else GoverningLawKind.GENERAL_LAW if general_law else GoverningLawKind.NONE_FOUND
     return GoverningLaw(
         kind=kind,
-        classification=answer.classification,
-        found_by=answer.found_by,
+        classification=context.data.classification,
+        found_by=FoundBy.LAWS,
         law_version_ids=[*charter, *general_law],
         collected_at=datetime.now(timezone.utc),
         cost_usd=cost_utils.total_cost(context.pipeline_run_id),

@@ -4,8 +4,8 @@ a place's kind twice in one call is refused."""
 import pytest
 
 from core.laws import SavedTwice, save_plan
-from schemas.laws import LawSave, SavedLaw
-from shared.schemas import LawKind
+from schemas.laws import LawSave
+from shared.schemas import LawKind, SavedLaw
 
 pytestmark = pytest.mark.unit
 

@@ -2,8 +2,7 @@ from psycopg import AsyncCursor
 from psycopg.errors import UniqueViolation
 
 from database.database import get_pool
-from schemas.laws import SavedLaw
-from shared.schemas import Law, LawKind
+from shared.schemas import Law, LawKind, SavedLaw
 
 COLUMNS = (
     "laws.id::text, laws.jurisdiction_ocdid, laws.kind, laws.url, laws.name, laws.citation, laws.source_url, "
@@ -91,6 +90,28 @@ async def insert_law(cur: AsyncCursor, jurisdiction_ocdid: str, law: Law, added_
     row = await cur.fetchone()
     assert row is not None
     return _saved(row)
+
+
+async def insert_part(cur: AsyncCursor, law: SavedLaw, url: str, pipeline_run_id: str) -> SavedLaw:
+    """A url already saved under the law answers its row, keeping the run that first saved it."""
+    await cur.execute(
+        f"""INSERT INTO laws (jurisdiction_ocdid, kind, url, part_of_law_id, pipeline_run_id)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (part_of_law_id, url) WHERE part_of_law_id IS NOT NULL DO UPDATE SET url = EXCLUDED.url
+        RETURNING {COLUMNS}""",
+        (law.jurisdiction_ocdid, law.kind.value, url, law.id, pipeline_run_id),
+    )
+    row = await cur.fetchone()
+    assert row is not None
+    return _saved(row)
+
+
+async def get_law_by_id(law_id: str) -> SavedLaw | None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(f"SELECT {COLUMNS} FROM laws WHERE laws.id::text = %s", (law_id,))
+        row = await cur.fetchone()
+    return _saved(row) if row else None
 
 
 async def update_law(cur: AsyncCursor, before: SavedLaw, law: Law) -> SavedLaw:

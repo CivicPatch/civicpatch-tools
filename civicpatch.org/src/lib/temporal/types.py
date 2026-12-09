@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from datetime import timedelta
 from enum import StrEnum
 
 # Every Temporal identifier lives here because this module imports nothing. Anything that needs
@@ -22,14 +21,6 @@ PEOPLE_COLLECTOR_WORKFLOW = "PeopleCollectorWorkflow"
 COLLECTOR_WORKFLOW = "CollectorWorkflow"
 COLLECTOR_STATE_WORKFLOW = "CollectorStateWorkflow"
 GENERATE_MAPS_WORKFLOW = "GenerateMapsWorkflow"
-
-# Maximum wall-clock time for a single people-collector workflow execution.
-# Covers the full run including any retry after human_approval.
-PEOPLE_COLLECTOR_EXECUTION_TIMEOUT = timedelta(hours=2)
-
-# A collector run is a few plain fetches or a few dozen short model calls, minutes at most.
-COLLECTOR_EXECUTION_TIMEOUT = timedelta(minutes=30)
-
 
 def collector_workflow_id(kind: str, jurisdiction_ocdid: str) -> str:
     """Here because both the API, which starts one, and the state workflow, which starts its

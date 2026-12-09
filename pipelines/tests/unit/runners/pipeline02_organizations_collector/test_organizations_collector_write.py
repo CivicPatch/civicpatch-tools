@@ -30,7 +30,7 @@ pytestmark = pytest.mark.unit
 _OCDID = "ocd-jurisdiction/country:us/state:vt/place:stowe/government"
 _COLLECTED_AT = datetime(2026, 10, 19, tzinfo=timezone.utc)
 _LAW = GoverningLaw(
-    kind=GoverningLawKind.CHARTER, classification="town", found_by=FoundBy.STATE_INDEX,
+    kind=GoverningLawKind.CHARTER, classification="town", found_by=FoundBy.LAWS,
     law_version_ids=["charter"], collected_at=_COLLECTED_AT, cost_usd=None,
 )
 _MEMBER = GoverningLawPost(

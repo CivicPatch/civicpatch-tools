@@ -1,49 +1,66 @@
-"""A jurisdiction's law versions, for the collectors and the team: stored
-whole, read back by id."""
+"""A law's versions and parts, for the collectors and the team: stored whole, read back by id."""
 
 import services.law_versions as law_versions_service
-from fastapi import APIRouter, Depends, HTTPException
+import services.laws as laws_service
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from lib.auth import require_route_access
 from schemas.common import Identity, RouteCategory, ServiceKey
-from schemas.law_versions import LawVersionRequest, LawVersionReuseRequest
+from schemas.law_versions import LawPartRequest
+
+# RFC 7578 4.4: a form part that names no content type is text/plain.
+FORM_PART_CONTENT_TYPE = "text/plain"
 
 
 def get_router() -> APIRouter:
     router = APIRouter()
     access = Depends(require_route_access(RouteCategory.TEAM_REQUIRED, service_key=ServiceKey.ACCEPTED))
 
-    @router.post("/{jurisdiction_ocdid:path}/law_versions", include_in_schema=False)
+    @router.post("/laws/{law_id}/versions", include_in_schema=False)
     async def post_law_version_endpoint(
-        jurisdiction_ocdid: str, body: LawVersionRequest, _: Identity = access
+        law_id: str,
+        file: UploadFile,
+        source_url: str = Form(),
+        text: str = Form(),
+        pipeline_run_id: str = Form(),
+        _: Identity = access,
     ):
+        """The text and the file it was read from. The same text again moves the version's `last_checked_at`;
+        a changed text adds a version."""
+        file_content_type = file.content_type or FORM_PART_CONTENT_TYPE
         try:
             version = await law_versions_service.store_law_version(
-                jurisdiction_ocdid, body.source_url, body.kind, body.text
+                law_id, source_url, text, await file.read(), file_content_type, pipeline_run_id
             )
-        except law_versions_service.UnknownJurisdiction:
-            raise HTTPException(status_code=404, detail=f"No such jurisdiction: {jurisdiction_ocdid}")
+        except law_versions_service.UnknownLaw:
+            raise HTTPException(status_code=404, detail=f"No such law: {law_id}")
         except law_versions_service.NotPlainText:
             raise HTTPException(status_code=422, detail="A law version takes text, not a page: strip the HTML first.")
         return {"data": version.model_dump(mode="json")}
 
-    @router.post("/{jurisdiction_ocdid:path}/law_versions/reuse", include_in_schema=False)
-    async def reuse_law_version_endpoint(
-        jurisdiction_ocdid: str, body: LawVersionReuseRequest, _: Identity = access
-    ):
-        """A version this url gave another run within a day, as this jurisdiction's. `data` null means
-        nothing to reuse, and the caller fetches."""
+    @router.get("/laws/{law_id}/versions/checked", include_in_schema=False)
+    async def get_checked_law_version_endpoint(law_id: str, _: Identity = access):
+        """The version a run checked within a day. `data` null means none, and the caller fetches."""
         try:
-            version = await law_versions_service.reuse_law_version(jurisdiction_ocdid, body.source_url, body.kind)
-        except law_versions_service.UnknownJurisdiction:
-            raise HTTPException(status_code=404, detail=f"No such jurisdiction: {jurisdiction_ocdid}")
+            version = await law_versions_service.get_checked_law_version(law_id)
+        except law_versions_service.UnknownLaw:
+            raise HTTPException(status_code=404, detail=f"No such law: {law_id}")
         return {"data": version.model_dump(mode="json") if version else None}
 
-    @router.get("/{jurisdiction_ocdid:path}/law_versions/{law_version_id}", include_in_schema=False)
-    async def get_law_version_endpoint(jurisdiction_ocdid: str, law_version_id: str, _: Identity = access):
+    @router.get("/law_versions/{law_version_id}", include_in_schema=False)
+    async def get_law_version_endpoint(law_version_id: str, _: Identity = access):
         try:
-            found = await law_versions_service.read_law_version(jurisdiction_ocdid, law_version_id)
+            found = await law_versions_service.read_law_version(law_version_id)
         except law_versions_service.LawVersionNotFound:
-            raise HTTPException(status_code=404, detail=f"No law version {law_version_id} for {jurisdiction_ocdid}")
+            raise HTTPException(status_code=404, detail=f"No law version {law_version_id}")
         return {"data": {**found.version.model_dump(mode="json"), "text": found.text}}
+
+    @router.post("/laws/{law_id}/parts", include_in_schema=False)
+    async def post_law_part_endpoint(law_id: str, body: LawPartRequest, _: Identity = access):
+        """A page of the law its run read; the same url again answers the same row."""
+        try:
+            part = await laws_service.save_part(law_id, body.url, body.pipeline_run_id)
+        except laws_service.UnknownLaw:
+            raise HTTPException(status_code=404, detail=f"No such law: {law_id}")
+        return {"data": part.model_dump(mode="json")}
 
     return router

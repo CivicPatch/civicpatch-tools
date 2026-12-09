@@ -29,7 +29,7 @@ ORGANIZATIONS = {
     "extras": {"governing_law_collected_at": "2026-10-19T00:00:00Z"},
 }
 GOVERNING_LAW = GoverningLaw(
-    kind=GoverningLawKind.CHARTER, classification=None, found_by=FoundBy.SEARCH,
+    kind=GoverningLawKind.CHARTER, classification=None, found_by=FoundBy.LAWS,
     collected_at=datetime(2026, 10, 19, tzinfo=timezone.utc), cost_usd=None,
 )
 

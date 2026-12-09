@@ -517,14 +517,10 @@ class GoverningLawKind(StrEnum):
 class FoundBy(StrEnum):
     """How a jurisdiction's governing law was found."""
 
-    # The state's own list said so, charter or not.
-    STATE_INDEX = "state_index"
-    # A Gemini hint, confirmed by fetch and classify.
-    SEARCH = "search"
-    # The LSAD's general law alone: no index asked, nothing searched.
-    CLASSIFICATION = "classification"
     # Set by hand through the API; the route records it whatever the body says.
     MAINTAINER = "maintainer"
+    # Read from the place's and its state's saved laws.
+    LAWS = "laws"
 
 
 class GoverningLaw(BaseModel):
@@ -625,14 +621,19 @@ class LawKind(StrEnum):
 
 
 class LawVersion(BaseModel):
-    """A `law_versions` row, as the API answers it: the text is fetched by id."""
+    """A `law_versions` row, as the API answers it: the text is fetched by id. Its kind is its law's."""
 
     id: str
-    jurisdiction_ocdid: str
-    source_url: str
+    law_id: str
     kind: LawKind
+    source_url: str
     text_blob_id: str
-    collected_at: datetime
+    # None for a version stored before law versions kept their file.
+    file_blob_id: str | None
+    first_seen_at: datetime
+    last_checked_at: datetime
+    pipeline_run_id: str | None
+    uploaded_by_user_id: str | None
 
 
 class Law(BaseModel):
@@ -649,6 +650,19 @@ class Law(BaseModel):
     @classmethod
     def validate_links(cls, url: str | None) -> str | None:
         return refuse_non_web_url(url)
+
+
+class SavedLaw(Law):
+    """A law as stored: its id names it to remove; exactly one of the person and the run is its source."""
+
+    id: str
+    jurisdiction_ocdid: str
+    added_by_user_id: str | None = None
+    pipeline_run_id: str | None = None
+    part_of_law_id: str | None = None
+
+    def law(self) -> Law:
+        return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
 
 
 class JurisdictionExtras(BaseModel):

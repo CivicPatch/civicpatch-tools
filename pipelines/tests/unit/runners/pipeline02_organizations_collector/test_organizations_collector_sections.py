@@ -209,7 +209,7 @@ def _law(kind: GoverningLawKind, classification: str | None = "town") -> Governi
     return GoverningLaw(
         kind=kind,
         classification=classification,
-        found_by=FoundBy.STATE_INDEX,
+        found_by=FoundBy.LAWS,
         law_version_ids=["page-1"],
         collected_at=datetime(2026, 10, 19, tzinfo=timezone.utc),
         cost_usd=None,

@@ -3,9 +3,8 @@ pipeline 2's runs that read nothing, stopped at the cap or quoted no charter, an
 capped or short rosters."""
 
 import pytest
-from shared.schemas import FoundBy, Law, LawKind
-from shared.utils.layered_config import GovernedBy
-from shared.utils.run_reports import CostCapDetail, GoverningLawReport, GoverningLawSearch, OrganizationsRunReport, PeopleRunReport, RunFailure, Shortfall, TriedReason, TriedUrl
+from shared.schemas import Law, LawKind
+from shared.utils.run_reports import CostCapDetail, GoverningLawReport, OrganizationsRunReport, PeopleRunReport, RunFailure, Shortfall, TriedReason, TriedUrl
 from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineRunKind
 
@@ -13,8 +12,8 @@ from decimal import Decimal
 
 from core.pipeline_run_issues import ISSUE_READERS, run_issue
 from core.pipeline_run_issues.failures import crash_issue, settled_run_issue
-from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, PipelineErrorIssue, RosterMissIssue, issue_of
-from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, MissDetail, NavigationFailureDetail, NavigationFailureReason
+from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, PipelineErrorIssue, RosterMissIssue, TimeCapIssue, issue_of
+from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, MissDetail, NavigationFailureDetail, NavigationFailureReason, TimeCapDetail
 from core.pipeline_run_issues.governing_law import governing_law_issue
 from shared.utils.run_reports import Missing
 from core.pipeline_run_issues.organizations import organizations_issue
@@ -26,37 +25,46 @@ pytestmark = pytest.mark.unit
 def _stored(issue):
     return issue.data.model_dump(mode="json", exclude_none=True)
 
-_COUNTY = GovernedBy.CHARTER_ELSE_GENERAL_LAW
-_CITY = GovernedBy.CHARTER
-_TOWN = GovernedBy.CHARTER_OR_GENERAL_LAW
-_CRAWLED = [TriedUrl(url="http://www.malheurco.org", reason=TriedReason.SITE_CRAWLED)]
 _REFUSED = [TriedUrl(url="https://library.municode.com/or/carlton/codes/code_of_ordinances", reason=TriedReason.REFUSED)]
+_NOT_THE_LAW = [TriedUrl(url="https://www.oaklandca.gov/charter", reason=TriedReason.NOT_THE_TARGET)]
 
 
-def _report(
-    governed_by: GovernedBy, tried: list[TriedUrl], charter_ids=(), general_law_ids=("statute-row",), found_by=FoundBy.SEARCH, charter_listed=False
-) -> GoverningLawReport:
+def _report(tried: list[TriedUrl], charter_ids=(), general_law_ids=("statute-row",)) -> GoverningLawReport:
     return GoverningLawReport(
-        answer=GoverningLawSearch(found_by=found_by, classification="place", tried=tried),
-        charter_law_version_ids=list(charter_ids),
-        general_law_version_ids=list(general_law_ids),
-        governed_by=governed_by,
-        charter_listed=charter_listed,
+        charter_law_version_ids=list(charter_ids), general_law_version_ids=list(general_law_ids), tried=tried
     )
 
 
-def test_a_listed_charter_city_whose_clean_search_found_none_is_not_found():
-    """Adelanto: the state's list names its charter, the search found only the general law."""
-    issue = governing_law_issue(_report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_listed=True))
+def test_every_law_collected_files_nothing():
+    assert governing_law_issue(_report([], charter_ids=("charter-row",))) is None
+
+
+def test_a_law_not_collected_beside_others_is_a_law_not_found_naming_it():
+    issue = governing_law_issue(_report(_NOT_THE_LAW))
 
     assert issue is not None
     assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-    assert _stored(issue)["missing"] == Missing.CHARTER
+    assert _stored(issue) == {"missing": Missing.LAW, "tried": [entry.model_dump(mode="json") for entry in _NOT_THE_LAW], "skipped_urls": [], "laws": []}
+
+
+def test_a_law_whose_host_refused_us_is_source_blocked():
+    issue = governing_law_issue(_report(_REFUSED))
+
+    assert issue is not None
+    assert issue.issue_type == IssueType.SOURCE_BLOCKED
+
+
+def test_nothing_collected_is_missing_everything_even_with_no_law_to_try():
+    issue = governing_law_issue(GoverningLawReport())
+
+    assert issue is not None
+    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
+    assert _stored(issue)["missing"] == Missing.EVERYTHING
 
 
 def test_a_miss_names_the_laws_the_run_started_from():
     listed = Law(kind=LawKind.CHARTER, url="https://www.oaklandca.gov/charter")
-    report = _report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_listed=True).model_copy(update={"laws": [listed]})
+    report = _report(_NOT_THE_LAW).model_copy(update={"laws": [listed]})
 
     issue = governing_law_issue(report)
 
@@ -64,98 +72,8 @@ def test_a_miss_names_the_laws_the_run_started_from():
     assert _stored(issue)["laws"] == [listed.model_dump(mode="json", exclude_none=True)]
 
 
-def test_a_listed_charter_city_whose_charter_was_found_files_nothing():
-    assert governing_law_issue(_report(GovernedBy.CHARTER_ELSE_GENERAL_LAW, _CRAWLED, charter_ids=("charter-row",), charter_listed=True)) is None
-
-
-def test_a_county_with_no_charter_found_by_a_clean_search_reads_the_general_law_with_no_issue():
-    assert governing_law_issue(_report(_COUNTY, _CRAWLED)) is None
-
-
-def test_a_town_that_may_have_a_charter_and_a_clean_search_found_none_files_no_issue():
-    # Most of Maine's towns have none; flagging each would hold them all out of the scrape pool.
-    assert governing_law_issue(_report(_TOWN, _CRAWLED)) is None
-
-
-def test_a_town_that_may_have_a_charter_and_whose_search_was_refused_is_source_blocked():
-    issue = governing_law_issue(_report(_TOWN, _REFUSED))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.SOURCE_BLOCKED
-    assert _stored(issue)["missing"] == Missing.CHARTER
-
-
-def test_a_county_whose_search_was_refused_is_source_blocked():
-    issue = governing_law_issue(_report(_COUNTY, _REFUSED))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.SOURCE_BLOCKED
-    assert _stored(issue) == {"missing": Missing.CHARTER, "tried": [entry.model_dump(mode="json") for entry in _REFUSED], "skipped_urls": [], "laws": []}
-
-
-def test_a_city_that_kept_a_page_but_was_kept_out_of_its_charter_pdf_is_source_blocked():
-    """Estacada: a city manager page kept, `CityCharter.pdf` disallowed by robots.txt."""
-    blocked = [TriedUrl(url="https://www.cityofestacada.org/wp-content/uploads/CityCharter.pdf", reason=TriedReason.DISALLOWED_BY_ROBOTS)]
-
-    issue = governing_law_issue(_report(_CITY, blocked, charter_ids=("city-manager-page",)))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.SOURCE_BLOCKED
-    assert _stored(issue)["tried"] == [entry.model_dump(mode="json") for entry in blocked]
-
-
-def test_a_blocked_charter_link_in_a_general_law_place_files_nothing():
-    unread = [TriedUrl(url="https://www.example.gov/charter.pdf", reason=TriedReason.DISALLOWED_BY_ROBOTS)]
-
-    assert governing_law_issue(_report(GovernedBy.GENERAL_LAW, unread, charter_ids=("page",))) is None
-
-
-def test_a_city_where_every_place_has_a_charter_and_none_was_found_is_not_found():
-    issue = governing_law_issue(_report(_CITY, _CRAWLED))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-    assert _stored(issue)["missing"] == Missing.CHARTER
-
-
-def test_a_city_whose_search_was_refused_is_source_blocked():
-    issue = governing_law_issue(_report(_CITY, _REFUSED))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.SOURCE_BLOCKED
-
-
-def test_a_city_whose_search_tried_nothing_is_not_found():
-    # No website on record and no url from the search: Oregon's 38 small cities, 2026-11-06.
-    issue = governing_law_issue(_report(_CITY, [], general_law_ids=()))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-    assert _stored(issue)["missing"] == Missing.EVERYTHING
-
-
-def test_a_found_charter_files_nothing():
-    assert governing_law_issue(_report(_CITY, _CRAWLED, charter_ids=("charter-row",))) is None
-
-
-def test_a_state_index_naming_no_charter_is_an_answer():
-    assert governing_law_issue(_report(_CITY, [], found_by=FoundBy.STATE_INDEX)) is None
-
-
-def test_nothing_stored_at_all_is_missing_everything_whatever_the_place():
-    issue = governing_law_issue(_report(_COUNTY, _CRAWLED, general_law_ids=()))
-
-    assert issue is not None
-    assert _stored(issue)["missing"] == Missing.EVERYTHING
-    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-
-
-def test_a_run_that_never_searched_files_nothing():
-    assert governing_law_issue(GoverningLawReport()) is None
-
-
 def test_the_reader_takes_a_pipeline_1_context_with_fields_it_does_not_need():
-    data = _report(_COUNTY, _REFUSED).model_dump(mode="json") | {"jurisdiction_ocdid": "ocd-jurisdiction/x", "config": {"name": "Malheur County"}}
+    data = _report(_REFUSED).model_dump(mode="json") | {"jurisdiction_ocdid": "ocd-jurisdiction/x", "config": {"name": "Malheur County"}}
 
     issue = ISSUE_READERS[PipelineRunKind.GOVERNING_LAW_COLLECTOR](data)
 
@@ -210,7 +128,7 @@ def test_a_run_that_ended_in_error_files_pipeline_error_with_its_failure_whateve
     context = {
         "current_state": "ERROR",
         "failure": {"failed_state": "FIND_SOURCES", "error": "TimeoutError: crawl"},
-        "data": _report(_CITY, _CRAWLED).model_dump(mode="json"),
+        "data": _report(_REFUSED).model_dump(mode="json"),
     }
 
     issue = run_issue(PipelineRunKind.GOVERNING_LAW_COLLECTOR, context)
@@ -280,3 +198,11 @@ def test_a_status_reports_navigation_detail_is_read_as_one():
     detail = ERROR_DETAIL_ADAPTER.validate_python({"failure_reason": NavigationFailureReason.HTTP_403, "failure_source": "403"})
 
     assert detail == NavigationFailureDetail(failure_reason=NavigationFailureReason.HTTP_403, failure_source="403")
+
+
+def test_a_run_the_workflow_stopped_at_its_time_cap_files_the_cap_with_where_it_was_last_seen():
+    detail = ERROR_DETAIL_ADAPTER.validate_python({"cap_minutes": 30})
+
+    issue = settled_run_issue(IssueType.TIME_CAP_REACHED, detail, LastSeen(status="STORE_SOURCES"))
+
+    assert issue == TimeCapIssue(data=TimeCapDetail(cap_minutes=30, last_seen=LastSeen(status="STORE_SOURCES")))

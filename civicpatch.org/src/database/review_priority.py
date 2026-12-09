@@ -23,6 +23,7 @@ _ISSUE_WEIGHT = {
     IssueType.COST_CAP_REACHED: 10,     # the run stopped before it had the roster
     IssueType.USER_REPORTED: 8,         # a person flagged it
     IssueType.PIPELINE_ERROR: 5,
+    IssueType.TIME_CAP_REACHED: 5,     # a pipeline error whose cause is known
     # Filed by a governing-law run, which mints no changeset, so it never sorts the pool.
     IssueType.GOVERNING_LAW_NOT_FOUND: 5,
     IssueType.SOURCE_BLOCKED: 5,

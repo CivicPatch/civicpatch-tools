@@ -16,7 +16,7 @@ from database.issues import upsert_issue
 from core.pipeline_run_issues.issue import PipelineErrorIssue
 from shared.utils.run_reports import FailureDetail
 from core.changeset_lifecycle import UNPUBLISHED_IMPORT_MAX_AGE
-from lib.temporal.types import PEOPLE_COLLECTOR_EXECUTION_TIMEOUT
+from lib.temporal.time_caps import stale_after
 from temporalio import activity
 
 # A run that dies before send_error uploads is expired to ERROR with no issue of its own.
@@ -28,9 +28,7 @@ _STALE_RUN_ISSUE = PipelineErrorIssue(data=FailureDetail(error="pipeline run tim
 
 @activity.defn
 async def expire_stale_pipeline_runs_activity() -> None:
-    expired = await pipeline_runs_db.expire_stale_pipeline_runs(
-        PEOPLE_COLLECTOR_EXECUTION_TIMEOUT
-    )
+    expired = await pipeline_runs_db.expire_stale_pipeline_runs(stale_after())
     if not expired:
         return
     activity.logger.warning(

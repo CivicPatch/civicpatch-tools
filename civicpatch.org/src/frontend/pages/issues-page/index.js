@@ -27,12 +27,6 @@ const PIPELINE_QUERY_KEY = "pipeline";
 // Two pages on one component: which issues it lists comes from its path.
 const PAGE_TITLES = { [PIPELINE_RUN_ISSUES]: "Pipeline issues", [CHANGESET_ISSUES]: "Reported issues" };
 
-// With a pipeline picked, only the types it has raised, plus any already ticked so they can be unticked.
-function typesShown(types, pipelineKind, counts, tags) {
-  if (!pipelineKind) return types;
-  return types.filter(({ value }) => counts[value] || tags.includes(value));
-}
-
 function IssuesPage() {
   const { permissions } = useAuth();
   const kind = window.location.pathname === REPORTED_ISSUES_PATH ? CHANGESET_ISSUES : PIPELINE_RUN_ISSUES;
@@ -91,14 +85,12 @@ function IssuesPage() {
       ),
     ])}
     ${issueTypeGroups(pipelineKind).map(({ label, types }) => {
-      const shown = typesShown(types, pipelineKind, counts, tags);
-      if (!shown.length) return "";
       return RailFilterGroup(
         label,
-        shown.map(({ value, label: typeLabel }) =>
+        types.map(({ value, label: typeLabel }) =>
           RailFilterCheck("issues-type", {
             label: typeLabel,
-            count: counts[value],
+            count: counts[value] ?? 0,
             checked: tags.includes(value),
             onChange: () => toggleTag(value),
           }),

@@ -9,8 +9,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from routers import mcp_caller
 from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
-from schemas.laws import LawSave, SavedLaw, SavedLaws
-from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind
+from schemas.laws import LawSave, SavedLaws
+from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, SavedLaw
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
 _EXTRAS = JurisdictionExtras(extras_government_form=GovernmentForm.MAYOR_COUNCIL)

@@ -172,30 +172,6 @@ def governing_body_prompt(jurisdiction_ocdid: str, name: str, bodies: list[str])
     """
 
 
-# kind: the law searched for, in a word ("charter").
-# description: the same at length ("municipal or county charter").
-# terms: what the state calls it ("Charter", "Home Rule Charter"), so the question names the
-# document as the place's own site does.
-# url: the place's site when known, a hint toward the right domain; None otherwise.
-def law_search_prompt(jurisdiction_ocdid: str, name: str, kind: str, description: str, terms: list[str], url: str | None) -> str:
-    called = " or ".join(f'"{term}"' for term in terms)
-    site = f"\n    Its official website is {url}." if url else ""
-    return f"""
-    Find the current {description} of {_location(jurisdiction_ocdid, name)}: the
-    document the state calls a {called}, which sets up its government and offices.{site}
-
-    Return the URL of the {kind}'s full text itself (a PDF or a web page holding the text), not a
-    page that only links to it, and not a code or ordinance that is not the {kind}. Prefer the
-    government's own site or the official code publisher. If the place has no {kind} online, answer
-    an empty list.
-
-    Answer only with JSON:
-    ```json
-    {{"urls": ["..."]}}
-    ```
-    """
-
-
 def _location(jurisdiction_ocdid: str, name: str) -> str:
     county = id_utils.parse_jurisdiction_ocdid(jurisdiction_ocdid).county
     county_str = f"{county.replace('_', ' ').title()} County" if county else None

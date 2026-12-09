@@ -42,6 +42,10 @@ export interface CostCapDetail extends IssueDetail {
   unfinished: string[];
 }
 
+export interface TimeCapDetail extends IssueDetail {
+  cap_minutes: number;
+}
+
 export interface PipelineErrorIssue {
   issue_type: typeof ISSUE_TYPE.PIPELINE_ERROR;
   data: FailureDetail;
@@ -68,6 +72,11 @@ export interface CostCapIssue {
   data: CostCapDetail | IssueDetail;
 }
 
+export interface TimeCapIssue {
+  issue_type: typeof ISSUE_TYPE.TIME_CAP_REACHED;
+  data: TimeCapDetail;
+}
+
 export interface RosterMissIssue {
   issue_type: typeof ISSUE_TYPE.NO_ROSTER_FOUND | typeof ISSUE_TYPE.DOMAIN_INACTIVE;
   data: MissDetail;
@@ -89,6 +98,7 @@ export type RunIssue =
   | SourceBlockedIssue
   | NoDetailIssue
   | CostCapIssue
+  | TimeCapIssue
   | RosterMissIssue
   | NavigationErrorIssue
   | ShortfallIssue;
