@@ -409,6 +409,21 @@ def governing_sections_prompt() -> str:
     """
 
 
+def law_parts_prompt(law: str) -> str:
+    """Which links on a law's table of contents are its parts, asked of the links alone, sent as the content one
+    per line: an id like L0007, the url, the link text. `law` names it: "the charter of Kirkwood"."""
+    return f"""
+    The page whose links follow is the table of contents of {law}. Each line is one link: an id like L0007, the
+    url, the link text.
+
+    Which links lead to a part of that law's own text: an article, chapter, title, section, adopted amendment or
+    measure, or a document holding them? Leave out navigation and menus, news, forms, agendas, minutes, other
+    laws and other places' pages. If the page holds the whole law itself and links to no parts, answer none.
+
+    Return {{"links": [...]}} with the ids exactly as written, for example "L0007".
+    """
+
+
 def governing_law_reader_prompt() -> str:
     """The instructions for every question about one jurisdiction's law. The law, then one
     question, is the content: the law stays the same across a run's questions, so it is the

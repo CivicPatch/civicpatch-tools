@@ -47,7 +47,7 @@ _STATUTE = GoverningLawPage(
 _LAW = GoverningLaw(
     kind=GoverningLawKind.CHARTER,
     classification="town",
-    found_by=FoundBy.STATE_INDEX,
+    found_by=FoundBy.LAWS,
     law_version_ids=["charter", "statute"],
     collected_at=datetime(2026, 10, 20, tzinfo=timezone.utc),
     cost_usd=None,

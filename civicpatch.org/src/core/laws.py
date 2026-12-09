@@ -2,8 +2,8 @@
 
 from pydantic import BaseModel
 
-from schemas.laws import LawSave, SavedLaw
-from shared.schemas import Law, LawKind
+from schemas.laws import LawSave
+from shared.schemas import Law, LawKind, SavedLaw
 
 
 class SavedTwice(ValueError):

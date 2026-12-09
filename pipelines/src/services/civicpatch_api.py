@@ -4,7 +4,7 @@ from typing import List, Optional
 import httpx
 from fastapi import Request
 from pipelines_environment import get_env_vars
-from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, LawKind
+from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, SavedLaw
 from shared.utils.config_utils import (
     RoleConfig,
 )
@@ -13,6 +13,8 @@ from shared.utils.run_reports import ErrorDetail
 from utils.request_utils import with_retry
 
 SERVER_SOURCE = os.getenv("CIVICPATCH_SERVER_SOURCE")
+# A multipart part needs a file name to be read as a file; cp.org keeps the bytes and their content type.
+LAW_VERSION_FILE_NAME = "law_version"
 
 
 def _get_cookies(request: Optional[Request]):
@@ -240,36 +242,49 @@ async def patch_jurisdiction_extras(client: httpx.AsyncClient, jurisdiction_ocdi
 
 
 async def store_law_version(
-    client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str, kind: LawKind, text: str
+    client: httpx.AsyncClient,
+    law_id: str,
+    source_url: str,
+    text: str,
+    file: bytes,
+    file_content_type: str,
+    pipeline_run_id: str,
 ) -> dict:
-    """Store a collected law text, stripped to markdown, through cp.org (the pipeline holds no
-    bucket credentials). Answers the `law_versions` row."""
+    """Store a collected law text, stripped to markdown, and the file it was read from through cp.org (the
+    pipeline holds no bucket credentials). The same text again is the same row, checked again. Answers the
+    `law_versions` row."""
     env = get_env_vars()
     response = await client.post(
-        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions",
-        json={"source_url": source_url, "kind": kind, "text": text},
+        f"{env['CIVICPATCH_ORG_URL']}/api/v1/laws/{law_id}/versions",
+        data={"source_url": source_url, "text": text, "pipeline_run_id": pipeline_run_id},
+        files={"file": (LAW_VERSION_FILE_NAME, file, file_content_type)},
     )
     response.raise_for_status()
     return response.json()["data"]
 
 
-async def reuse_law_version(
-    client: httpx.AsyncClient, jurisdiction_ocdid: str, source_url: str, kind: LawKind
-) -> dict | None:
-    """A law version another run stored from this url within a day, as this jurisdiction's row; None when
-    there is none, and the url has to be fetched."""
+async def get_checked_law_version(client: httpx.AsyncClient, law_id: str) -> dict | None:
+    """The law's version a run checked within a day; None when there is none, and the law has to be fetched."""
     env = get_env_vars()
-    response = await client.post(
-        f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions/reuse",
-        json={"source_url": source_url, "kind": kind},
-    )
+    response = await client.get(f"{env['CIVICPATCH_ORG_URL']}/api/v1/laws/{law_id}/versions/checked")
     response.raise_for_status()
     return response.json()["data"]
 
-async def get_law_version(client: httpx.AsyncClient, logger, jurisdiction_ocdid: str, law_version_id: str) -> dict:
+
+async def save_part(client: httpx.AsyncClient, law_id: str, url: str, pipeline_run_id: str) -> SavedLaw:
+    """A page of the law the run read; the same url again answers the same row."""
+    env = get_env_vars()
+    response = await client.post(
+        f"{env['CIVICPATCH_ORG_URL']}/api/v1/laws/{law_id}/parts", json={"url": url, "pipeline_run_id": pipeline_run_id}
+    )
+    response.raise_for_status()
+    return SavedLaw.model_validate(response.json()["data"])
+
+
+async def get_law_version(client: httpx.AsyncClient, logger, law_version_id: str) -> dict:
     """The row with its text."""
     env = get_env_vars()
-    url = f"{env['CIVICPATCH_ORG_URL']}/api/v1/jurisdictions/{jurisdiction_ocdid}/law_versions/{law_version_id}"
+    url = f"{env['CIVICPATCH_ORG_URL']}/api/v1/law_versions/{law_version_id}"
     response = await with_retry(logger, func=lambda: client.get(url))
     response.raise_for_status()
     return response.json()["data"]

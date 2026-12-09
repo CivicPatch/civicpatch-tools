@@ -7,6 +7,7 @@ export const ISSUE_TYPE = {
   DOMAIN_NAVIGATION_ERROR: "domain_navigation_error",
   USER_REPORTED: "user_reported",
   COST_CAP_REACHED: "cost_cap_reached",
+  TIME_CAP_REACHED: "time_cap_reached",
   FEWER_THAN_EXPECTED: "fewer_than_expected",
   GOVERNING_LAW_NOT_FOUND: "governing_law_not_found",
   SOURCE_BLOCKED: "source_blocked",
@@ -16,6 +17,7 @@ export type IssueType = (typeof ISSUE_TYPE)[keyof typeof ISSUE_TYPE];
 
 export const KNOWN_ISSUE_TYPES = [
   { value: ISSUE_TYPE.PIPELINE_ERROR, label: "Pipeline error" },
+  { value: ISSUE_TYPE.TIME_CAP_REACHED, label: "Time cap reached" },
   { value: ISSUE_TYPE.GOVERNING_LAW_NOT_FOUND, label: "Governing law not found" },
   { value: ISSUE_TYPE.SOURCE_BLOCKED, label: "Source blocked" },
   { value: ISSUE_TYPE.NO_GOVERNING_LAW, label: "No governing law" },
@@ -36,6 +38,7 @@ export const ISSUE_TYPE_FILED_BY: Record<IssueType, PipelineKind[] | typeof REVI
   [ISSUE_TYPE.SOURCE_BLOCKED]: [PipelineKind.GOVERNING_LAW, PipelineKind.PEOPLE],
   [ISSUE_TYPE.NO_GOVERNING_LAW]: [PipelineKind.ORGANIZATIONS],
   [ISSUE_TYPE.COST_CAP_REACHED]: [PipelineKind.ORGANIZATIONS, PipelineKind.PEOPLE],
+  [ISSUE_TYPE.TIME_CAP_REACHED]: [PipelineKind.GOVERNING_LAW, PipelineKind.ORGANIZATIONS, PipelineKind.PEOPLE],
   [ISSUE_TYPE.NO_ROSTER_FOUND]: [PipelineKind.PEOPLE],
   [ISSUE_TYPE.DOMAIN_INACTIVE]: [PipelineKind.PEOPLE],
   [ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR]: [PipelineKind.PEOPLE],

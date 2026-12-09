@@ -73,7 +73,7 @@ def _governing_law(law_version_ids: list[str], kind: GoverningLawKind = Governin
     return GoverningLaw(
         kind=kind if law_version_ids else GoverningLawKind.NONE_FOUND,
         classification="town",
-        found_by=FoundBy.STATE_INDEX,
+        found_by=FoundBy.LAWS,
         law_version_ids=law_version_ids,
         collected_at=datetime(2026, 10, 19, tzinfo=timezone.utc),
         cost_usd=None,
@@ -127,7 +127,7 @@ async def _walk(
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
     api.get_law_version = AsyncMock(
-        side_effect=lambda _client, _logger, _ocdid, page_id: {
+        side_effect=lambda _client, _logger, page_id: {
             "id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "kind": _page_kind(page_id), "text": pages[page_id]
         }
     )

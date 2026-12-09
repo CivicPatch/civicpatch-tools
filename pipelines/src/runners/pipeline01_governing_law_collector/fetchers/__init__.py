@@ -2,7 +2,6 @@
 empty, or once when any host answers 403. Every other refusal stands: no other way is tried."""
 
 from http import HTTPStatus
-from urllib.parse import urlparse
 
 from . import browser, plain
 from .plain import RefusedByHost
@@ -10,23 +9,6 @@ from services.polite import DisallowedByRobots, OffLimits
 from ..schemas import FetchedPage
 
 __all__ = ["OffLimits", "RefusedByHost", "fetch", "fetch_plain_first"]
-
-PUBLISHER_HOSTS = (
-    "amlegal.com",
-    "codepublishing.com",
-    "ecode360.com",
-    "municipal.codes",
-    "municipalcodeonline.com",
-    "municode.com",
-    "qcode.us",
-    "sterlingcodifiers.com",
-)
-
-
-def is_publisher(url: str) -> bool:
-    host = (urlparse(url).hostname or "").lower()
-    return any(host == publisher or host.endswith("." + publisher) for publisher in PUBLISHER_HOSTS)
-
 
 async def fetch_plain_first(url: str) -> FetchedPage:
     try:

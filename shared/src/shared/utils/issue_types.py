@@ -23,6 +23,8 @@ class IssueType(StrEnum):
     NO_GOVERNING_LAW = "no_governing_law"
     # The run stopped at its spend ceiling, so the proposal is partial. Pipeline 3 files it too.
     COST_CAP_REACHED = "cost_cap_reached"
+    # The run passed its pipeline's time cap; the workflow settled it, since such a run uploads no report.
+    TIME_CAP_REACHED = "time_cap_reached"
 
     # Pipeline 3, people
     # Not a fault in the source: the domain resolved and the pages read, there was no roster to find.
@@ -63,6 +65,7 @@ ISSUE_TYPES: dict[IssueType, IssueTypeInfo] = {
     IssueType.SOURCE_BLOCKED: IssueTypeInfo(filed_by=frozenset({_PIPELINE_1, _PIPELINE_3}), hangs_on=IssueHangsOn.RUN),
     IssueType.NO_GOVERNING_LAW: IssueTypeInfo(filed_by=frozenset({_PIPELINE_2}), hangs_on=IssueHangsOn.RUN),
     IssueType.COST_CAP_REACHED: IssueTypeInfo(filed_by=frozenset({_PIPELINE_2, _PIPELINE_3}), hangs_on=IssueHangsOn.CHANGESET),
+    IssueType.TIME_CAP_REACHED: IssueTypeInfo(filed_by=frozenset(PipelineRunKind), hangs_on=IssueHangsOn.RUN),
     IssueType.NO_ROSTER_FOUND: IssueTypeInfo(filed_by=frozenset({_PIPELINE_3}), hangs_on=IssueHangsOn.RUN),
     IssueType.DOMAIN_INACTIVE: IssueTypeInfo(filed_by=frozenset({_PIPELINE_3}), hangs_on=IssueHangsOn.RUN),
     IssueType.DOMAIN_NAVIGATION_ERROR: IssueTypeInfo(filed_by=frozenset({_PIPELINE_3}), hangs_on=IssueHangsOn.RUN),

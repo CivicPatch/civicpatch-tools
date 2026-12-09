@@ -174,11 +174,11 @@ app.include_router(
     ],  # public route for now
 )
 
-# Private: a jurisdiction's cached governing-law pages are read by the team and the collectors'
-# service key, never the public, and kept out of the public API docs.
+# Private: law versions are read by the team and the collectors' service key, never the public,
+# and kept out of the public API docs. Ahead of the pipeline runs routers so its literal paths win.
 app.include_router(
     api_law_versions_router.get_router(),
-    prefix="/api/v1/jurisdictions",
+    prefix="/api/v1",
     tags=["jurisdictions"],
     dependencies=[Depends(require_route_access(RouteCategory.TEAM_REQUIRED, service_key=ServiceKey.ACCEPTED))],
     include_in_schema=False,

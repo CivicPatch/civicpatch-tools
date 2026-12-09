@@ -27,7 +27,7 @@ def _law(collected_at: datetime, page_ids: list[str], kind: GoverningLawKind = G
     return GoverningLaw(
         kind=kind,
         classification="town",
-        found_by=FoundBy.STATE_INDEX,
+        found_by=FoundBy.LAWS,
         law_version_ids=page_ids,
         collected_at=collected_at,
         cost_usd=None,

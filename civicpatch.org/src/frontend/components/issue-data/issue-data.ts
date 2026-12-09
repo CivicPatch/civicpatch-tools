@@ -65,6 +65,8 @@ function typeRows(issue: RunIssue): IssueDataRow[] {
       return [["found", `${issue.data.found} of ${issue.data.expected}`]];
     case ISSUE_TYPE.COST_CAP_REACHED:
       return costCapRows(issue);
+    case ISSUE_TYPE.TIME_CAP_REACHED:
+      return [["cap", `${issue.data.cap_minutes} minutes`]];
     case ISSUE_TYPE.NO_GOVERNING_LAW:
       return [];
   }

@@ -108,6 +108,7 @@ const pipelineRunDuration = (entry: TimelineEntry) =>
 
 const ISSUE_LABEL: Record<string, string> = {
   cost_cap_reached: "stopped at its cost cap",
+  time_cap_reached: "stopped at its time cap",
   fewer_than_expected: "found fewer than expected",
   no_roster_found: "found no roster",
   domain_inactive: "domain inactive",

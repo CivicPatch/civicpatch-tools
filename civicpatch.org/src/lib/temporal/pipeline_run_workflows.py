@@ -21,18 +21,15 @@ with workflow.unsafe.imports_passed_through():
         trigger_people_collector_local,
         update_pipeline_run_status,
     )
-    from shared.utils.issue_types import IssueType
-    from shared.utils.statuses import PipelineRunStatus
+    from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
     from lib.temporal.types import (
-        PEOPLE_COLLECTOR_EXECUTION_TIMEOUT,
         PEOPLE_COLLECTOR_WORKFLOW,
         RunConclusion,
     )
+    from lib.temporal.time_caps import TIME_CAPS, settled_error
 
 _DISPATCH_MODE_LOCAL = "local"
-# Room after the watch gives up for the workflow to cancel the scrape and settle the run.
-_SETTLE_MARGIN = timedelta(minutes=5)
 
 
 @workflow.defn(name=PEOPLE_COLLECTOR_WORKFLOW)
@@ -78,15 +75,10 @@ class PeopleCollectorWorkflow:
                 )
             # The failure is filed here because nothing else will: a run that dies mid-scrape
             # uploads no report, so the issue the pipeline would have filed never arrives.
+            issue_type, detail = settled_error(exc, PipelineRunKind.PEOPLE_COLLECTOR)
             await workflow.execute_activity(
                 update_pipeline_run_status,
-                args=[
-                    pipeline_run_id,
-                    PipelineRunStatus.ERROR,
-                    None,
-                    IssueType.PIPELINE_ERROR.value,
-                    {"error": str(exc)},
-                ],
+                args=[pipeline_run_id, PipelineRunStatus.ERROR, None, issue_type.value, detail],
                 start_to_close_timeout=timedelta(seconds=30),
                 retry_policy=RetryPolicy(maximum_attempts=3),
             )
@@ -119,7 +111,7 @@ class PeopleCollectorWorkflow:
             # Attempts unbounded: a worker restart ends one, and must not cost the run. A quiet
             # run fails the activity non-retryably. The whole watch ends before the workflow's own
             # timeout, because a *terminated* workflow runs no `except` and nothing settles the run.
-            schedule_to_close_timeout=PEOPLE_COLLECTOR_EXECUTION_TIMEOUT - _SETTLE_MARGIN,
+            schedule_to_close_timeout=TIME_CAPS[PipelineRunKind.PEOPLE_COLLECTOR],
             heartbeat_timeout=timedelta(seconds=60),
         )
 

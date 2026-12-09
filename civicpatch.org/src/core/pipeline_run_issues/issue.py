@@ -9,6 +9,7 @@ from shared.utils.run_reports import (
     NavigationFailureDetail,
     NoDetail,
     Shortfall,
+    TimeCapDetail,
 )
 from shared.utils.issue_types import IssueType
 
@@ -43,6 +44,11 @@ class CostCapIssue(BaseModel):
     data: Union[CostCapDetail, NoDetail]
 
 
+class TimeCapIssue(BaseModel):
+    issue_type: Literal[IssueType.TIME_CAP_REACHED] = IssueType.TIME_CAP_REACHED
+    data: TimeCapDetail
+
+
 class RosterMissIssue(BaseModel):
     issue_type: Literal[IssueType.NO_ROSTER_FOUND, IssueType.DOMAIN_INACTIVE]
     data: MissDetail
@@ -65,6 +71,7 @@ Issue = Annotated[
         SourceBlockedIssue,
         NoDetailIssue,
         CostCapIssue,
+        TimeCapIssue,
         RosterMissIssue,
         NavigationErrorIssue,
         ShortfallIssue,

@@ -28,15 +28,14 @@ with workflow.unsafe.imports_passed_through():
     from lib.temporal.pipeline_run_workflows import PeopleCollectorWorkflow
 
     from lib.temporal.types import (
-        COLLECTOR_EXECUTION_TIMEOUT,
         COLLECTOR_STATE_WORKFLOW,
         COLLECTOR_WORKFLOW,
         RunConclusion,
         collector_workflow_id,
     )
+    from lib.temporal.time_caps import TIME_CAPS, settled_error
 
 _DISPATCH_MODE_LOCAL = "local"
-_SETTLE_MARGIN = timedelta(minutes=5)
 _QUICK = timedelta(seconds=30)
 _RETRY_THRICE = RetryPolicy(maximum_attempts=3)
 # Fallback only. The real value arrives as a workflow argument, from PIPELINE_RUN_CONCURRENCY on
@@ -63,7 +62,7 @@ class CollectorWorkflow:
             conclusion = await workflow.execute_activity(
                 poll_pipeline_run_status,
                 args=[pipeline_run_id],
-                schedule_to_close_timeout=COLLECTOR_EXECUTION_TIMEOUT - _SETTLE_MARGIN,
+                schedule_to_close_timeout=TIME_CAPS[PipelineRunKind(kind)],
                 heartbeat_timeout=timedelta(seconds=60),
             )
         except asyncio.CancelledError:
@@ -72,12 +71,14 @@ class CollectorWorkflow:
                     workflow.execute_activity(cancel_local_pipeline_run, args=[pipeline_run_id], start_to_close_timeout=_QUICK)
                 )
             raise
-        except Exception:
+        except Exception as failed:
             if local:
                 await workflow.execute_activity(cancel_local_pipeline_run, args=[pipeline_run_id], start_to_close_timeout=_QUICK)
+            # A run stopped here uploads no report, so the issue is filed from the error sent with its status.
+            issue_type, detail = settled_error(failed, PipelineRunKind(kind))
             await workflow.execute_activity(
                 update_pipeline_run_status,
-                args=[pipeline_run_id, PipelineRunStatus.ERROR],
+                args=[pipeline_run_id, PipelineRunStatus.ERROR, None, issue_type.value, detail],
                 start_to_close_timeout=_QUICK,
                 retry_policy=RetryPolicy(maximum_attempts=3),
             )

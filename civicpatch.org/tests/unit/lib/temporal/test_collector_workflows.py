@@ -11,6 +11,7 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
 from lib.temporal.collector_workflows import CollectorWorkflow
+from shared.utils.issue_types import IssueType
 from lib.temporal.types import RunConclusion
 from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
@@ -28,6 +29,7 @@ class Recorder:
         self.remote: list[str] = []
         self.statuses: list[str] = []
         self.cancelled: list[str] = []
+        self.errors: list[tuple[str | None, dict | None]] = []
 
 
 def _activities(rec: Recorder):
@@ -48,8 +50,9 @@ def _activities(rec: Recorder):
         return rec.conclusion
 
     @activity.defn(name="update_pipeline_run_status")
-    async def update_status(pipeline_run_id, status, progress=None):
+    async def update_status(pipeline_run_id, status, progress=None, error_type=None, error_detail=None):
         rec.statuses.append(status)
+        rec.errors.append((error_type, error_detail))
 
     @activity.defn(name="cancel_local_pipeline_run")
     async def cancel_local_pipeline_run(pipeline_run_id):
@@ -98,3 +101,6 @@ async def test_a_run_that_cannot_be_dispatched_is_settled_as_an_error_and_stoppe
 
     assert rec.statuses[-1] == PipelineRunStatus.ERROR
     assert rec.cancelled == ["run-1"]
+    error_type, detail = rec.errors[-1]
+    assert error_type == IssueType.PIPELINE_ERROR
+    assert detail is not None and detail["error"]

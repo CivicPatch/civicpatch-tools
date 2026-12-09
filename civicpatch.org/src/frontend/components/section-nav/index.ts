@@ -84,7 +84,7 @@ function renderRailFilter(type: "radio" | "checkbox", name: string, filter: Rail
       .checked=${filter.checked}
       @change=${filter.onChange}
     />
-    <span class="rail-filters__text">${filter.label}</span>${filter.count
+    <span class="rail-filters__text">${filter.label}</span>${filter.count !== undefined
       ? html`<span class="rail-filters__count">${filter.count}</span>`
       : ""}
   </label>`;

@@ -216,20 +216,6 @@ async def test_a_publisher_url_robots_txt_disallows_never_reaches_the_browser(ht
     by_browser.assert_not_awaited()
 
 
-@pytest.mark.parametrize(
-    "url,publisher",
-    [
-        ("https://library.municode.com/or/carlton", True),
-        ("https://ashland.municipal.codes/Charter", True),
-        ("https://www.ecode360.com/AL4334", True),
-        ("https://notmunicode.com/or/carlton", False),
-        ("https://www.lanecountyor.gov/municode.com", False),
-    ],
-)
-def test_a_publisher_is_known_by_its_host(url: str, publisher: bool):
-    assert fetchers.is_publisher(url) == publisher
-
-
 def _loaded(status: int, first_title: str, last_title: str) -> browser.LoadedPage:
     return browser.LoadedPage(url=_PUBLISHER, status=status, first_title=first_title, last_title=last_title)
 

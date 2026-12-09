@@ -3,11 +3,10 @@ Each pipeline's own data model extends these, so the fields that cross the bound
 
 from decimal import Decimal
 from enum import StrEnum
-from typing import Generic, List, Optional, TypeVar, Union
+from typing import List, Optional, Union
 
 from pydantic import BaseModel, TypeAdapter
-from shared.schemas import FoundBy, Law
-from shared.utils.layered_config import GovernedBy
+from shared.schemas import Law
 
 
 class TriedReason(StrEnum):
@@ -19,6 +18,8 @@ class TriedReason(StrEnum):
     NOT_THE_TARGET = "not_the_target"
     # The place's own site, crawled to its budget without finding what was searched for.
     SITE_CRAWLED = "site_crawled"
+    # A law's parts could not be trusted: past the cap, or a model answer refused.
+    PARTS_UNPICKED = "parts_unpicked"
 
 
 # A host that kept us out: the law may well be there.
@@ -50,6 +51,8 @@ class NoDetail(IssueDetail):
 class Missing(StrEnum):
     CHARTER = "charter"
     EVERYTHING = "everything"
+    # One of the place's laws could not be collected, while others were.
+    LAW = "law"
     ROSTER = "roster"
 
 
@@ -90,28 +93,13 @@ class NavigationFailureDetail(IssueDetail):
     failure_source: Optional[str] = None
 
 
-class GoverningLawSearch(BaseModel):
-    """How a finder answered, without the texts it found."""
-
-    found_by: FoundBy
-    classification: Optional[str]
-    # Urls the search rejected, for the issue when nothing confirms; empty for the other finders.
-    tried: List[TriedUrl] = []
-
-
-TSearch = TypeVar("TSearch", bound=GoverningLawSearch)
-
-
-class GoverningLawRunReport(BaseModel, Generic[TSearch]):
-    answer: Optional[TSearch] = None
+class GoverningLawReport(BaseModel):
     charter_law_version_ids: List[str] = []
     general_law_version_ids: List[str] = []
-    # Urls a host refused (403, 429), or that stayed empty even by browser. Never retried.
+    # Parts a host refused (403, 429), or that stayed empty even by browser. Never retried.
     skipped_urls: List[str] = []
-    # How the place's classification is governed, from the state's config; None with no classification.
-    governed_by: Optional[GovernedBy] = None
-    # A `charter` law names the place as chartered: a list or a person said so.
-    charter_listed: bool = False
+    # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked.
+    tried: List[TriedUrl] = []
     laws: List[Law] = []
 
     @property
@@ -120,11 +108,7 @@ class GoverningLawRunReport(BaseModel, Generic[TSearch]):
 
     @property
     def blocked(self) -> bool:
-        return self.answer is not None and any(tried.reason in BLOCKED_REASONS for tried in self.answer.tried)
-
-
-# What cp.org reads: the search without a pipeline's own fields.
-GoverningLawReport = GoverningLawRunReport[GoverningLawSearch]
+        return any(tried.reason in BLOCKED_REASONS for tried in self.tried)
 
 
 class CostCapDetail(IssueDetail):
@@ -134,6 +118,12 @@ class CostCapDetail(IssueDetail):
     spent_usd: Decimal
     cap_usd: Decimal
     unfinished: List[str] = []
+
+
+class TimeCapDetail(IssueDetail):
+    """`time_cap_reached`'s detail in every pipeline: the cap the run passed."""
+
+    cap_minutes: int
 
 
 class OrganizationsRunReport(BaseModel):
@@ -167,7 +157,7 @@ class FailureDetail(IssueDetail):
 
 
 # The detail a run's status report may carry with its error: the workflow's failure, or what pipeline 3 found.
-ErrorDetail = Union[FailureDetail, NavigationFailureDetail, MissDetail]
+ErrorDetail = Union[FailureDetail, NavigationFailureDetail, MissDetail, TimeCapDetail]
 ERROR_DETAIL_ADAPTER: TypeAdapter[ErrorDetail] = TypeAdapter(ErrorDetail)
 
 

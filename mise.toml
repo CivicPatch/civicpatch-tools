@@ -140,6 +140,14 @@ run = """
     docker exec -w /app civicpatch-org python src/scripts/collect_local.py "$@"
 """
 
+[tasks.law-fetch-check]
+description = "Fetch each url as pipeline 1 would, from the local pipelines container."
+usage = 'arg "<url>" var=#true'
+run = """
+    eval "set -- $usage_url"
+    docker exec -e DISPLAY=:99 -w /app civicpatch-tools-pipelines-1 python -m runners.pipeline01_governing_law_collector.fetch_check "$@" | grep '^{'
+"""
+
 [tasks.pytest-shared]
 run = "uv run pytest"
 dir = "shared"

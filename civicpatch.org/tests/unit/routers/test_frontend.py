@@ -277,7 +277,7 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_collected(permissio
         extras_governing_law=GoverningLaw(
             kind=GoverningLawKind.GENERAL_LAW,
             classification="town",
-            found_by=FoundBy.CLASSIFICATION,
+            found_by=FoundBy.LAWS,
             collected_at=datetime(2026, 10, 21, 18, 39, tzinfo=timezone.utc),
             cost_usd=None,
         ),

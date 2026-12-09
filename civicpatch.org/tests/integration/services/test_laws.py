@@ -10,8 +10,18 @@ from psycopg.errors import CheckViolation, NotNullViolation, UniqueViolation
 
 from database.database import get_pool
 from schemas.laws import LawSave
-from services.laws import SavedTwice, UnknownJurisdiction, UnknownLaw, get_laws, get_state_laws, remove_law, save_laws
+from services.laws import (
+    SavedTwice,
+    UnknownJurisdiction,
+    UnknownLaw,
+    get_laws,
+    get_state_laws,
+    remove_law,
+    save_laws,
+    save_part,
+)
 from shared.schemas import LawKind
+from shared.utils.statuses import PipelineRunKind
 from tests.integration.factories import start_run
 
 _STATE = "zz"
@@ -230,3 +240,26 @@ async def test_a_law_needs_exactly_one_source(_user_id, source):
 async def test_a_law_needs_a_link(_user_id):
     with pytest.raises(NotNullViolation):
         await _insert({"kind": "code", "added_by_user_id": _user_id})
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_part_a_run_read_is_saved_under_its_law_once_per_url(_user_id):
+    [code] = (await save_laws([_CODE], _user_id)).rows()
+    run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    later_run = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+
+    part = await save_part(code.id, f"{_CODE.url}/chapter-1", run_id)
+    again = await save_part(code.id, f"{_CODE.url}/chapter-1", later_run)
+
+    assert again == part
+    assert (part.part_of_law_id, part.kind, part.jurisdiction_ocdid, part.pipeline_run_id) == (code.id, LawKind.CODE, _CITY, run_id)
+    assert await get_laws(_CITY) == [code]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_part_of_an_unknown_law_is_refused(_user_id):
+    run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    with pytest.raises(UnknownLaw):
+        await save_part("00000000-0000-0000-0000-000000000000", _CHARTER.url, run_id)

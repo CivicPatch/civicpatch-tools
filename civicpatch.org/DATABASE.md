@@ -240,12 +240,15 @@ erDiagram
     }
 
     law_versions {
-        uuid            id                  PK  "247: the texts the governing_law_collector read, apart from source_pages (the people scrape's), whose run, changeset and relevance columns mean nothing here. default gen_random_uuid()"
-        text            jurisdiction_ocdid  FK  "idx. The jurisdiction it was collected for"
-        text            source_url          "check: <> ''"
-        text            kind                "278: a LawKind, unchecked"
-        uuid            text_blob_id        FK  "278: blobs; the markdown. A reuse points at the same blob"
-        timestamptz     collected_at        "default now()"
+        uuid            id                  PK  "247: one distinct text of a law, apart from source_pages (the people scrape's). default gen_random_uuid()"
+        uuid            law_id              FK  "280: NOT NULL, ON DELETE CASCADE; its kind is the law's. Unique (law_id, text_blob_id): the same text again moves last_checked_at"
+        text            source_url          "check: <> ''. The page read"
+        uuid            text_blob_id        FK  "278: blobs; the markdown"
+        uuid_null       file_blob_id        FK  "282: blobs; the file it was read from (its content_type on the blob); null = stored before 282"
+        timestamptz     first_seen_at       "280: was collected_at. default now()"
+        timestamptz     last_checked_at     "280: a run read this text again. default now()"
+        uuid            pipeline_run_id     FK  "280: the run that first read it; check: exactly one of pipeline_run_id, uploaded_by_user_id"
+        uuid            uploaded_by_user_id FK  "280: users"
     }
 
     blobs {
@@ -266,7 +269,7 @@ erDiagram
         text_null       name                "check: <> ''"
         text_null       citation            "check: <> ''"
         text_null       source_url          "check: <> ''. The page that cited the law, when it isn't the law's own"
-        uuid_null       part_of_law_id      FK  "279: ON DELETE CASCADE; set on a part, which shares its law's kind"
+        uuid_null       part_of_law_id      FK  "279: ON DELETE CASCADE; set on a part, which shares its law's kind. 281: idx: unique (part_of_law_id, url) where part_of_law_id is not null"
         uuid_null       added_by_user_id    FK  "the person who saved it, by hand or through their agent. check: exactly one of added_by_user_id, pipeline_run_id"
         uuid_null       pipeline_run_id     FK  "the run that found it"
         timestamptz     created_at          "default now()"
@@ -444,8 +447,9 @@ erDiagram
     jurisdictions ||--o{ source_records : "jurisdiction_ocdid"
     jurisdictions ||--o{ source_pages : "jurisdiction_ocdid"
     pipeline_runs ||--o{ source_pages : "pipeline_run_id"
-    jurisdictions ||--o{ law_versions : "jurisdiction_ocdid"
+    laws ||--o{ law_versions : "law_id"
     blobs ||--o{ law_versions : "text_blob_id"
+    blobs ||--o{ law_versions : "file_blob_id"
     jurisdictions ||--o{ laws : "jurisdiction_ocdid"
     users ||--o{ laws : "added_by_user_id"
     laws ||--o{ laws : "part_of_law_id (ON DELETE CASCADE)"

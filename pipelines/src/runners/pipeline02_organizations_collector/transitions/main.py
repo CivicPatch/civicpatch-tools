@@ -78,7 +78,7 @@ async def select_sections(_limits: PipelineRunLimits, logger: PipelineRunLogger,
         return context, OrganizationsCollectorStep.WRITE
     pages = [
         sections.GoverningLawPage.model_validate(
-            await civicpatch_api.get_law_version(client, logger, context.data.jurisdiction_ocdid, page_id)
+            await civicpatch_api.get_law_version(client, logger, page_id)
         )
         for page_id in governing_law.law_version_ids
     ]

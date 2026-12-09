@@ -1,63 +1,103 @@
-"""Queries for `law_versions`: the texts the governing_law_collector read, apart
-from the people scrape's `source_pages`. Write-once."""
+"""Queries for `law_versions`: each distinct text a law was read as, apart from the people scrape's
+`source_pages`. A row is never rewritten but for `last_checked_at`."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from database.database import get_pool
-from shared.schemas import LawKind, LawVersion
+from shared.schemas import LawVersion
 
-_COLUMNS = "id::text, jurisdiction_ocdid, source_url, kind, text_blob_id::text, collected_at"
+_COLUMNS = (
+    "law_versions.id::text, law_versions.law_id::text, laws.kind, law_versions.source_url, "
+    "law_versions.text_blob_id::text, law_versions.file_blob_id::text, law_versions.first_seen_at, law_versions.last_checked_at, "
+    "law_versions.pipeline_run_id::text, law_versions.uploaded_by_user_id::text"
+)
+
+_SELECT = f"SELECT {_COLUMNS} FROM law_versions JOIN laws ON laws.id = law_versions.law_id"
 
 
 def _version(row: tuple) -> LawVersion:
     return LawVersion(
-        id=row[0], jurisdiction_ocdid=row[1], source_url=row[2], kind=row[3], text_blob_id=row[4], collected_at=row[5]
+        id=row[0],
+        law_id=row[1],
+        kind=row[2],
+        source_url=row[3],
+        text_blob_id=row[4],
+        file_blob_id=row[5],
+        first_seen_at=row[6],
+        last_checked_at=row[7],
+        pipeline_run_id=row[8],
+        uploaded_by_user_id=row[9],
     )
 
 
-async def insert_law_version(
-    jurisdiction_ocdid: str, source_url: str, kind: LawKind, text_blob_id: str, collected_at: datetime | None
-) -> LawVersion:
-    """`collected_at` None is now; a reused version keeps the time its text was actually fetched."""
+async def touch_law_version(law_id: str, text_blob_id: str) -> LawVersion | None:
+    """The law's version with this text, its `last_checked_at` moved; None when the text is new."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            f"""
-            INSERT INTO law_versions (jurisdiction_ocdid, source_url, kind, text_blob_id, collected_at)
-            VALUES (%s, %s, %s, %s, coalesce(%s, now()))
-            RETURNING {_COLUMNS}
+            """
+            UPDATE law_versions SET last_checked_at = now()
+            WHERE law_id::text = %s AND text_blob_id::text = %s
+            RETURNING id::text
             """,
-            (jurisdiction_ocdid, source_url, kind, text_blob_id, collected_at),
+            (law_id, text_blob_id),
         )
+        touched = await cur.fetchone()
+        if touched is None:
+            return None
+        await cur.execute(f"{_SELECT} WHERE law_versions.id::text = %s", (touched[0],))
         row = await cur.fetchone()
         await conn.commit()
-    assert row, "RETURNING always yields the inserted row"
+    assert row, "the row was just touched"
     return _version(row)
 
 
-async def get_law_version(jurisdiction_ocdid: str, law_version_id: str) -> LawVersion | None:
-    """None for an id that is not one of this jurisdiction's versions."""
+async def insert_law_version(
+    law_id: str, source_url: str, text_blob_id: str, file_blob_id: str, pipeline_run_id: str
+) -> LawVersion:
+    """A text the law already has moves its `last_checked_at`, keeping the run and the file that first came with it."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            f"SELECT {_COLUMNS} FROM law_versions WHERE jurisdiction_ocdid = %s AND id::text = %s",
-            (jurisdiction_ocdid, law_version_id),
+            """
+            INSERT INTO law_versions (law_id, source_url, text_blob_id, file_blob_id, pipeline_run_id)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (law_id, text_blob_id) DO UPDATE SET last_checked_at = now()
+            RETURNING id::text
+            """,
+            (law_id, source_url, text_blob_id, file_blob_id, pipeline_run_id),
+        )
+        saved = await cur.fetchone()
+        assert saved, "RETURNING always yields the saved row"
+        await cur.execute(f"{_SELECT} WHERE law_versions.id::text = %s", (saved[0],))
+        row = await cur.fetchone()
+        await conn.commit()
+    assert row, "the row was just saved"
+    return _version(row)
+
+
+async def get_law_version(law_version_id: str) -> LawVersion | None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            f"{_SELECT} WHERE law_versions.id::text = %s",
+            (law_version_id,),
         )
         row = await cur.fetchone()
     return _version(row) if row else None
 
 
-async def get_recent_law_version(source_url: str, within: timedelta) -> LawVersion | None:
-    """The newest version any jurisdiction collected from this url within the window."""
+async def get_checked_law_version(law_id: str, within: timedelta) -> LawVersion | None:
+    """The law's version last checked, if within the window."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             f"""
-            SELECT {_COLUMNS} FROM law_versions
-            WHERE source_url = %s AND collected_at >= now() - %s
-            ORDER BY collected_at DESC LIMIT 1
+            {_SELECT}
+            WHERE law_versions.law_id::text = %s AND law_versions.last_checked_at >= now() - %s
+            ORDER BY law_versions.last_checked_at DESC LIMIT 1
             """,
-            (source_url, within),
+            (law_id, within),
         )
         row = await cur.fetchone()
     return _version(row) if row else None

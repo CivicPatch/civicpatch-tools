@@ -8,9 +8,8 @@ from temporalio.common import WorkflowIDConflictPolicy
 from temporalio.service import RPCError, RPCStatusCode
 
 from core.temporal_workflow_state import TemporalWorkflowState, summarize
+from lib.temporal.time_caps import execution_timeout
 from lib.temporal.types import (
-    COLLECTOR_EXECUTION_TIMEOUT,
-    PEOPLE_COLLECTOR_EXECUTION_TIMEOUT,
     collector_state_workflow_id,
     collector_workflow_id,
     MAPS_TASK_QUEUE,
@@ -69,7 +68,7 @@ async def start_people_collector_workflow(
         id=workflow_id,
         task_queue=PIPELINE_RUNS_TASK_QUEUE,
         id_conflict_policy=WorkflowIDConflictPolicy.TERMINATE_EXISTING,
-        execution_timeout=PEOPLE_COLLECTOR_EXECUTION_TIMEOUT,
+        execution_timeout=execution_timeout(PipelineRunKind.PEOPLE_COLLECTOR),
     )
     return handle.id
 
@@ -200,7 +199,7 @@ async def start_collector_workflow(
         id=collector_workflow_id(kind, jurisdiction_ocdid),
         task_queue=PIPELINE_RUNS_TASK_QUEUE,
         id_conflict_policy=WorkflowIDConflictPolicy.TERMINATE_EXISTING,
-        execution_timeout=COLLECTOR_EXECUTION_TIMEOUT,
+        execution_timeout=execution_timeout(kind),
     )
     return handle.id
 

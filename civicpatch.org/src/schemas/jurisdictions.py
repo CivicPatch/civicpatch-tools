@@ -5,8 +5,7 @@ from typing import Any, List
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel, Field, field_validator, model_validator
 from schemas.activity import RosterChange
-from schemas.laws import SavedLaw
-from shared.schemas import GoverningLaw, GoverningLawOrganizations, GovernmentForm
+from shared.schemas import GoverningLaw, GoverningLawOrganizations, GovernmentForm, SavedLaw
 from shared.utils.statuses import PipelineIssueStatus
 
 

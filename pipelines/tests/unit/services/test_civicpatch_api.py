@@ -5,6 +5,8 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from services.civicpatch_api import (
+    get_checked_law_version,
+    save_part,
     fetch_collector_config,
     get_extras_organizations_by_input_hash,
     get_law_version,
@@ -14,7 +16,7 @@ from services.civicpatch_api import (
     patch_jurisdiction_extras,
     store_law_version,
 )
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, JurisdictionExtras, LawKind
+from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, JurisdictionExtras, LawKind, SavedLaw
 
 pytestmark = pytest.mark.unit
 
@@ -24,7 +26,7 @@ _ENV = {"CIVICPATCH_ORG_URL": "https://civicpatch.org"}
 _OCDID = "ocd-jurisdiction/country:us/state:wa/place:seattle/government"
 
 
-def _response(data: dict | list) -> MagicMock:
+def _response(data: dict | list | None) -> MagicMock:
     response = MagicMock()
     response.json.return_value = {"data": data}
     response.raise_for_status = MagicMock()
@@ -113,21 +115,50 @@ async def test_get_organizations_keeps_each_bodys_posts_under_it():
 
 
 @pytest.mark.asyncio
-async def test_a_law_version_is_stored_through_cp_org_and_read_back_by_id():
-    row = {"id": "row-1", "jurisdiction_ocdid": _OCDID, "source_url": "https://x.gov/charter", "kind": "charter", "text_blob_id": "blob-1"}
+async def test_a_law_checked_today_answers_its_version_and_none_means_fetch():
+    client = MagicMock()
+    client.get = AsyncMock(side_effect=[_response({"id": "row-1"}), _response(None)])
+
+    with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
+        checked = await get_checked_law_version(client, "law-1")
+        unchecked = await get_checked_law_version(client, "law-2")
+
+    assert (checked, unchecked) == ({"id": "row-1"}, None)
+    assert client.get.await_args_list[0].args == ("https://civicpatch.org/api/v1/laws/law-1/versions/checked",)
+
+
+@pytest.mark.asyncio
+async def test_a_part_the_run_read_is_saved_under_its_law():
+    saved = SavedLaw(id="part-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://x.gov/code/ch1", pipeline_run_id="run-1", part_of_law_id="law-1")
+    client = MagicMock()
+    client.post = AsyncMock(return_value=_response(saved.model_dump(mode="json")))
+
+    with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
+        answer = await save_part(client, "law-1", "https://x.gov/code/ch1", "run-1")
+
+    client.post.assert_awaited_once_with(
+        "https://civicpatch.org/api/v1/laws/law-1/parts", json={"url": "https://x.gov/code/ch1", "pipeline_run_id": "run-1"}
+    )
+    assert answer == saved
+
+
+@pytest.mark.asyncio
+async def test_a_law_version_is_stored_with_its_file_on_its_law_and_read_back_by_id():
+    row = {"id": "row-1", "law_id": "law-1", "source_url": "https://x.gov/charter", "kind": "charter", "text_blob_id": "blob-1"}
     client = MagicMock()
     client.post = AsyncMock(return_value=_response(row))
     client.get = AsyncMock(return_value=_response({**row, "text": "§ 1."}))
 
     with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
-        stored = await store_law_version(client, _OCDID, "https://x.gov/charter", LawKind.CHARTER, "§ 1.")
-        found = await get_law_version(client, MagicMock(), _OCDID, "row-1")
+        stored = await store_law_version(client, "law-1", "https://x.gov/charter", "§ 1.", b"%PDF-1.7", "application/pdf", "run-1")
+        found = await get_law_version(client, MagicMock(), "row-1")
 
     client.post.assert_awaited_once_with(
-        f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/law_versions",
-        json={"source_url": "https://x.gov/charter", "kind": LawKind.CHARTER, "text": "§ 1."},
+        "https://civicpatch.org/api/v1/laws/law-1/versions",
+        data={"source_url": "https://x.gov/charter", "text": "§ 1.", "pipeline_run_id": "run-1"},
+        files={"file": ("law_version", b"%PDF-1.7", "application/pdf")},
     )
-    client.get.assert_awaited_once_with(f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}/law_versions/row-1")
+    client.get.assert_awaited_once_with("https://civicpatch.org/api/v1/law_versions/row-1")
     assert stored == row
     assert found["text"] == "§ 1."
 
@@ -159,7 +190,7 @@ async def test_no_answer_read_from_the_same_inputs_is_none():
 @pytest.mark.asyncio
 async def test_the_collector_asks_for_its_config_and_patches_in_what_it_found():
     found = GoverningLaw(
-        kind=GoverningLawKind.NONE_FOUND, classification=None, found_by=FoundBy.CLASSIFICATION,
+        kind=GoverningLawKind.NONE_FOUND, classification=None, found_by=FoundBy.LAWS,
         collected_at=datetime(2026, 10, 18, tzinfo=timezone.utc), cost_usd=None,
     )
     config_response = MagicMock()
