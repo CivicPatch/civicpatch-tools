@@ -1,5 +1,4 @@
 from decimal import Decimal
-from enum import StrEnum
 from typing import List, Optional
 
 from domain.pipeline_run_context import PipelineRunContext
@@ -7,15 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from shared.schemas import GoverningLaw, SavedLaw
 from shared.utils.layered_config import GoverningLawConfig
 from shared.utils.run_reports import GoverningLawReport
+from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.statuses import PipelineRunStatus
-
-
-class GoverningLawCollectorStep(StrEnum):
-    """The governing_law_collector's own steps; the lifecycle every pipeline shares is `PipelineRunStatus`."""
-
-    FIND_SOURCES = "FIND_SOURCES"
-    STORE_SOURCES = "STORE_SOURCES"
-    WRITE_GOVERNING_LAW = "WRITE_GOVERNING_LAW"
 
 
 GoverningLawCollectorState = PipelineRunStatus | GoverningLawCollectorStep

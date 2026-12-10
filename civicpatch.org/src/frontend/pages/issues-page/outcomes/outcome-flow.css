@@ -1,0 +1,225 @@
+@layer components {
+/* Flow: three cards left to right */
+.outcome-flow__never {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.outcome-flow__arrow {
+  align-self: center;
+  color: var(--text-muted);
+}
+
+.outcome-flow__card {
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--rail-radius);
+  background: var(--surface);
+}
+
+.outcome-flow__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.outcome-flow__num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-flow__run-link {
+  display: block;
+  margin-top: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  color: var(--action);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.outcome-flow__run-link--none {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+.outcome-flow__bar {
+  display: flex;
+  height: 0.6rem;
+  margin: 0.5rem 0 0.35rem;
+  background: var(--border-subtle);
+}
+
+.outcome-flow__bar-part--failed {
+  background: var(--error);
+}
+
+.outcome-flow__bar-part--warning {
+  background: var(--warning);
+}
+
+.outcome-flow__bar-part--not_run {
+  background: var(--text-muted);
+}
+
+.outcome-flow__bar-part--ok {
+  background: var(--success);
+}
+
+.outcome-flow__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+/* Each count is a button that picks its pipeline and outcome; the pressed one takes the editing tint */
+.outcome-flow__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.outcome-flow__count:hover {
+  background: var(--hover-tint);
+}
+
+.outcome-flow__count[aria-pressed="true"] {
+  background: var(--editing-tint);
+  color: var(--accent);
+}
+
+.outcome-flow__none {
+  margin: 0.3rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.outcome-flow__big {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--action);
+}
+
+.outcome-flow__big span {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.outcome-flow__picks {
+  margin-top: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* A pick is a button; the pressed one takes the editing tint and "> " */
+.outcome-flow__pick {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.25rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.outcome-flow__pick:hover {
+  background: var(--hover-tint);
+}
+
+.outcome-flow__pick[aria-pressed="true"] {
+  background: var(--editing-tint);
+  color: var(--accent);
+}
+
+.outcome-flow__pick[aria-pressed="true"] .outcome-flow__pick-name::before {
+  content: "> " / "";
+  white-space: pre;
+}
+
+.outcome-flow__pick:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.outcome-flow__pick-name {
+  min-width: 0;
+}
+
+.outcome-flow__pick-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.outcome-flow__pick--step .outcome-flow__pick-name {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.outcome-flow__step-num {
+  width: 1rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-flow__step-bar {
+  flex: none;
+  width: 3rem;
+  height: 0.35rem;
+  margin-left: auto;
+  background: var(--border-subtle);
+}
+
+.outcome-flow__step-bar i {
+  display: block;
+  height: 100%;
+  background: var(--action);
+}
+
+.outcome-flow__step-bar + .outcome-flow__pick-count {
+  margin-left: 0;
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+/* Narrow: the three cards stack, arrows turned down */
+@media (max-width: 720px) {
+  .outcome-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outcome-flow__arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+}

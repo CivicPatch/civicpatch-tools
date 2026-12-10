@@ -31,6 +31,8 @@ type SectionHost = HTMLElement & {
   pipelineKind: string | null;
   archived: boolean;
   tags: string[];
+  // Run issues only: narrows to cells by outcome, running or name, as the outcome views do.
+  cellQuery: URLSearchParams;
 };
 
 export const sectionParam = (kind: string, name: string) => `${SECTIONS[kind].urlPrefix}_${name}`;
@@ -49,7 +51,8 @@ export function setParams(entries: Record<string, string | null>) {
 }
 
 function IssuesSection(host: SectionHost) {
-  const { kind, stateCode, pipelineKind, archived: showArchived, tags: tagFilter } = host;
+  const { kind, stateCode, pipelineKind, archived: showArchived, tags: tagFilter, cellQuery } = host;
+  const cells = cellQuery.toString();
   const config = SECTIONS[kind];
   const key = (name: string) => sectionParam(kind, name);
 
@@ -73,7 +76,7 @@ function IssuesSection(host: SectionHost) {
     setLoading(true);
     // Selection is page-scoped: whatever the list becomes, nothing invisible stays checked.
     setSelected([]);
-    fetchJobIssues(tagFilter, page, perPage, sortDesc ? SORT_DESC : SORT_ASC, stateCode, showArchived, kind, pipelineKind)
+    fetchJobIssues(tagFilter, page, perPage, sortDesc ? SORT_DESC : SORT_ASC, stateCode, showArchived, kind, pipelineKind, cellQuery)
       .then((r) => { setIssues(r.data || []); setTotal(r.total || 0); })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -81,7 +84,7 @@ function IssuesSection(host: SectionHost) {
 
   useEffect(() => {
     load();
-  }, [page, perPage, tagFilter, sortDesc, stateCode, pipelineKind, showArchived]);
+  }, [page, perPage, tagFilter, sortDesc, stateCode, pipelineKind, showArchived, cells]);
 
   const selectable = issues.filter((i) => i.status === PENDING);
   const allSelected = selectable.length > 0 && selected.length === selectable.length;

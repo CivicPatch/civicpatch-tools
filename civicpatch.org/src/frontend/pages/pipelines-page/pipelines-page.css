@@ -237,22 +237,12 @@
   white-space: normal;
 }
 
-/* The rail holds the pipeline boxes, wider than the site's 9rem link rail; above the width where rails
+/* The rail holds the outcome filters, wider than the site's 9rem link rail; above the width where rails
    stack (section-nav.css). */
 @media (min-width: 821px) {
   .pipelines-page .sectioned {
     grid-template-columns: clamp(15rem, 17vw, 22rem) minmax(0, 1fr);
   }
-}
-
-.pipelines-page__filter {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 0.6rem;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  color: var(--accent);
 }
 
 /* No rule between an open row and its settings: the two are one block. */

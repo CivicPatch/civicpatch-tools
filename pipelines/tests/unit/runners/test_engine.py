@@ -15,7 +15,8 @@ import httpx
 import pytest
 
 from runners.engine import IllegalTransition, Machine, PipelineRunError, run_pipeline
-from runners.pipeline03_people_collector.schemas import PeopleCollectorState, PeopleCollectorStep
+from runners.pipeline03_people_collector.schemas import PeopleCollectorState
+from shared.utils.pipeline_steps import GoverningLawCollectorStep, OrganizationsCollectorStep, PeopleCollectorStep
 from runners.pipeline03_people_collector.transitions.graph import PEOPLE_COLLECTOR_TRANSITIONS
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 from shared.schemas import LLMCall
@@ -185,9 +186,6 @@ def test_the_people_collectors_graph_ends_where_every_run_ends():
 def test_no_pipelines_step_reuses_a_lifecycle_name():
     """A step named SUCCESS or INIT would be the lifecycle state as far as the engine and
     civicpatch.org can tell, since both compare by value."""
-    from runners.pipeline01_governing_law_collector.schemas import GoverningLawCollectorStep
-    from runners.pipeline02_organizations_collector.schemas import OrganizationsCollectorStep
-
     lifecycle = {status.value for status in PipelineRunStatus}
     for steps in (PeopleCollectorStep, GoverningLawCollectorStep, OrganizationsCollectorStep):
         assert lifecycle.isdisjoint(step.value for step in steps), steps.__name__

@@ -9,6 +9,7 @@ import shared.utils.id_utils
 from database.database import get_pool
 from psycopg import sql
 from schemas.issues import ChangesetIssueRow, RunIssueRow
+from schemas.jurisdiction_pipelines import CellKey
 from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 
@@ -35,6 +36,18 @@ def _with_pipeline(
     if pipeline_kind is None:
         return where, params
     return where + sql.SQL(" AND run.kind = %s"), [*params, pipeline_kind]
+
+
+def _with_cells(
+    where: sql.Composable, params: list[Any], cells: list[CellKey] | None
+) -> tuple[sql.Composable, list[Any]]:
+    """Narrows a run listing to these (jurisdiction, pipeline) cells; None leaves it whole."""
+    if cells is None:
+        return where, params
+    ocdids = [cell.jurisdiction_ocdid for cell in cells]
+    kinds = [cell.kind.value for cell in cells]
+    clause = sql.SQL(" AND (run.jurisdiction_ocdid, run.kind) IN (SELECT * FROM unnest(%s::text[], %s::text[]))")
+    return where + clause, [*params, ocdids, kinds]
 
 
 def _listing_filters(
@@ -97,11 +110,13 @@ async def get_pipeline_run_issues_page(
     state_code: str | None = None,
     show_archived: bool = False,
     pipeline_kind: PipelineRunKind | None = None,
+    cells: list[CellKey] | None = None,
 ) -> tuple[list[RunIssueRow], int]:
     """What the scrapes reported. Keyed on the run's own jurisdiction, so a run that died
     before ingest still appears."""
-    where, params = _with_pipeline(
-        *_listing_filters(issue_types, state_code, show_archived, _RUN_JURISDICTION), pipeline_kind
+    where, params = _with_cells(
+        *_with_pipeline(*_listing_filters(issue_types, state_code, show_archived, _RUN_JURISDICTION), pipeline_kind),
+        cells,
     )
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -173,10 +188,12 @@ async def get_changeset_issues_page(
 
 
 async def get_pipeline_run_issue_counts(
-    state_code: str | None = None, pipeline_kind: PipelineRunKind | None = None
+    state_code: str | None = None,
+    pipeline_kind: PipelineRunKind | None = None,
+    cells: list[CellKey] | None = None,
 ) -> dict[str, int]:
-    where, params = _with_pipeline(
-        *_listing_filters([], state_code, False, _RUN_JURISDICTION), pipeline_kind
+    where, params = _with_cells(
+        *_with_pipeline(*_listing_filters([], state_code, False, _RUN_JURISDICTION), pipeline_kind), cells
     )
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:

@@ -10,16 +10,8 @@ from shared.schemas import GovernmentForm, GoverningLaw, GoverningLawKind, Gover
 from shared.utils.citation import SupportingQuote
 from shared.utils.layered_config import MergedConfig
 from shared.utils.run_reports import OrganizationsRunReport
+from shared.utils.pipeline_steps import OrganizationsCollectorStep
 from shared.utils.statuses import PipelineRunStatus
-
-
-class OrganizationsCollectorStep(StrEnum):
-    """The organizations_collector's own steps; the lifecycle every pipeline shares is `PipelineRunStatus`."""
-
-    SELECT_SECTIONS = "SELECT_SECTIONS"
-    EXTRACT = "EXTRACT"
-    VERIFY = "VERIFY"
-    WRITE = "WRITE"
 
 
 OrganizationsCollectorState = PipelineRunStatus | OrganizationsCollectorStep

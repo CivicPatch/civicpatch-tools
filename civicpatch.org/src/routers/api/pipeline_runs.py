@@ -20,8 +20,6 @@ from database.issue_listings import (
     get_changeset_issue_counts,
     get_changeset_issues_page,
     get_issue_by_id,
-    get_pipeline_run_issue_counts,
-    get_pipeline_run_issues_page,
 )
 from database.issues import resolve_issue, resolve_issues, set_issue_flagged
 import database.users
@@ -46,12 +44,16 @@ from fastapi import (
     Depends,
     Form,
     HTTPException,
+    Query,
     UploadFile,
 )
 from fastapi.responses import JSONResponse
 from lib.auth import require_route_access
 from schemas.common import Identity, RouteCategory, ServiceKey, UserRole, has_at_least
+from core.jurisdiction_pipelines import issue_cell_filter
 from schemas.issues import IssuesPage, RunIssueRow
+from schemas.jurisdiction_pipelines import PipelineOutcome
+from services.run_issue_listings import get_run_issue_counts, get_run_issues_page
 from schemas.pipeline_runs import (
     BatchPipelineRunRequest,
     CreatePipelineRunRequest,
@@ -531,16 +533,24 @@ def get_router(api_key_header):
 
     @router.get("/issues/counts", summary="Count pending issues grouped by issue_type")
     async def get_issue_counts_endpoint(
+        *,
         state_code: Optional[str] = None,
         kind: str = PIPELINE_RUN_ISSUES,
         # Run issues only: a changeset's issues belong to no one pipeline.
         pipeline_kind: Optional[PipelineRunKind] = None,
+        outcome: list[PipelineOutcome] = Query([], description="Run issues only: the pipeline's outcome"),
+        running: bool = Query(False, description="Run issues only: a run of that pipeline is in flight"),
+        q: Optional[str] = Query(None, description="Run issues only: part of a jurisdiction's name"),
         _: Identity = Depends(
             require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
         ),
     ):
         if kind == PIPELINE_RUN_ISSUES:
-            return {"data": await get_pipeline_run_issue_counts(state_code=state_code, pipeline_kind=pipeline_kind)}
+            cell_filter = issue_cell_filter(state_code=state_code, name_query=q, outcomes=outcome, running=running)
+            counts = await get_run_issue_counts(
+                state_code=state_code, pipeline_kind=pipeline_kind, cell_filter=cell_filter
+            )
+            return {"data": counts}
         return {"data": await get_changeset_issue_counts(state_code=state_code)}
 
     @router.get(
@@ -549,6 +559,7 @@ def get_router(api_key_header):
         response_model=IssuesPage,
     )
     async def get_review_issues_endpoint(
+        *,
         tags: Optional[str] = None,
         page: int = 1,
         per_page: int = 20,
@@ -557,6 +568,9 @@ def get_router(api_key_header):
         show_archived: bool = False,
         kind: str = PIPELINE_RUN_ISSUES,
         pipeline_kind: Optional[PipelineRunKind] = None,
+        outcome: list[PipelineOutcome] = Query([], description="Run issues only: the pipeline's outcome"),
+        running: bool = Query(False, description="Run issues only: a run of that pipeline is in flight"),
+        q: Optional[str] = Query(None, description="Run issues only: part of a jurisdiction's name"),
         _: Identity = Depends(
             require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
         ),
@@ -564,14 +578,15 @@ def get_router(api_key_header):
         issue_types = [t.strip() for t in tags.split(",")] if tags else []
         sort_desc = sort != "asc"
         if kind == PIPELINE_RUN_ISSUES:
-            run_rows, total = await get_pipeline_run_issues_page(
+            run_rows, total = await get_run_issues_page(
                 issue_types,
                 page,
                 per_page,
-                sort_desc,
+                sort_desc=sort_desc,
                 state_code=state_code,
                 show_archived=show_archived,
                 pipeline_kind=pipeline_kind,
+                cell_filter=issue_cell_filter(state_code=state_code, name_query=q, outcomes=outcome, running=running),
             )
             return IssuesPage(data=run_rows, total=total)
         changeset_rows, total = await get_changeset_issues_page(

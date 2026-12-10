@@ -14,6 +14,7 @@ import database.issue_listings as listings_db
 import database.issues as issues_db
 from database.database import get_pool
 from schemas.issues import IssueJurisdiction
+from schemas.jurisdiction_pipelines import CellKey
 from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
@@ -180,3 +181,21 @@ async def test_a_pipeline_filter_keeps_only_that_pipelines_issues():
     assert law_run in run_ids
     assert people_run not in run_ids
     assert counts.get(IssueType.SOURCE_BLOCKED, 0) >= 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_cells_narrow_the_run_listing_and_its_counts_to_their_pipelines():
+    run_id, _ = await _seed_both()
+    people = [CellKey(jurisdiction_ocdid=_OCDID, kind=PipelineRunKind.PEOPLE_COLLECTOR)]
+    law = [CellKey(jurisdiction_ocdid=_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)]
+
+    async def listed(cells: list[CellKey]) -> list[str]:
+        rows, _ = await listings_db.get_pipeline_run_issues_page([], page=1, per_page=50, state_code=_STATE, cells=cells)
+        return [r.pipeline_run_id for r in rows]
+
+    assert run_id in await listed(people)
+    assert run_id not in await listed(law)
+    assert run_id not in await listed([])
+    counts = await listings_db.get_pipeline_run_issue_counts(state_code=_STATE, cells=law)
+    assert IssueType.PIPELINE_ERROR not in counts

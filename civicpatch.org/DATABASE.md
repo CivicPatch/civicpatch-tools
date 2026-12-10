@@ -81,7 +81,7 @@ erDiagram
         uuid_null       created_by_user_id  FK
         timestamptz_null finished_at        "NULL means in flight; the stale-run sweep reads this"
         text_null       state_batch_id       "271: the claiming state batch's Temporal run id; NULL when started by hand. Partial idx (NOT NULL). A collector's candidates leave out places this batch already tried"
-        timestamptz     created_at
+        timestamptz     created_at          "283: idx (jurisdiction_ocdid, kind, created_at DESC): each pipeline's newest run per jurisdiction"
         timestamptz     updated_at
     }
 

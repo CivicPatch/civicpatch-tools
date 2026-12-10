@@ -734,7 +734,7 @@ async function seedPerson(client, ocdid, person) {
 async function seedRunInFlight(client, id, ocdid) {
   await client.query(
     `INSERT INTO pipeline_runs (id, kind, jurisdiction_ocdid, status, progress)
-     VALUES ($1, 'people_collector', $2, 'SCRAPE_PAGE', 40)
+     VALUES ($1, 'people_collector', $2, 'CRAWL_PAGE', 40)
      ON CONFLICT (id) DO NOTHING`,
     [id, ocdid],
   );
@@ -881,13 +881,16 @@ export async function seedE2eFixtures() {
       ],
     ]) {
       await client.query(
-        `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data)
-         VALUES ($1, $3, 'active', $2)
-         ON CONFLICT (jurisdiction_ocdid) DO UPDATE SET state = EXCLUDED.state, data = EXCLUDED.data`,
+        `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data, search_text)
+         VALUES ($1, $3, 'active', $2, $4)
+         ON CONFLICT (jurisdiction_ocdid)
+         DO UPDATE SET state = EXCLUDED.state, data = EXCLUDED.data, search_text = EXCLUDED.search_text`,
         [
           jOcdid,
           JSON.stringify({ name: jName, geoid: `${geoidPrefix}${prNum}` }),
           stateCode,
+          // As the sync builds it (core/jurisdiction_search.py), so a name search finds the place.
+          `${jName} ${stateCode}`.toLowerCase(),
         ],
       );
       await seedPriorCollection(client, jOcdid);
