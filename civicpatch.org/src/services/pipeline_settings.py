@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import environment
 from core.calendar_range import TimeRange
 from core.scrape_schedule import next_run_at, run_days_between
+from core.spend_limits import cap_reached
 from database.issue_listings import count_cost_cap_hits_this_month
 from database.pipeline_run_spend import (
     get_fleet_month_to_date_cost_per_run,
@@ -17,7 +18,6 @@ from database.global_settings import get_global_settings
 from schemas.pipeline_settings import GlobalPanel, PipelinePanel, ScheduledRun
 from services.collector_runs import CANDIDATES
 from services.jurisdiction_scrape_candidate import get_scrape_candidates
-from services.spend_budget import cap_reached_for
 from shared.utils.statuses import PipelineRunKind
 
 
@@ -31,7 +31,7 @@ async def get_pipeline_panel(state: str, kind: PipelineRunKind) -> PipelinePanel
     settings = await get_pipeline_settings(state, kind)
     fleet = await get_global_settings()
     spent, global_spent = await get_month_to_date_spend(state, kind)
-    cap = await cap_reached_for(state, kind)
+    cap = cap_reached(spent, settings.monthly_cap_usd, global_spent, fleet.monthly_cap_usd)
     return PipelinePanel(
         state=state,
         kind=kind,

@@ -188,6 +188,14 @@ async def test_the_settings_panel_answers_from_one_moment():
     assert panel.cost_cap_hits_this_month == 0
 
 
+async def test_the_panel_reports_a_reached_cap():
+    await set_caps(_STATE, PipelineRunKind.PEOPLE_COLLECTOR, None, Decimal("0"), None)
+
+    panel = await get_pipeline_panel(_STATE, PipelineRunKind.PEOPLE_COLLECTOR)
+
+    assert panel.cap_reached == Cap.STATE_MONTH.value
+
+
 async def test_a_cadence_gives_the_panel_a_next_run():
     await set_cadence(_STATE, PipelineRunKind.PEOPLE_COLLECTOR, 30, datetime.date(2026, 9, 1), None)
 
