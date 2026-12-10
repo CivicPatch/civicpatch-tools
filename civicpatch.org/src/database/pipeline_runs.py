@@ -7,6 +7,7 @@ import database.changesets as changesets_db
 import database.dismissals as dismissals_db
 from database.activity import create_activity_row
 from database.database import get_pool, to_iso
+from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from psycopg import sql
 from schemas.pipeline_runs import ExpiredRun, PipelineRun
 from schemas.pipeline_settings import DEFAULT_RUN_CAP_USD
@@ -79,6 +80,8 @@ async def register_run(
             ),
         )
         registered = bool(cur.rowcount)
+        if registered:
+            await refresh_pipeline_outcomes(cur, [run_id])
 
     # Its own connection and best-effort, same as every other activity write: a Postgres error
     # mid-statement aborts the whole transaction it is in, so sharing the run's own connection
@@ -307,7 +310,10 @@ async def update_pipeline_run_status(
             """),
             params,
         )
-        return cur.rowcount > 0
+        applied = cur.rowcount > 0
+        if applied:
+            await refresh_pipeline_outcomes(cur, [run_id])
+        return applied
 
 
 async def expire_stale_pipeline_runs(older_than: timedelta) -> list[ExpiredRun]:
@@ -342,5 +348,6 @@ async def expire_stale_pipeline_runs(older_than: timedelta) -> list[ExpiredRun]:
             [run.changeset_id for run in expired if run.changeset_id],
             DismissalReason.ERRORED,
         )
+        await refresh_pipeline_outcomes(cur, [run.pipeline_run_id for run in expired])
         await conn.commit()
     return expired

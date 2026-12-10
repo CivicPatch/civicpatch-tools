@@ -9,6 +9,7 @@ import pytest_asyncio
 
 from database.database import get_pool
 from database.issues import upsert_issue
+from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from database.pipeline_outcomes import (
     count_never_run,
     count_outcomes_by_kind,
@@ -51,6 +52,7 @@ async def _wipe():
                 (ocdid,),
             )
             await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = %s", (ocdid,))
+            await cur.execute("DELETE FROM pipeline_outcomes WHERE jurisdiction_ocdid = %s", (ocdid,))
             await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = %s", (ocdid,))
         await conn.commit()
 
@@ -77,6 +79,7 @@ async def _finished(
             " finished_at = now() - make_interval(days => %s) WHERE id = %s",
             (status, started, days_ago, run_id),
         )
+        await refresh_pipeline_outcomes(cur, [run_id])
         await conn.commit()
     return run_id
 
@@ -108,6 +111,7 @@ async def _resolve_issues_of(run_id: str) -> None:
             "UPDATE pipeline_run_issues SET status = %s, resolved_at = now() WHERE pipeline_run_id = %s",
             (PipelineIssueStatus.RESOLVED, run_id),
         )
+        await refresh_pipeline_outcomes(cur, [run_id])
         await conn.commit()
 
 

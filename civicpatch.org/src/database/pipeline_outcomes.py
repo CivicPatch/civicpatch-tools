@@ -14,61 +14,35 @@ from schemas.jurisdiction_pipelines import (
     PipelineOutcome,
 )
 from schemas.pagination import pagination_offset
-from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind, PipelineRunStatus
+from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 
-# One row per (jurisdiction in scope, pipeline). The outcome reads the finished run started last, skipping
-# a cancelled one: runs can overlap, and the newer start reflects the current code and settings.
+# One row per (jurisdiction in scope, pipeline). The outcome itself is decided where `pipeline_outcomes` is
+# written (database/pipeline_outcome_refresh.py); a pipeline with no row there has never run.
 _CELLS: LiteralString = """
     WITH scope AS (
-        SELECT j.jurisdiction_ocdid, COALESCE(j.data->>'name', j.jurisdiction_ocdid) AS name, j.state
+        SELECT j.jurisdiction_ocdid, COALESCE(j.data->>'name', j.jurisdiction_ocdid) AS name, j.state,
+               ran.jurisdiction_ocdid IS NOT NULL AS has_run
         FROM jurisdictions j
+        LEFT JOIN (
+            SELECT jurisdiction_ocdid FROM pipeline_outcomes
+            WHERE latest_run_id IS NOT NULL OR running_step IS NOT NULL
+            GROUP BY jurisdiction_ocdid
+        ) ran ON ran.jurisdiction_ocdid = j.jurisdiction_ocdid
         WHERE j.status = 'active'
           AND (%(state)s::text IS NULL OR j.state = %(state)s)
           AND (%(ocdids)s::text[] IS NULL OR j.jurisdiction_ocdid = ANY(%(ocdids)s))
           AND (%(name_tsquery)s::text IS NULL
                OR to_tsvector('simple', j.search_text) @@ to_tsquery('simple', %(name_tsquery)s))
     ),
-    latest AS (
-        SELECT DISTINCT ON (r.jurisdiction_ocdid, r.kind) r.id, r.jurisdiction_ocdid, r.kind, r.status, r.finished_at
-        FROM pipeline_runs r
-        JOIN scope s ON s.jurisdiction_ocdid = r.jurisdiction_ocdid
-        WHERE r.finished_at IS NOT NULL AND r.status <> %(cancelled)s
-        ORDER BY r.jurisdiction_ocdid, r.kind, r.created_at DESC
-    ),
-    in_flight AS (
-        SELECT DISTINCT ON (r.jurisdiction_ocdid, r.kind) r.jurisdiction_ocdid, r.kind, r.status, r.updated_at
-        FROM pipeline_runs r
-        JOIN scope s ON s.jurisdiction_ocdid = r.jurisdiction_ocdid
-        WHERE r.finished_at IS NULL
-        ORDER BY r.jurisdiction_ocdid, r.kind, r.created_at DESC
-    ),
-    pairs AS (
-        SELECT s.jurisdiction_ocdid, s.name, s.state, k.kind,
-               latest.id AS latest_run_id, latest.status AS latest_status, latest.finished_at AS latest_finished_at,
-               in_flight.status AS running_step, in_flight.updated_at AS running_updated_at,
-               ARRAY(
-                   SELECT issue.issue_type FROM pipeline_run_issues issue
-                   WHERE issue.pipeline_run_id = latest.id AND issue.status = %(pending)s
-               ) AS latest_issue_types
+    cells AS (
+        SELECT s.jurisdiction_ocdid, s.name, s.state, s.has_run, k.kind,
+               COALESCE(o.outcome, %(not_run)s) AS outcome,
+               o.latest_run_id, o.latest_status, o.latest_finished_at,
+               COALESCE(o.issue_types, '{}') AS latest_issue_types,
+               o.running_step, o.running_updated_at
         FROM scope s
         CROSS JOIN unnest(%(kinds)s::text[]) AS k(kind)
-        LEFT JOIN latest ON latest.jurisdiction_ocdid = s.jurisdiction_ocdid AND latest.kind = k.kind
-        LEFT JOIN in_flight ON in_flight.jurisdiction_ocdid = s.jurisdiction_ocdid AND in_flight.kind = k.kind
-    ),
-    cells AS (
-        SELECT pairs.*,
-               CASE
-                   WHEN latest_run_id IS NULL THEN %(not_run)s
-                   WHEN latest_status = %(error)s THEN %(failed)s
-                   WHEN cardinality(latest_issue_types) > 0 THEN %(warning)s
-                   ELSE %(ok)s
-               END AS outcome
-        FROM pairs
-    ),
-    ran AS (
-        SELECT jurisdiction_ocdid FROM cells
-        GROUP BY jurisdiction_ocdid
-        HAVING BOOL_OR(latest_run_id IS NOT NULL OR running_step IS NOT NULL)
+        LEFT JOIN pipeline_outcomes o ON o.jurisdiction_ocdid = s.jurisdiction_ocdid AND o.kind = k.kind
     )
 """
 
@@ -101,13 +75,9 @@ def _params(
         "ocdids": ocdids,
         "name_tsquery": build_tsquery(name_query or "") or None,
         "kinds": [kind.value for kind in PipelineRunKind],
-        "cancelled": PipelineRunStatus.CANCELLED,
-        "error": PipelineRunStatus.ERROR,
-        "pending": PipelineIssueStatus.PENDING,
         "failed": PipelineOutcome.FAILED,
         "warning": PipelineOutcome.WARNING,
         "not_run": PipelineOutcome.NOT_RUN,
-        "ok": PipelineOutcome.OK,
     }
 
 
@@ -133,8 +103,7 @@ async def get_outcome_page(
             _CELLS
             + """
             , rows AS (
-                SELECT cells.jurisdiction_ocdid, name, state,
-                       ran.jurisdiction_ocdid IS NOT NULL AS has_run,
+                SELECT jurisdiction_ocdid, name, state, has_run,
                        MIN("""
             + _OUTCOME_RANK
             + """) AS worst,
@@ -143,8 +112,7 @@ async def get_outcome_page(
             + _CELL_MATCHES
             + """) AS matches
                 FROM cells
-                LEFT JOIN ran ON ran.jurisdiction_ocdid = cells.jurisdiction_ocdid
-                GROUP BY cells.jurisdiction_ocdid, name, state, ran.jurisdiction_ocdid
+                GROUP BY jurisdiction_ocdid, name, state, has_run
             )
             SELECT jurisdiction_ocdid, name, state, COUNT(*) OVER() AS total_count
             FROM rows
@@ -170,9 +138,9 @@ async def get_matching_cells(outcome_filter: OutcomeFilter) -> list[CellKey]:
         await cur.execute(
             _CELLS
             + """
-            SELECT cells.jurisdiction_ocdid, cells.kind
-            FROM cells JOIN ran ON ran.jurisdiction_ocdid = cells.jurisdiction_ocdid
-            WHERE """
+            SELECT jurisdiction_ocdid, kind
+            FROM cells
+            WHERE has_run AND """
             + _CELL_MATCHES,
             _filter_params(outcome_filter),
         )
@@ -242,7 +210,8 @@ async def count_outcomes_by_kind(state_code: str | None) -> dict[PipelineRunKind
             _CELLS
             + """
             SELECT kind, outcome, COUNT(*)
-            FROM cells JOIN ran ON ran.jurisdiction_ocdid = cells.jurisdiction_ocdid
+            FROM cells
+            WHERE has_run
             GROUP BY kind, outcome
             """,
             _params(state_code=state_code),
@@ -280,9 +249,9 @@ async def count_never_run(state_code: str | None) -> int:
         await cur.execute(
             _CELLS
             + """
-            SELECT COUNT(DISTINCT cells.jurisdiction_ocdid)
-            FROM cells LEFT JOIN ran ON ran.jurisdiction_ocdid = cells.jurisdiction_ocdid
-            WHERE ran.jurisdiction_ocdid IS NULL
+            SELECT COUNT(DISTINCT jurisdiction_ocdid)
+            FROM cells
+            WHERE NOT has_run
             """,
             _params(state_code=state_code),
         )

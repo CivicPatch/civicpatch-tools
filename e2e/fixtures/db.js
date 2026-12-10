@@ -755,6 +755,37 @@ async function seedFailedRun(client, id, ocdid, ageSeconds) {
   );
 }
 
+// The app keeps pipeline_outcomes current when it writes a run; these runs are written by hand, so
+// their outcomes are too. Rows cascade with their runs, so teardown does not name them.
+const SEEDED_OUTCOMES = [
+  { ocdid: TEST_JURISDICTION_OCDID, kind: "people_collector", outcome: "ok", latestRunId: TEST_PRIOR_RUN_ID, issueTypes: [], runningRunId: NJ_RUN_IN_FLIGHT_ID },
+  { ocdid: TEST_JURISDICTION_OCDID_2, kind: "people_collector", outcome: "failed", latestRunId: NJ_RUN_FAILED_ID, issueTypes: ["pipeline_error"], runningRunId: null },
+  { ocdid: TEST_JURISDICTION_OCDID_2, kind: "governing_law_collector", outcome: "warning", latestRunId: NJ_LAW_RUN_BLOCKED_ID, issueTypes: ["source_blocked"], runningRunId: null },
+  { ocdid: TX_JURISDICTION_OCDID, kind: "people_collector", outcome: "failed", latestRunId: TX_RUN_FAILED_ID, issueTypes: [], runningRunId: null },
+  { ocdid: SHAPES_JURISDICTION_OCDID, kind: "people_collector", outcome: "ok", latestRunId: SHAPES_PAGES_RUN_ID, issueTypes: [], runningRunId: null },
+];
+
+async function seedPipelineOutcomes(client) {
+  for (const row of SEEDED_OUTCOMES) {
+    await client.query(
+      `INSERT INTO pipeline_outcomes (jurisdiction_ocdid, kind, outcome, latest_run_id, latest_status,
+                                      latest_finished_at, issue_types, running_run_id, running_step,
+                                      running_updated_at)
+       SELECT $1, $2, $3, latest.id, latest.status, latest.finished_at, $4::text[],
+              running.id, running.status, running.updated_at
+       FROM pipeline_runs latest
+       LEFT JOIN pipeline_runs running ON running.id = $6
+       WHERE latest.id = $5
+       ON CONFLICT (jurisdiction_ocdid, kind) DO UPDATE
+         SET outcome = EXCLUDED.outcome, latest_run_id = EXCLUDED.latest_run_id,
+             latest_status = EXCLUDED.latest_status, latest_finished_at = EXCLUDED.latest_finished_at,
+             issue_types = EXCLUDED.issue_types, running_run_id = EXCLUDED.running_run_id,
+             running_step = EXCLUDED.running_step, running_updated_at = EXCLUDED.running_updated_at`,
+      [row.ocdid, row.kind, row.outcome, row.issueTypes, row.latestRunId, row.runningRunId],
+    );
+  }
+}
+
 // The fold reads a jurisdiction's roles from these stored files, as prod does after a config sync.
 async function seedLevelConfigs(client) {
   for (const level of ["local", "counties"]) {
@@ -1358,6 +1389,8 @@ export async function seedE2eFixtures() {
         JSON.stringify({ missing: "charter", tried: [{ url: BLOCKED_CHARTER_URL, reason: "refused" }], skipped_urls: [] }),
       ],
     );
+
+    await seedPipelineOutcomes(client);
 
     await client.query(
       `INSERT INTO changeset_issues (changeset_id, issue_type, data, status)
