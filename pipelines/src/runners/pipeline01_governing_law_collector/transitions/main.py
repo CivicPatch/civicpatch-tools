@@ -6,11 +6,12 @@ from typing import List, Optional
 
 import httpx
 import services.civicpatch_api as civicpatch_api
-from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, GoverningLawCollectorStep, LawParts
+from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, LawParts
 from .. import law_check, pick, read
 from ..schemas import ReadPage
 from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, JurisdictionExtras, LawKind, PipelineRunLimits, SavedLaw
 from shared.utils.layered_config import resolve_classification
+from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
 from utils import cost_utils

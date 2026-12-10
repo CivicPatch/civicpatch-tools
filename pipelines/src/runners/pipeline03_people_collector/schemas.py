@@ -1,4 +1,4 @@
-from enum import Enum, StrEnum
+from enum import Enum
 from typing import Dict, List, Optional, TypeAlias
 
 from domain.pipeline_run_context import PipelineRunContext
@@ -11,6 +11,7 @@ from shared.schemas import (
     RoleConfig,
 )
 from shared.utils.run_reports import ErrorDetail, PeopleRunReport
+from shared.utils.pipeline_steps import PeopleCollectorStep
 from shared.utils.statuses import PipelineRunStatus
 
 from .steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import (
@@ -19,18 +20,6 @@ from .steps.step_02_crawl_page.step_02a_scrape_page.scrape_exceptions import (
 from .steps.step_02_crawl_page.step_02c_process_page_content.heuristics_failure import (
     HeuristicsFailure,
 )
-
-
-class PeopleCollectorStep(StrEnum):
-    """The people collector's own steps; the lifecycle every pipeline shares is `PipelineRunStatus`."""
-
-    RESEARCH_MUNICIPALITY = "RESEARCH_MUNICIPALITY"
-    CRAWL_PAGE = "CRAWL_PAGE"
-    CLEANUP = "CLEANUP"
-    REVIEW_OUTPUT = "REVIEW_OUTPUT"
-    SAVE_OUTPUT = "SAVE_OUTPUT"
-    SEND_SUCCESS = "SEND_SUCCESS"
-    FIND_JURISDICTION_URL = "FIND_JURISDICTION_URL"
 
 
 PeopleCollectorState = PipelineRunStatus | PeopleCollectorStep

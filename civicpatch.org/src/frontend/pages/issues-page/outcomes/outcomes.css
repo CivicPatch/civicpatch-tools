@@ -1,0 +1,257 @@
+@layer components {
+.outcomes__empty {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Layout: the jurisdictions, and the panel beside them while there is room for both */
+.outcomes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .outcomes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The list pick is a page-links row of radios; the hidden radio's focus shows on its label. */
+.outcome-views__item {
+  cursor: pointer;
+}
+
+.outcome-views__item:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+/* Glyphs: shape and colour both say the outcome */
+.outcome-glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  font-size: var(--font-size-xs);
+  color: var(--bg);
+}
+
+.outcome-glyph i {
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+.outcome-glyph--failed {
+  background: var(--error);
+}
+
+.outcome-glyph--warning {
+  background: var(--warning);
+}
+
+.outcome-glyph--not_run {
+  background: var(--text-muted);
+}
+
+.outcome-glyph--ok {
+  background: var(--success);
+}
+
+/* Running: a progress line */
+.outcome-run {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--action);
+  white-space: nowrap;
+}
+
+.outcome-run__bar {
+  flex: none;
+  width: 3rem;
+  height: 3px;
+  background: var(--border-subtle);
+}
+
+.outcome-run__bar i {
+  display: block;
+  height: 100%;
+  background: var(--action);
+}
+
+/* Rail filters */
+.outcome-filters__note {
+  margin: 0.1rem 0.85rem 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-filters__search {
+  width: calc(100% - 1.3rem);
+  margin: 0.3rem 0.65rem;
+}
+
+/* Table: one line per cell, cut with an ellipsis; hovering lists every issue */
+.outcome-table__scroll {
+  overflow-x: auto;
+}
+
+.outcome-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.outcome-table th,
+.outcome-table td {
+  padding: 0.28rem 0.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.outcome-table thead th {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.outcome-table__who {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.outcome-table__who a {
+  color: var(--text);
+}
+
+.outcome-table__state {
+  margin-left: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.outcome-table__row--picked {
+  background: var(--editing-tint);
+}
+
+.outcome-table__cell-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.outcome-line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.outcome-line__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outcome-line__more,
+.outcome-line__date {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-line__more {
+  flex: none;
+}
+
+/* Panel */
+.outcome-panel__empty {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.outcome-panel__name {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.outcome-panel__ocdid {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.outcome-panel__step {
+  margin-top: 0.6rem;
+  padding: 0.3rem 0 0.3rem 0.65rem;
+  border-left: 3px solid var(--border-subtle);
+}
+
+.outcome-panel__step--failed {
+  border-left-color: var(--error);
+}
+
+.outcome-panel__step--warning {
+  border-left-color: var(--warning);
+}
+
+.outcome-panel__step--ok {
+  border-left-color: var(--success);
+}
+
+.outcome-panel__step-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.outcome-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.outcome-panel__level-title {
+  margin: 0.4rem 0 0.1rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.outcome-panel__issues {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: var(--font-size-sm);
+}
+
+.outcome-panel__code {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+}

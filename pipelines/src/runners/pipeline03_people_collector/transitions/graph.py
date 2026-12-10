@@ -1,7 +1,7 @@
 from runners.engine import Transitions
 from shared.utils.statuses import PipelineRunStatus
 
-from ..schemas import PeopleCollectorStep
+from shared.utils.pipeline_steps import PeopleCollectorStep
 
 # A people collector run's whole life. The engine walks the middle, civicpatch.org owns the ends.
 PEOPLE_COLLECTOR_TRANSITIONS: Transitions = {

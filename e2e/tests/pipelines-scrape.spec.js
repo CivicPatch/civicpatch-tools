@@ -2,7 +2,7 @@
  * User story: an admin starts a pipeline's pass over a state from the pipelines page
  *
  * Given I am an admin on /pipelines
- * When I pick a pipeline and press a state's "Run now"
+ * When I pick a pipeline in the rail and press a state's "Run now"
  * Then nothing starts until I confirm, because a batch spends money and cannot be recalled
  * And confirming posts that state to that pipeline's batch endpoint
  * And a click anywhere on a state's row toggles its settings, as its edit button does
@@ -66,8 +66,9 @@ test("a chosen pipeline's Run now starts that pipeline's pass", async ({ adminPa
   const posted = await stubBatch(page, LAW_BATCH);
 
   await page.goto(PAGE);
-  await page.locator(".pipeline-flow__step", { hasText: "Governing law" }).click();
-  await expect(page.getByRole("radio", { name: "governing law" })).toBeChecked();
+  // The rail's pipeline keys the states table to that pipeline.
+  await page.locator(".rail-filters__item", { hasText: "1 governing law" }).click();
+  await expect(page.locator(".pane__title", { hasText: "states" })).toContainText("governing law");
   const { row, state } = await firstRow(page);
 
   await row.getByRole("button", { name: "Run now" }).click();

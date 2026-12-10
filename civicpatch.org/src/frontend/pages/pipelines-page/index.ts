@@ -7,16 +7,15 @@ import "./pipelines-page.css";
 import {
   fetchGlobalPipelineSettings,
   fetchJurisdictionStates,
+  fetchPipelineFlow,
   fetchPipelinePanel,
   startStatePass,
 } from "../../api.js";
 import "../../components/confirm-modal/confirm-modal.ts";
 import { pipelineSettingsTitle } from "./pipeline-settings-form.js";
 import "./global-budget-form.ts";
-import "./jurisdiction-runs/index.ts";
-import { renderPipelineFlow } from "./pipeline-flow/pipeline-flow.js";
 import "../../components/rail-states/rail-states.ts";
-import { usePipelineFlow, type PipelineFlowStep } from "./pipeline-flow/use-pipeline-flow.js";
+import type { PipelineFlowStep } from "../issues-page/outcomes/outcomes-model.js";
 import { PIPELINE_KINDS, PIPELINE_LABELS, PipelineKind } from "../../schemas/pipeline-kinds.js";
 import {
   formatDuration,
@@ -25,31 +24,32 @@ import {
   type PipelinePanel,
 } from "./pipeline-settings.js";
 import { useAuth } from "../../hooks/useAuth.js";
-import { PageLinks, adminSection } from "../../components/section-nav/index.js";
+import {
+  PIPELINE_ISSUES_PATH,
+  PageLinks,
+  RailFilterChoice,
+  RailFilterGroup,
+  adminSection,
+} from "../../components/section-nav/index.js";
+import { pipelineLabel } from "../issues-page/utils.js";
 import { pane } from "../../components/panel/pane.js";
 import { INLINE_DETAIL_SCROLLER, renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
 import { renderHead, renderRow } from "./state-list.js";
 
-// No pick shows every pipeline's runs.
-function getPipelineFromUrl(): PipelineKind | null {
-  const val = new URLSearchParams(window.location.search).get("pipeline");
-  return PIPELINE_KINDS.find((kind) => kind === val) ?? null;
+// The states table is per pipeline; with none picked, the scrape's.
+function getPipelineFromUrl(): PipelineKind {
+  const value = new URLSearchParams(window.location.search).get("pipeline");
+  return PIPELINE_KINDS.find((kind) => kind === value) ?? PipelineKind.PEOPLE;
 }
 
-function setPipelineInUrl(kind: PipelineKind | null): void {
+function setPipelineInUrl(kind: PipelineKind): void {
   const params = new URLSearchParams(window.location.search);
-  if (kind === null) params.delete("pipeline");
-  else params.set("pipeline", kind);
+  params.set("pipeline", kind);
   window.history.pushState({}, "", `${window.location.pathname}?${params}`);
 }
 
-function renderActiveFilter(picked: PipelineKind | null, onClear: () => void) {
-  if (picked === null) return nothing;
-  return html`<p class="pipelines-page__filter">
-    showing ${PIPELINE_LABELS[picked].toLowerCase()}
-    <button type="button" class="pane__title-link" @click=${onClear}>show all pipelines</button>
-  </p>`;
-}
+// What is running lives with the pipelines' issues, listed by jurisdiction.
+const RUNNING_PATH = `${PIPELINE_ISSUES_PATH}?running=true&list=jurisdictions`;
 
 function getStateFromUrl(): string {
   const val = new URLSearchParams(window.location.search).get("state");
@@ -91,7 +91,6 @@ function renderLedger(
   const cost = panel.cost_per_run_this_month_usd;
   const seconds = panel.seconds_per_run_this_month;
   const running = flow.reduce((sum, step) => sum + step.running, 0);
-  const openIssues = flow.reduce((sum, step) => sum + step.open_issues, 0);
   return html`
     <div class="pipelines-page__ledger">
       ${renderFigure(
@@ -103,17 +102,13 @@ function renderLedger(
       )}
       ${cost !== null ? renderFigure(formatUsd(cost), "avg per run") : nothing}
       ${seconds !== null ? renderFigure(formatDuration(seconds), "avg run time") : nothing}
-      ${flow.length ? renderFigure(String(running), "running now") : nothing}
-      ${flow.length ? renderFigure(String(openIssues), "open issues") : nothing}
+      ${flow.length ? renderFigure(String(running), html`<a href=${RUNNING_PATH}>running now</a>`) : nothing}
     </div>
   `;
 }
 
 function PipelinesPage() {
   const { permissions } = useAuth();
-  const [picked, setPicked] = useState<PipelineKind | null>(getPipelineFromUrl());
-  // The states table is per pipeline, so with no pick it shows the scrape's, as it always has.
-  const pipeline = picked ?? PipelineKind.PEOPLE;
   const [panels, setPanels] = useState<PipelinePanel[] | null>(null);
   const [budget, setBudget] = useState<GlobalPanel | null>(null);
   const [editingBudget, setEditingBudget] = useState(false);
@@ -123,13 +118,24 @@ function PipelinesPage() {
   const [starting, setStarting] = useState<string | null>(null);
   const [scrapeErrors, setScrapeErrors] = useState<Record<string, string>>({});
 
-  // Every state unless one is picked in the rail; the pick narrows the runs, the flow and the table.
+  // Every state unless one is picked in the rail; the pick narrows the running count and the table.
   const [runsStateCode, setRunsStateCode] = useState(getStateFromUrl());
-  const flow = usePipelineFlow(runsStateCode);
+  const [pipeline, setPipeline] = useState<PipelineKind>(getPipelineFromUrl());
+  const [flow, setFlow] = useState<PipelineFlowStep[]>([]);
   const pickState = (code: string) => {
     setStateInUrl(code);
     setRunsStateCode(code);
   };
+  const pickPipeline = (kind: PipelineKind) => {
+    setPipelineInUrl(kind);
+    setPipeline(kind);
+  };
+
+  useEffect(() => {
+    fetchPipelineFlow(runsStateCode || undefined)
+      .then((result: { data: PipelineFlowStep[] }) => setFlow(result.data ?? []))
+      .catch(() => setFlow([]));
+  }, [runsStateCode]);
 
   const load = () => {
     setPanels(null);
@@ -144,18 +150,13 @@ function PipelinesPage() {
       .catch(() => setBudget(null));
   };
 
-  const pickPipeline = (kind: PipelineKind | null) => {
-    setPipelineInUrl(kind);
-    setPicked(kind);
-  };
-
   useEffect(load, [pipeline]);
   useEffect(loadBudget, []);
 
   useEffect(() => {
     const onPopState = () => {
-      setPicked(getPipelineFromUrl());
       setRunsStateCode(getStateFromUrl());
+      setPipeline(getPipelineFromUrl());
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -195,8 +196,17 @@ function PipelinesPage() {
       ${PageLinks("admin", adminSection(permissions), "/pipelines")}
       <div class="sectioned">
       <div class="sectioned__rail">
-        ${renderPipelineFlow(flow, picked, pickPipeline)}
         <div class="rail-filters">
+          ${RailFilterGroup(
+            "pipeline",
+            PIPELINE_KINDS.map((kind) =>
+              RailFilterChoice("pipelines-pipeline", {
+                label: pipelineLabel(kind),
+                checked: pipeline === kind,
+                onChange: () => pickPipeline(kind),
+              }),
+            ),
+          )}
           <civ-rail-states
             .selected=${runsStateCode}
             @state-change=${(e: CustomEvent) => pickState(e.detail.state)}
@@ -230,12 +240,6 @@ function PipelinesPage() {
           )
         : nothing}
 
-      ${renderActiveFilter(picked, () => pickPipeline(null))}
-      <civ-jurisdiction-runs
-        .stateCode=${runsStateCode}
-        .picked=${picked}
-        .canCancel=${!!permissions.can_cancel_pipeline_run}
-      ></civ-jurisdiction-runs>
       ${pane(
         html`<b>states</b><span class="pane__title-right">${PIPELINE_LABELS[pipeline].toLowerCase()}</span>`,
         null,

@@ -211,7 +211,7 @@ def test_delete_context_returns_the_run_id(service_client):
 @pytest.mark.unit
 def test_get_issues_returns_paginated_list(client):
     with patch(
-        "routers.api.pipeline_runs.get_pipeline_run_issues_page",
+        "routers.api.pipeline_runs.get_run_issues_page",
         new_callable=AsyncMock,
         return_value=([], 0),
     ):
@@ -221,6 +221,31 @@ def test_get_issues_returns_paginated_list(client):
     data = response.json()
     assert "data" in data
     assert "total" in data
+
+
+@pytest.mark.unit
+def test_outcome_picks_reach_the_issue_listing_as_a_cell_filter(client):
+    with patch(
+        "routers.api.pipeline_runs.get_run_issues_page",
+        new_callable=AsyncMock,
+        return_value=([], 0),
+    ) as listing:
+        client.get("/pipeline_runs/issues?outcome=failed&q=ced&state_code=wa")
+
+    cell_filter = listing.call_args.kwargs["cell_filter"]
+    assert (cell_filter.outcomes, cell_filter.name_query, cell_filter.state_code) == ({"failed"}, "ced", "wa")
+
+
+@pytest.mark.unit
+def test_an_issue_listing_with_no_outcome_pick_is_not_narrowed(client):
+    with patch(
+        "routers.api.pipeline_runs.get_run_issues_page",
+        new_callable=AsyncMock,
+        return_value=([], 0),
+    ) as listing:
+        client.get("/pipeline_runs/issues")
+
+    assert listing.call_args.kwargs["cell_filter"] is None
 
 
 @pytest.mark.unit
@@ -238,7 +263,7 @@ def test_an_issue_row_nests_its_type_and_data_under_issue(client):
         issue=ShortfallIssue(data=Shortfall(found=2, expected=5)),
     )
     with patch(
-        "routers.api.pipeline_runs.get_pipeline_run_issues_page",
+        "routers.api.pipeline_runs.get_run_issues_page",
         new_callable=AsyncMock,
         return_value=([row], 1),
     ):

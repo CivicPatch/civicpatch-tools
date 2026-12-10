@@ -20,6 +20,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
+from core.jurisdiction_search import build_search_text
 from core.projection.facts import PostKey
 from core.projection.membership_details import MembershipSource
 from shared.utils.membership_ids import membership_id
@@ -51,11 +52,11 @@ async def seed_jurisdiction(
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             """
-            INSERT INTO jurisdictions (jurisdiction_ocdid, state, level, name, data, updated_at)
-            VALUES (%s, %s, %s, %s, %s::jsonb, now())
+            INSERT INTO jurisdictions (jurisdiction_ocdid, state, level, name, data, search_text, updated_at)
+            VALUES (%s, %s, %s, %s, %s::jsonb, %s, now())
             ON CONFLICT (jurisdiction_ocdid) DO NOTHING
             """,
-            (jurisdiction_ocdid, state, level, name, f'{{"name": "{name}"}}'),
+            (jurisdiction_ocdid, state, level, name, f'{{"name": "{name}"}}', build_search_text({"name": name}, state, None)),
         )
         await conn.commit()
 

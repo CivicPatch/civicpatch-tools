@@ -10,8 +10,9 @@ export const fetchPullRequests = async (jurisdictionOcdid) => {
   return res.json();
 };
 
-export const fetchIssueCounts = async (stateCode, kind, pipelineKind = null) => {
-  const params = new URLSearchParams();
+// cellQuery narrows run issues to cells by outcome, running or name; see outcomes-model's cellQuery.
+export const fetchIssueCounts = async (stateCode, kind, pipelineKind = null, cellQuery = null) => {
+  const params = new URLSearchParams(cellQuery ?? undefined);
   if (stateCode) params.set("state_code", stateCode);
   if (kind) params.set("kind", kind);
   if (pipelineKind) params.set("pipeline_kind", pipelineKind);
@@ -52,8 +53,12 @@ export const fetchJobIssues = async (
   showArchived = false,
   kind,
   pipelineKind = null,
+  cellQuery = null,
 ) => {
-  const params = new URLSearchParams({ page, per_page: perPage, sort });
+  const params = new URLSearchParams(cellQuery ?? undefined);
+  params.set("page", page);
+  params.set("per_page", perPage);
+  params.set("sort", sort);
   if (tags && tags.length) params.set("tags", tags.join(","));
   if (stateCode) params.set("state_code", stateCode);
   if (showArchived) params.set("show_archived", "true");
@@ -649,13 +654,8 @@ export const triggerPipelineRun = async (
   return res.json();
 };
 
-export const fetchPipelineRunsByJurisdiction = async (
-  stateCode,
-  page = 1,
-  perPage = 25,
-) => {
-  const params = new URLSearchParams({ page, per_page: perPage });
-  if (stateCode) params.set("state_code", stateCode);
+// `params` is the whole query string: outcomes, running, picks, state and paging (outcomes-model's rowsQuery).
+export const fetchPipelineRunsByJurisdiction = async (params) => {
   const res = await fetch(`/api/v1/pipeline_runs/by_jurisdiction?${params}`, {
     credentials: "include",
   });

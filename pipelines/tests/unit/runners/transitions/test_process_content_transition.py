@@ -3,7 +3,8 @@ from decimal import Decimal
 import pytest
 
 from runners.pipeline03_people_collector.constants import CRAWL_TIME_BUDGET_S
-from runners.pipeline03_people_collector.schemas import OrganizationProgress, PeopleCollectorState, PeopleCollectorStep, ProgressState
+from runners.pipeline03_people_collector.schemas import OrganizationProgress, PeopleCollectorState, ProgressState
+from shared.utils.pipeline_steps import PeopleCollectorStep
 from runners.pipeline03_people_collector.transitions.crawl_page_transition import (
     STOP_COST_CAP,
     STOP_MAX_PAGES,

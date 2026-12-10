@@ -4,7 +4,8 @@ import httpx
 from pipelines_environment import get_env_vars
 
 import services.civicpatch_api
-from ...schemas import MaybeSendToGitHubStep, PeopleCollectorContext, PeopleCollectorState, PeopleCollectorStep
+from shared.utils.pipeline_steps import PeopleCollectorStep
+from ...schemas import MaybeSendToGitHubStep, PeopleCollectorContext, PeopleCollectorState
 from shared.utils.statuses import PipelineRunStatus
 from utils import log_utils, file_utils
 

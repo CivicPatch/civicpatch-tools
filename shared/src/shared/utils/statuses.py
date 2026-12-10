@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 class PipelineRunStatus(StrEnum):
-    """The lifecycle every pipeline shares. Each pipeline's own steps are a StrEnum in its runner
+    """The lifecycle every pipeline shares. Each pipeline's own steps are a StrEnum in `pipeline_steps`
     (`PeopleCollectorStep`, `GoverningLawCollectorStep`); `pipeline_runs.status` stores either as text."""
 
     # civicpatch.org's, before a pipeline starts

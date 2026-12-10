@@ -1,5 +1,5 @@
 from runners.engine import Transitions
-from ..schemas import OrganizationsCollectorStep
+from shared.utils.pipeline_steps import OrganizationsCollectorStep
 from shared.utils.statuses import PipelineRunStatus
 
 # An organizations_collector run's whole life. civicpatch.org owns the two ends before INIT.
