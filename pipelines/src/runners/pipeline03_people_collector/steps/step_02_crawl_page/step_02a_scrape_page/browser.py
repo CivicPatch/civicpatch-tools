@@ -37,6 +37,8 @@ NO_HTTPS_UPGRADE = (
 HTTP_SCHEME = "http"
 # What `NavigationError.source` names when we, not the host or the network, kept the page unopened.
 ROBOTS_SOURCE = "polite"
+# No pause of our own between a host's requests: only the Crawl-delay its robots.txt asks, up to the cap.
+_PAUSE_SECONDS = 0.0
 
 
 @asynccontextmanager
@@ -115,7 +117,7 @@ async def scrape(logger, website_url, options=None):
 async def _obey(website_url: str) -> None:
     """As pipeline 1 does: the host's robots.txt and its Crawl-delay, before the page is opened."""
     try:
-        await polite.obey_host(website_url)
+        await polite.obey_host(website_url, _PAUSE_SECONDS)
     except polite.OffLimits as off_limits:
         raise _kept_out(off_limits) from off_limits
 
@@ -139,7 +141,7 @@ async def _open(
 ) -> Tuple[BrowserContext, Page, Response]:
     browser = await shared_browser.open_browser(playwright, launch_args)
     try:
-        stopped = await shared_browser.guard_hops(browser, website_url)
+        stopped = await shared_browser.guard_hops(browser, website_url, _PAUSE_SECONDS)
         page = await browser.new_page()
         page.set_default_timeout(timeout)
 

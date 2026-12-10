@@ -1,0 +1,18 @@
+law_case: vt_ch013
+source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/013
+name: South Burlington city
+level: local
+expected: council_manager
+why: No mayor; a council with a city manager.
+choices:
+  mayor_council:
+  - Council
+  - Council Member
+  - Alder
+  - Office of the Mayor
+  - Mayor
+  council_manager:
+  - Council
+  - Council Member
+  - Alder
+  - Mayor

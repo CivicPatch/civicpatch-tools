@@ -1,0 +1,7 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: 'The officers elected at its annual meeting shall be: (1) five selectpersons;'

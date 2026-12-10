@@ -41,6 +41,7 @@ These rules keep diffs small enough for a human to reason about one thing at a t
 
 - Every new function has a test. Pure functions are tested directly with no mocks; mock only real process boundaries (database, network, third-party APIs). More than two mocks for one check means the wrong layer.
 - A test observes the behaviour the change alters, not a proxy for it. Say plainly what no test covers.
+- Touching a prompt eval (its cases, labels, inputs, scoring, a run, or a prompt it judges): follow the `evals` skill.
 - Always `mise run <task>`, never `uv run pytest`: `tpipes`, `pytest-shared`, `tcp`, `tcp-integration`. `evals` are paid: never run unasked.
 - Typechecks: `typecheck-cp`, `typecheck-pipelines`, `typecheck-shared`, `typecheck-fe`. `LiteralString` in SQL is the injection guard; keep it typing.
 

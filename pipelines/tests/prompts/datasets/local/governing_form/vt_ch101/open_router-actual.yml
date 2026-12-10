@@ -1,0 +1,9 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: All governmental authority of the Town of Barre rests with the citizens of
+    the Town, who exercise their powers in Town meeting, and/or Town elections, and
+    to whom the elected and appointed officers of the Town are ultimately responsible.

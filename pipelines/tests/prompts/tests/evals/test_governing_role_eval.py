@@ -22,13 +22,12 @@ import yaml
 
 import services.open_router.llm as open_router_llm
 import services.open_router.prompts as open_router_prompts
-from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
-from runners.pipeline02_organizations_collector import sections
+from eval_utils import gather_capped, law_as_read, record_history, record_run, write_pass_fail_report
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.schemas import FilledBy, PresidingAnswer, RoleAnswer
 from runners.pipeline02_organizations_collector.transitions.main import ASKS_PER_QUESTION, presiding_claims
 from runners.pipeline02_organizations_collector.verify import MAX_ROUNDS
-from shared.schemas import LawKind, SelectionMethod
+from shared.schemas import SelectionMethod
 from shared.utils.citation import supporting_quote
 from utils import cost_utils
 
@@ -55,18 +54,8 @@ def load_cases(base_dir: str) -> list[dict]:
         expected_path = case_dir / "expected.yml"
         if expected_path.exists() and case_dir.name.startswith(prefix):
             expected = yaml.safe_load(expected_path.read_text())
-            cases.append({"id": case_dir.name, "case_path": str(case_dir), "expected": expected, "law": _law((case_dir / "input.md").read_text(), expected["source_url"])})
+            cases.append({"id": case_dir.name, "case_path": str(case_dir), "expected": expected, "law": law_as_read((case_dir / "input.md").read_text(), expected["source_url"])})
     return cases
-
-
-def _law(text: str, source_url: str) -> str:
-    """As SELECT_SECTIONS reads: whole when it fits or its publisher has no section format."""
-    if sections.fits_whole(text):
-        return text
-    found = sections.split_sections([sections.GoverningLawPage(id="eval", source_url=source_url, kind=LawKind.CHARTER, text=text)])
-    if not found:
-        return text
-    return "# Charter\n\n" + sections.joined(sections.keyword_sections(found))
 
 
 _eval_cases = load_cases(EVAL_CASES_DIR)

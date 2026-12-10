@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
+import requests
 
 from runners.pipeline02_organizations_collector.government_form import answered_government_form, form_names, form_source
 from runners.pipeline02_organizations_collector.schemas import (
@@ -110,10 +111,11 @@ def _context(choices: list[GovernmentForm], selected: str | None = None) -> Orga
     )
 
 
-async def _choose(answer: dict, save: AsyncMock | None = None):
+async def _choose(answer: dict | Exception, save: AsyncMock | None = None):
     save = save or AsyncMock()
+    model = AsyncMock(side_effect=answer) if isinstance(answer, Exception) else AsyncMock(return_value=answer)
     with (
-        patch(_LLM, new=AsyncMock(return_value=answer)) as ask,
+        patch(_LLM, new=model) as ask,
         patch(f"{_API}.patch_jurisdiction_extras", new=save),
         patch(f"{_API}.get_extras_organizations_by_input_hash", new=AsyncMock(return_value=None)),
     ):
@@ -143,6 +145,15 @@ async def test_a_law_that_settles_no_offered_form_saves_nothing_and_asks_every_f
 
     save.assert_not_awaited()
     assert next_context.data.config.government_form is None
+    assert {ask.role_id for ask in next_context.data.pending_asks} == {"member", "mayor"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [requests.ConnectionError("down"), requests.HTTPError("502"), ValueError("not json")])
+async def test_a_question_openrouter_cannot_answer_saves_nothing_and_asks_every_forms_roles(failure: Exception):
+    next_context, _, save = await _choose(failure)
+
+    save.assert_not_awaited()
     assert {ask.role_id for ask in next_context.data.pending_asks} == {"member", "mayor"}
 
 

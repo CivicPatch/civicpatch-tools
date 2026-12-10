@@ -198,6 +198,12 @@ dir = "pipelines"
 run = "python3 ../scripts/dev_env.py run -- uv run pytest -s tests/prompts/tests/evals/test_find_jurisdiction_url_eval.py"
 dir = "pipelines"
 
+[tasks.evalsform]
+description = "Form eval: which form of government each charter gives its place, asked once per case (plan step 6c)"
+# -s: see the note on evalsm
+run = "python3 ../scripts/dev_env.py run -- uv run pytest -s tests/prompts/tests/evals/test_governing_form_eval.py"
+dir = "pipelines"
+
 [tasks.evalsrole]
 description = "Role eval: how each charter says a role is filled, asked twice per role (plan 2's 2.13); about 300 calls"
 # -s: see the note on evalsm

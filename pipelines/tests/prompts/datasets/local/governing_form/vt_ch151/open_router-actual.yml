@@ -1,0 +1,8 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: The elective officers of the Town shall be five Select Board members elected
+    from the Town at large at a duly warned annual town meeting

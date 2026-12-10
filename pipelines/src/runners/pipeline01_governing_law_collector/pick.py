@@ -1,8 +1,7 @@
-"""A law's parts, from its table of contents: a publisher's or legislature's fixed rule, else the links below or
-beside the table of contents, else one model call over the page's links. None found means the page is the whole
-law (`plans/research/crawl-benchmark/2026-12-08-report.md`)."""
+"""A law's parts, from its table of contents: the site's own rule (`law_sites`), else the links below or beside the
+table of contents, else one model call over the page's links. None found means the page is the whole law
+(`plans/research/crawl-benchmark/2026-12-08-report.md`)."""
 
-import json
 from typing import List
 
 from pydantic import BaseModel, ValidationError
@@ -10,9 +9,9 @@ from services.open_router import llm, prompts
 from shared.schemas import LawKind, SavedLaw
 from shared.utils.run_reports import TriedReason
 from utils.log_utils import PipelineRunLogger
-from utils.page_links import PageLink, page_links
+from utils.page_links import PageLink
 
-from . import parts, read
+from . import law_sites, parts, read
 from .schemas import FetchedPage
 
 PROMPT_NAME = "law_parts"
@@ -58,26 +57,35 @@ async def pick(
 async def _found(
     page: FetchedPage, law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
 ) -> List[str]:
-    code = parts.ecode360_code(page.url)
-    if code is not None:
-        toc_url = parts.ecode360_toc_url(code)
-        toc = await read.fetch(toc_url, logger)
-        try:
-            return parts.ecode360_parts(code, json.loads(toc.body))
-        except ValueError as unparsed:
-            raise read.Unread(toc_url, TriedReason.FAILED) from unparsed
-    links = [link for link in page_links(page.body, page.url) if not parts.is_the_page(link.url, page.url)]
-    adapter = parts.link_adapter(page.url)
-    if adapter is not None:
-        return adapter(page.url, links)
+    site = law_sites.site_of(page.url)
+    if site is not None:
+        return await _site_parts(site, page, logger)
+    links = parts.links_off_the_page(page)
     below = parts.under_path(page.url, links)
     if below:
         return below
     return await _asked(page.url, links, law_name, pipeline_run_id, jurisdiction_ocdid)
 
 
+async def _site_parts(site: law_sites.LawSite, page: FetchedPage, logger: PipelineRunLogger) -> List[str]:
+    """Raises Unread when the site's listing can't be read, Unpicked when it says the page is no table of contents."""
+    source = site.contents_url(page.url)
+    listing = page if source == page.url else await read.fetch(source, logger)
+    try:
+        answer = site.answer(page.url, listing)
+    except ValueError as unparsed:
+        raise read.Unread(source, TriedReason.FAILED) from unparsed
+    match answer:
+        case law_sites.Parts(urls=urls):
+            return list(urls)
+        case law_sites.WholeLaw():
+            return []
+        case law_sites.NotContents(why=why):
+            raise Unpicked(page.url, why)
+
+
 async def _asked(url: str, links: List[PageLink], law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str) -> List[str]:
-    """One attempt: an answer that doesn't parse, or that picks most of the links, is an issue, never a retry."""
+    """One attempt: an answer that doesn't parse is an issue, never a retry."""
     if not links:
         return []
     try:
@@ -94,7 +102,4 @@ async def _asked(url: str, links: List[PageLink], law_name: str, pipeline_run_id
         )
     except ValidationError as invalid:
         raise Unpicked(url, f"the model's answer did not parse: {invalid.error_count()} error(s)") from invalid
-    picked = parts.links_named(answer.links, links)
-    if parts.is_runaway_pick(len(picked), len(links)):
-        raise Unpicked(url, f"the model picked {len(picked)} of {len(links)} links")
-    return picked
+    return parts.links_named(answer.links, links)

@@ -1,7 +1,7 @@
 """One handler per state of GOVERNING_LAW_COLLECTOR_TRANSITIONS. Each takes the context and
 answers it with the next state; the engine checks the answer against the graph."""
 
-from typing import List, Optional
+from typing import List
 
 import httpx
 import services.civicpatch_api as civicpatch_api
@@ -10,7 +10,7 @@ from .. import law_check, pick, read
 from ..schemas import ReadPage
 from shared.schemas import PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
-from shared.utils.run_reports import TriedReason, TriedUrl
+from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
 from utils.log_utils import PipelineRunLogger
 
@@ -58,42 +58,45 @@ async def _law_parts(law: SavedLaw, context: GoverningLawCollectorContext, logge
 async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, client: httpx.AsyncClient) -> Step:
     """A miss is not a failed run: cp.org files its issue from the context the engine sends."""
     stored_ids: List[str] = []
-    skipped: List[str] = []
+    tried: List[TriedUrl] = list(context.data.tried)
     for found in context.data.law_parts:
         stored, unread = await _stored_versions(found, context.pipeline_run_id, client, logger)
         stored_ids.extend(stored)
-        skipped.extend(unread)
-    return _next(context, law_version_ids=stored_ids, skipped_urls=skipped), PipelineRunStatus.SUCCESS
+        tried.extend(unread)
+    return _next(context, law_version_ids=stored_ids, tried=tried), PipelineRunStatus.SUCCESS
 
 
 async def _stored_versions(
     found: LawParts, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger
-) -> tuple[List[str], List[str]]:
-    """The version ids stored for a law, and the part urls that could not be read."""
+) -> tuple[List[str], List[TriedUrl]]:
+    """The version ids stored for a law, and the parts that could not be read with why."""
     if found.whole is not None:
         stored = await _store(client, found.law.id, found.law.url, found.whole, pipeline_run_id)
         return [stored["id"]], []
     stored_ids: List[str] = []
-    unread: List[str] = []
+    unread: List[TriedUrl] = []
     for url in found.part_urls:
         part = await civicpatch_api.save_part(client, found.law.id, url, pipeline_run_id)
-        version_id = await _part_version_id(part, pipeline_run_id, client, logger)
-        if version_id is None:
-            unread.append(url)
+        outcome = await _part_version_id(part, pipeline_run_id, client, logger)
+        if isinstance(outcome, TriedUrl):
+            unread.append(outcome)
+            # Asking on after a host refused keeps it refusing; the issue's upload stands for the whole law.
+            if outcome.reason in BLOCKED_REASONS:
+                break
         else:
-            stored_ids.append(version_id)
+            stored_ids.append(outcome)
     return stored_ids, unread
 
 
-async def _part_version_id(part: SavedLaw, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger) -> Optional[str]:
-    """A part a run checked within a day is taken as it is, else read and stored. None when it could not be read."""
+async def _part_version_id(part: SavedLaw, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger) -> str | TriedUrl:
+    """A part a run checked within a day is taken as it is, else read and stored; why, when it could not be read."""
     checked = await civicpatch_api.get_checked_law_version(client, part.id)
     if checked is not None:
         return checked["id"]
     try:
         page = await read.read(part.url, logger)
-    except read.Unread:
-        return None
+    except read.Unread as unread:
+        return TriedUrl(url=unread.url, reason=unread.reason)
     stored = await _store(client, part.id, part.url, page, pipeline_run_id)
     return stored["id"]
 

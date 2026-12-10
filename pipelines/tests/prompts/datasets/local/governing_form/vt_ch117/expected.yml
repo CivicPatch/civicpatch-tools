@@ -1,0 +1,35 @@
+law_case: vt_ch117
+source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/117
+name: Essex town
+level: local
+expected: open_town_meeting
+why: Selectboard and annual Town meeting; no elected town meeting members; 17 V.S.A.
+  § 2640 sets an annual meeting of the legal voters, § 2640a a representative one
+  only by vote.
+choices:
+  open_town_meeting:
+  - Selectboard
+  - Select Board Member
+  - Chair
+  - Vice Chair
+  - Town Meeting
+  - Moderator
+  - Town Officers
+  - Town Clerk
+  - Town Treasurer
+  - Town Manager
+  representative_town_meeting:
+  - Selectboard
+  - Select Board Member
+  - Chair
+  - Vice Chair
+  - Town Meeting
+  - Moderator
+  - Town Meeting Member
+  - Town Officers
+  - Town Clerk
+  - Town Treasurer
+  - Town Manager
+statutes:
+- file: vt_17_055.md
+  source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055

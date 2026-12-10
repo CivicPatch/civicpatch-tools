@@ -191,7 +191,7 @@ allow the value. (Oregon: `county_court`, migration 265.)
 state's own pages write mapped to the role each must parse to. Run against local `shared`:
 
 ```bash
-cd ~/open-data && uv run --with-editable ~/civicpatch-tools/shared pytest -q tests/test_config.py
+cd ~/CivicPatch/open-data && uv run --with-editable ~/CivicPatch/civicpatch-tools/shared pytest -q tests/test_config.py
 ```
 
 **Done when:** the tests pass and the open-data PR is open.

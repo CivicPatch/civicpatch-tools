@@ -1,5 +1,6 @@
 """`law_versions` against real Postgres: one row per distinct text of a law, a re-read of the same text checked
-again, the last checked found within a window, and the newest of each law pipeline 2 reads.
+again, the last checked found within a window, and the versions pipeline 2 reads: those each place's latest
+pipeline 1 run read.
 
 Isolation: sentinel state 'zz' and a sentinel blob bucket, cleaned before and after each test.
 """
@@ -17,6 +18,7 @@ from database.law_versions import (
     get_law_version,
     get_newest_law_versions,
     insert_law_version,
+    record_law_versions_read,
     touch_law_version,
 )
 from database.users import SYSTEM_USER_ID
@@ -151,23 +153,70 @@ async def _law(ocdid: str, kind: LawKind) -> SavedLaw:
     return law
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_the_newest_versions_are_one_per_law_with_parts_in_place_of_their_table_of_contents():
-    run_id = await factories.collected_laws(_OCDID, days_ago=1)
-    charter = await _law(_OCDID, LawKind.CHARTER)
-    await factories.law_version(charter.id, run_id, _JANUARY)
-    newest_charter = await factories.law_version(charter.id, run_id, _JUNE)
-    statutes = await _law(_STATE_OCDID, LawKind.STATUTE)
-    await factories.law_version(statutes.id, run_id, _JANUARY)
+async def _part(law: SavedLaw, url: str, run_id: str) -> SavedLaw:
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/title-24", run_id)
+        part = await laws_db.insert_part(cur, law, url, run_id)
         await conn.commit()
-    part_version = await factories.law_version(part.id, run_id, _JANUARY)
+    return part
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_the_versions_read_are_the_places_latest_runs_with_its_states_statutes():
+    earlier = await factories.collected_laws(_OCDID, days_ago=40)
+    latest = await factories.collected_laws(_OCDID, days_ago=1)
+    other_run = await factories.collected_laws(_OTHER_OCDID, days_ago=1)
+    code = await _law(_OCDID, LawKind.CODE)
+    kept = await _part(code, "https://zz.gov/code/chapter-1", earlier)
+    dropped = await _part(code, "https://zz.gov/code/chapter-2", earlier)
+    kept_version = await factories.law_version(kept.id, earlier, _JANUARY)
+    dropped_version = await factories.law_version(dropped.id, earlier, _JANUARY)
+    statutes = await _law(_STATE_OCDID, LawKind.STATUTE)
+    statutes_version = await factories.law_version(statutes.id, latest, _JANUARY)
     other = await _law(_OTHER_OCDID, LawKind.CHARTER)
-    await factories.law_version(other.id, run_id, _JUNE)
+    other_version = await factories.law_version(other.id, other_run, _JUNE)
+    await record_law_versions_read(earlier, [kept_version, dropped_version])
+    await record_law_versions_read(latest, [kept_version, statutes_version])
+    await record_law_versions_read(other_run, [other_version])
 
-    newest = await get_newest_law_versions([_OCDID, _STATE_OCDID])
+    read = await get_newest_law_versions(_OCDID)
 
-    assert [version.id for version in newest] == [newest_charter, part_version]
+    assert [version.id for version in read] == [kept_version, statutes_version]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_later_run_that_recorded_nothing_leaves_the_last_ones_versions_read_and_a_rerun_records_once():
+    run_id = await factories.collected_laws(_OCDID, days_ago=40)
+    await factories.collected_laws(_OCDID, days_ago=1)
+    charter = await _law(_OCDID, LawKind.CHARTER)
+    version_id = await factories.law_version(charter.id, run_id, _JANUARY)
+    await record_law_versions_read(run_id, [version_id])
+    await record_law_versions_read(run_id, [version_id])
+
+    read = await get_newest_law_versions(_OCDID)
+
+    assert [version.id for version in read] == [version_id]
+    assert await _rows_recorded(run_id) == 1
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_version_deleted_since_the_run_is_skipped_and_the_rest_recorded():
+    run_id = await factories.collected_laws(_OCDID, days_ago=1)
+    charter = await _law(_OCDID, LawKind.CHARTER)
+    version_id = await factories.law_version(charter.id, run_id, _JANUARY)
+
+    await record_law_versions_read(run_id, [version_id, "00000000-0000-0000-0000-000000000000"])
+
+    assert await _rows_recorded(run_id) == 1
+
+
+async def _rows_recorded(run_id: str) -> int:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute("SELECT count(*) FROM pipeline_run_law_versions WHERE pipeline_run_id = %s", (run_id,))
+        row = await cur.fetchone()
+    assert row
+    return row[0]

@@ -1,0 +1,19 @@
+law_case: vt_ch003
+source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003
+name: Burlington city
+level: local
+expected: mayor_council
+why: The voters elect a Mayor apart from the City Councilors, who signs or vetoes
+  the Council's ordinances.
+choices:
+  mayor_council:
+  - Council
+  - Council Member
+  - Alder
+  - Office of the Mayor
+  - Mayor
+  council_manager:
+  - Council
+  - Council Member
+  - Alder
+  - Mayor

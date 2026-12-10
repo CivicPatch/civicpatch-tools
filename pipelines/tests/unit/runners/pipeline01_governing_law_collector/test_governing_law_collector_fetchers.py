@@ -11,6 +11,7 @@ from patchright.async_api import Error as BrowserError
 from pytest_httpx import HTTPXMock
 from runners.pipeline01_governing_law_collector import fetchers
 from runners.pipeline01_governing_law_collector.fetchers import browser, plain
+from runners.pipeline01_governing_law_collector.fetchers.pace import PAUSE_SECONDS
 import services.browser as shared_browser
 import services.polite as polite
 from runners.pipeline01_governing_law_collector.schemas import FetchedPage
@@ -24,7 +25,7 @@ _ROBOTS = "https://www.lanecountyor.gov/robots.txt"
 @pytest.fixture(autouse=True)
 def _fresh_host_state():
     polite._robots_by_origin.clear()
-    polite._next_request_by_host.clear()
+    polite._last_request_by_host.clear()
 
 
 def _no_robots(httpx_mock: HTTPXMock) -> None:
@@ -131,7 +132,7 @@ async def test_a_crawl_delay_past_the_cap_waits_the_cap(httpx_mock: HTTPXMock):
 
 
 @pytest.mark.asyncio
-async def test_a_host_with_no_crawl_delay_is_not_waited_on(httpx_mock: HTTPXMock):
+async def test_a_host_with_no_crawl_delay_waits_pipeline_1s_own_pause(httpx_mock: HTTPXMock):
     _no_robots(httpx_mock)
     httpx_mock.add_response(url=_CHARTER, text="law", is_reusable=True)
 
@@ -139,7 +140,8 @@ async def test_a_host_with_no_crawl_delay_is_not_waited_on(httpx_mock: HTTPXMock
         await plain.fetch(_CHARTER)
         await plain.fetch(_CHARTER)
 
-    slept.assert_not_awaited()
+    slept.assert_awaited_once()
+    assert PAUSE_SECONDS - 1 < slept.await_args.args[0] <= PAUSE_SECONDS
 
 
 @pytest.mark.asyncio
@@ -204,6 +206,17 @@ async def test_a_429_stays_refused(httpx_mock: HTTPXMock, url: str):
         await fetchers.fetch_plain_first(url)
 
     by_browser.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_429_keeps_the_hosts_word_on_when_to_ask_again(httpx_mock: HTTPXMock):
+    _no_robots(httpx_mock)
+    httpx_mock.add_response(url=_CHARTER, status_code=429, headers={plain.RETRY_AFTER_HEADER: "7"})
+
+    with pytest.raises(plain.RefusedByHost) as refused:
+        await plain.fetch(_CHARTER)
+
+    assert (refused.value.status_code, refused.value.retry_after) == (429, "7")
 
 
 @pytest.mark.asyncio
@@ -287,7 +300,7 @@ _HOP = "https://elsewhere.example.org/charter"
 
 
 def _obeying_except_the_hop(failure: Exception | None) -> AsyncMock:
-    async def obey_host(url: str) -> None:
+    async def obey_host(url: str, _pause_seconds: float) -> None:
         if url == _HOP and failure:
             raise failure
 

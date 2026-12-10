@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 import yaml
 from services.open_router.llm import MODELS_BY_TYPE
 from services.open_router.llm import run_prompt as run_together_prompt
+from runners.pipeline02_organizations_collector import sections
+from shared.schemas import LawKind
 
 # Providers must support `structured_outputs`, NOT merely `response_format` — run_prompt
 # sends a json_schema with strict=True. `response_format` alone only means json_object.
@@ -404,3 +406,20 @@ def sample_settings() -> tuple[int | None, int]:
     size = None if raw_size == ALL_CASES else int(raw_size)
     return size, int(os.environ.get(SAMPLE_SEED_ENV, "0"))
 
+
+
+def law_as_read(text: str, source_url: str) -> str:
+    """A charter as the role eval sends it: titled only when cut to its sections."""
+    read = text_as_read(text, source_url, LawKind.CHARTER)
+    return read if read == text else "# Charter\n\n" + read
+
+
+def text_as_read(text: str, source_url: str, kind: LawKind) -> str:
+    """As SELECT_SECTIONS reads one law: whole when it fits or its publisher has no section format,
+    else its government sections, the pick's free and repeatable stand-in."""
+    if sections.fits_whole(text):
+        return text
+    found = sections.split_sections([sections.GoverningLawPage(id="eval", source_url=source_url, kind=kind, text=text)])
+    if not found:
+        return text
+    return sections.joined(sections.keyword_sections(found))

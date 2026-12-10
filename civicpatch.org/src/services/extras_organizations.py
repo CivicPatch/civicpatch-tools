@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from shared.schemas import GovernmentForm, GoverningLawOrganizations, LawVersion
-from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
+from shared.utils.id_utils import parse_jurisdiction_ocdid
 from shared.utils.layered_config import MergedConfig, jurisdiction_config
 from shared.utils.statuses import ActivityType
 from services.law_organizations import apply_law_organizations
@@ -87,12 +87,11 @@ async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
     name = row[0] or ""
     government_form = GovernmentForm(row[1]) if row[1] else None
     parsed = parse_jurisdiction_ocdid(jurisdiction_ocdid)
-    places = [jurisdiction_ocdid, state_jurisdiction_ocdid(parsed.state)]
     configs = await get_jurisdiction_configs()
     jury_config = jurisdiction_config(configs, parsed.state, parsed.level)
     return CollectorConfig(
         name=name,
-        law_versions=await law_versions_db.get_newest_law_versions(places),
+        law_versions=await law_versions_db.get_newest_law_versions(jurisdiction_ocdid),
         jurisdiction_config=jury_config,
         government_form=government_form,
         government_form_choices=await government_form_service.government_form_choices(jurisdiction_ocdid),

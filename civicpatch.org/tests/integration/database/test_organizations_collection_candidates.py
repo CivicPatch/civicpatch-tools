@@ -14,6 +14,7 @@ import database.laws as laws_db
 from database.database import get_pool
 from database.governing_law import get_organizations_collection_candidates
 from database.issues import upsert_issue
+from database.law_versions import record_law_versions_read
 from database.pipeline_runs import has_unfinished_run
 from database.users import SYSTEM_USER_ID
 from shared.schemas import Law, LawKind
@@ -50,11 +51,13 @@ async def _wipe():
 
 
 async def _law_with_version(ocdid: str, kind: LawKind, run_id: str, first_seen_at: datetime) -> None:
+    """A law with one version, stored and read by the run."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         law = await laws_db.insert_law(cur, ocdid, Law(kind=kind, url=f"https://zz.gov/{kind.value}"), SYSTEM_USER_ID)
         await conn.commit()
-    await factories.law_version(law.id, run_id, first_seen_at)
+    version_id = await factories.law_version(law.id, run_id, first_seen_at)
+    await record_law_versions_read(run_id, [version_id])
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -104,13 +107,34 @@ async def test_a_place_pipeline_1_has_not_read_is_not_a_candidate_even_with_its_
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_newer_version_of_the_states_statutes_makes_a_place_due():
-    state_run = await factories.collected_laws(_STATE, days_ago=10)
-    await _law_with_version(_STATE, LawKind.STATUTE, state_run, _JUNE)
+async def test_a_newer_version_of_the_states_statutes_a_places_run_read_makes_it_due():
+    fresh_run = await factories.collected_laws(_FRESH_ORG, days_ago=5)
+    await _law_with_version(_STATE, LawKind.STATUTE, fresh_run, _JUNE)
 
     candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
 
     assert candidates == [_FRESH_ORG, _NEVER_ORG, _STALE_ORG]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_newer_version_the_places_latest_run_no_longer_read_makes_it_not_due():
+    earlier = await factories.collected_laws(_FRESH_ORG, days_ago=8)
+    latest = await factories.collected_laws(_FRESH_ORG, days_ago=5)
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        statutes = await laws_db.insert_law(cur, _STATE, Law(kind=LawKind.STATUTE, url="https://zz.gov/statutes"), SYSTEM_USER_ID)
+        kept = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-1", earlier)
+        dropped = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-2", earlier)
+        await conn.commit()
+    kept_version = await factories.law_version(kept.id, earlier, _JANUARY)
+    dropped_version = await factories.law_version(dropped.id, earlier, _JUNE)
+    await record_law_versions_read(earlier, [kept_version, dropped_version])
+    await record_law_versions_read(latest, [kept_version])
+
+    candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
+
+    assert candidates == [_NEVER_ORG, _STALE_ORG]
 
 
 @pytest.mark.integration

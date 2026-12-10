@@ -5,7 +5,7 @@ over a run's. With no form saved, the run carries on with every form's roles."""
 from typing import List
 
 import httpx
-from pydantic import ValidationError
+import requests
 import services.civicpatch_api as civicpatch_api
 import services.open_router.llm as open_router_llm
 import services.open_router.prompts as open_router_prompts
@@ -94,6 +94,8 @@ async def _asked(context: OrganizationsCollectorContext, logger: PipelineRunLogg
             content=f"{law}\n\n{question}",
         )
         return GovernmentFormAnswer.model_validate(response)
-    except ValidationError as error:
+    # What run_prompt raises once its retries are spent: an unreadable or missing answer, OpenRouter unreachable,
+    # and, as ValueError too, a law past the input limit or no OPEN_ROUTER_TOKEN.
+    except (ValueError, requests.RequestException) as error:
         logger.warning(f"government_form: unanswered, asking about every form: {type(error).__name__}")
         return None

@@ -52,6 +52,32 @@ def test_a_law_whose_host_refused_us_is_source_blocked():
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
 
 
+def test_a_refused_part_beside_stored_ones_is_source_blocked_naming_it():
+    refused_part = [TriedUrl(url="https://ecode360.com/print/MA2843?guid=1", reason=TriedReason.REFUSED)]
+
+    issue = governing_law_issue(_report(refused_part, law_version_ids=("part-row",)))
+
+    assert issue is not None
+    assert issue.issue_type == IssueType.SOURCE_BLOCKED
+    assert _stored(issue)["tried"] == [entry.model_dump(mode="json") for entry in refused_part]
+
+
+def test_a_part_that_could_not_be_read_beside_stored_ones_is_a_law_not_found():
+    failed_part = [TriedUrl(url="https://ecode360.com/print/MA2843?guid=2", reason=TriedReason.FAILED)]
+
+    issue = governing_law_issue(_report(failed_part, law_version_ids=("part-row",)))
+
+    assert issue is not None
+    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
+    assert _stored(issue)["missing"] == Missing.LAW
+
+
+def test_a_report_from_before_parts_were_tried_still_reads():
+    report = GoverningLawReport.model_validate({"law_version_ids": ["part-row"], "skipped_urls": ["https://x.gov/part"]})
+
+    assert governing_law_issue(report) is None
+
+
 def test_nothing_collected_is_missing_everything_even_with_no_law_to_try():
     issue = governing_law_issue(GoverningLawReport())
 

@@ -26,16 +26,16 @@ async def open_browser(playwright: Playwright, launch_args: list[str] | None = N
     )
 
 
-async def guard_hops(context: BrowserContext, first_url: str) -> list[polite.OffLimits]:
+async def guard_hops(context: BrowserContext, first_url: str, pause_seconds: float) -> list[polite.OffLimits]:
     """Every main-frame hop after `first_url` answers to robots.txt and the host's pace, and a page's other
     requests stay on the public web. The browser aborts a blocked hop with a bare error, so the returned list
     is how a caller still says why."""
     stopped: list[polite.OffLimits] = []
-    await context.route("**/*", partial(_guard, first_url, stopped))
+    await context.route("**/*", partial(_guard, first_url, pause_seconds, stopped))
     return stopped
 
 
-async def _guard(first_url: str, stopped: list[polite.OffLimits], route: Route) -> None:
+async def _guard(first_url: str, pause_seconds: float, stopped: list[polite.OffLimits], route: Route) -> None:
     request = route.request
     if not _is_main_navigation(request):
         await (route.continue_() if polite.is_public_web_url(request.url) else route.abort())
@@ -44,7 +44,7 @@ async def _guard(first_url: str, stopped: list[polite.OffLimits], route: Route) 
         await route.continue_()
         return
     try:
-        await polite.obey_host(request.url)
+        await polite.obey_host(request.url, pause_seconds)
     except polite.OffLimits as off_limits:
         stopped.append(off_limits)
         await route.abort()

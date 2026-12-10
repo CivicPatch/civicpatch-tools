@@ -118,7 +118,7 @@ async def test_a_charter_with_no_parts_is_stored_whole_with_its_file_under_its_l
 
 
 @pytest.mark.asyncio
-async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_skipped():
+async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_tried_with_why():
     pages: Pages = {
         _STATUTES.url: _html(_STATUTES.url, _STATUTE_TEXT + _links(_PARTS)),
         _PARTS[1]: _html(_PARTS[1], _STATUTE_TEXT),
@@ -130,7 +130,22 @@ async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_ski
     assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS
     assert [call.args[1] for call in api.store_law_version.await_args_list] == [f"part:{_PARTS[1]}"]
     assert api.store_law_version.await_args.args[4] == pages[_PARTS[1]].body
-    assert (context.data.law_version_ids, context.data.skipped_urls) == (["checked-1", "version-1"], [_PARTS[2]])
+    assert context.data.law_version_ids == ["checked-1", "version-1"]
+    assert context.data.tried == [TriedUrl(url=_PARTS[2], reason=TriedReason.REFUSED)]
+
+
+@pytest.mark.asyncio
+async def test_a_host_that_refuses_a_part_is_asked_for_no_more_of_the_laws_parts():
+    pages: Pages = {
+        _STATUTES.url: _html(_STATUTES.url, _STATUTE_TEXT + _links(_PARTS)),
+        _PARTS[0]: RefusedByHost(_PARTS[0], 403, challenged=True),
+    }
+
+    context, api = await _run([_STATUTES], pages, choice="statute")
+
+    assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS[:1]
+    api.store_law_version.assert_not_awaited()
+    assert context.data.tried == [TriedUrl(url=_PARTS[0], reason=TriedReason.CHALLENGED)]
 
 
 @pytest.mark.asyncio
@@ -154,12 +169,63 @@ async def test_a_page_that_is_not_the_law_it_was_saved_as_is_tried_and_the_other
 
 
 @pytest.mark.asyncio
-async def test_a_model_pick_of_most_links_is_not_trusted():
-    elsewhere = [f"https://stowe.gov/news/{n}" for n in (1, 2, 3)]
-    pages: Pages = {_CHARTER.url: _html(_CHARTER.url, _CHARTER_TEXT + _links(elsewhere))}
+async def test_a_model_pick_of_every_link_is_trusted():
+    chapters = [f"https://stowe.gov/laws/chapter-{n}" for n in (1, 2, 3)]
+    pages: Pages = {_CHARTER.url: _html(_CHARTER.url, _CHARTER_TEXT + _links(chapters))}
+    pages.update({url: _html(url, _CHARTER_TEXT) for url in chapters})
 
-    context, api = await _run([_CHARTER], pages, choice="charter", picked=["L0000", "L0001"])
+    context, api = await _run([_CHARTER], pages, choice="charter", picked=["L0000", "L0001", "L0002"])
 
-    assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.PARTS_UNPICKED)]
+    assert [call.args[2] for call in api.save_part.await_args_list] == chapters
+    assert context.data.tried == []
+
+
+@pytest.mark.asyncio
+async def test_a_sites_overview_of_its_codes_is_tried_not_stored_as_the_law():
+    overview = SavedLaw(id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://codelibrary.amlegal.com/codes/stowevt/latest/overview")
+    pages: Pages = {overview.url: _html(overview.url, _CHARTER_TEXT)}
+
+    context, api = await _run([overview], pages, choice="code")
+
+    assert context.data.tried == [TriedUrl(url=overview.url, reason=TriedReason.PARTS_UNPICKED)]
+    api.store_law_version.assert_not_awaited()
+
+
+_ECODE360 = SavedLaw(id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://ecode360.com/ST1234")
+_ECODE360_TOC = "https://ecode360.com/toc/ST1234"
+
+
+def _json(url: str, body: bytes) -> FetchedPage:
+    return FetchedPage(url=url, content_type="application/json", body=body, by_browser=False)
+
+
+@pytest.mark.asyncio
+async def test_an_ecode360_code_listing_no_chapters_is_tried_not_stored_as_the_law():
+    pages: Pages = {_ECODE360.url: _html(_ECODE360.url, _CHARTER_TEXT), _ECODE360_TOC: _json(_ECODE360_TOC, b'{"children": []}')}
+
+    context, api = await _run([_ECODE360], pages, choice="code")
+
+    assert context.data.tried == [TriedUrl(url=_ECODE360.url, reason=TriedReason.PARTS_UNPICKED)]
+    api.store_law_version.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_an_ecode360_listing_that_is_not_its_json_contents_is_tried_as_unread():
+    pages: Pages = {_ECODE360.url: _html(_ECODE360.url, _CHARTER_TEXT), _ECODE360_TOC: _json(_ECODE360_TOC, b"<html>busy</html>")}
+
+    context, api = await _run([_ECODE360], pages, choice="code")
+
+    assert context.data.tried == [TriedUrl(url=_ECODE360.url, reason=TriedReason.FAILED)]
+    api.store_law_version.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_page_a_site_reads_whole_is_stored_whole():
+    chapter = SavedLaw(id="charter-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CHARTER, url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003")
+    pages: Pages = {chapter.url: _html(chapter.url, _CHARTER_TEXT)}
+
+    context, api = await _run([chapter], pages, choice="charter")
+
     api.save_part.assert_not_awaited()
-
+    assert api.store_law_version.await_args.args[1] == chapter.id
+    assert context.data.tried == []

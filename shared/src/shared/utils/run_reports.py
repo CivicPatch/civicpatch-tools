@@ -51,7 +51,7 @@ class NoDetail(IssueDetail):
 class Missing(StrEnum):
     CHARTER = "charter"
     EVERYTHING = "everything"
-    # One of the place's laws could not be collected, while others were.
+    # One of the place's laws, or a part of one, could not be collected, while others were.
     LAW = "law"
     ROSTER = "roster"
 
@@ -95,9 +95,8 @@ class NavigationFailureDetail(IssueDetail):
 
 class GoverningLawReport(BaseModel):
     law_version_ids: List[str] = []
-    # Parts a host refused (403, 429), or that stayed empty even by browser. Never retried.
-    skipped_urls: List[str] = []
-    # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked.
+    # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked,
+    # and each part that could not be read.
     tried: List[TriedUrl] = []
     laws: List[Law] = []
 

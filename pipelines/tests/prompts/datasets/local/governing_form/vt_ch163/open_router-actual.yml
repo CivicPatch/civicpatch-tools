@@ -1,0 +1,8 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: The Selectboard shall constitute the legislative body of the Town of Westford
+    for all purposes required by statute

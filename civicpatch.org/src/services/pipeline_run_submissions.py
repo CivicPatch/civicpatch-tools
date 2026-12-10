@@ -1,13 +1,15 @@
 """What a collector run sends when it ends: its context and its model calls, in one zip. The calls are
-recorded and the run's issue filed, by `core.pipeline_run_issues`."""
+recorded, and a pipeline 1 run's law versions; the run's issue is filed by `core.pipeline_run_issues`."""
 
 import json
 import logging
 import shutil
 import zipfile
 
+from core.law_versions import versions_read
 from core.pipeline_run_issues import run_issue
 from database.issues import upsert_issue
+from database.law_versions import record_law_versions_read
 from database.llm_calls import record_calls
 from shared.utils.statuses import PipelineRunKind
 
@@ -23,6 +25,9 @@ async def handle_pipeline_run_submission(kind: PipelineRunKind, pipeline_run_id:
         with zipfile.ZipFile(zip_path) as zipf:
             context = json.loads(zipf.read(CONTEXT_FILE))
             costs = json.loads(zipf.read(COSTS_FILE))
+        law_version_ids = versions_read(kind, context)
+        if law_version_ids:
+            await record_law_versions_read(pipeline_run_id, law_version_ids)
         recorded = await record_calls(pipeline_run_id, costs["llm_costs"])
         logger.info(f"[{pipeline_run_id}] Recorded {recorded} LLM call(s)")
         issue = run_issue(kind, context)

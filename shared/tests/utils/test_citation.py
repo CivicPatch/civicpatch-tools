@@ -1,5 +1,5 @@
 """Clauses from plan 1's markdown of the Vermont charters (Newport ch. 7, Winooski ch. 19, Hyde
-Park ch. 225, Montpelier ch. 5) and Michigan's MCL 62.1 (Armada)."""
+Park ch. 225, Montpelier ch. 5, Shelburne ch. 147) and Michigan's MCL 62.1 (Armada)."""
 
 from shared.schemas import QuoteScope, SelectionMethod
 from shared.utils.citation import (
@@ -221,3 +221,23 @@ def test_with_no_method_the_role_must_still_be_named():
 
     assert supporting_quote(text, "The records of the Board", ["Village Clerk"], None) is None
 
+
+
+SHELBURNE = (
+    "- **§ 301. Elective officers**\n"
+    "The elective officers of the Town shall be: (1) five Selectboard members; (2) a Town Clerk; "
+    "(3) \\[Repealed.\\] (4) a Moderator; and (5) a First Constable."
+)
+
+
+def test_a_quote_without_the_texts_markdown_escapes_is_found_and_kept_as_stored():
+    locator = "(1) five Selectboard members; (2) a Town Clerk; (3) [Repealed.] (4) a Moderator"
+
+    quote = supporting_quote(SHELBURNE, locator, ["Selectboard"], None)
+
+    assert quote is not None
+    assert "\\[Repealed.\\]" in quote.text
+
+
+def test_a_quote_missing_a_character_is_still_not_found():
+    assert supporting_quote(SHELBURNE, "(3) [Repealed] (4)", ["Selectboard"], None) is None
