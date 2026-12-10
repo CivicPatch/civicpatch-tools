@@ -10,48 +10,21 @@ from database.changeset_predicates import (
     settings_join,
 )
 from database.database import get_pool
-from shared.schemas import GoverningLaw
-from shared.utils.statuses import PipelineRunKind
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
 
-class GoverningLawRow(BaseModel):
-    """One active jurisdiction, with what it has: None until a collector run has written it."""
-
-    jurisdiction_ocdid: str
-    name: str
-    # The place's own site from the registry; many places have none.
-    url: str | None
-    governing_law: GoverningLaw | None
-
-
-async def get_governing_law_row(jurisdiction_ocdid: str) -> GoverningLawRow | None:
+async def get_jurisdiction_name(jurisdiction_ocdid: str) -> str | None:
     """None for an unknown or inactive jurisdiction."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            """
-            SELECT jurisdiction_ocdid, data->>'name', data->>'url', extras_governing_law
-            FROM jurisdictions
-            WHERE jurisdiction_ocdid = %s AND status = 'active'
-            """,
+            "SELECT data->>'name' FROM jurisdictions WHERE jurisdiction_ocdid = %s AND status = 'active'",
             (jurisdiction_ocdid,),
         )
         row = await cur.fetchone()
     if row is None:
         return None
-    return GoverningLawRow(
-        jurisdiction_ocdid=row[0],
-        name=row[1] or "",
-        url=row[2] or None,
-        governing_law=GoverningLaw.model_validate(row[3]) if row[3] is not None else None,
-    )
-
-
-async def save_governing_law(cur, jurisdiction_ocdid: str, governing_law: GoverningLaw) -> None:
-    await cur.execute(
-        "UPDATE jurisdictions SET extras_governing_law = %s::jsonb WHERE jurisdiction_ocdid = %s",
-        (governing_law.model_dump_json(), jurisdiction_ocdid),
-    )
+    return row[0] or ""
 
 
 class CollectionCandidate(BaseModel):
@@ -59,14 +32,26 @@ class CollectionCandidate(BaseModel):
     name: str
 
 
+# A place's pipeline 1 run that ended well: its laws' versions are stored, or it found none to store.
+_LAW_COLLECTOR_SUCCEEDED = (
+    "SELECT 1 FROM pipeline_runs done WHERE done.jurisdiction_ocdid = j.jurisdiction_ocdid "
+    f"AND done.kind = '{PipelineRunKind.GOVERNING_LAW_COLLECTOR.value}' AND done.status = '{PipelineRunStatus.SUCCESS.value}'"
+)
+# The newest version of the place's laws and its state's, whatever kind: what pipeline 2 reads.
+_NEWEST_LAW_VERSION = (
+    "(SELECT max(v.first_seen_at) FROM law_versions v JOIN laws l ON l.id = v.law_id "
+    "WHERE l.jurisdiction_ocdid = j.jurisdiction_ocdid "
+    "OR l.jurisdiction_ocdid IN (SELECT s.jurisdiction_ocdid FROM jurisdictions s WHERE s.state = j.state AND s.level = 'state'))"
+)
+
+
 async def get_collection_candidates(state: str, limit: int | None, state_batch_id: str | None) -> list[CollectionCandidate]:
-    """Pipeline 1's: the state's places with no governing law yet, or one older than the cadence."""
+    """Pipeline 1's: the state's places it has not read, or not within the cadence."""
     return await _candidates(
         PipelineRunKind.GOVERNING_LAW_COLLECTOR,
         f"""
-        (j.extras_governing_law IS NULL
-         OR (j.extras_governing_law->>'collected_at')::timestamptz
-            < now() - make_interval(days => {due_after_days(PipelineRunKind.GOVERNING_LAW_COLLECTOR)}))
+        NOT EXISTS ({_LAW_COLLECTOR_SUCCEEDED}
+                    AND done.finished_at >= now() - make_interval(days => {due_after_days(PipelineRunKind.GOVERNING_LAW_COLLECTOR)}))
         """,
         {"state": state, "limit": limit, "state_batch_id": state_batch_id},
     )
@@ -75,16 +60,15 @@ async def get_collection_candidates(state: str, limit: int | None, state_batch_i
 async def get_organizations_collection_candidates(
     state: str, limit: int | None, state_batch_id: str | None
 ) -> list[CollectionCandidate]:
-    """Pipeline 2's: the state's places with a governing law stored and no answer read from it yet. A
-    pending pipeline 1 issue does not hold a place: pipeline 2 reads the law that was stored, and the
-    issue waits for a person."""
+    """Pipeline 2's: the state's places pipeline 1 has read, with a law version newer than the newest their
+    answer was read from, or with no answer yet. A pending pipeline 1 issue does not hold a place: pipeline 2
+    reads the versions that were stored, and the issue waits for a person."""
     return await _candidates(
         PipelineRunKind.ORGANIZATIONS_COLLECTOR,
-        """
-        j.extras_governing_law->>'kind' IN ('charter', 'general_law')
-        AND (j.extras_organizations IS NULL
-             OR (j.extras_organizations->'extras'->>'governing_law_collected_at')::timestamptz
-                < (j.extras_governing_law->>'collected_at')::timestamptz)
+        f"""
+        EXISTS ({_LAW_COLLECTOR_SUCCEEDED})
+        AND {_NEWEST_LAW_VERSION}
+            > COALESCE((j.extras_organizations->'extras'->>'newest_law_version_seen_at')::timestamptz, '-infinity')
         """,
         {"state": state, "limit": limit, "state_batch_id": state_batch_id},
     )

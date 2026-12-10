@@ -2,6 +2,7 @@
 answers it with the next state; the engine checks the answer against the graph."""
 
 import asyncio
+from datetime import datetime
 from typing import List
 
 import httpx
@@ -14,7 +15,7 @@ from runners.pipeline02_organizations_collector import verify as verify_rules
 from shared.utils import citation
 from shared.utils.cache_key import rules_source
 from runners.pipeline02_organizations_collector.input_hash import input_hash
-from ..role_asks import RoleAsk, governing_body_names, presiding_asks, role_asks
+from ..role_asks import RoleAsk, presiding_asks, role_asks
 from ..schemas import (
     FilledBy,
     GoverningSectionsResponse,
@@ -32,6 +33,7 @@ from shared.schemas import (
     GoverningLawOrganizationsExtras,
     GoverningLawPost,
     JurisdictionExtras,
+    LawVersion,
     PipelineRunLimits,
     Source,
 )
@@ -52,60 +54,64 @@ ASKS_PER_QUESTION = 2
 VERIFY_RULES = rules_source([verify_rules, citation])
 
 
-async def start(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
-    """With no form set, the questions would mix every form's organizations, so the form is asked first."""
-    config = context.data.config
-    if not config.government_form_choices:
-        return context, OrganizationsCollectorStep.SELECT_SECTIONS
-    chosen = await government_form.request_government_form(
-        context.pipeline_run_id,
-        context.data.jurisdiction_ocdid,
-        config.name,
-        config.government_form_choices,
-        config.jurisdiction_config,
-        client,
-        logger,
-    )
-    if chosen is None:
-        return context, OrganizationsCollectorStep.SELECT_SECTIONS
-    return _next(context, config=config.model_copy(update={"government_form": chosen})), OrganizationsCollectorStep.SELECT_SECTIONS
+async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context: OrganizationsCollectorContext, _client: httpx.AsyncClient) -> Step:
+    return context, OrganizationsCollectorStep.SELECT_SECTIONS
 
 
 async def select_sections(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
-    governing_law = context.data.config.governing_law
-    if governing_law is None or not governing_law.law_version_ids:
-        logger.info("no cached law to read")
+    """With no form set, the questions would mix every form's organizations, so the form is asked first."""
+    versions = context.data.config.law_versions
+    if not versions:
+        logger.info("no law version to read")
         return context, OrganizationsCollectorStep.WRITE
     pages = [
-        sections.GoverningLawPage.model_validate(
-            await civicpatch_api.get_law_version(client, logger, page_id)
-        )
-        for page_id in governing_law.law_version_ids
+        sections.GoverningLawPage.model_validate(await civicpatch_api.get_law_version(client, logger, version.id))
+        for version in versions
     ]
+    read = _next(context, governing_law_pages=pages)
+    if not context.data.config.government_form_choices:
+        return await _copied_or_asked(read, logger, client)
+    selected = await _selected_law(read, logger)
+    return _next(read, selected_governing_law_text=selected), OrganizationsCollectorStep.CHOOSE_FORM
+
+
+async def choose_form(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
+    chosen = await government_form.request_government_form(context, client, logger)
+    if chosen is None:
+        return await _copied_or_asked(context, logger, client)
+    config = context.data.config.model_copy(update={"government_form": chosen})
+    return await _copied_or_asked(_next(context, config=config), logger, client)
+
+
+async def _copied_or_asked(context: OrganizationsCollectorContext, logger: PipelineRunLogger, client: httpx.AsyncClient) -> Step:
+    """Another place's answer to the same law and questions is copied; else EXTRACT asks them."""
     config = context.data.config
-    law = sections.pages_by_kind(pages, governing_law, config.jurisdiction_config.governing_law)
+    pages = context.data.governing_law_pages
     asks = role_asks(config.jurisdiction_config, config.name, config.government_form)
     presiding = presiding_asks(config.jurisdiction_config, config.name, config.government_form)
-    hashed = input_hash(law, asks, presiding, ASKS_PER_QUESTION, VERIFY_RULES)
+    hashed = input_hash(sections.pages_by_kind(pages), asks, presiding, ASKS_PER_QUESTION, VERIFY_RULES)
     copied = await civicpatch_api.get_extras_organizations_by_input_hash(client, logger, context.pipeline_run_id, hashed)
     if copied is not None:
         logger.info(f"same law and questions as an answer already read: copying its {len(copied.posts)} posts")
         outcomes = RoleOutcomes(posts=with_page_ids(copied.posts, pages))
-        return _next(context, governing_law_pages=pages, input_hash=hashed, outcomes=outcomes), OrganizationsCollectorStep.WRITE
-    selected = [
-        f"{sections.PAGE_KIND_TITLES[kind]}\n\n{await _selected_governing_law_text(context, logger, kind_pages)}"
-        for kind, kind_pages in law
-    ]
+        return _next(context, input_hash=hashed, outcomes=outcomes), OrganizationsCollectorStep.WRITE
+    selected = context.data.selected_governing_law_text
+    if selected is None:
+        selected = await _selected_law(context, logger)
     logger.info(f"{len(asks)} roles to ask about, {len(presiding)} presiding candidates in one question")
     next_context = _next(
-        context,
-        governing_law_pages=pages,
-        selected_governing_law_text="\n\n".join(selected),
-        pending_asks=asks,
-        presiding_asks=presiding,
-        input_hash=hashed,
+        context, selected_governing_law_text=selected, pending_asks=asks, presiding_asks=presiding, input_hash=hashed
     )
     return next_context, OrganizationsCollectorStep.EXTRACT
+
+
+async def _selected_law(context: OrganizationsCollectorContext, logger: PipelineRunLogger) -> str:
+    """Each kind of law under its title, in `LAW_KIND_ORDER`."""
+    selected = [
+        f"{sections.LAW_KIND_TITLES[kind]}\n\n{await _selected_governing_law_text(context, logger, kind_pages)}"
+        for kind, kind_pages in sections.pages_by_kind(context.data.governing_law_pages)
+    ]
+    return "\n\n".join(selected)
 
 
 def with_page_ids(posts: List[GoverningLawPost], pages: List[sections.GoverningLawPage]) -> List[GoverningLawPost]:
@@ -247,15 +253,7 @@ async def _ask(context: OrganizationsCollectorContext, prompt_name: str, questio
 async def verify(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, _client: httpx.AsyncClient) -> Step:
     """Decides every role from all its answers so far; those with no quote yet go back to
     EXTRACT, unless the cap already stopped it."""
-    governing_law = context.data.config.governing_law
-    assert governing_law is not None, "SELECT_SECTIONS goes straight to WRITE when there is no law"
-    outcomes = verify_rules.role_outcomes(
-        context.data.claims,
-        context.data.governing_law_pages,
-        governing_law,
-        context.data.config.jurisdiction_config.governing_law,
-        ASKS_PER_QUESTION,
-    )
+    outcomes = verify_rules.role_outcomes(context.data.claims, context.data.governing_law_pages, ASKS_PER_QUESTION)
     asked = {claim.ask.role_id for claim in context.data.claims}
     logger.info(f"{len(outcomes.posts)} of {len(asked)} roles quoted from the law, {len(outcomes.re_ask)} to ask again")
     for line in verify_rules.role_summaries(context.data.claims, outcomes):
@@ -269,22 +267,13 @@ async def verify(_limits: PipelineRunLimits, logger: PipelineRunLogger, context:
     re_ask = [*outcomes.re_ask, *unanswered]
     if re_ask and not context.data.stopped_at_cost_cap:
         return _next(context, outcomes=outcomes, pending_asks=re_ask), OrganizationsCollectorStep.EXTRACT
-    # A capped run left roles unasked, so its unquoted charter proves nothing.
-    config = context.data.config
-    governing_bodies = governing_body_names(config.jurisdiction_config, config.name, config.government_form)
-    unquoted = [] if context.data.stopped_at_cost_cap else verify_rules.unquoted_charter_urls(
-        outcomes.posts, context.data.governing_law_pages, governing_law, config.jurisdiction_config.governing_law, governing_bodies
-    )
-    if unquoted:
-        logger.warning(f"no post quotes the charter, so the stored charter is not it: {', '.join(unquoted)}")
-    return _next(context, outcomes=outcomes, unquoted_charter_urls=unquoted), OrganizationsCollectorStep.WRITE
+    return _next(context, outcomes=outcomes), OrganizationsCollectorStep.WRITE
 
 
 async def write(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
     """No law read, nothing written: an empty list would claim the law establishes no posts."""
     outcomes = context.data.outcomes
-    governing_law = context.data.config.governing_law
-    if outcomes is None or governing_law is None:
+    if outcomes is None:
         logger.info("no law was read, so nothing is written")
         return context, PipelineRunStatus.SUCCESS
     if context.data.stopped_at_cost_cap:
@@ -292,13 +281,18 @@ async def write(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: 
     organizations = GoverningLawOrganizations(
         posts=outcomes.posts,
         extras=GoverningLawOrganizationsExtras(
-            governing_law_collected_at=governing_law.collected_at, input_hash=context.data.input_hash
+            newest_law_version_seen_at=newest_law_version_seen_at(context.data.config.law_versions),
+            input_hash=context.data.input_hash,
         ),
     )
     await civicpatch_api.patch_jurisdiction_extras(
         client, context.data.jurisdiction_ocdid, JurisdictionExtras(extras_organizations=organizations)
     )
     return _next(context, organizations=organizations), PipelineRunStatus.SUCCESS
+
+
+def newest_law_version_seen_at(versions: List[LawVersion]) -> datetime:
+    return max(version.first_seen_at for version in versions)
 
 
 async def send_error(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context: OrganizationsCollectorContext, _client: httpx.AsyncClient) -> Step:
@@ -308,6 +302,7 @@ async def send_error(_limits: PipelineRunLimits, _logger: PipelineRunLogger, con
 TRANSITION_MAP = {
     PipelineRunStatus.INIT: start,
     OrganizationsCollectorStep.SELECT_SECTIONS: select_sections,
+    OrganizationsCollectorStep.CHOOSE_FORM: choose_form,
     OrganizationsCollectorStep.EXTRACT: extract,
     OrganizationsCollectorStep.VERIFY: verify,
     OrganizationsCollectorStep.WRITE: write,

@@ -315,11 +315,7 @@ function JurisdictionPage({
               isEditing ? jurisdictionEditBlockedReason(jurisdictionBlockers) : null,
             )}
             ${isSignedIn
-              ? renderGoverningLaw(
-                  jurisdictionData?.extras_governing_law ?? null,
-                  jurisdictionData?.extras_organizations ?? null,
-                  publishedGroups,
-                )
+              ? renderGoverningLaw(jurisdictionData?.extras_organizations ?? null, publishedGroups)
               : nothing}
             ${isSignedIn ? renderLaws(lawsState.laws, !!permissions.can_write_config, lawsState.writing, lawsState.error, lawsState.handlers) : nothing}
             ${countyLocalities}

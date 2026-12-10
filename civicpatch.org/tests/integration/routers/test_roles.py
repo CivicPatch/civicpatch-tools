@@ -149,7 +149,7 @@ _APPOINTED_CLERK = json.dumps({
                "sources": [{"url": "https://example.gov/clerk", "note": "the board appoints a clerk",
                             "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
                "extras": {"selection_method": "appointed"}}],
-    "extras": {"governing_law_collected_at": "2026-12-04T00:00:00Z"},
+    "extras": {"newest_law_version_seen_at": "2026-12-04T00:00:00Z"},
 })
 
 

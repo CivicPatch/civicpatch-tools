@@ -504,21 +504,21 @@ def _as(client, role):
 
 @pytest.mark.unit
 def test_a_collector_run_is_told_its_kinds_config_and_its_cap(service_client):
-    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", governing_law=None, laws=[]))
+    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", laws=[]))
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "pipeline_run_cap_usd": "0.5000", "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,
     }), patch.dict("routers.api.pipeline_runs.COLLECTOR_CONFIGS", {PipelineRunKind.GOVERNING_LAW_COLLECTOR: collector_config}):
         response = service_client.get(f"/pipeline_runs/{TEST_CHANGESET_ID}/collector_config")
 
     assert response.status_code == 200, response.text
-    assert response.json() == {"name": "Stowe town", "governing_law": None, "laws": [], "pipeline_run_cap_usd": "0.5000"}
+    assert response.json() == {"name": "Stowe town", "laws": [], "pipeline_run_cap_usd": "0.5000"}
     collector_config.assert_awaited_once_with(TEST_OCDID)
 
 
 @pytest.mark.unit
 def test_a_collector_run_gets_its_laws_with_the_ids_it_stores_under(service_client):
     saved = SavedLaw(id="row-1", jurisdiction_ocdid=TEST_OCDID, kind=LawKind.CODE, url="https://library.municode.com/vt/stowe", added_by_user_id="user-1")
-    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", governing_law=None, laws=[saved]))
+    collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", laws=[saved]))
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "pipeline_run_cap_usd": "0.5000", "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,
     }), patch.dict("routers.api.pipeline_runs.COLLECTOR_CONFIGS", {PipelineRunKind.GOVERNING_LAW_COLLECTOR: collector_config}):
@@ -535,7 +535,7 @@ def test_a_people_run_is_told_the_posts_its_governing_law_establishes(service_cl
         sources=[Source(url="https://example.gov/charter", note="five members", extras=SourceExtras(law_version_id="charter", matched_in=QuoteScope.SENTENCE))],
     )
     organizations = GoverningLawOrganizations(
-        posts=[member], extras=GoverningLawOrganizationsExtras(governing_law_collected_at=datetime(2026, 10, 22, tzinfo=timezone.utc))
+        posts=[member], extras=GoverningLawOrganizationsExtras(newest_law_version_seen_at=datetime(2026, 10, 22, tzinfo=timezone.utc))
     )
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "arguments_json": {}, "pipeline_run_cap_usd": None,
@@ -578,7 +578,7 @@ def test_a_people_run_started_without_the_cache_is_given_no_published_pages(serv
 @pytest.mark.parametrize("stored", [True, False])
 def test_an_organizations_run_finds_an_answer_by_its_input_hash(service_client, stored):
     organizations = GoverningLawOrganizations(
-        posts=[], extras=GoverningLawOrganizationsExtras(governing_law_collected_at=datetime(2026, 10, 22, tzinfo=timezone.utc), input_hash="7c21")
+        posts=[], extras=GoverningLawOrganizationsExtras(newest_law_version_seen_at=datetime(2026, 10, 22, tzinfo=timezone.utc), input_hash="7c21")
     )
     found = AsyncMock(return_value=organizations if stored else None)
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={"jurisdiction_ocdid": TEST_OCDID}), patch(

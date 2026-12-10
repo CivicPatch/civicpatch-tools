@@ -3,12 +3,9 @@ from pydantic import ValidationError
 from shared.schemas import GovernmentForm, JurisdictionLevel, Role, SelectionMethod
 from shared.utils.government_forms import DerivedOrganization, default_organization_name
 from shared.utils.layered_config import (
-    Classification,
     ConfigFile,
     ConfigRole,
-    GoverningLawConfig,
     GovernmentFormConfig,
-    allowed_classifications,
     allowed_government_forms,
     check_roles_distinct_across,
     config_path_layer,
@@ -20,7 +17,6 @@ from shared.utils.layered_config import (
     level_government_forms,
     with_law_selection_methods,
     merged_config,
-    resolve_classification,
     resolve_government_form,
 )
 
@@ -403,96 +399,11 @@ def test_allowed_forms_come_back_in_the_enums_order_whatever_the_file_order():
     ]
 
 
-_VERMONT_GOVERNING_LAW = {
-    "charter_terms": ["Charter"],
-    "classifications": {
-        "town": {
-            "lsad": ["town", "city"],
-            "governed_by": "charter_or_general_law",
-        },
-        "village": {
-            "lsad": ["village"],
-            "governed_by": "charter_or_general_law",
-        },
-    },
-}
+def test_a_state_file_still_carrying_a_governing_law_block_parses_without_it():
+    """open-data drops the block in its own change; until then a file with one still loads."""
+    state = ConfigFile.model_validate({"governing_law": {"charter_terms": ["Charter"], "classifications": {}}})
 
-# "city" cannot tell a home-rule city from a Type A one, so neither lists it.
-_TEXAS_GOVERNING_LAW = GoverningLawConfig(
-    charter_terms=["Home Rule Charter", "Charter"],
-    classifications={
-        "home_rule": Classification(governed_by="charter"),
-        "type_a": Classification(governed_by="general_law"),
-    },
-)
-
-
-def test_a_state_file_carries_its_governing_law_into_the_merge():
-    state = ConfigFile.model_validate({"governing_law": _VERMONT_GOVERNING_LAW})
-
-    governing_law = merged_config(_LEVEL, state).governing_law
-
-    assert governing_law == GoverningLawConfig.model_validate(_VERMONT_GOVERNING_LAW)
-
-
-def test_a_state_file_still_listing_statute_urls_parses_without_them():
-    listed = {"lsad": ["town"], "governed_by": "general_law", "general_law": ["https://zz.gov/statutes/1"]}
-
-    classification = Classification.model_validate(listed)
-
-    assert classification == Classification(lsad=["town"], governed_by="general_law")
-
-
-def test_an_lsad_allows_the_classifications_that_list_it():
-    governing_law = GoverningLawConfig.model_validate(_VERMONT_GOVERNING_LAW)
-
-    assert allowed_classifications(governing_law, "Stowe town") == ["town"]
-    assert allowed_classifications(governing_law, "Woodstock village") == ["village"]
-    assert allowed_classifications(governing_law, "Unknown gore") == []
-
-
-def test_one_allowed_classification_decides_it_and_none_leaves_it_unknown():
-    governing_law = GoverningLawConfig.model_validate(_VERMONT_GOVERNING_LAW)
-
-    assert resolve_classification(governing_law, "Stowe town", None) == "town"
-    assert resolve_classification(_TEXAS_GOVERNING_LAW, "Abbott city", None) is None
-
-
-def test_a_saved_classification_beats_the_lsad():
-    assert resolve_classification(_TEXAS_GOVERNING_LAW, "Abbott city", "type_a") == "type_a"
-
-
-def test_an_lsad_is_in_one_classification():
-    with pytest.raises(ValidationError, match="lsad 'town' is in two classifications"):
-        GoverningLawConfig(
-            charter_terms=["Charter"],
-            classifications={
-                "town": Classification(lsad=["town"], governed_by="general_law"),
-                "city": Classification(lsad=["town", "city"], governed_by="general_law"),
-            },
-        )
-
-
-def test_governing_law_stays_out_of_a_levels_file():
-    level = _LEVEL.model_copy(update={"governing_law": GoverningLawConfig(charter_terms=["Charter"])})
-
-    with pytest.raises(ValueError, match="governing law belongs in a state's file"):
-        merged_config(level, None)
-
-
-def test_each_level_takes_its_own_states_governing_law():
-    local_law = GoverningLawConfig(charter_terms=["Charter"])
-    county_law = GoverningLawConfig(charter_terms=["County Charter"])
-    configs = {
-        "data_source/local/config.yml": _LEVEL,
-        "data_source/counties/config.yml": _LEVEL,
-        "data_source/tx/local/config.yml": ConfigFile(governing_law=local_law),
-        "data_source/tx/counties/config.yml": ConfigFile(governing_law=county_law),
-    }
-
-    assert jurisdiction_config(configs, "tx", JurisdictionLevel.LOCAL).governing_law == local_law
-    assert jurisdiction_config(configs, "tx", JurisdictionLevel.COUNTIES).governing_law == county_law
-
+    assert merged_config(_LEVEL, state) == merged_config(_LEVEL, None)
 
 
 def test_a_forms_role_label_may_be_an_alias_of_a_role():

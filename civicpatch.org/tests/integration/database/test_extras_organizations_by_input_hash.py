@@ -21,7 +21,7 @@ def _organizations(collected_at: str, label: str) -> str:
     return json.dumps({
         "posts": [{"role": "member", "label": label, "organization_id": "Selectboard", "maximum_memberships": 3,
                    "sources": [{"url": "https://example.gov/24/033", "note": "three members", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}]}],
-        "extras": {"governing_law_collected_at": collected_at, "input_hash": _HASH},
+        "extras": {"newest_law_version_seen_at": collected_at, "input_hash": _HASH},
     })
 
 

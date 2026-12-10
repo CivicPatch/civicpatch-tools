@@ -122,7 +122,7 @@ def _post(organization: str, role: str = "member") -> GoverningLawPost:
 def _answer(*posts: GoverningLawPost) -> GoverningLawOrganizations:
     return GoverningLawOrganizations(
         posts=list(posts),
-        extras=GoverningLawOrganizationsExtras(governing_law_collected_at=datetime(2026, 11, 24, tzinfo=timezone.utc)),
+        extras=GoverningLawOrganizationsExtras(newest_law_version_seen_at=datetime(2026, 11, 24, tzinfo=timezone.utc)),
     )
 
 

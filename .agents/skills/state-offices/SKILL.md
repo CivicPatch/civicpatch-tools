@@ -178,10 +178,7 @@ Oregon's two and `shared/src/shared/utils/layered_config.py` (the models) before
    - A form with no `suffixes` applies only where it is saved on the jurisdiction in cp.org
      (Portland's `mayor_council`): set `extras_government_form` there, never by a PR.
    - Every suffix from `add-new-state`'s dry-run needs a form (`test_every_suffix_has_a_form_of_the_states_own`).
-3. **`governing_law.classifications`**: per class, its `lsad`, `governed_by` (a `GovernedBy`
-   value, from the research's layers) and `general_law` (the statute urls); `charter_terms` lists
-   what the state calls a charter.
-4. **Comments** cite the law for each form, organization and role, and say what is left out and
+3. **Comments** cite the law for each form, organization and role, and say what is left out and
    why (top of Oregon's files).
 
 **A form no `GovernmentForm` value fits** is a code change in civicpatch-tools first: the enum

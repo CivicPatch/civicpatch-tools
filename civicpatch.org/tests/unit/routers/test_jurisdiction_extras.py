@@ -1,7 +1,5 @@
 """`PATCH /api/v1/jurisdictions/{ocdid}`: cp.org's own fields, one permission rule for all of them."""
 
-from datetime import datetime, timezone
-
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -14,7 +12,8 @@ from lib.auth import get_optional_user
 from routers.api import jurisdictions as jurisdictions_router
 from schemas.common import Identity, UserRole
 from schemas.jurisdictions import JurisdictionDetailsFields
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GovernmentForm
+from core.government_form_source import FormSourceRefused
+from shared.schemas import GovernmentForm, RunFormSource
 
 pytestmark = pytest.mark.unit
 
@@ -26,12 +25,12 @@ ORGANIZATIONS = {
         "extras": {"selection_method": "elected_by_voters"},
         "sources": [{"url": "https://example.gov/charter", "note": "The vice mayor shall be elected", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
     }],
-    "extras": {"governing_law_collected_at": "2026-10-19T00:00:00Z"},
+    "extras": {"newest_law_version_seen_at": "2026-10-19T00:00:00Z"},
 }
-GOVERNING_LAW = GoverningLaw(
-    kind=GoverningLawKind.CHARTER, classification=None, found_by=FoundBy.LAWS,
-    collected_at=datetime(2026, 10, 19, tzinfo=timezone.utc), cost_usd=None,
-)
+RUN_SOURCE = {
+    "pipeline_run_id": "run-1",
+    "quote": {"url": "https://example.gov/charter", "note": "The mayor shall be elected", "extras": {"law_version_id": "p1", "matched_in": "sentence"}},
+}
 
 
 def _person(role: UserRole):
@@ -55,7 +54,7 @@ def _patch(client, identity, body, raises=None):
     client.app.dependency_overrides[get_optional_user] = identity
     details = JurisdictionDetailsFields(
         government_form=None, government_form_options=[], open_pull_request_url=None,
-        extras_government_form=None, extras_governing_law=None, extras_organizations=None, laws=[],
+        extras_government_form=None, extras_organizations=None, laws=[],
     )
     with patch.object(
         jurisdiction_extras_service, "save_jurisdiction_extras", new=AsyncMock(side_effect=raises)
@@ -87,12 +86,21 @@ def test_a_maintainer_saves_the_government_form_as_themselves(client):
     assert (jurisdiction_ocdid, extras.extras_government_form, user_id) == (OCDID, GovernmentForm.MAYOR_COUNCIL, "user-789")
 
 
-def test_a_maintainers_governing_law_is_recorded_as_found_by_them(client):
-    body = {"extras_governing_law": GOVERNING_LAW.model_dump(mode="json")}
+def test_a_run_sends_its_form_with_the_quote_it_read_it_from(client):
+    body = {"extras_government_form": "mayor_council", "extras_government_form_source": RUN_SOURCE}
 
-    _, mock_save = _patch(client, _person(UserRole.MAINTAINERS), body)
+    response, mock_save = _patch(client, _service_key, body)
 
-    assert _saved(mock_save)[1].extras_governing_law.found_by == FoundBy.MAINTAINER
+    assert response.status_code == 200, response.text
+    _, extras, user_id = _saved(mock_save)
+    assert (extras.extras_government_form_source, user_id) == (RunFormSource.model_validate(RUN_SOURCE), None)
+
+
+def test_a_source_without_its_form_is_refused(client):
+    response, mock_save = _patch(client, _service_key, {"extras_government_form_source": RUN_SOURCE})
+
+    assert response.status_code == 422
+    mock_save.assert_not_awaited()
 
 
 def test_a_contributor_cannot_edit(client):
@@ -116,6 +124,8 @@ def test_an_empty_null_or_unknown_field_is_refused(client, body):
         (government_form_service.UnknownJurisdiction(OCDID), 404),
         (extras_organizations_service.UnknownJurisdiction(OCDID), 404),
         (government_form_service.GovernmentFormNotAtLevel("no"), 422),
+        (FormSourceRefused("no source"), 422),
+        (government_form_service.SetByPerson(OCDID), 409),
         (extras_organizations_service.UnknownRole("collector-of-taxes"), 422),
     ],
 )

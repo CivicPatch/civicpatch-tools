@@ -1,18 +1,22 @@
-"""Who is due for organizations collection: has a governing law, no organizations or
-stale ones, never without a governing law, never a state; least recently tried first.
-Real Postgres: the jsonb dates and the run join are SQL.
+"""Who is due for organizations collection: read by pipeline 1, with a law version, its own or its state's,
+newer than the newest its answer was read from, or with no answer yet; never a state; least recently tried
+first. Real Postgres: the jsonb date, the version and run joins are SQL.
 
 Isolation: sentinel state 'zz', cleaned before and after.
 """
 
 import json
+from datetime import datetime, timezone
 
 import pytest
 import pytest_asyncio
+import database.laws as laws_db
 from database.database import get_pool
 from database.governing_law import get_organizations_collection_candidates
 from database.issues import upsert_issue
 from database.pipeline_runs import has_unfinished_run
+from database.users import SYSTEM_USER_ID
+from shared.schemas import Law, LawKind
 from shared.utils.statuses import PipelineRunKind
 
 from tests.integration import factories
@@ -20,20 +24,15 @@ from tests.integration import factories
 _NEVER_ORG = "ocd-jurisdiction/country:us/state:zz/place:zz_never_org/government"
 _STALE_ORG = "ocd-jurisdiction/country:us/state:zz/place:zz_stale_org/government"
 _FRESH_ORG = "ocd-jurisdiction/country:us/state:zz/place:zz_fresh_org/government"
-_NO_LAW = "ocd-jurisdiction/country:us/state:zz/place:zz_no_law/government"
+_UNREAD = "ocd-jurisdiction/country:us/state:zz/place:zz_unread/government"
 _STATE = "ocd-jurisdiction/country:us/state:zz/government"
-_ALL = [_NEVER_ORG, _STALE_ORG, _FRESH_ORG, _NO_LAW, _STATE]
+_ALL = [_NEVER_ORG, _STALE_ORG, _FRESH_ORG, _UNREAD, _STATE]
+_JANUARY = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_JUNE = datetime(2026, 6, 1, tzinfo=timezone.utc)
 
 
-def _governing_law(collected_at: str, kind: str = "charter") -> str:
-    return json.dumps({
-        "kind": kind, "classification": "town", "found_by": "classification",
-        "law_version_ids": [], "collected_at": collected_at, "cost_usd": None,
-    })
-
-
-def _organizations(governing_law_collected_at: str) -> str:
-    return json.dumps({"posts": [], "extras": {"governing_law_collected_at": governing_law_collected_at}})
+def _organizations(newest_law_version_seen_at: datetime) -> str:
+    return json.dumps({"posts": [], "extras": {"newest_law_version_seen_at": newest_law_version_seen_at.isoformat()}})
 
 
 async def _wipe():
@@ -43,9 +42,19 @@ async def _wipe():
             "DELETE FROM pipeline_run_issues WHERE pipeline_run_id IN (SELECT id FROM pipeline_runs WHERE jurisdiction_ocdid = ANY(%s))",
             (_ALL,),
         )
+        await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
+        await cur.execute("DELETE FROM blobs WHERE bucket = %s", (factories.LAW_TEXT_BUCKET,))
         await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
         await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
         await conn.commit()
+
+
+async def _law_with_version(ocdid: str, kind: LawKind, run_id: str, first_seen_at: datetime) -> None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        law = await laws_db.insert_law(cur, ocdid, Law(kind=kind, url=f"https://zz.gov/{kind.value}"), SYSTEM_USER_ID)
+        await conn.commit()
+    await factories.law_version(law.id, run_id, first_seen_at)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -53,32 +62,29 @@ async def _seeded():
     await _wipe()
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        for ocdid, level, law, orgs in [
-            # Has governing law, no organizations yet → candidate
-            (_NEVER_ORG, "local", _governing_law("2026-01-01T00:00:00Z"), None),
-            # Has organizations but older than governing law → candidate
-            (_STALE_ORG, "local", _governing_law("2026-06-01T00:00:00Z"), _organizations("2020-01-01T00:00:00Z")),
-            # Has organizations as new as governing law → not a candidate
-            (_FRESH_ORG, "local", _governing_law("2026-01-01T00:00:00Z"), _organizations("2026-01-01T00:00:00Z")),
-            # No governing law → not a candidate
-            (_NO_LAW, "local", None, None),
-            # State level → not a candidate
-            (_STATE, "state", None, None),
+        for ocdid, level, orgs in [
+            (_NEVER_ORG, "local", None),
+            (_STALE_ORG, "local", _organizations(_JANUARY)),
+            (_FRESH_ORG, "local", _organizations(_JANUARY)),
+            (_UNREAD, "local", None),
+            (_STATE, "state", None),
         ]:
             await cur.execute(
-                """INSERT INTO jurisdictions
-                   (jurisdiction_ocdid, state, level, data, extras_governing_law, extras_organizations, updated_at)
-                   VALUES (%s, 'zz', %s, %s, %s, %s, now())""",
-                (ocdid, level, json.dumps({"name": ocdid}), law, orgs),
+                """INSERT INTO jurisdictions (jurisdiction_ocdid, state, level, data, extras_organizations, updated_at)
+                   VALUES (%s, 'zz', %s, %s, %s, now())""",
+                (ocdid, level, json.dumps({"name": ocdid}), orgs),
             )
         await conn.commit()
+    for ocdid, charter_seen_at in [(_NEVER_ORG, _JANUARY), (_STALE_ORG, _JUNE), (_FRESH_ORG, _JANUARY)]:
+        run_id = await factories.collected_laws(ocdid, days_ago=10)
+        await _law_with_version(ocdid, LawKind.CHARTER, run_id, charter_seen_at)
     yield
     await _wipe()
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_place_with_no_answer_and_one_with_a_stale_answer_are_due():
+async def test_a_place_with_no_answer_and_one_with_a_newer_law_version_are_due():
     candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
 
     assert candidates == [_NEVER_ORG, _STALE_ORG]
@@ -86,11 +92,25 @@ async def test_a_place_with_no_answer_and_one_with_a_stale_answer_are_due():
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_jurisdiction_without_governing_law_is_not_a_candidate():
+async def test_a_place_pipeline_1_has_not_read_is_not_a_candidate_even_with_its_states_statutes():
+    state_run = await factories.collected_laws(_STATE, days_ago=10)
+    await _law_with_version(_STATE, LawKind.STATUTE, state_run, _JANUARY)
+
     candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
 
-    assert _NO_LAW not in candidates
+    assert _UNREAD not in candidates
     assert _STATE not in candidates
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_newer_version_of_the_states_statutes_makes_a_place_due():
+    state_run = await factories.collected_laws(_STATE, days_ago=10)
+    await _law_with_version(_STATE, LawKind.STATUTE, state_run, _JUNE)
+
+    candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
+
+    assert candidates == [_FRESH_ORG, _NEVER_ORG, _STALE_ORG]
 
 
 @pytest.mark.integration

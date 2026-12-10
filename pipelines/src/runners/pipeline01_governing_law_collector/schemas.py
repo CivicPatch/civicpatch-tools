@@ -3,8 +3,7 @@ from typing import List, Optional
 
 from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, ConfigDict, Field
-from shared.schemas import GoverningLaw, SavedLaw
-from shared.utils.layered_config import GoverningLawConfig
+from shared.schemas import SavedLaw
 from shared.utils.run_reports import GoverningLawReport
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.statuses import PipelineRunStatus
@@ -19,8 +18,6 @@ class GoverningLawCollectorConfig(BaseModel):
     name: str
     # Read by the engine, as the scrape's is; None inherits `pipeline.yml`'s default.
     pipeline_run_cap_usd: Optional[Decimal] = None
-    # The state's merged block, read for the place's classification; None for a state that has none yet.
-    governing_law: Optional[GoverningLawConfig]
     # The place's own laws, then its state's.
     laws: list[SavedLaw]
 
@@ -51,10 +48,7 @@ class LawParts(BaseModel):
 class GoverningLawCollectorData(GoverningLawReport):
     jurisdiction_ocdid: str
     config: GoverningLawCollectorConfig
-    # The place's classification in its state's config, which pipeline 2 reads; None where the state has none.
-    classification: Optional[str] = None
     law_parts: List[LawParts] = []
-    governing_law: Optional[GoverningLaw] = None
 
 
 class GoverningLawCollectorContext(PipelineRunContext[GoverningLawCollectorData, GoverningLawCollectorState]):

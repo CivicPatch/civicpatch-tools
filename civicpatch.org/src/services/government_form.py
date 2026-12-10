@@ -2,7 +2,6 @@
 import database.changesets as changesets_db
 import database.government_forms as government_forms_db
 import services.extras_organizations as extras_organizations_service
-import services.governing_law as governing_law_service
 import services.laws as laws_service
 import database.jurisdiction_configs as jurisdiction_configs_db
 import database.jurisdictions as jurisdictions_db
@@ -17,7 +16,7 @@ from database.database import get_pool
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from schemas.jurisdictions import GovernmentFormSummary, JurisdictionDetailsFields
-from shared.schemas import GovernmentForm, JurisdictionLevel
+from shared.schemas import GovernmentForm, GovernmentFormSource, JurisdictionLevel, RunFormSource
 from shared.utils.government_forms import (
     GOVERNMENT_FORM_DESCRIPTIONS,
     government_form_name,
@@ -116,9 +115,16 @@ class GovernmentFormNotAtLevel(Exception):
     pass
 
 
-async def set_government_form(jurisdiction_ocdid: str, government_form: GovernmentForm, user_id: str | None) -> None:
-    """Saved over whatever was there, then the form's organizations built as a config merge builds
-    them: created where missing, never renamed or removed. `user_id` is None for the service key."""
+class SetByPerson(Exception):
+    """A run's form would replace the one a person set."""
+
+
+async def set_government_form(
+    jurisdiction_ocdid: str, government_form: GovernmentForm, source: GovernmentFormSource, user_id: str | None
+) -> None:
+    """Saved over whatever was there but a person's when a run sends it, then the form's organizations built
+    as a config merge builds them: created where missing, never renamed or removed. `user_id` is None for the
+    service key."""
     jurisdiction = await _checked(jurisdiction_ocdid, government_form)
     layer = government_forms_db.config_layer(jurisdiction)
     assert layer is not None, "_checked refuses a state, which has no government form"
@@ -126,8 +132,9 @@ async def set_government_form(jurisdiction_ocdid: str, government_form: Governme
     saved = jurisdiction.model_copy(update={"government_form": government_form})
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        await government_forms_db.save_government_form(cur, jurisdiction_ocdid, government_form)
-        await _record_government_form(cur, jurisdiction, government_form, user_id)
+        if not await government_forms_db.save_government_form(cur, jurisdiction_ocdid, government_form, source):
+            raise SetByPerson(f"{jurisdiction_ocdid}'s government form was set by a person; a run does not replace it")
+        await _record_government_form(cur, jurisdiction, government_form, source, user_id)
         await _ensure_organizations(cur, configs, *layer, [saved])
 
 
@@ -142,8 +149,10 @@ async def _checked(jurisdiction_ocdid: str, government_form: GovernmentForm) -> 
 
 
 async def _record_government_form(
-    cur, jurisdiction: GovernmentFormInputs, government_form: GovernmentForm, user_id: str | None
+    cur, jurisdiction: GovernmentFormInputs, government_form: GovernmentForm, source: GovernmentFormSource, user_id: str | None
 ) -> None:
+    """A run's quote is kept in the log, as a person's reason for a claim is."""
+    sources = [source.quote.model_dump(mode="json")] if isinstance(source, RunFormSource) else []
     await record_change(
         cur,
         ActivityType.EDIT_JURISDICTION,
@@ -154,7 +163,7 @@ async def _record_government_form(
             entity_id=jurisdiction.jurisdiction_ocdid,
             subject=jurisdiction.name,
             fields=[
-                FieldChange(field="government_form", before=jurisdiction.government_form, after=government_form)
+                FieldChange(field="government_form", before=jurisdiction.government_form, after=government_form, sources=sources)
             ],
         ),
     )
@@ -169,7 +178,6 @@ async def jurisdiction_details_fields(jurisdiction_ocdid: str) -> JurisdictionDe
         open_pull_request_url=waiting.pull_request_url if waiting else None,
         # The column as saved; `government_form` is the resolved one, which config can decide.
         extras_government_form=saved.government_form if saved else None,
-        extras_governing_law=await governing_law_service.get_governing_law(jurisdiction_ocdid),
         extras_organizations=await extras_organizations_service.get_extras_organizations(jurisdiction_ocdid),
         laws=await laws_service.get_laws(jurisdiction_ocdid),
     )

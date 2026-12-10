@@ -94,8 +94,7 @@ class NavigationFailureDetail(IssueDetail):
 
 
 class GoverningLawReport(BaseModel):
-    charter_law_version_ids: List[str] = []
-    general_law_version_ids: List[str] = []
+    law_version_ids: List[str] = []
     # Parts a host refused (403, 429), or that stayed empty even by browser. Never retried.
     skipped_urls: List[str] = []
     # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked.
@@ -104,7 +103,7 @@ class GoverningLawReport(BaseModel):
 
     @property
     def stored_anything(self) -> bool:
-        return bool(self.charter_law_version_ids or self.general_law_version_ids)
+        return bool(self.law_version_ids)
 
     @property
     def blocked(self) -> bool:
@@ -132,8 +131,6 @@ class OrganizationsRunReport(BaseModel):
     # The run's cap was reached before every question was asked; `cost_cap` says what was left.
     stopped_at_cost_cap: bool = False
     cost_cap: Optional[CostCapDetail] = None
-    # Where the charter governs and no post quotes it: the stored charter pages, which are not the charter.
-    unquoted_charter_urls: List[str] = []
 
 
 class Shortfall(IssueDetail):

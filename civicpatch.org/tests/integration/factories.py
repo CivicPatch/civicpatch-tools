@@ -16,6 +16,7 @@ a row through time.
 
 import json
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel
@@ -26,7 +27,9 @@ from core.projection.membership_details import MembershipSource
 from shared.utils.membership_ids import membership_id
 from database import memberships, organizations, posts, projection
 from database.changesets import create_roster_edit_changeset, register_scrape_changeset
+from database.blobs import insert_blob
 from database.database import get_pool
+from database.law_versions import insert_law_version
 from database.pipeline_runs import register_run, update_pipeline_run_status
 from database.source_records import insert_source_records
 from core.pipeline_run_issues.issue import CostCapIssue, PipelineErrorIssue, RosterMissIssue, SourceBlockedIssue
@@ -103,6 +106,41 @@ async def backdate_run(run_id: str, days: int) -> None:
             (days, days, run_id),
         )
         await conn.commit()
+
+
+async def collected_laws(jurisdiction_ocdid: str, days_ago: int) -> str:
+    """A pipeline 1 run that ended well `days_ago`, as one that stored a place's law versions does."""
+    run_id = await start_run(jurisdiction_ocdid, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    await update_pipeline_run_status(run_id, PipelineRunStatus.SUCCESS.value)
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
+            UPDATE pipeline_runs
+            SET created_at = now() - make_interval(days => %s),
+                finished_at = now() - make_interval(days => %s)
+            WHERE id = %s
+            """,
+            (days_ago, days_ago, run_id),
+        )
+        await conn.commit()
+    return run_id
+
+
+# Every text `law_version` stores is in this bucket, so a test wipes them by it.
+LAW_TEXT_BUCKET = "zz-factory-law-texts"
+
+
+async def law_version(law_id: str, run_id: str, first_seen_at: datetime) -> str:
+    """A version of the law with a text of its own, first seen then."""
+    key = str(uuid.uuid4())
+    text = await insert_blob(LAW_TEXT_BUCKET, key, key, "text/markdown", 1)
+    version = await insert_law_version(law_id, f"https://zz.gov/{key}", text.id, text.id, run_id)
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute("UPDATE law_versions SET first_seen_at = %s WHERE id = %s", (first_seen_at, version.id))
+        await conn.commit()
+    return version.id
 
 
 async def backdate_changeset(changeset_id: str, days: int) -> None:

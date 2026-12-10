@@ -12,7 +12,7 @@ from routers.frontend import build_permissions, get_router, needs_username, regi
 from schemas.common import Identity, UserRole
 from lib.auth import get_optional_user
 from schemas.jurisdictions import GovernmentFormSummary, JurisdictionDetailsFields
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GovernmentForm
+from shared.schemas import GoverningLawOrganizations, GoverningLawOrganizationsExtras, GovernmentForm
 
 
 _LADDER_ORDER = [UserRole.DEFAULT, UserRole.CONTRIBUTORS, UserRole.MAINTAINERS, UserRole.ADMINS]
@@ -249,7 +249,6 @@ def test_the_jurisdiction_page_carries_its_government_form(permissions_client):
         government_form_options=[],
         open_pull_request_url="https://example.test/pull/7",
         extras_government_form=GovernmentForm.TOWNSHIP_BOARD,
-        extras_governing_law=None,
         extras_organizations=None,
         laws=[],
     )
@@ -265,8 +264,8 @@ def test_the_jurisdiction_page_carries_its_government_form(permissions_client):
 
 
 @pytest.mark.unit
-def test_the_jurisdiction_page_renders_when_its_law_has_been_collected(permissions_client):
-    """The collected law carries datetimes; embedding them used to 500 every Vermont page."""
+def test_the_jurisdiction_page_renders_when_its_law_has_been_read(permissions_client):
+    """What pipeline 2 read carries datetimes; embedding them used to 500 every Vermont page."""
     permissions_client.dependency_overrides[get_optional_user] = lambda: None
     client = TestClient(permissions_client)
     details = JurisdictionDetailsFields(
@@ -274,14 +273,10 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_collected(permissio
         government_form_options=[],
         open_pull_request_url=None,
         extras_government_form=None,
-        extras_governing_law=GoverningLaw(
-            kind=GoverningLawKind.GENERAL_LAW,
-            classification="town",
-            found_by=FoundBy.LAWS,
-            collected_at=datetime(2026, 10, 21, 18, 39, tzinfo=timezone.utc),
-            cost_usd=None,
+        extras_organizations=GoverningLawOrganizations(
+            posts=[],
+            extras=GoverningLawOrganizationsExtras(newest_law_version_seen_at=datetime(2026, 10, 21, 18, 39, tzinfo=timezone.utc)),
         ),
-        extras_organizations=None,
         laws=[],
     )
     with (

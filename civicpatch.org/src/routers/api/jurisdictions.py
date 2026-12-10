@@ -12,6 +12,7 @@ import services.government_form as government_form_service
 import services.jurisdiction_extras as jurisdiction_extras_service
 import services.roster_source_urls as roster_source_urls_service
 from database.users import SYSTEM_USER_ID
+from core.government_form_source import FormSourceRefused
 from core.page_urls import jurisdiction_page_url
 from core.jurisdiction_search import build_fuzzy_tokens, build_tsquery
 from core.people_edits import PeopleValidationError
@@ -395,12 +396,13 @@ def get_router() -> APIRouter:
     ):
         if not is_service_key(identity) and identity.user_id is None:
             raise HTTPException(status_code=401, detail="Sign in to edit the jurisdiction.")
-        extras = body if is_service_key(identity) else jurisdiction_extras_service.with_maintainer_as_finder(body)
         try:
-            await jurisdiction_extras_service.save_jurisdiction_extras(jurisdiction_ocdid, extras, identity.user_id)
+            await jurisdiction_extras_service.save_jurisdiction_extras(jurisdiction_ocdid, body, identity.user_id)
         except jurisdiction_extras_service.UNKNOWN_JURISDICTION:
             raise HTTPException(status_code=404, detail=f"No such jurisdiction: {jurisdiction_ocdid}")
-        except (government_form_service.GovernmentFormNotAtLevel, extras_organizations_service.UnknownRole) as exc:
+        except government_form_service.SetByPerson as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except (government_form_service.GovernmentFormNotAtLevel, FormSourceRefused, extras_organizations_service.UnknownRole) as exc:
             raise HTTPException(status_code=422, detail=str(exc))
         details = await government_form_service.jurisdiction_details_fields(jurisdiction_ocdid)
         return {"data": details.model_dump(mode="json")}

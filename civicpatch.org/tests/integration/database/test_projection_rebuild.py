@@ -325,7 +325,7 @@ async def test_a_post_is_named_by_its_holders_page_over_its_place_s_law():
             "posts": [{"role": "member", "label": "Select Board Member", "organization_id": council_name,
                        "sources": [{"url": "https://example.gov/charter", "note": "three members",
                                     "extras": {"law_version_id": "p1", "matched_in": "sentence"}}]}],
-            "extras": {"governing_law_collected_at": "2026-11-19T00:00:00Z"},
+            "extras": {"newest_law_version_seen_at": "2026-11-19T00:00:00Z"},
         }
         await cur.execute(
             "UPDATE jurisdictions SET extras_organizations = %s::jsonb WHERE jurisdiction_ocdid = %s",

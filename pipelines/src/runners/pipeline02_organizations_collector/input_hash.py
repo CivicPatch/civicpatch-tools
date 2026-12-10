@@ -7,12 +7,12 @@ import services.open_router.prompts as open_router_prompts
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.sections import WHOLE_TEXT_CHARS, GoverningLawPage
 from services.open_router.llm import MODELS_BY_TYPE
-from shared.schemas import GoverningLawKind
+from shared.schemas import LawKind
 from shared.utils.cache_key import CacheKey, cache_key_hash
 
 
 def input_hash(
-    law: List[tuple[GoverningLawKind, List[GoverningLawPage]]],
+    law: List[tuple[LawKind, List[GoverningLawPage]]],
     asks: List[RoleAsk],
     presiding: List[RoleAsk],
     asks_per_question: int,

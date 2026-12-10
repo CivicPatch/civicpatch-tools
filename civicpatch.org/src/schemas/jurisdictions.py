@@ -5,7 +5,7 @@ from typing import Any, List
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel, Field, field_validator, model_validator
 from schemas.activity import RosterChange
-from shared.schemas import GoverningLaw, GoverningLawOrganizations, GovernmentForm, SavedLaw
+from shared.schemas import GoverningLawOrganizations, GovernmentForm, SavedLaw
 from shared.utils.statuses import PipelineIssueStatus
 
 
@@ -25,7 +25,6 @@ class JurisdictionDetailsFields(BaseModel):
     # cp.org's own fields, named as their columns; `government_form` above is the same form with
     # its display name and description.
     extras_government_form: GovernmentForm | None
-    extras_governing_law: GoverningLaw | None
     extras_organizations: GoverningLawOrganizations | None
     laws: List[SavedLaw]
 

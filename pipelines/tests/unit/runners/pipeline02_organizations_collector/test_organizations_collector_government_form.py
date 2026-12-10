@@ -1,100 +1,41 @@
-"""What pipeline 2 reads back from the model's form answer, and INIT asking it first. Whether to ask is cp.org's call."""
+"""CHOOSE_FORM: the law is asked which offered form it gives the place, and the form is saved only with a
+quote naming one of its bodies or offices. Whether to ask is cp.org's call."""
 
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 import pytest
 
-from runners.pipeline02_organizations_collector.government_form import (
-    answered_body,
-    answered_government_form,
-    asks_body,
-    forms_by_body,
-)
+from runners.pipeline02_organizations_collector.government_form import answered_government_form, form_names, form_source
 from runners.pipeline02_organizations_collector.schemas import (
+    GovernmentFormAnswer,
     OrganizationsCollectorConfig,
     OrganizationsCollectorContext,
     OrganizationsCollectorData,
     OrganizationsCollectorStep,
 )
-from runners.pipeline02_organizations_collector.transitions.main import start
-from shared.schemas import GovernmentForm
+from runners.pipeline02_organizations_collector.sections import GoverningLawPage
+from runners.pipeline02_organizations_collector.transitions.main import choose_form, select_sections
+from services.open_router.prompts import GOVERNMENT_FORM_NOT_SETTLED
+from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, LawVersion, RunFormSource
 from shared.utils.government_forms import DerivedOrganization
-from shared.utils.layered_config import ConfigFile, ConfigRole, GovernmentFormConfig, MergedConfig, merged_config
+from shared.utils.layered_config import ConfigFile, ConfigRole, GovernmentFormConfig, merged_config
 from shared.utils.statuses import PipelineRunStatus
 
 pytestmark = pytest.mark.unit
 
-_TWO = [GovernmentForm.MAYOR_COUNCIL, GovernmentForm.COUNCIL_MANAGER]
-
-
-def test_an_answer_counts_only_if_it_was_offered():
-    assert answered_government_form({"government_form": "council_manager"}, _TWO) == GovernmentForm.COUNCIL_MANAGER
-    assert answered_government_form({"government_form": "open_town_meeting"}, _TWO) is None
-    assert answered_government_form({}, _TWO) is None
-
-
-_TOWN_FORMS = [GovernmentForm.COUNCIL_MANAGER, GovernmentForm.OPEN_TOWN_MEETING]
-_GOVERNMENT_FORM = "runners.pipeline02_organizations_collector.government_form"
-
-
-def _context(choices: list[GovernmentForm], config: MergedConfig | None = None) -> OrganizationsCollectorContext:
-    return OrganizationsCollectorContext(
-        pipeline_run_id="run-1",
-        current_state=PipelineRunStatus.INIT,
-        data=OrganizationsCollectorData(
-            jurisdiction_ocdid="ocd-jurisdiction/country:us/state:me/place:wayne/government",
-            config=OrganizationsCollectorConfig(
-                name="Wayne town",
-                governing_law=None,
-                jurisdiction_config=config or merged_config(ConfigFile(), ConfigFile()),
-                government_form=None,
-                government_form_choices=choices,
-            ),
-        ),
-    )
-
-
-async def _start(choices: list[GovernmentForm], answer: dict | None):
-    with (
-        patch(f"{_GOVERNMENT_FORM}.google_gemini_llm.run_prompt", new=AsyncMock(return_value=answer)) as ask,
-        patch(f"{_GOVERNMENT_FORM}.civicpatch_api.patch_jurisdiction_extras", new=AsyncMock()) as save,
-    ):
-        next_context, next_state = await start(MagicMock(), MagicMock(), _context(choices), AsyncMock())
-    assert next_state == OrganizationsCollectorStep.SELECT_SECTIONS
-    return next_context, ask, save
-
-
-@pytest.mark.asyncio
-async def test_init_asks_the_form_and_runs_with_the_one_it_saved():
-    next_context, _, save = await _start(_TOWN_FORMS, {"government_form": "open_town_meeting"})
-
-    assert next_context.data.config.government_form == GovernmentForm.OPEN_TOWN_MEETING
-    save.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_init_with_no_choices_asks_nothing():
-    next_context, ask, _ = await _start([], None)
-
-    ask.assert_not_awaited()
-    assert next_context.data.config.government_form is None
-
-
-@pytest.mark.asyncio
-async def test_an_answer_naming_no_offered_form_leaves_every_form_and_saves_nothing():
-    next_context, _, save = await _start(_TOWN_FORMS, {"government_form": "commission"})
-
-    save.assert_not_awaited()
-    assert next_context.data.config.government_form is None
-
-
-_COUNCIL = [DerivedOrganization(name="Council", role_labels=["Council Member"])]
-_BODIES_CONFIG = merged_config(
+_TWO = [GovernmentForm.MAYOR_COUNCIL, GovernmentForm.OPEN_TOWN_MEETING]
+_CONFIG = merged_config(
     ConfigFile(
-        roles=[ConfigRole(id="member", label="Member", aliases=["Council Member", "Select Board Member"])],
+        roles=[
+            ConfigRole(id="member", label="Member", aliases=["Council Member", "Select Board Member"]),
+            ConfigRole(id="mayor", label="Mayor"),
+        ],
         government_forms={
-            GovernmentForm.MAYOR_COUNCIL: GovernmentFormConfig(organizations=_COUNCIL),
-            GovernmentForm.COUNCIL_MANAGER: GovernmentFormConfig(organizations=_COUNCIL),
+            GovernmentForm.MAYOR_COUNCIL: GovernmentFormConfig(
+                organizations=[DerivedOrganization(name="Council", role_labels=["Council Member", "Mayor"])]
+            ),
             GovernmentForm.OPEN_TOWN_MEETING: GovernmentFormConfig(
                 organizations=[DerivedOrganization(name="Select Board", role_labels=["Select Board Member"])]
             ),
@@ -102,60 +43,150 @@ _BODIES_CONFIG = merged_config(
     ),
     None,
 )
-_THREE = [GovernmentForm.MAYOR_COUNCIL, GovernmentForm.COUNCIL_MANAGER, GovernmentForm.OPEN_TOWN_MEETING]
+_CHARTER = GoverningLawPage(
+    id="version-1",
+    source_url="https://wayne.gov/charter",
+    kind=LawKind.CHARTER,
+    text="Section 1. The town shall be governed by a Select Board of five members elected at town meeting.",
+)
+_VERSION = LawVersion(
+    id="version-1",
+    law_id="law-1",
+    kind=LawKind.CHARTER,
+    source_url=_CHARTER.source_url,
+    text_blob_id="blob-1",
+    file_blob_id=None,
+    first_seen_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+    last_checked_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+    pipeline_run_id="run-0",
+    uploaded_by_user_id=None,
+)
+_API = "services.civicpatch_api"
+_LLM = "services.open_router.llm.run_prompt"
 
 
-def test_forms_are_grouped_by_their_governing_body():
-    assert forms_by_body(_BODIES_CONFIG, "Wayne town", _THREE) == {
-        "Council": [GovernmentForm.MAYOR_COUNCIL, GovernmentForm.COUNCIL_MANAGER],
-        "Select Board": [GovernmentForm.OPEN_TOWN_MEETING],
-    }
+def _answer(government_form: str, quote: str = "") -> GovernmentFormAnswer:
+    return GovernmentFormAnswer(government_form=government_form, quote=quote)
 
 
-def test_the_body_is_asked_only_when_it_tells_choices_apart_and_every_choice_has_one():
-    assert asks_body(forms_by_body(_BODIES_CONFIG, "Wayne town", _THREE), _THREE)
-    assert not asks_body(forms_by_body(_BODIES_CONFIG, "Wayne town", _TWO), _TWO)
-    with_no_body = [*_THREE, GovernmentForm.COMMISSION]
-    assert not asks_body(forms_by_body(_BODIES_CONFIG, "Wayne town", with_no_body), with_no_body)
+def test_an_answer_counts_only_if_it_was_offered():
+    assert answered_government_form(_answer("open_town_meeting"), _TWO) == GovernmentForm.OPEN_TOWN_MEETING
+    assert answered_government_form(_answer("council_manager"), _TWO) is None
+    assert answered_government_form(_answer(GOVERNMENT_FORM_NOT_SETTLED), _TWO) is None
 
 
-def test_a_body_counts_only_if_it_was_offered():
-    bodies = forms_by_body(_BODIES_CONFIG, "Wayne town", _THREE)
-    assert answered_body({"body": "Select Board"}, bodies) == "Select Board"
-    assert answered_body({"body": "none"}, bodies) is None
-    assert answered_body({"body": "Town Council"}, bodies) is None
+def test_a_forms_names_are_its_bodies_and_its_offices_as_it_labels_them():
+    assert form_names(_CONFIG, "Wayne town", GovernmentForm.MAYOR_COUNCIL) == ["Council", "Council Member", "Mayor"]
 
 
-async def _start_with_bodies(answers: list[dict]):
+def test_a_quote_is_widened_on_the_page_holding_it_and_cites_that_version():
+    source = form_source("governed by a Select Board", [_CHARTER], ["Select Board"])
+
+    assert source is not None
+    assert (source.url, source.extras.law_version_id) == (_CHARTER.source_url, "version-1")
+    assert "Select Board of five members" in source.note
+
+
+def test_a_quote_naming_none_of_the_forms_bodies_or_offices_is_no_source():
+    assert form_source("governed by a Select Board", [_CHARTER], ["Council", "Mayor"]) is None
+
+
+def _context(choices: list[GovernmentForm], selected: str | None = None) -> OrganizationsCollectorContext:
+    return OrganizationsCollectorContext(
+        pipeline_run_id="run-1",
+        current_state=PipelineRunStatus.INIT,
+        data=OrganizationsCollectorData(
+            jurisdiction_ocdid="ocd-jurisdiction/country:us/state:me/place:wayne/government",
+            config=OrganizationsCollectorConfig(
+                name="Wayne town",
+                law_versions=[_VERSION],
+                jurisdiction_config=_CONFIG,
+                government_form=None,
+                government_form_choices=choices,
+            ),
+            governing_law_pages=[_CHARTER],
+            selected_governing_law_text=selected,
+        ),
+    )
+
+
+async def _choose(answer: dict, save: AsyncMock | None = None):
+    save = save or AsyncMock()
     with (
-        patch(f"{_GOVERNMENT_FORM}.google_gemini_llm.run_prompt", new=AsyncMock(side_effect=answers)) as ask,
-        patch(f"{_GOVERNMENT_FORM}.civicpatch_api.patch_jurisdiction_extras", new=AsyncMock()) as save,
+        patch(_LLM, new=AsyncMock(return_value=answer)) as ask,
+        patch(f"{_API}.patch_jurisdiction_extras", new=save),
+        patch(f"{_API}.get_extras_organizations_by_input_hash", new=AsyncMock(return_value=None)),
     ):
-        next_context, _ = await start(MagicMock(), MagicMock(), _context(_THREE, _BODIES_CONFIG), AsyncMock())
+        next_context, next_state = await choose_form(MagicMock(), MagicMock(), _context(_TWO, "# Charter\n\n" + _CHARTER.text), AsyncMock())
+    assert next_state == OrganizationsCollectorStep.EXTRACT
     return next_context, ask, save
 
 
 @pytest.mark.asyncio
-async def test_a_body_with_one_form_settles_it_without_asking_the_form():
-    next_context, ask, save = await _start_with_bodies([{"body": "Select Board", "url": "", "quote": ""}])
+async def test_a_quoted_form_is_saved_with_its_run_and_quote_and_its_roles_are_asked():
+    next_context, ask, save = await _choose({"government_form": "open_town_meeting", "quote": "governed by a Select Board"})
 
     assert next_context.data.config.government_form == GovernmentForm.OPEN_TOWN_MEETING
-    assert ask.await_count == 1
+    sent: JurisdictionExtras = save.await_args.args[2]
+    assert sent.extras_government_form == GovernmentForm.OPEN_TOWN_MEETING
+    assert isinstance(sent.extras_government_form_source, RunFormSource)
+    assert sent.extras_government_form_source.pipeline_run_id == "run-1"
+    assert sent.extras_government_form_source.quote.extras.law_version_id == "version-1"
+    assert [ask.role_id for ask in next_context.data.pending_asks] == ["member"]
+    question = ask.await_args.kwargs["content"]
+    assert question.startswith("# Charter") and "open_town_meeting" in question and "council_manager" not in question
+
+
+@pytest.mark.asyncio
+async def test_a_law_that_settles_no_offered_form_saves_nothing_and_asks_every_forms_roles():
+    next_context, _, save = await _choose({"government_form": GOVERNMENT_FORM_NOT_SETTLED, "quote": ""})
+
+    save.assert_not_awaited()
+    assert next_context.data.config.government_form is None
+    assert {ask.role_id for ask in next_context.data.pending_asks} == {"member", "mayor"}
+
+
+@pytest.mark.asyncio
+async def test_a_form_whose_quote_names_none_of_its_offices_is_not_saved():
+    next_context, _, save = await _choose({"government_form": "mayor_council", "quote": "governed by a Select Board"})
+
+    save.assert_not_awaited()
+    assert next_context.data.config.government_form is None
+
+
+@pytest.mark.asyncio
+async def test_a_form_cp_org_refuses_leaves_every_form():
+    refused = httpx.HTTPStatusError("409", request=MagicMock(), response=MagicMock())
+    next_context, _, save = await _choose(
+        {"government_form": "open_town_meeting", "quote": "governed by a Select Board"}, AsyncMock(side_effect=refused)
+    )
+
     save.assert_awaited_once()
+    assert next_context.data.config.government_form is None
+
+
+async def _select(choices: list[GovernmentForm]):
+    with (
+        patch(f"{_API}.get_law_version", new=AsyncMock(return_value=_CHARTER.model_dump())),
+        patch(f"{_API}.get_extras_organizations_by_input_hash", new=AsyncMock(return_value=None)),
+        patch(_LLM, new=AsyncMock()) as ask,
+    ):
+        next_context, next_state = await select_sections(MagicMock(), MagicMock(), _context(choices), AsyncMock())
+    return next_context, next_state, ask
 
 
 @pytest.mark.asyncio
-async def test_a_body_two_forms_share_asks_the_form_between_those_two():
-    next_context, ask, _ = await _start_with_bodies([{"body": "Council"}, {"government_form": "council_manager"}])
+async def test_with_choices_the_law_is_read_and_the_form_asked_before_any_role():
+    next_context, next_state, _ = await _select(_TWO)
 
-    assert next_context.data.config.government_form == GovernmentForm.COUNCIL_MANAGER
-    form_prompt = ask.await_args_list[1].args[2]
-    assert "council_manager" in form_prompt and "open_town_meeting" not in form_prompt
+    assert next_state == OrganizationsCollectorStep.CHOOSE_FORM
+    assert next_context.data.selected_governing_law_text == "# Charter\n\n" + _CHARTER.text
+    assert next_context.data.pending_asks == []
 
 
 @pytest.mark.asyncio
-async def test_no_body_named_asks_the_form_among_every_choice():
-    next_context, ask, _ = await _start_with_bodies([{"body": "none"}, {"government_form": "open_town_meeting"}])
+async def test_with_no_choices_the_form_is_never_asked():
+    _, next_state, ask = await _select([])
 
-    assert next_context.data.config.government_form == GovernmentForm.OPEN_TOWN_MEETING
-    assert "mayor_council" in ask.await_args_list[1].args[2]
+    assert next_state == OrganizationsCollectorStep.EXTRACT
+    ask.assert_not_awaited()

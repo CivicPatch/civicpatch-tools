@@ -101,3 +101,26 @@ async def get_checked_law_version(law_id: str, within: timedelta) -> LawVersion 
         )
         row = await cur.fetchone()
     return _version(row) if row else None
+
+
+async def get_newest_law_versions(jurisdiction_ocdids: list[str]) -> list[LawVersion]:
+    """The newest version of each of the places' laws and parts, in the order the laws were saved. A law
+    with parts is read by its parts, so a version of its table of contents is left out."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            f"""
+            {_SELECT}
+            WHERE law_versions.id IN (
+                SELECT DISTINCT ON (newest.law_id) newest.id
+                FROM law_versions newest JOIN laws law ON law.id = newest.law_id
+                WHERE law.jurisdiction_ocdid = ANY(%s)
+                  AND NOT EXISTS (SELECT 1 FROM laws part WHERE part.part_of_law_id = law.id)
+                ORDER BY newest.law_id, newest.first_seen_at DESC
+            )
+            ORDER BY laws.created_at, laws.id
+            """,
+            (jurisdiction_ocdids,),
+        )
+        rows = await cur.fetchall()
+    return [_version(row) for row in rows]

@@ -1,29 +1,5 @@
-// Mirrors GoverningLaw and GoverningLawOrganizations in shared/schemas.py: what pipeline 1 found
-// governs a jurisdiction, and the posts pipeline 2 read out of it.
-
-export const GoverningLawKind = {
-  CHARTER: "charter",
-  GENERAL_LAW: "general_law",
-  NONE_FOUND: "none_found",
-} as const;
-export type GoverningLawKind = (typeof GoverningLawKind)[keyof typeof GoverningLawKind];
-
-export const GOVERNING_LAW_KIND_LABEL: Record<GoverningLawKind, string> = {
-  [GoverningLawKind.CHARTER]: "Charter",
-  [GoverningLawKind.GENERAL_LAW]: "General law",
-  [GoverningLawKind.NONE_FOUND]: "No governing law found",
-};
-
-export const FoundBy = {
-  MAINTAINER: "maintainer",
-  LAWS: "laws",
-} as const;
-export type FoundBy = (typeof FoundBy)[keyof typeof FoundBy];
-
-export const FOUND_BY_LABEL: Record<FoundBy, string> = {
-  [FoundBy.MAINTAINER]: "set by hand",
-  [FoundBy.LAWS]: "its saved laws",
-};
+// Mirrors GoverningLawOrganizations in shared/schemas.py and the laws pipelines 1 and 2 read: the
+// posts pipeline 2 read out of a jurisdiction's laws.
 
 // Mirrors TriedReason in shared/utils/run_reports.py: why pipeline 1 read nothing from a url it tried.
 export const TriedReason = {
@@ -66,15 +42,6 @@ export const SELECTION_METHOD_LABEL: Record<SelectionMethod, string> = {
   [SelectionMethod.ELECTED_BY_MEMBERS]: "elected by members",
   [SelectionMethod.APPOINTED]: "appointed",
 };
-
-export interface GoverningLaw {
-  kind: GoverningLawKind;
-  classification: string | null;
-  found_by: FoundBy;
-  law_version_ids: string[];
-  collected_at: string;
-  cost_usd: string | null;
-}
 
 // Mirrors shared.schemas.LawKind.
 export type LawKind = "constitution" | "statute" | "charter" | "code" | "optional_plan" | "ballot_measure";

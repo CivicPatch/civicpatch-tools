@@ -508,35 +508,6 @@ class RoleConfig(BaseModel):
     roles: List[Role] = []
 
 
-class GoverningLawKind(StrEnum):
-    CHARTER = "charter"
-    GENERAL_LAW = "general_law"
-    NONE_FOUND = "none_found"
-
-
-class FoundBy(StrEnum):
-    """How a jurisdiction's governing law was found."""
-
-    # Set by hand through the API; the route records it whatever the body says.
-    MAINTAINER = "maintainer"
-    # Read from the place's and its state's saved laws.
-    LAWS = "laws"
-
-
-class GoverningLaw(BaseModel):
-    """What law governs a jurisdiction, as the governing_law_collector last found it: the
-    contract of `jurisdictions.extras_governing_law`."""
-
-    kind: GoverningLawKind
-    classification: str | None
-    found_by: FoundBy
-    # Its `law_versions` rows; empty for none_found.
-    law_version_ids: List[str] = []
-    collected_at: datetime
-    # None when the provider stated no cost, as grounded Gemini does.
-    cost_usd: Decimal | None
-
-
 # `jurisdictions.extras_organizations`: what a jurisdiction's governing law says its government is
 # made of, as Open Civic Data Posts, each naming its organization as OCD's `organization_id` does;
 # what OCD has no field for sits in `extras`, as OCD allows. Flat, since every reader looks up by role.
@@ -587,8 +558,8 @@ class GoverningLawPost(BaseModel):
 
 
 class GoverningLawOrganizationsExtras(BaseModel):
-    # The `extras_governing_law.collected_at` these were read from: a newer one means read again.
-    governing_law_collected_at: datetime
+    # The newest `first_seen_at` of the law versions these were read from: a newer version means read again.
+    newest_law_version_seen_at: datetime
     # Everything the answer was read from, hashed: a run with the same hash copies these posts.
     # None on answers written before it existed, which are never copied.
     input_hash: str | None = None
@@ -601,6 +572,24 @@ class GoverningLawOrganizations(BaseModel):
     def selection_methods(self) -> dict[str, SelectionMethod]:
         """Role id -> how this jurisdiction's law fills it, for the posts whose clause was found."""
         return {post.role: post.extras.selection_method for post in self.posts if post.extras.selection_method is not None}
+
+
+class PersonFormSource(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    user_id: str
+
+
+class RunFormSource(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    pipeline_run_id: str
+    # The law's clause that settles the form, checked as a post's quote is.
+    quote: Source
+
+
+# `jurisdictions.extras_government_form_source`: who set the form. A run never replaces a person's.
+GovernmentFormSource = PersonFormSource | RunFormSource
 
 
 class LawKind(StrEnum):
@@ -672,7 +661,8 @@ class JurisdictionExtras(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     extras_government_form: GovernmentForm | None = None
-    extras_governing_law: GoverningLaw | None = None
+    # A run sends its own with the form; a person's is recorded by the route, whatever the body says.
+    extras_government_form_source: RunFormSource | None = None
     extras_organizations: GoverningLawOrganizations | None = None
 
     @model_validator(mode="after")
@@ -682,4 +672,6 @@ class JurisdictionExtras(BaseModel):
         nulls = sorted(field for field in self.model_fields_set if getattr(self, field) is None)
         if nulls:
             raise ValueError(f"leave a field out to keep it, rather than sending null: {', '.join(nulls)}")
+        if self.extras_government_form_source is not None and self.extras_government_form is None:
+            raise ValueError("a government form's source is sent with the form it is the source of")
         return self

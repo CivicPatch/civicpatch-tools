@@ -2,6 +2,7 @@
 the config knows. Plan 2 fills it through the organizations collector."""
 
 import database.extras_organizations as extras_organizations_db
+import database.law_versions as law_versions_db
 import services.government_form as government_form_service
 from database.activity import record_change
 from database.database import get_pool
@@ -11,8 +12,8 @@ from database.roles import get_taxonomy_for
 from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
-from shared.schemas import GoverningLaw, GovernmentForm, GoverningLawOrganizations
-from shared.utils.id_utils import parse_jurisdiction_ocdid
+from shared.schemas import GovernmentForm, GoverningLawOrganizations, LawVersion
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
 from shared.utils.layered_config import MergedConfig, jurisdiction_config
 from shared.utils.statuses import ActivityType
 from services.law_organizations import apply_law_organizations
@@ -28,7 +29,8 @@ class CollectorConfig(BaseModel):
     """What an organizations_collector run is told when it starts."""
 
     name: str
-    governing_law: GoverningLaw | None
+    # The newest version of each of its laws and parts, then its state's: what the run reads.
+    law_versions: list[LawVersion]
     jurisdiction_config: MergedConfig
     government_form: GovernmentForm | None
     # Non-empty only when the run should ask the model for the form; cp.org decides.
@@ -67,13 +69,13 @@ async def get_extras_organizations_by_input_hash(input_hash: str) -> GoverningLa
 
 
 async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
-    """The jurisdiction's name, its extras_governing_law, its merged config, its government form,
-    and the forms to ask the model between. The caller adds the run's cap."""
+    """The jurisdiction's name, its laws' newest versions and its state's, its merged config, its government
+    form, and the forms to ask the model between. The caller adds the run's cap."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             """
-            SELECT data->>'name', extras_governing_law, extras_government_form
+            SELECT data->>'name', extras_government_form
             FROM jurisdictions
             WHERE jurisdiction_ocdid = %s AND status = 'active'
             """,
@@ -83,14 +85,14 @@ async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
     if row is None:
         raise UnknownJurisdiction(jurisdiction_ocdid)
     name = row[0] or ""
-    governing_law = GoverningLaw.model_validate(row[1]) if row[1] is not None else None
-    government_form = GovernmentForm(row[2]) if row[2] else None
+    government_form = GovernmentForm(row[1]) if row[1] else None
     parsed = parse_jurisdiction_ocdid(jurisdiction_ocdid)
+    places = [jurisdiction_ocdid, state_jurisdiction_ocdid(parsed.state)]
     configs = await get_jurisdiction_configs()
     jury_config = jurisdiction_config(configs, parsed.state, parsed.level)
     return CollectorConfig(
         name=name,
-        governing_law=governing_law,
+        law_versions=await law_versions_db.get_newest_law_versions(places),
         jurisdiction_config=jury_config,
         government_form=government_form,
         government_form_choices=await government_form_service.government_form_choices(jurisdiction_ocdid),

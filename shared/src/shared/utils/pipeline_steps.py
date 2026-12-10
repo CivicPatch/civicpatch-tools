@@ -6,13 +6,13 @@ class GoverningLawCollectorStep(StrEnum):
 
     FIND_SOURCES = "FIND_SOURCES"
     STORE_SOURCES = "STORE_SOURCES"
-    WRITE_GOVERNING_LAW = "WRITE_GOVERNING_LAW"
 
 
 class OrganizationsCollectorStep(StrEnum):
     """The organizations_collector's own steps; the lifecycle every pipeline shares is `PipelineRunStatus`."""
 
     SELECT_SECTIONS = "SELECT_SECTIONS"
+    CHOOSE_FORM = "CHOOSE_FORM"
     EXTRACT = "EXTRACT"
     VERIFY = "VERIFY"
     WRITE = "WRITE"
