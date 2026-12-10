@@ -2,11 +2,11 @@ import database.jurisdiction_configs as jurisdiction_configs_db
 from core.organization_build import GovernmentFormInputs, law_organization_names
 from core.organization_derivation import NOTHING_RESOLVED, ResolvedGovernment, resolve_government
 from database.database import get_pool
-from shared.schemas import GoverningLawOrganizations, GovernmentForm, JurisdictionLevel
+from shared.schemas import GoverningLawOrganizations, GovernmentForm, GovernmentFormSource, JurisdictionLevel, RunFormSource
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 from shared.utils.layered_config import jurisdiction_config
 
-# cp.org's own column, set by a person or a scrape; the open-data sync never writes it.
+# cp.org's own column, set by a person or a run; the open-data sync never writes it.
 _INPUTS_SELECT = (
     "SELECT jurisdiction_ocdid, data->>'name', extras_government_form, extras_organizations FROM jurisdictions"
 )
@@ -62,8 +62,20 @@ async def list_government_form_inputs(cur, state: str, level: str) -> list[Gover
     return [_inputs(row) for row in await cur.fetchall()]
 
 
-async def save_government_form(cur, jurisdiction_ocdid: str, government_form: GovernmentForm) -> None:
-    await cur.execute(
-        "UPDATE jurisdictions SET extras_government_form = %s WHERE jurisdiction_ocdid = %s",
-        (government_form, jurisdiction_ocdid),
-    )
+async def save_government_form(
+    cur, jurisdiction_ocdid: str, government_form: GovernmentForm, source: GovernmentFormSource
+) -> bool:
+    """False when a run's form would replace a person's: nothing is saved."""
+    query = _SAVE_UNLESS_A_PERSONS if isinstance(source, RunFormSource) else _SAVE
+    await cur.execute(query, (government_form, source.model_dump_json(), jurisdiction_ocdid))
+    return cur.rowcount == 1
+
+
+_SAVE = (
+    "UPDATE jurisdictions SET extras_government_form = %s, extras_government_form_source = %s::jsonb "
+    "WHERE jurisdiction_ocdid = %s"
+)
+# A person's source is the one with `PersonFormSource.user_id`.
+_SAVE_UNLESS_A_PERSONS = (
+    _SAVE + " AND (extras_government_form_source IS NULL OR NOT extras_government_form_source ? 'user_id')"
+)

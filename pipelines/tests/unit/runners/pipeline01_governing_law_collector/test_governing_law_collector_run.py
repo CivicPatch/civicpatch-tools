@@ -18,7 +18,7 @@ from runners.pipeline01_governing_law_collector.schemas import (
 from runners.pipeline01_governing_law_collector.transitions.graph import GOVERNING_LAW_COLLECTOR_TRANSITIONS
 from runners.pipeline01_governing_law_collector.transitions.main import TRANSITION_MAP
 from services.open_router.decisions import ChoiceAnswer
-from shared.schemas import FoundBy, GoverningLawKind, LawKind, SavedLaw
+from shared.schemas import LawKind, SavedLaw
 from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 
@@ -60,7 +60,7 @@ def _context(laws: List[SavedLaw]) -> GoverningLawCollectorContext:
         pipeline_run_id="run-1",
         current_state=PipelineRunStatus.INIT,
         data=GoverningLawCollectorData(
-            jurisdiction_ocdid=_OCDID, config=GoverningLawCollectorConfig(name="Stowe town", governing_law=None, laws=laws)
+            jurisdiction_ocdid=_OCDID, config=GoverningLawCollectorConfig(name="Stowe town", laws=laws)
         ),
     )
 
@@ -80,7 +80,6 @@ async def _run(
     api.get_checked_law_version = AsyncMock(side_effect=lambda _client, law_id: {"id": checked[law_id]} if law_id in checked else None)
     api.save_part = AsyncMock(side_effect=_saved_part)
     api.store_law_version = AsyncMock(side_effect=lambda *_: {"id": next(stored)})
-    api.patch_jurisdiction_extras = AsyncMock()
     engine_api = MagicMock()
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
     engine_api.update_pipeline_run_status = AsyncMock()
@@ -114,8 +113,7 @@ async def test_a_charter_with_no_parts_is_stored_whole_with_its_file_under_its_l
     assert (law_id, source_url, file, file_content_type) == (_CHARTER.id, _CHARTER.url, page.body, "text/html")
     assert "<" not in text and "Corporate existence retained" in text
     api.save_part.assert_not_awaited()
-    written = api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law
-    assert (written.kind, written.found_by, written.law_version_ids) == (GoverningLawKind.CHARTER, FoundBy.LAWS, ["version-1"])
+    assert context.data.law_version_ids == ["version-1"]
     assert context.data.tried == []
 
 
@@ -132,8 +130,7 @@ async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_ski
     assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS
     assert [call.args[1] for call in api.store_law_version.await_args_list] == [f"part:{_PARTS[1]}"]
     assert api.store_law_version.await_args.args[4] == pages[_PARTS[1]].body
-    assert (context.data.general_law_version_ids, context.data.skipped_urls) == (["checked-1", "version-1"], [_PARTS[2]])
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.kind == GoverningLawKind.GENERAL_LAW
+    assert (context.data.law_version_ids, context.data.skipped_urls) == (["checked-1", "version-1"], [_PARTS[2]])
 
 
 @pytest.mark.asyncio
@@ -143,7 +140,7 @@ async def test_a_refused_table_of_contents_is_tried_and_nothing_is_stored():
     assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.REFUSED)]
     assert context.data.blocked
     api.store_law_version.assert_not_awaited()
-    assert api.patch_jurisdiction_extras.await_args.args[2].extras_governing_law.kind == GoverningLawKind.NONE_FOUND
+    assert context.current_state == PipelineRunStatus.SUCCESS
 
 
 @pytest.mark.asyncio
@@ -153,7 +150,7 @@ async def test_a_page_that_is_not_the_law_it_was_saved_as_is_tried_and_the_other
     context, _ = await _run([_CHARTER, _STATUTES], pages, choice="statute")
 
     assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.NOT_THE_TARGET)]
-    assert (context.data.charter_law_version_ids, context.data.general_law_version_ids) == ([], ["version-1"])
+    assert context.data.law_version_ids == ["version-1"]
 
 
 @pytest.mark.asyncio

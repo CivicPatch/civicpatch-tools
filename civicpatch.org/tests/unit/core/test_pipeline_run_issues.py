@@ -29,14 +29,12 @@ _REFUSED = [TriedUrl(url="https://library.municode.com/or/carlton/codes/code_of_
 _NOT_THE_LAW = [TriedUrl(url="https://www.oaklandca.gov/charter", reason=TriedReason.NOT_THE_TARGET)]
 
 
-def _report(tried: list[TriedUrl], charter_ids=(), general_law_ids=("statute-row",)) -> GoverningLawReport:
-    return GoverningLawReport(
-        charter_law_version_ids=list(charter_ids), general_law_version_ids=list(general_law_ids), tried=tried
-    )
+def _report(tried: list[TriedUrl], law_version_ids=("statute-row",)) -> GoverningLawReport:
+    return GoverningLawReport(law_version_ids=list(law_version_ids), tried=tried)
 
 
 def test_every_law_collected_files_nothing():
-    assert governing_law_issue(_report([], charter_ids=("charter-row",))) is None
+    assert governing_law_issue(_report([], law_version_ids=("charter-row", "statute-row"))) is None
 
 
 def test_a_law_not_collected_beside_others_is_a_law_not_found_naming_it():
@@ -97,21 +95,6 @@ def test_pipeline_2_files_when_it_read_nothing_or_stopped_at_the_cap(report: Org
 
 def test_a_pipeline_2_run_that_read_and_asked_everything_files_nothing():
     assert organizations_issue(OrganizationsRunReport(input_hash="7c21")) is None
-
-
-def test_a_pipeline_2_run_whose_charter_no_post_quotes_files_the_charter_as_not_found():
-    report = OrganizationsRunReport(input_hash="7c21", unquoted_charter_urls=["https://www.cityofestacada.org/departments/administration/city-manager/"])
-
-    issue = organizations_issue(report)
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-    assert _stored(issue) == {
-        "missing": Missing.CHARTER.value,
-        "tried": [{"url": "https://www.cityofestacada.org/departments/administration/city-manager/", "reason": "not_the_target"}],
-        "skipped_urls": [],
-        "laws": [],
-    }
 
 
 def test_a_capped_pipeline_2_run_says_which_roles_went_unasked_and_what_it_spent():

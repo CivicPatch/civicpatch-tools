@@ -32,7 +32,7 @@ def _answer(collected_at: str, *roles: str) -> GoverningLawOrganizations:
     return GoverningLawOrganizations.model_validate(
         {
             "posts": [{"role": role, "label": role.title(), "organization_id": _BOARD, "sources": [source]} for role in roles],
-            "extras": {"governing_law_collected_at": collected_at, "input_hash": _HASH},
+            "extras": {"newest_law_version_seen_at": collected_at, "input_hash": _HASH},
         }
     )
 

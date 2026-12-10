@@ -95,7 +95,7 @@ A page the visitor can't view redirects to `/`.
   `/api/v1/pipeline_run_summaries`. A run's own details stay with maintainers.
 - Read jurisdictions, people, review cards and unmatched role text through the API.
 - Read a jurisdiction's collected source pages through the API; the service key may too. Not
-  public. (Its governing law is on the public jurisdiction GET, as `extras_governing_law`.)
+  public.
 
 ### Contributors
 

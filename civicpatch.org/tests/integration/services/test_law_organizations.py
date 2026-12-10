@@ -28,7 +28,7 @@ def _answer(*organizations: str) -> GoverningLawOrganizations:
             }
             for organization in organizations
         ],
-        "extras": {"governing_law_collected_at": "2026-11-01T00:00:00Z"},
+        "extras": {"newest_law_version_seen_at": "2026-11-01T00:00:00Z"},
     })
 
 

@@ -9,8 +9,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel
 from semantic_text_splitter import TextSplitter
 from .section_formats import SECTION_FORMATS, SectionFormat
-from shared.schemas import GoverningLaw, GoverningLawKind, LawKind
-from shared.utils.layered_config import GovernedBy, GoverningLawConfig
+from shared.schemas import LawKind
 
 # Whole text beat every pick on laws up to Burlington's 374k, at under 2 cents a place.
 WHOLE_TEXT_CHARS = 400_000
@@ -52,9 +51,19 @@ NO_HEADING = "(no heading)"
 _MARKUP = re.compile(r"[*#_`\\]+")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 
-# The charter first: it governs, and the general law applies where it says nothing.
-PAGE_KIND_ORDER = (GoverningLawKind.CHARTER, GoverningLawKind.GENERAL_LAW)
-PAGE_KIND_TITLES = {GoverningLawKind.CHARTER: "# Charter", GoverningLawKind.GENERAL_LAW: "# General law"}
+# The place's own laws first: they govern, and the state's apply where they say nothing.
+LAW_KIND_ORDER = (
+    LawKind.CHARTER, LawKind.OPTIONAL_PLAN, LawKind.BALLOT_MEASURE, LawKind.CODE, LawKind.STATUTE, LawKind.CONSTITUTION,
+)
+PLACE_LAW_KINDS = frozenset({LawKind.CHARTER, LawKind.OPTIONAL_PLAN, LawKind.BALLOT_MEASURE, LawKind.CODE})
+LAW_KIND_TITLES = {
+    LawKind.CHARTER: "# Charter",
+    LawKind.OPTIONAL_PLAN: "# Optional plan",
+    LawKind.BALLOT_MEASURE: "# Ballot measures",
+    LawKind.CODE: "# Code",
+    LawKind.STATUTE: "# Statutes",
+    LawKind.CONSTITUTION: "# Constitution",
+}
 
 
 class GoverningLawPage(BaseModel):
@@ -65,34 +74,14 @@ class GoverningLawPage(BaseModel):
     text: str
 
 
-def page_kind(page: GoverningLawPage, governing_law: GoverningLaw) -> GoverningLawKind:
-    """A charter jurisdiction's pages are its charter, but for its statutes; a general law
-    jurisdiction's are all statute."""
-    if governing_law.kind != GoverningLawKind.CHARTER:
-        return GoverningLawKind.GENERAL_LAW
-    return GoverningLawKind.GENERAL_LAW if page.kind == LawKind.STATUTE else GoverningLawKind.CHARTER
-
-
-def pages_by_kind(
-    pages: List[GoverningLawPage], governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None
-) -> List[tuple[GoverningLawKind, List[GoverningLawPage]]]:
-    """In `PAGE_KIND_ORDER`, each kind's pages in their stored order; a kind with none is left out.
-    Where a charter replaces the general law, a charter jurisdiction's statute pages are left out."""
-    grouped: List[tuple[GoverningLawKind, List[GoverningLawPage]]] = []
-    for kind in PAGE_KIND_ORDER:
-        kind_pages = [page for page in pages if page_kind(page, governing_law) == kind]
+def pages_by_kind(pages: List[GoverningLawPage]) -> List[tuple[LawKind, List[GoverningLawPage]]]:
+    """In `LAW_KIND_ORDER`, each kind's pages in their stored order; a kind with none is left out."""
+    grouped: List[tuple[LawKind, List[GoverningLawPage]]] = []
+    for kind in LAW_KIND_ORDER:
+        kind_pages = [page for page in pages if page.kind == kind]
         if kind_pages:
             grouped.append((kind, kind_pages))
-    if _charter_replaces_general_law(governing_law, governing_law_config) and grouped and grouped[0][0] == GoverningLawKind.CHARTER:
-        return grouped[:1]
     return grouped
-
-
-def _charter_replaces_general_law(governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None) -> bool:
-    if governing_law_config is None or governing_law.classification is None:
-        return False
-    classification = governing_law_config.classifications.get(governing_law.classification)
-    return classification is not None and classification.governed_by == GovernedBy.CHARTER_ELSE_GENERAL_LAW
 
 
 class Section(BaseModel):

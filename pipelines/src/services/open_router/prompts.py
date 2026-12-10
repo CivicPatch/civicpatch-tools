@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Dict, List
 
 from shared.schemas import GovernmentForm, JurisdictionLevel, KnownOrganization
-from shared.utils.government_forms import describe_government_form
+from shared.utils.government_forms import GOVERNMENT_FORM_DESCRIPTIONS, describe_government_form
 
 
 def relevant_page_prompt(
@@ -429,10 +429,11 @@ def governing_law_reader_prompt() -> str:
     question, is the content: the law stays the same across a run's questions, so it is the
     cached prefix and only the question changes."""
     return """
-    You read a municipal or county charter, or the state statutes that govern a municipality, and
-    answer one question about it. The law is given first, under "# Charter" and "# General law"
-    when both are present: the charter governs, and the general law applies where the charter
-    says nothing. Answer only from the text. Never answer from what such governments usually do.
+    You read the laws that govern a municipality or county, its own and its state's, and answer
+    one question about them. Each kind of law is given under its own heading: "# Charter",
+    "# Optional plan", "# Ballot measures" and "# Code" are the place's own, and they govern;
+    "# Statutes" and "# Constitution" are the state's, and apply where the place's own say
+    nothing. Answer only from the text. Never answer from what such governments usually do.
 
     How an office is filled, as the text says:
     - elected_by_voters: the voters elect or choose the person to that office, as a town or
@@ -479,6 +480,60 @@ def governing_role_question_again(role_label: str, organization_name: str, rejec
 {rejected}
     Quote a different passage that names both, if the law has one.
     """
+
+
+# A county's forms read differently from a city's: `commission` here is one board with no
+# separate executive, not commissioners who each run a department.
+COUNTY_GOVERNMENT_FORM_DESCRIPTIONS: dict[GovernmentForm, str] = {
+    GovernmentForm.COMMISSION: "one elected board (commission, board of supervisors, commissioners "
+    "court, police jury, legislature) and no separately elected executive",
+    GovernmentForm.COUNCIL_MANAGER: "one elected board with an appointed administrator or manager",
+    GovernmentForm.COUNTY_EXECUTIVE: "an elected board plus a separately elected county executive, "
+    "mayor or parish president who does not sit on it",
+    GovernmentForm.COUNTY_COURT: GOVERNMENT_FORM_DESCRIPTIONS[GovernmentForm.COUNTY_COURT],
+}
+
+_MUNICIPAL_TEST = (
+    "The test between mayor_council and the one-board forms: does the chief executive sit and "
+    "vote on the governing body? If they do, it is not mayor_council. Township committees, "
+    "boards of supervisors or trustees, and New York towns and villages are township_board."
+)
+_COUNTY_TEST = (
+    "A presiding county judge or chair who sits and votes on the board still counts as commission."
+)
+# Where county_court is offered, an elected county judge is what tells it from commission.
+_COUNTY_COURT_TEST = (
+    "A board led by an elected county judge who presides and votes is county_court; a board whose "
+    "chair is one of its commissioners is commission."
+)
+
+
+GOVERNMENT_FORM_NOT_SETTLED = "not_settled"
+
+
+def governing_form_question(choices: List[GovernmentForm], level: JurisdictionLevel) -> str:
+    """The forms the place's name allows; the quote is checked for an office or body of the form answered."""
+    county = level == JurisdictionLevel.COUNTIES
+    descriptions = COUNTY_GOVERNMENT_FORM_DESCRIPTIONS if county else GOVERNMENT_FORM_DESCRIPTIONS
+    listed = "\n".join(f"    - {form.value}: {descriptions[form]}" for form in choices)
+    return f"""
+    Question: which of these forms of government does this law give the place? Each is listed as
+    its id, then what sets it apart:
+{listed}
+
+    {_form_test(choices, level)}
+
+    Return {{"government_form": ..., "quote": ...}}: government_form is one id listed above, and
+    quote the clause that sets up the office or body that decides it, such as an elected mayor, an
+    appointed manager or a select board. When the law does not settle it, government_form is
+    "{GOVERNMENT_FORM_NOT_SETTLED}" and quote "".
+    """
+
+
+def _form_test(choices: List[GovernmentForm], level: JurisdictionLevel) -> str:
+    if level != JurisdictionLevel.COUNTIES:
+        return _MUNICIPAL_TEST
+    return _COUNTY_COURT_TEST if GovernmentForm.COUNTY_COURT in choices else _COUNTY_TEST
 
 
 def governing_presiding_question(organization_name: str, candidates: List[tuple[str, List[str]]]) -> str:

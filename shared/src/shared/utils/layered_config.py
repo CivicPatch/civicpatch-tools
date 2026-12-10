@@ -1,5 +1,4 @@
 import re
-from enum import StrEnum
 
 from pydantic import BaseModel, model_validator
 from shared.schemas import GovernmentForm, JurisdictionLevel, Role, RoleConfig, SelectionMethod
@@ -45,52 +44,14 @@ class GovernmentFormConfig(BaseModel):
 
 GovernmentFormsConfig = dict[GovernmentForm, GovernmentFormConfig]
 
-class GovernedBy(StrEnum):
-    CHARTER = "charter"
-    GENERAL_LAW = "general_law"
-    # The charter governs and the general law fills its silences (Vermont's towns).
-    CHARTER_OR_GENERAL_LAW = "charter_or_general_law"
-    # A charter replaces the general law; without one, the general law governs (Oregon's
-    # counties, Or. Const. Art. VI § 10). Pipeline 2 reads the charter alone when there is one.
-    CHARTER_ELSE_GENERAL_LAW = "charter_else_general_law"
-
-
-class Classification(BaseModel):
-    """One of the state's statutory classes of municipality: Vermont's village, Texas's Type A."""
-
-    # The Census LSAD words that are always this class; empty where a name cannot tell.
-    lsad: list[str] = []
-    governed_by: GovernedBy
-
-
-
-class GoverningLawConfig(BaseModel):
-    """Where a state's local law lives. `charter_terms` are the state's names for a charter."""
-
-    charter_terms: list[str]
-    classifications: dict[str, Classification] = {}
-
-    @model_validator(mode="after")
-    def _one_classification_per_lsad(self) -> "GoverningLawConfig":
-        seen: set[str] = set()
-        for classification in self.classifications.values():
-            for lsad in classification.lsad:
-                if lsad in seen:
-                    raise ValueError(f"lsad {lsad!r} is in two classifications")
-                seen.add(lsad)
-        return self
-
-
 class ConfigFile(BaseModel):
     """One `data_source/.../config.yml`: a level's roles and government forms
-    (`data_source/local/config.yml`), or one state's roles, aliases, government forms and
-    governing law for one level."""
+    (`data_source/local/config.yml`), or one state's roles, aliases and government forms for one level."""
 
     roles: list[ConfigRole] = []
     # A state's own wording for a level role: {member: [Assistant Judge]} in vt/counties.
     role_aliases: dict[str, list[str]] = {}
     government_forms: GovernmentFormsConfig = {}
-    governing_law: GoverningLawConfig | None = None
 
     @model_validator(mode="after")
     def _roles_are_distinct(self) -> "ConfigFile":
@@ -105,13 +66,10 @@ class MergedConfig(BaseModel):
     roles: RoleConfig
     level_government_forms: GovernmentFormsConfig
     state_government_forms: GovernmentFormsConfig
-    governing_law: GoverningLawConfig | None
 
 
 def merged_config(level: ConfigFile, state: ConfigFile | None) -> MergedConfig:
     state = state or ConfigFile()
-    if level.governing_law:
-        raise ValueError("governing law belongs in a state's file")
     if level.role_aliases:
         raise ValueError("role_aliases belong in a state's file; a level's file lists its roles' aliases")
     config_roles = [*_with_state_aliases(level.roles, state.role_aliases), *state.roles]
@@ -125,7 +83,6 @@ def merged_config(level: ConfigFile, state: ConfigFile | None) -> MergedConfig:
         ),
         level_government_forms=level.government_forms,
         state_government_forms=state.government_forms,
-        governing_law=state.governing_law,
     )
     _check_role_labels_resolve(merged)
     _check_one_organization_per_role(merged)
@@ -271,27 +228,6 @@ def derived_organizations(
         organization.model_copy(update={"name": organization_name(organization.name, jurisdiction_name)})
         for organization in government_form_organizations(config, government_form)
     ]
-
-
-def allowed_classifications(governing_law: GoverningLawConfig, name: str) -> list[str]:
-    lsad = name_suffix(name)
-    return [
-        classification_id
-        for classification_id, classification in governing_law.classifications.items()
-        if lsad in classification.lsad
-    ]
-
-
-def resolve_classification(
-    governing_law: GoverningLawConfig, name: str, classification_id: str | None
-) -> str | None:
-    """The saved classification, else the only one its LSAD allows, else unknown."""
-    if classification_id is not None:
-        return classification_id
-    classification_ids = allowed_classifications(governing_law, name)
-    if len(classification_ids) == 1:
-        return classification_ids[0]
-    return None
 
 
 def _role(config_role: ConfigRole, priority: int) -> Role:

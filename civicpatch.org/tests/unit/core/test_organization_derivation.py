@@ -80,7 +80,7 @@ def _answer(*posts: tuple[str, str, str]) -> GoverningLawOrganizations:
     return GoverningLawOrganizations.model_validate(
         {
             "posts": [{"role": role, "label": label, "organization_id": name, "sources": [source]} for name, role, label in posts],
-            "extras": {"governing_law_collected_at": "2026-11-19T00:00:00Z"},
+            "extras": {"newest_law_version_seen_at": "2026-11-19T00:00:00Z"},
         }
     )
 

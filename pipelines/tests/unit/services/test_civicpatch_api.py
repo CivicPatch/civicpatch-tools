@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 
 import httpx
 import pytest
@@ -16,7 +15,17 @@ from services.civicpatch_api import (
     patch_jurisdiction_extras,
     store_law_version,
 )
-from shared.schemas import FoundBy, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, JurisdictionExtras, LawKind, SavedLaw
+from shared.schemas import (
+    GovernmentForm,
+    GoverningLawOrganizations,
+    JurisdictionExtras,
+    LawKind,
+    QuoteScope,
+    RunFormSource,
+    SavedLaw,
+    Source,
+    SourceExtras,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -165,7 +174,7 @@ async def test_a_law_version_is_stored_with_its_file_on_its_law_and_read_back_by
 
 @pytest.mark.asyncio
 async def test_an_answer_read_from_the_same_inputs_is_asked_for_by_its_hash():
-    stored = {"posts": [], "extras": {"governing_law_collected_at": "2026-10-21T00:00:00Z", "input_hash": "7c21"}}
+    stored = {"posts": [], "extras": {"newest_law_version_seen_at": "2026-10-21T00:00:00Z", "input_hash": "7c21"}}
     client = MagicMock()
     client.get = AsyncMock(return_value=_response(stored))
 
@@ -189,12 +198,13 @@ async def test_no_answer_read_from_the_same_inputs_is_none():
 
 @pytest.mark.asyncio
 async def test_the_collector_asks_for_its_config_and_patches_in_what_it_found():
-    found = GoverningLaw(
-        kind=GoverningLawKind.NONE_FOUND, classification=None, found_by=FoundBy.LAWS,
-        collected_at=datetime(2026, 10, 18, tzinfo=timezone.utc), cost_usd=None,
+    quote = Source(url="https://stowe.gov/charter", note="a Selectboard", extras=SourceExtras(law_version_id="v-1", matched_in=QuoteScope.SENTENCE))
+    found = JurisdictionExtras(
+        extras_government_form=GovernmentForm.OPEN_TOWN_MEETING,
+        extras_government_form_source=RunFormSource(pipeline_run_id="run-1", quote=quote),
     )
     config_response = MagicMock()
-    config_response.json.return_value = {"name": "Stowe town", "governing_law": None, "pipeline_run_cap_usd": None}
+    config_response.json.return_value = {"name": "Stowe town", "law_versions": [], "pipeline_run_cap_usd": None}
     config_response.raise_for_status = MagicMock()
     client = MagicMock()
     client.get = AsyncMock(return_value=config_response)
@@ -202,13 +212,17 @@ async def test_the_collector_asks_for_its_config_and_patches_in_what_it_found():
 
     with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
         config = await fetch_collector_config(client, MagicMock(), "run-1")
-        await patch_jurisdiction_extras(client, _OCDID, JurisdictionExtras(extras_governing_law=found))
+        await patch_jurisdiction_extras(client, _OCDID, found)
 
     client.get.assert_awaited_once_with("https://civicpatch.org/api/v1/pipeline_runs/run-1/collector_config")
     assert config["name"] == "Stowe town"
     # Only the field set is sent: the PATCH leaves the jurisdiction's other fields alone.
     client.patch.assert_awaited_once_with(
-        f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}", json={"extras_governing_law": found.model_dump(mode="json")}
+        f"https://civicpatch.org/api/v1/jurisdictions/{_OCDID}",
+        json={
+            "extras_government_form": "open_town_meeting",
+            "extras_government_form_source": found.model_dump(mode="json")["extras_government_form_source"],
+        },
     )
 
 

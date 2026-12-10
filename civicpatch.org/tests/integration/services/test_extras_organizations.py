@@ -26,7 +26,7 @@ def _organizations(role: str, maximum_memberships: int = 5) -> GoverningLawOrgan
             "extras": {"selection_method": "elected_by_voters"},
             "sources": [{"url": "https://example.gov/24/039", "note": "five trustees", "extras": {"law_version_id": "p1", "matched_in": "sentence"}}],
         }],
-        "extras": {"governing_law_collected_at": "2026-10-19T00:00:00Z"},
+        "extras": {"newest_law_version_seen_at": "2026-10-19T00:00:00Z"},
     })
 
 

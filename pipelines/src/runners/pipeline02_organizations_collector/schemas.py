@@ -6,7 +6,7 @@ from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, Field
 from .role_asks import RoleAsk
 from .sections import GoverningLawPage
-from shared.schemas import GovernmentForm, GoverningLaw, GoverningLawKind, GoverningLawOrganizations, GoverningLawPost, SelectionMethod
+from shared.schemas import GovernmentForm, GoverningLawOrganizations, GoverningLawPost, LawKind, LawVersion, SelectionMethod
 from shared.utils.citation import SupportingQuote
 from shared.utils.layered_config import MergedConfig
 from shared.utils.run_reports import OrganizationsRunReport
@@ -22,19 +22,25 @@ class OrganizationsCollectorConfig(BaseModel):
     # The most one organizations_collector run may spend, from its collector_settings row. The
     # engine reads this name off every pipeline's config; None inherits `pipeline.yml`'s default.
     pipeline_run_cap_usd: Optional[Decimal] = None
-    # The jurisdiction's `extras_governing_law`: which cached texts to read. None before plan 1's run.
-    governing_law: Optional[GoverningLaw]
-    # The country's files merged with the state's: its roles, its forms' organizations, and its
-    # governing law block, whose classifications say whether a charter replaces the statutes.
+    # The newest version of each of the place's laws and parts, then its state's: what the run reads.
+    law_versions: List[LawVersion]
+    # The country's files merged with the state's: its roles and its forms' organizations.
     jurisdiction_config: MergedConfig
     # The jurisdiction's `extras_government_form`; None asks about every form its name allows.
     government_form: Optional[GovernmentForm]
-    # The forms INIT asks the model to choose between; empty means do not ask. cp.org decides.
+    # The forms CHOOSE_FORM asks the model to choose between; empty means do not ask. cp.org decides.
     government_form_choices: List[GovernmentForm] = []
 
 
 class GoverningSectionsResponse(BaseModel):
     sections: List[str]
+
+
+class GovernmentFormAnswer(BaseModel):
+    # One of the forms the question listed, or NOT_SETTLED.
+    government_form: str
+    # Short and exact, as a role's: CHOOSE_FORM widens it to the clause that names the form's offices.
+    quote: str
 
 
 class FilledBy(StrEnum):
@@ -84,7 +90,7 @@ class Citation(BaseModel):
     quote: SupportingQuote
     law_version_id: str
     source_url: str
-    page_kind: GoverningLawKind
+    kind: LawKind
     # None when it only establishes the office.
     selection_method: Optional[SelectionMethod]
 

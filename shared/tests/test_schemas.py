@@ -134,7 +134,7 @@ class TestJurisdictionLevel:
 def _organizations(*posts: dict) -> GoverningLawOrganizations:
     return GoverningLawOrganizations.model_validate({
         "posts": [{"organization_id": "Council", "sources": [_SOURCE], **post} for post in posts],
-        "extras": {"governing_law_collected_at": "2026-10-19T00:00:00Z"},
+        "extras": {"newest_law_version_seen_at": "2026-10-19T00:00:00Z"},
     })
 
 

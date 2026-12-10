@@ -1,34 +1,7 @@
 from urllib.parse import urlparse
 
-from shared.schemas import GovernmentForm, KnownOrganization
+from shared.schemas import KnownOrganization
 from shared.utils import id_utils
-from shared.utils.government_forms import GOVERNMENT_FORM_DESCRIPTIONS
-
-# A county's forms read differently from a city's: `commission` here is one board with no
-# separate executive, not commissioners who each run a department.
-COUNTY_GOVERNMENT_FORM_DESCRIPTIONS: dict[GovernmentForm, str] = {
-    GovernmentForm.COMMISSION: "one elected board (commission, board of supervisors, commissioners "
-    "court, police jury, legislature) and no separately elected executive",
-    GovernmentForm.COUNCIL_MANAGER: "one elected board with an appointed administrator or manager",
-    GovernmentForm.COUNTY_EXECUTIVE: "an elected board plus a separately elected county executive, "
-    "mayor or parish president who does not sit on it",
-    GovernmentForm.COUNTY_COURT: GOVERNMENT_FORM_DESCRIPTIONS[GovernmentForm.COUNTY_COURT],
-}
-
-_MUNICIPAL_TEST = (
-    "The test between mayor_council and the one-board forms: does the chief executive sit and "
-    "vote on the governing body? If they do, it is not mayor_council. Township committees, "
-    "boards of supervisors or trustees, and New York towns and villages are township_board."
-)
-_COUNTY_TEST = (
-    "A presiding county judge or chair who sits and votes on the board still counts as commission."
-)
-# Where county_court is offered, an elected county judge is what tells it from commission.
-_COUNTY_COURT_TEST = (
-    "A board led by an elected county judge who presides and votes is county_court; a board whose "
-    "chair is one of its commissioners is commission."
-)
-
 
 # jurisdiction_ocdid: ocdid of the jurisdiction to look up
 # municipality_name: display name from config (e.g. "Hayes Township")
@@ -126,79 +99,4 @@ def research_municipality_prompt(
     it will be considered incorrect. Ensure the response is strictly JSON.
     Verify that the response is valid JSON before returning it.
     If it is not valid JSON, retry the generation.
-    """
-
-
-# forms: the forms the config files allow for this jurisdiction, so the answer is one of them
-def municipal_government_form_prompt(
-    jurisdiction_ocdid: str, municipality_name: str, forms: list[GovernmentForm]
-) -> str:
-    return _government_form_prompt(
-        "municipality", _location(jurisdiction_ocdid, municipality_name), forms,
-        GOVERNMENT_FORM_DESCRIPTIONS, _MUNICIPAL_TEST,
-    )
-
-
-# forms: the forms the config files allow for this county, so the answer is one of them
-def county_government_form_prompt(
-    jurisdiction_ocdid: str, county_name: str, forms: list[GovernmentForm]
-) -> str:
-    test = _COUNTY_COURT_TEST if GovernmentForm.COUNTY_COURT in forms else _COUNTY_TEST
-    return _government_form_prompt(
-        "county", _location(jurisdiction_ocdid, county_name), forms,
-        COUNTY_GOVERNMENT_FORM_DESCRIPTIONS, test,
-    )
-
-
-NO_GOVERNING_BODY = "none"
-
-
-# bodies: the governing body of each form config allows here ("Select Board", "Town Council"), so the answer is one
-def governing_body_prompt(jurisdiction_ocdid: str, name: str, bodies: list[str]) -> str:
-    choices = " or ".join(f'"{body}"' for body in bodies)
-    return f"""
-    Which of these elected bodies governs {_location(jurisdiction_ocdid, name)}: {choices}?
-    A place may call its body by another name (a select board may be "Selectboard", "Selectmen" or "Board of
-    Selectmen"; a council may be "Councilors"; a commission may be "City Commissioners"). Find a page, preferably
-    the place's own site, that names it.
-
-    Return a JSON object:
-    ```json
-    {{ "body": "<one of the bodies above, or {NO_GOVERNING_BODY}>", "url": "<the page's url>", "quote": "<words copied exactly from that page that name the body>" }}
-    ```
-    Answer "{NO_GOVERNING_BODY}" with an empty url and quote when no page names any of them.
-
-    IMPORTANT: Return only valid JSON. Do not include any other text.
-    """
-
-
-def _location(jurisdiction_ocdid: str, name: str) -> str:
-    county = id_utils.parse_jurisdiction_ocdid(jurisdiction_ocdid).county
-    county_str = f"{county.replace('_', ' ').title()} County" if county else None
-    parts = [name, county_str if county_str and county_str.lower() != name.lower() else None]
-    return ", ".join(p for p in [*parts, id_utils.state_name(jurisdiction_ocdid)] if p)
-
-
-def _government_form_prompt(
-    kind: str,
-    location_str: str,
-    forms: list[GovernmentForm],
-    descriptions: dict[GovernmentForm, str],
-    test: str,
-) -> str:
-    choices = "\n".join(f"    - {form.value}: {descriptions[form]}" for form in forms)
-    return f"""
-    Which form of government does this {kind} use: {location_str}
-
-    Answer with exactly one of these values:
-{choices}
-
-    {test}
-
-    Return a JSON object:
-    ```json
-    {{ "government_form": "<value>", "source": "<url you relied on>" }}
-    ```
-
-    IMPORTANT: Return only valid JSON. Do not include any other text.
     """

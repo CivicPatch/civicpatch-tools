@@ -1,40 +1,54 @@
 """`law_versions` against real Postgres: one row per distinct text of a law, a re-read of the same text checked
-again, and the last checked found within a window.
+again, the last checked found within a window, and the newest of each law pipeline 2 reads.
 
 Isolation: sentinel state 'zz' and a sentinel blob bucket, cleaned before and after each test.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import pytest_asyncio
 
 from database.blobs import insert_blob
 from database.database import get_pool
-from database.law_versions import get_checked_law_version, get_law_version, insert_law_version, touch_law_version
-from shared.schemas import LawKind
+import database.laws as laws_db
+from database.law_versions import (
+    get_checked_law_version,
+    get_law_version,
+    get_newest_law_versions,
+    insert_law_version,
+    touch_law_version,
+)
+from database.users import SYSTEM_USER_ID
+from shared.schemas import Law, LawKind, SavedLaw
 from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
 
 _OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_law_pages/government"
 _URL = "https://legislature.vermont.gov/statutes/section/24/039/01304"
+_STATE_OCDID = "ocd-jurisdiction/country:us/state:zz/government"
+_OTHER_OCDID = "ocd-jurisdiction/country:us/state:zz/place:zz_law_pages_other/government"
+_ALL = [_OCDID, _STATE_OCDID, _OTHER_OCDID]
 _BUCKET = "zz-law-versions"
+_JANUARY = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_JUNE = datetime(2026, 6, 1, tzinfo=timezone.utc)
 
 
 async def _wipe():
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = %s", (_OCDID,))
-        await cur.execute("DELETE FROM blobs WHERE bucket = %s", (_BUCKET,))
-        await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = %s", (_OCDID,))
-        await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = %s", (_OCDID,))
+        await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
+        await cur.execute("DELETE FROM blobs WHERE bucket = ANY(%s)", ([_BUCKET, factories.LAW_TEXT_BUCKET],))
+        await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
+        await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = ANY(%s)", (_ALL,))
         await conn.commit()
 
 
 @pytest_asyncio.fixture(autouse=True)
 async def _clean():
     await _wipe()
-    await factories.seed_jurisdiction(_OCDID, "zz")
+    for ocdid in _ALL:
+        await factories.seed_jurisdiction(ocdid, "zz")
     yield
     await _wipe()
 
@@ -127,3 +141,33 @@ async def test_the_last_checked_version_is_found_within_the_window():
         )
         await conn.commit()
     assert await get_checked_law_version(law_id, timedelta(days=1)) is None
+
+
+async def _law(ocdid: str, kind: LawKind) -> SavedLaw:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        law = await laws_db.insert_law(cur, ocdid, Law(kind=kind, url=f"https://zz.gov/{ocdid}/{kind.value}"), SYSTEM_USER_ID)
+        await conn.commit()
+    return law
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_the_newest_versions_are_one_per_law_with_parts_in_place_of_their_table_of_contents():
+    run_id = await factories.collected_laws(_OCDID, days_ago=1)
+    charter = await _law(_OCDID, LawKind.CHARTER)
+    await factories.law_version(charter.id, run_id, _JANUARY)
+    newest_charter = await factories.law_version(charter.id, run_id, _JUNE)
+    statutes = await _law(_STATE_OCDID, LawKind.STATUTE)
+    await factories.law_version(statutes.id, run_id, _JANUARY)
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        part = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/title-24", run_id)
+        await conn.commit()
+    part_version = await factories.law_version(part.id, run_id, _JANUARY)
+    other = await _law(_OTHER_OCDID, LawKind.CHARTER)
+    await factories.law_version(other.id, run_id, _JUNE)
+
+    newest = await get_newest_law_versions([_OCDID, _STATE_OCDID])
+
+    assert [version.id for version in newest] == [newest_charter, part_version]

@@ -15,6 +15,7 @@ from services.google_gemini import prompts as gemini_prompts
 from shared.schemas import GovernmentForm, JurisdictionLevel
 from services.open_router.prompts import (
     elected_officials_prompt,
+    governing_form_question,
     relevant_page_prompt,
 )
 
@@ -68,9 +69,5 @@ def test_real_prompts_pass_the_guard(tmp_path):
     )
     record_run(
         str(tmp_path),
-        gemini_prompts.county_government_form_prompt(
-            "ocd-jurisdiction/country:us/state:wa/county:king/government",
-            "King County",
-            [GovernmentForm.COMMISSION, GovernmentForm.COUNTY_EXECUTIVE],
-        ),
+        governing_form_question([GovernmentForm.COMMISSION, GovernmentForm.COUNTY_EXECUTIVE], JurisdictionLevel.COUNTIES),
     )

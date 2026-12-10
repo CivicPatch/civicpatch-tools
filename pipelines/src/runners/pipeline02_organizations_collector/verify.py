@@ -7,14 +7,12 @@ from typing import List
 
 from .role_asks import RoleAsk
 from .schemas import Citation, FilledBy, RoleClaim, RoleOutcomes
-from .sections import GoverningLawPage, page_kind
-from shared.schemas import GoverningLaw, GoverningLawKind, GoverningLawPost, GoverningLawPostExtras, SelectionMethod, Source, SourceExtras
+from .sections import LAW_KIND_ORDER, PLACE_LAW_KINDS, GoverningLawPage
+from shared.schemas import GoverningLawPost, GoverningLawPostExtras, SelectionMethod, Source, SourceExtras
 from shared.utils.citation import supporting_quote
-from shared.utils.layered_config import GovernedBy, GoverningLawConfig
 
 # A role with no quote yet is asked again until this many rounds have been asked.
 MAX_ROUNDS = 3
-CHARTER_GOVERNS = frozenset({GovernedBy.CHARTER, GovernedBy.CHARTER_ELSE_GENERAL_LAW})
 # Enough of a quote in the run log to tell which clause an answer pointed at.
 QUOTE_PREVIEW_CHARS = 120
 
@@ -28,14 +26,12 @@ class Verdict(StrEnum):
 def role_outcomes(
     claims: List[RoleClaim],
     pages: List[GoverningLawPage],
-    governing_law: GoverningLaw,
-    governing_law_config: GoverningLawConfig | None,
     asks_per_question: int,
 ) -> RoleOutcomes:
     posts: List[GoverningLawPost] = []
     re_ask: List[RoleAsk] = []
     for ask, role_claims in _by_role(claims):
-        cited = _cited_claims(role_claims, pages, governing_law)
+        cited = _cited_claims(role_claims, pages)
         if cited:
             posts.append(_post(ask, cited))
             continue
@@ -55,36 +51,7 @@ def rejected_quotes(claims: List[RoleClaim], role_id: str) -> List[str]:
     return list(dict.fromkeys(claim.answer.quote for claim in claims if claim.ask.role_id == role_id and claim.answer.established and claim.answer.quote))
 
 
-def unquoted_charter_urls(
-    posts: List[GoverningLawPost],
-    pages: List[GoverningLawPage],
-    governing_law: GoverningLaw,
-    governing_law_config: GoverningLawConfig | None,
-    governing_bodies: List[str],
-) -> List[str]:
-    """A real charter sets up the body that governs, so one that governs and is quoted for no governing body's
-    post is not the charter: a page that only quotes a clause of it (Estacada's city manager page) included."""
-    if not _charter_governs(governing_law, governing_law_config):
-        return []
-    charter_pages = [page for page in pages if page_kind(page, governing_law) == GoverningLawKind.CHARTER]
-    charter_page_ids = {page.id for page in charter_pages}
-    governing_posts = [post for post in posts if post.organization_id in governing_bodies]
-    if any(source.extras.law_version_id in charter_page_ids for post in governing_posts for source in post.sources):
-        return []
-    return [page.source_url for page in charter_pages]
-
-
-def _charter_governs(governing_law: GoverningLaw, governing_law_config: GoverningLawConfig | None) -> bool:
-    """Not where the general law may hold every office (Vermont's towns): their charters can be partial."""
-    if governing_law.kind != GoverningLawKind.CHARTER or governing_law_config is None or governing_law.classification is None:
-        return False
-    classification = governing_law_config.classifications.get(governing_law.classification)
-    return classification is not None and classification.governed_by in CHARTER_GOVERNS
-
-
-def citation(
-    claim: RoleClaim, pages: List[GoverningLawPage], governing_law: GoverningLaw
-) -> Citation | None:
+def citation(claim: RoleClaim, pages: List[GoverningLawPage]) -> Citation | None:
     """The claim's supporting quote and the page holding it; None when it says the office is not
     established or no page supports its quote."""
     answer = claim.answer
@@ -101,7 +68,7 @@ def citation(
                     quote=quote,
                     law_version_id=page.id,
                     source_url=page.source_url,
-                    page_kind=page_kind(page, governing_law),
+                    kind=page.kind,
                     selection_method=wanted,
                 )
     return None
@@ -143,22 +110,20 @@ def _by_role(claims: List[RoleClaim]) -> List[tuple[RoleAsk, List[RoleClaim]]]:
     return list(grouped.values())
 
 
-def _cited_claims(
-    claims: List[RoleClaim], pages: List[GoverningLawPage], governing_law: GoverningLaw
-) -> List[tuple[RoleClaim, Citation]]:
+def _cited_claims(claims: List[RoleClaim], pages: List[GoverningLawPage]) -> List[tuple[RoleClaim, Citation]]:
     cited: List[tuple[RoleClaim, Citation]] = []
     for claim in claims:
-        found = citation(claim, pages, governing_law)
+        found = citation(claim, pages)
         if found is not None:
             cited.append((claim, found))
     return cited
 
 
 def _post(ask: RoleAsk, cited: List[tuple[RoleClaim, Citation]]) -> GoverningLawPost:
-    """Every distinct quote, the charter's first; the label and count from the first answer that
-    states them."""
+    """Every distinct quote, in `LAW_KIND_ORDER`, so the place's own law's come first; the label and
+    count from the first answer that states them."""
     citations: List[Citation] = []
-    for _, found in sorted(cited, key=lambda pair: pair[1].page_kind != GoverningLawKind.CHARTER):
+    for _, found in sorted(cited, key=lambda pair: LAW_KIND_ORDER.index(pair[1].kind)):
         if all(found.quote.text != kept.quote.text or found.selection_method != kept.selection_method for kept in citations):
             citations.append(found)
     answers = [claim.answer for claim, _ in cited]
@@ -181,9 +146,9 @@ def _source(found: Citation) -> Source:
 
 
 def _method(citations: List[Citation]) -> SelectionMethod | None:
-    """The one method the quotes state; where they state two, the charter's if it states one;
+    """The one method the quotes state; where they state two, the place's own law's if it states one;
     else None, and the role's default applies."""
-    for pool in (citations, [found for found in citations if found.page_kind == GoverningLawKind.CHARTER]):
+    for pool in (citations, [found for found in citations if found.kind in PLACE_LAW_KINDS]):
         stated = {found.selection_method for found in pool if found.selection_method is not None}
         if len(stated) == 1:
             return stated.pop()

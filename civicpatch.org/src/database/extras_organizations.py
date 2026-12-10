@@ -65,7 +65,7 @@ async def get_extras_organizations_by_input_hash(input_hash: str) -> GoverningLa
             SELECT extras_organizations
             FROM jurisdictions
             WHERE extras_organizations->'extras'->>'input_hash' = %s AND status = 'active'
-            ORDER BY (extras_organizations->'extras'->>'governing_law_collected_at')::timestamptz DESC
+            ORDER BY (extras_organizations->'extras'->>'newest_law_version_seen_at')::timestamptz DESC
             LIMIT 1
             """,
             (input_hash,),

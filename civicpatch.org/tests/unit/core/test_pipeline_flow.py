@@ -11,7 +11,7 @@ ORGANIZATIONS = PipelineRunKind.ORGANIZATIONS_COLLECTOR
 def test_steps_start_with_the_shared_lifecycle_then_the_pipelines_own():
     order = step_order(ORGANIZATIONS)
     assert order[0] == PipelineRunStatus.PENDING
-    assert order[-4:] == [step.value for step in OrganizationsCollectorStep]
+    assert order[-len(OrganizationsCollectorStep):] == [step.value for step in OrganizationsCollectorStep]
 
 
 @pytest.mark.unit
