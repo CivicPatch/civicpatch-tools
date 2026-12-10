@@ -1,0 +1,8 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: The Town of Bristol shall continue to have the officers as provided for towns
+    by the general laws of the State.

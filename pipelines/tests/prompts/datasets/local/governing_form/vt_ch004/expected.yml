@@ -1,0 +1,18 @@
+law_case: vt_ch004
+source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/004
+name: Essex Junction city
+level: local
+expected: council_manager
+why: No mayor; a council with an appointed manager.
+choices:
+  mayor_council:
+  - Council
+  - Council Member
+  - Alder
+  - Office of the Mayor
+  - Mayor
+  council_manager:
+  - Council
+  - Council Member
+  - Alder
+  - Mayor

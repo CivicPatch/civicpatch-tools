@@ -493,10 +493,12 @@ COUNTY_GOVERNMENT_FORM_DESCRIPTIONS: dict[GovernmentForm, str] = {
     GovernmentForm.COUNTY_COURT: GOVERNMENT_FORM_DESCRIPTIONS[GovernmentForm.COUNTY_COURT],
 }
 
-_MUNICIPAL_TEST = (
+_MAYOR_COUNCIL_TEST = (
     "The test between mayor_council and the one-board forms: does the chief executive sit and "
-    "vote on the governing body? If they do, it is not mayor_council. Township committees, "
-    "boards of supervisors or trustees, and New York towns and villages are township_board."
+    "vote on the governing body? If they do, it is not mayor_council."
+)
+_TOWNSHIP_BOARD_TEST = (
+    "Township committees, boards of supervisors or trustees, and New York towns and villages are township_board."
 )
 _COUNTY_TEST = (
     "A presiding county judge or chair who sits and votes on the board still counts as commission."
@@ -525,15 +527,22 @@ def governing_form_question(choices: List[GovernmentForm], level: JurisdictionLe
 
     Return {{"government_form": ..., "quote": ...}}: government_form is one id listed above, and
     quote the clause that sets up the office or body that decides it, such as an elected mayor, an
-    appointed manager or a select board. When the law does not settle it, government_form is
-    "{GOVERNMENT_FORM_NOT_SETTLED}" and quote "".
+    appointed manager or a select board. The quote must be copied exactly from the text: one
+    continuous passage, never separate passages joined or one shortened with "..." or "[...]".
+    When the law does not settle it, government_form is "{GOVERNMENT_FORM_NOT_SETTLED}" and quote "".
     """
 
 
 def _form_test(choices: List[GovernmentForm], level: JurisdictionLevel) -> str:
-    if level != JurisdictionLevel.COUNTIES:
-        return _MUNICIPAL_TEST
-    return _COUNTY_COURT_TEST if GovernmentForm.COUNTY_COURT in choices else _COUNTY_TEST
+    """Only the tests between the forms offered: a test names its forms, and a form not offered is never named."""
+    if level == JurisdictionLevel.COUNTIES:
+        return _COUNTY_COURT_TEST if GovernmentForm.COUNTY_COURT in choices else _COUNTY_TEST
+    tests: List[str] = []
+    if GovernmentForm.MAYOR_COUNCIL in choices:
+        tests.append(_MAYOR_COUNCIL_TEST)
+    if GovernmentForm.TOWNSHIP_BOARD in choices:
+        tests.append(_TOWNSHIP_BOARD_TEST)
+    return " ".join(tests)
 
 
 def governing_presiding_question(organization_name: str, candidates: List[tuple[str, List[str]]]) -> str:

@@ -54,6 +54,20 @@ async def test_a_run_with_no_issue_records_its_costs_and_files_nothing():
 
 
 @pytest.mark.asyncio
+async def test_a_pipeline_1_upload_records_the_law_versions_it_read():
+    zip_path, temp_dir = _upload({"law_version_ids": ["v1"]})
+
+    with (
+        patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
+        patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_read,
+        patch(f"{MODULE}.upsert_issue", new=AsyncMock()),
+    ):
+        await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
+
+    record_read.assert_awaited_once_with(_RUN_ID, ["v1"])
+
+
+@pytest.mark.asyncio
 async def test_an_unreadable_upload_is_logged_and_its_temp_dir_still_removed():
     temp_dir = tempfile.mkdtemp()
     zip_path = os.path.join(temp_dir, "run.zip")

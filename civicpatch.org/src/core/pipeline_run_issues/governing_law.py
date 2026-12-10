@@ -10,7 +10,7 @@ def governing_law_issue(report: GoverningLawReport) -> Optional[Issue]:
     if report.stored_anything and not report.tried:
         return None
     missing = Missing.LAW if report.stored_anything else Missing.EVERYTHING
-    detail = MissDetail(missing=missing, tried=report.tried, skipped_urls=report.skipped_urls, laws=report.laws)
+    detail = MissDetail(missing=missing, tried=report.tried, skipped_urls=[], laws=report.laws)
     if report.blocked:
         return SourceBlockedIssue(data=detail)
     return LawMissIssue(data=detail)

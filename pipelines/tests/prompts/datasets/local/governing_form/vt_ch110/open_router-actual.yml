@@ -1,0 +1,9 @@
+expected: open_town_meeting
+saved: not_settled
+right: false
+quote_refused: true
+answer:
+  government_form: open_town_meeting
+  quote: A meeting of the legal voters of each town shall be held annually on the
+    first Tuesday of March for the election of officers and the transaction of other
+    business

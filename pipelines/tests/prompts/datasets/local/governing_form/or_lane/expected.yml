@@ -1,0 +1,27 @@
+law_case: or_lane
+source_url: https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_3585797/File/Government/County%20Departments/County%20Counsel/Homepage%20Information/HOME%20RULE%20CHARTER%20FOR%20LANE%20COUNTY%2012_3_2024.pdf
+name: Lane County
+level: counties
+expected: commission
+why: The board of commissioners shall consist of five county commissioners; no county
+  judge.
+choices:
+  commission:
+  - Board of County Commissioners
+  - Commissioner
+  - Chair
+  - Vice Chair
+  - County Officers
+  - Sheriff
+  - County Clerk
+  - County Assessor
+  - County Treasurer
+  county_court:
+  - County Court
+  - County Judge
+  - Commissioner
+  - County Officers
+  - Sheriff
+  - County Clerk
+  - County Assessor
+  - County Treasurer

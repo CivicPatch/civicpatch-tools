@@ -1,0 +1,12 @@
+expected: open_town_meeting
+saved: open_town_meeting
+right: true
+quote_refused: false
+answer:
+  government_form: open_town_meeting
+  quote: Provisions of the laws of the State of Vermont relating to voter qualification,
+    warnings, methods of voting, the duties of the Town officers at Town meetings
+    and elections, and all other particulars relating to preparation for, conduct,
+    and management of Town meetings and elections shall, so far as they may be applicable,
+    govern all municipal elections and all annual and special Town and School District
+    meetings, except as otherwise specifically provided in this charter.

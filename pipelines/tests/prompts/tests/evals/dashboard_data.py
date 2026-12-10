@@ -29,6 +29,7 @@ PEOPLE_COLLECTOR = "Pipeline 3: people collector"
 PIPELINE_OF_EVAL = {
     "governing_sections": ORGANIZATIONS_COLLECTOR,
     "governing_role": ORGANIZATIONS_COLLECTOR,
+    "governing_form": ORGANIZATIONS_COLLECTOR,
     OFFICIALS: PEOPLE_COLLECTOR,
     "find_jurisdiction_url": PEOPLE_COLLECTOR,
     "government_form": PEOPLE_COLLECTOR,

@@ -1,0 +1,19 @@
+law_case: vt_ch011
+source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/011
+name: St. Albans city
+level: local
+expected: council_manager
+why: The City Council shall be composed of a Council member for each ward and the
+  Mayor.
+choices:
+  mayor_council:
+  - Council
+  - Council Member
+  - Alder
+  - Office of the Mayor
+  - Mayor
+  council_manager:
+  - Council
+  - Council Member
+  - Alder
+  - Mayor

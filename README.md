@@ -61,11 +61,7 @@ The data lives in [open-data](https://github.com/CivicPatch/open-data/).
 ## Contributing
 
 Join [Unified - Civic Data Tech](https://unified.me/chat/!NcnsrToWrvzzzoLHWn) for the weekly sync and
-the biweekly hackathons. Work is tracked in [Issues](https://github.com/orgs/CivicPatch/projects/3).
-
-Support us on [ko-fi](https://ko-fi.com/civicpatch).
-
-## Development
+the biweekly hackathons.
 
 ### Requirements
 
@@ -144,6 +140,29 @@ that is due).
 To take a state's places through all three, so their organizations come from their law and people land in
 them: **Run now** for Governing law, then Organizations once it ends, then People. The pipelines page shows
 the runs in flight; a pass has ended when its state has none.
+
+### Some places, on dev
+
+1. With `mise run dev` up, start one run per place, whether due or not:
+
+   ```sh
+   cd ~/CivicPatch/civicpatch-tools && mise run collect -- governing_law_collector ocd-jurisdiction/country:us/state:ma/place:millbury/government
+   ```
+
+   The kind is `governing_law_collector`, `organizations_collector` or `people_collector`; list more ocdids
+   to start more runs.
+2. It printed `<ocdid>: run <id>` for each place. A run has ended when the pipelines page no longer shows it
+   in flight; anything it could not do is on the issues page.
+
+## Deploying
+
+Deploy pipelines and civicpatch.org in the same release, and only when no pipeline run is in flight: a run
+carries its step and report from the code that started it, and a step the new code renamed or removed
+fails that run.
+
+1. On the pipelines page, check every pipeline's runs in flight: none, in every state.
+2. Deploy both.
+3. It worked if the next pass of each pipeline ends without a `pipeline_error` issue.
 
 ## License
 

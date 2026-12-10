@@ -1,0 +1,11 @@
+expected: mayor_council
+saved: mayor_council
+right: true
+quote_refused: false
+answer:
+  government_form: mayor_council
+  quote: For the enactment of all ordinances and bylaws and the transaction of any
+    other business by the City Council, except such as is designated in section 44
+    of this charter, the Mayor shall not preside over or sit with the City Council,
+    and the action of the City Council shall require the approval of the Mayor, except
+    as herein otherwise provided.

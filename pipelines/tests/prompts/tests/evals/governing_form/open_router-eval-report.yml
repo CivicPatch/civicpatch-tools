@@ -1,0 +1,45 @@
+run:
+  timestamp: '2026-12-10T20:16:09+00:00'
+  prompt_sha256: 32a6fb26bc4c
+  prompt_file: _prompts/32a6fb26bc4c.txt
+cost_summary:
+  model: deepseek/deepseek-v4-flash
+  elapsed_seconds: 59.33
+  total_input_tokens: 683370
+  total_cached_input_tokens: 4864
+  total_output_tokens: 17526
+  total_cost_usd: 0.050017156
+total_cases: 27
+passed_cases: 25
+failed_cases:
+- case_id: vt_ch110
+  expected: open_town_meeting
+  saved: not_settled
+  answer:
+    government_form: open_town_meeting
+    quote: A meeting of the legal voters of each town shall be held annually on the
+      first Tuesday of March for the election of officers and the transaction of other
+      business
+- case_id: vt_ch143
+  expected: open_town_meeting
+  saved: not_settled
+  answer:
+    government_form: open_town_meeting
+    quote: A meeting of the legal voters of each town shall be held annually on the
+      first Tuesday of March for the election of officers and the transaction of other
+      business
+cases_right: 0.9259259259259259
+quotes_refused: 2
+by_expected:
+  commission:
+    right: 1
+    total: 1
+  mayor_council:
+    right: 1
+    total: 1
+  council_manager:
+    right: 5
+    total: 5
+  open_town_meeting:
+    right: 18
+    total: 20

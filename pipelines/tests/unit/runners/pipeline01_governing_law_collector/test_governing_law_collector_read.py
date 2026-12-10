@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -19,8 +21,8 @@ def _html(body: str, by_browser: bool = False) -> FetchedPage:
     return FetchedPage(url=_URL, content_type="text/html", body=f"<html><body><article>{body}</article></body></html>".encode(), by_browser=by_browser)
 
 
-async def _read(fetch: AsyncMock) -> read.ReadPage:
-    with patch(FETCH, new=fetch), patch("utils.request_utils.asyncio.sleep", new=AsyncMock()):
+async def _read(fetch: AsyncMock, slept: AsyncMock | None = None) -> read.ReadPage:
+    with patch(FETCH, new=fetch), patch("utils.request_utils.asyncio.sleep", new=slept or AsyncMock()):
         return await read.read(_URL, MagicMock())
 
 
@@ -78,3 +80,57 @@ async def test_an_unsupported_file_is_unread():
         await _read(AsyncMock(return_value=page))
 
     assert unread.value.reason == TriedReason.FAILED
+
+
+_NOW = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize(
+    "refused,wait",
+    [
+        (RefusedByHost(_URL, 429, retry_after="5"), 5.0),
+        (RefusedByHost(_URL, 429, retry_after=format_datetime(_NOW + timedelta(seconds=10), usegmt=True)), 10.0),
+        (RefusedByHost(_URL, 429, retry_after=format_datetime(_NOW - timedelta(seconds=10), usegmt=True)), 0.0),
+        (RefusedByHost(_URL, 429), None),
+        (RefusedByHost(_URL, 429, retry_after="soon"), None),
+        (RefusedByHost(_URL, 429, retry_after="\u00b2"), None),
+        (RefusedByHost(_URL, 429, retry_after="3600"), None),
+        (RefusedByHost(_URL, 403, retry_after="5"), None),
+    ],
+)
+def test_a_429_waits_only_as_long_as_its_host_said_and_never_past_the_longest_pause(refused: RefusedByHost, wait: float | None):
+    assert read.retry_wait_seconds(refused, _NOW) == wait
+
+
+@pytest.mark.asyncio
+async def test_a_429_that_says_when_is_asked_again_then():
+    fetch = AsyncMock(side_effect=[RefusedByHost(_URL, 429, retry_after="3"), _html(_TEXT)])
+    slept = AsyncMock()
+
+    page = await _read(fetch, slept)
+
+    assert "Corporate existence retained" in page.markdown
+    assert fetch.await_count == 2
+    slept.assert_awaited_once_with(3.0)
+
+
+@pytest.mark.asyncio
+async def test_a_429_that_does_not_say_when_is_refused_at_once():
+    fetch = AsyncMock(side_effect=RefusedByHost(_URL, 429))
+
+    with pytest.raises(read.Unread) as unread:
+        await _read(fetch)
+
+    assert unread.value.reason == TriedReason.REFUSED
+    assert fetch.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_a_host_that_keeps_refusing_is_refused_after_the_retries():
+    fetch = AsyncMock(side_effect=RefusedByHost(_URL, 429, retry_after="1"))
+
+    with pytest.raises(read.Unread) as unread:
+        await _read(fetch)
+
+    assert unread.value.reason == TriedReason.REFUSED
+    assert fetch.await_count == read.FETCH_RETRIES + 1

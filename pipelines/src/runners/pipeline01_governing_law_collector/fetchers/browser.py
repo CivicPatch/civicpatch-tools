@@ -12,6 +12,7 @@ from . import plain
 import services.browser as shared_browser
 import services.polite as polite
 from ..schemas import FetchedPage
+from .pace import PAUSE_SECONDS
 
 HTML = "text/html"
 NAVIGATION_TIMEOUT_MS = 30_000
@@ -30,11 +31,11 @@ class LoadedPage(BaseModel):
 
 
 async def fetch(url: str) -> FetchedPage:
-    await polite.obey_host(url)
+    await polite.obey_host(url, PAUSE_SECONDS)
     async with async_playwright() as playwright:
         context = await shared_browser.open_browser(playwright)
         try:
-            stopped = await shared_browser.guard_hops(context, url)
+            stopped = await shared_browser.guard_hops(context, url, PAUSE_SECONDS)
             page = await context.new_page()
             try:
                 loaded = await _load(page, url)

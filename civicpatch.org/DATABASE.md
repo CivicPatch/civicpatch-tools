@@ -251,6 +251,11 @@ erDiagram
         uuid            uploaded_by_user_id FK  "280: users"
     }
 
+    pipeline_run_law_versions {
+        uuid            pipeline_run_id     PK  "285: FK pipeline_runs, ON DELETE CASCADE; the pipeline 1 run that read it. Pipeline 2 reads each place's latest run's"
+        uuid            law_version_id      PK  "285: FK law_versions, ON DELETE CASCADE; idx"
+    }
+
     blobs {
         uuid            id                  PK  "275: one row per stored object; a table that needs a file points here by blob_id. default gen_random_uuid()"
         text            bucket              "idx: unique (bucket, key); check: <> ''"
@@ -450,6 +455,8 @@ erDiagram
     laws ||--o{ law_versions : "law_id"
     blobs ||--o{ law_versions : "text_blob_id"
     blobs ||--o{ law_versions : "file_blob_id"
+    pipeline_runs ||--o{ pipeline_run_law_versions : "pipeline_run_id"
+    law_versions ||--o{ pipeline_run_law_versions : "law_version_id"
     jurisdictions ||--o{ laws : "jurisdiction_ocdid"
     users ||--o{ laws : "added_by_user_id"
     laws ||--o{ laws : "part_of_law_id (ON DELETE CASCADE)"

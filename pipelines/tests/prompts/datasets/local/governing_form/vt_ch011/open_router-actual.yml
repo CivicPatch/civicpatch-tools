@@ -1,0 +1,8 @@
+expected: council_manager
+saved: council_manager
+right: true
+quote_refused: false
+answer:
+  government_form: council_manager
+  quote: The municipal government provided by this charter shall be known as a council-manager
+    form of government.

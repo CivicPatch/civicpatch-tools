@@ -15,8 +15,6 @@ from shared.utils.url_utils import is_web_url
 # Named, so a host's operator can see who we are and how to reach us.
 USER_AGENT = "CivicPatchBot/1.0 (+https://civicpatch.org)"
 ROBOTS_PATH = "/robots.txt"
-# No pause of our own between a host's requests: only the Crawl-delay its robots.txt asks, up to the cap.
-PAUSE_SECONDS = 0.0
 MAX_PAUSE_SECONDS = 15.0
 ROBOTS_MAX_AGE_SECONDS = 86_400
 # Gemini's grounding links. Their robots.txt disallows every bot, read as keeping them out of indexes: following
@@ -24,7 +22,8 @@ ROBOTS_MAX_AGE_SECONDS = 86_400
 GROUNDING_REDIRECT_HOST = "vertexaisearch.cloud.google.com"
 GROUNDING_REDIRECT_PATHS = ("/grounding-api-redirect", "/grounding-redirect")
 _robots_by_origin: dict[str, tuple[float, Optional[RobotFileParser]]] = {}
-_next_request_by_host: dict[str, float] = {}
+# Each host's last request, booked before its wait: every caller then waits its own pause after it.
+_last_request_by_host: dict[str, float] = {}
 
 
 class OffLimits(Exception):
@@ -68,12 +67,13 @@ async def robots_of(origin: str) -> Optional[RobotFileParser]:
     return rules
 
 
-async def _wait_for_turn(host: str, rules: Optional[RobotFileParser]) -> None:
+async def _wait_for_turn(host: str, rules: Optional[RobotFileParser], pause_seconds: float) -> None:
     asked = rules.crawl_delay(USER_AGENT) if rules else None
-    pause = min(float(asked), MAX_PAUSE_SECONDS) if asked else PAUSE_SECONDS
+    pause = min(float(asked), MAX_PAUSE_SECONDS) if asked else pause_seconds
     now = time.monotonic()
-    turn = max(now, _next_request_by_host.get(host, now))
-    _next_request_by_host[host] = turn + pause
+    last = _last_request_by_host.get(host)
+    turn = now if last is None else max(now, last + pause)
+    _last_request_by_host[host] = turn
     if turn > now:
         await asyncio.sleep(turn - now)
 
@@ -83,8 +83,9 @@ def is_grounding_redirect(url: str) -> bool:
     return (parsed.hostname or "").lower() == GROUNDING_REDIRECT_HOST and parsed.path.startswith(GROUNDING_REDIRECT_PATHS)
 
 
-async def obey_host(url: str) -> None:
-    """Runs before every request, redirect hops included."""
+async def obey_host(url: str, pause_seconds: float) -> None:
+    """Runs before every request, redirect hops included. `pause_seconds` is the caller's own pause between a
+    host's requests, used when the host's robots.txt asks for no Crawl-delay."""
     if not is_public_web_url(url):
         raise OffLimits(url)
     if is_grounding_redirect(url):
@@ -93,4 +94,4 @@ async def obey_host(url: str) -> None:
     rules = await robots_of(f"{parsed.scheme}://{parsed.netloc}")
     if parsed.path != ROBOTS_PATH and rules and not rules.can_fetch(USER_AGENT, url):
         raise DisallowedByRobots(url)
-    await _wait_for_turn(parsed.netloc, rules)
+    await _wait_for_turn(parsed.netloc, rules, pause_seconds)

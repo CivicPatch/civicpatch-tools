@@ -14,6 +14,8 @@ _SENTENCE_END = re.compile(r"(?<![\d§])(?<!\b[A-Z])(?<!\bNo)(?<!\bAdj)(?<!\bSes
 _SECTION_HEADING = re.compile(r"^- \*\*§")
 # What the model writes for text it left out of a quote.
 _ELISION = re.compile(r"\s*(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)\s*")
+# Characters the stored markdown escapes with a backslash, which the model's quote leaves out.
+_MARKDOWN_ESCAPED = set("\\`*_{}[]()#+-.!|<>")
 # Past this a section says too much for its method to be about this role.
 WIDEST_QUOTE_CHARS = 1500
 
@@ -102,8 +104,18 @@ def _locate(text: str, locator: str) -> tuple[int, int] | None:
 
 
 def _find(text: str, piece: str, start: int, end: int) -> tuple[int, int] | None:
-    match = re.compile(r"\s+".join(map(re.escape, piece.split(" ")))).search(text, start, end)
+    match = re.compile(r"\s+".join(_word_pattern(word) for word in piece.split(" "))).search(text, start, end)
     return match.span() if match else None
+
+
+def _word_pattern(word: str) -> str:
+    """`[Repealed.]` finds the stored `\\[Repealed.\\]`."""
+    pattern = ""
+    for character in word:
+        if character in _MARKDOWN_ESCAPED:
+            pattern += r"\\?"
+        pattern += re.escape(character)
+    return pattern
 
 
 def _line_bounds(text: str, span: tuple[int, int]) -> tuple[int, int]:

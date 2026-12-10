@@ -2,9 +2,11 @@
 `source_pages`. A row is never rewritten but for `last_checked_at`."""
 
 from datetime import timedelta
+from typing import LiteralString, cast
 
 from database.database import get_pool
 from shared.schemas import LawVersion
+from shared.utils.statuses import PipelineRunKind
 
 _COLUMNS = (
     "law_versions.id::text, law_versions.law_id::text, laws.kind, law_versions.source_url, "
@@ -13,6 +15,21 @@ _COLUMNS = (
 )
 
 _SELECT = f"SELECT {_COLUMNS} FROM law_versions JOIN laws ON laws.id = law_versions.law_id"
+
+
+def versions_read_sql(place: LiteralString) -> LiteralString:
+    """The ids of the versions the place's latest pipeline 1 run that recorded any read, `place` the SQL for its
+    ocdid. A run records only when it ended well and read everything (`core.law_versions.versions_read`)."""
+    # A closed enum's value, never input, so it may be spliced.
+    kind = cast(LiteralString, PipelineRunKind.GOVERNING_LAW_COLLECTOR.value)
+    return (
+        "SELECT pipeline_run_law_versions.law_version_id FROM pipeline_run_law_versions "
+        "WHERE pipeline_run_law_versions.pipeline_run_id = ("
+        f"SELECT pipeline_runs.id FROM pipeline_runs WHERE pipeline_runs.jurisdiction_ocdid = {place} "
+        f"AND pipeline_runs.kind = '{kind}' "
+        "AND EXISTS (SELECT 1 FROM pipeline_run_law_versions listed WHERE listed.pipeline_run_id = pipeline_runs.id) "
+        "ORDER BY pipeline_runs.created_at DESC LIMIT 1)"
+    )
 
 
 def _version(row: tuple) -> LawVersion:
@@ -103,24 +120,33 @@ async def get_checked_law_version(law_id: str, within: timedelta) -> LawVersion 
     return _version(row) if row else None
 
 
-async def get_newest_law_versions(jurisdiction_ocdids: list[str]) -> list[LawVersion]:
-    """The newest version of each of the places' laws and parts, in the order the laws were saved. A law
-    with parts is read by its parts, so a version of its table of contents is left out."""
+async def get_newest_law_versions(jurisdiction_ocdid: str) -> list[LawVersion]:
+    """The versions the place's latest pipeline 1 run read, its state's statutes among them, in the order the
+    laws were saved."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             f"""
             {_SELECT}
-            WHERE law_versions.id IN (
-                SELECT DISTINCT ON (newest.law_id) newest.id
-                FROM law_versions newest JOIN laws law ON law.id = newest.law_id
-                WHERE law.jurisdiction_ocdid = ANY(%s)
-                  AND NOT EXISTS (SELECT 1 FROM laws part WHERE part.part_of_law_id = law.id)
-                ORDER BY newest.law_id, newest.first_seen_at DESC
-            )
+            WHERE law_versions.id IN ({versions_read_sql("%s")})
             ORDER BY laws.created_at, laws.id
             """,
-            (jurisdiction_ocdids,),
+            (jurisdiction_ocdid,),
         )
         rows = await cur.fetchall()
     return [_version(row) for row in rows]
+
+
+async def record_law_versions_read(pipeline_run_id: str, law_version_ids: list[str]) -> None:
+    """A rerun of the same submission records nothing twice, and a version deleted since the run is skipped."""
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
+            INSERT INTO pipeline_run_law_versions (pipeline_run_id, law_version_id)
+            SELECT %s::uuid, law_versions.id FROM law_versions WHERE law_versions.id = ANY(%s::uuid[])
+            ON CONFLICT DO NOTHING
+            """,
+            (pipeline_run_id, law_version_ids),
+        )
+        await conn.commit()

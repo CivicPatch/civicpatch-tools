@@ -1,8 +1,9 @@
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from utils.request_utils import with_retry
+from utils.request_utils import retry_after_seconds, with_retry
 
 pytestmark = pytest.mark.unit
 
@@ -23,3 +24,11 @@ async def test_any_other_error_is_still_retried(monkeypatch):
     call = AsyncMock(side_effect=[ConnectionError("502"), "answer"])
 
     assert await with_retry(MagicMock(), call, not_retried=(KeyError,)) == "answer"
+
+
+@pytest.mark.parametrize(
+    "header,seconds",
+    [("5", 5.0), (" 5 ", 5.0), ("Wed, 09 Dec 2026 12:00:10 GMT", 10.0), ("Wed, 09 Dec 2026 11:59:00 GMT", 0.0), ("soon", None), ("\u00b2", None)],
+)
+def test_retry_after_is_read_as_seconds_or_an_http_date(header: str, seconds: float | None):
+    assert retry_after_seconds(header, datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)) == seconds

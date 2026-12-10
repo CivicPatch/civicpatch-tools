@@ -39,12 +39,13 @@ async def test_an_unsure_answer_is_not_kept():
 
 
 @pytest.mark.asyncio
-async def test_a_short_page_or_one_without_a_law_word_is_refused_without_asking():
-    short, choose = await _checked(LawKind.CHARTER, "# Charter", ChoiceAnswer(choice="charter", confidence=0.9))
-    wordless, _ = await _checked(LawKind.CHARTER, "Welcome to Stowe. " * 100, ChoiceAnswer(choice="charter", confidence=0.9))
+async def test_a_contents_page_with_no_law_word_is_still_asked():
+    chapters = "\n".join(f"Chapter {number}. Administration" for number in range(1, 40))
 
-    assert (short, wordless) == (False, False)
-    choose.assert_not_awaited()
+    kept, choose = await _checked(LawKind.CODE, chapters, ChoiceAnswer(choice="code", confidence=0.9))
+
+    assert kept
+    choose.assert_awaited_once()
 
 
 @pytest.mark.asyncio
