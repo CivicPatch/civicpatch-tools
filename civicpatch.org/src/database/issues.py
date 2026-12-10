@@ -21,7 +21,8 @@ from typing import Any
 import shared.utils.id_utils
 from database.changeset_predicates import WORK_IN_FLIGHT
 from database.database import get_pool
-from psycopg import sql
+from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
+from psycopg import AsyncCursor, sql
 from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 from core.pipeline_run_issues.issue import Issue
@@ -101,19 +102,30 @@ async def upsert_issue(pipeline_run_id: str, issue: Issue) -> None:
                 PipelineIssueStatus.PENDING,
             ),
         )
+        await refresh_pipeline_outcomes(cur, [pipeline_run_id])
+
+
+async def _run_ids_of_issues(cur: AsyncCursor, issue_ids: list[str]) -> list[str]:
+    """A changeset issue's id matches nothing here: it belongs to no run."""
+    await cur.execute(
+        "SELECT DISTINCT pipeline_run_id::text FROM pipeline_run_issues WHERE id = ANY(%s::uuid[])",
+        (issue_ids,),
+    )
+    return [row[0] for row in await cur.fetchall()]
 
 
 async def resolve_issue(issue_id: str) -> None:
     """An id belongs to exactly one table, so both statements run and one matches."""
     pool = await get_pool()
-    async with pool.connection() as conn:
+    async with pool.connection() as conn, conn.cursor() as cur:
         for table in ("pipeline_run_issues", "changeset_issues"):
-            await conn.execute(
+            await cur.execute(
                 sql.SQL("UPDATE {} SET status = %s, resolved_at = NOW() WHERE id = %s").format(
                     sql.Identifier(table)
                 ),
                 (PipelineIssueStatus.RESOLVED, issue_id),
             )
+        await refresh_pipeline_outcomes(cur, await _run_ids_of_issues(cur, [issue_id]))
 
 
 async def resolve_issues(issue_ids: list[str]) -> int:
@@ -132,6 +144,7 @@ async def resolve_issues(issue_ids: list[str]) -> int:
                 (PipelineIssueStatus.RESOLVED, issue_ids, PipelineIssueStatus.PENDING),
             )
             resolved += cur.rowcount
+        await refresh_pipeline_outcomes(cur, await _run_ids_of_issues(cur, issue_ids))
     return resolved
 
 
@@ -153,8 +166,8 @@ async def supersede_prior_jurisdiction_issues(
     """A newer scrape for this jurisdiction settles what older scrapes reported. Only scrapes: only they mint a
     changeset, and a collector's issue (a charter blocked, the law misread) is about what a scrape cannot see."""
     pool = await get_pool()
-    async with pool.connection() as conn:
-        await conn.execute(
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
             """
             UPDATE pipeline_run_issues
             SET status = %s, resolved_at = NOW()
@@ -165,6 +178,7 @@ async def supersede_prior_jurisdiction_issues(
                   AND run.kind = %s
                   AND (run.changeset_id IS NULL OR run.changeset_id::text <> %s)
               )
+            RETURNING pipeline_run_id::text
             """,
             (
                 PipelineIssueStatus.SUPERSEDED,
@@ -174,6 +188,8 @@ async def supersede_prior_jurisdiction_issues(
                 current_changeset_id,
             ),
         )
+        superseded_run_ids = [row[0] for row in await cur.fetchall()]
+        await refresh_pipeline_outcomes(cur, superseded_run_ids)
 
 
 # ── What a reviewer reported ─────────────────────────────────────────────────

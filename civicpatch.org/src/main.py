@@ -56,6 +56,7 @@ from fastapi import (
 )
 from fastapi.middleware.cors import CORSMiddleware
 from lib.body_limit import PathBodyLimit
+from lib.request_timing import RequestTiming
 from fastapi.security import APIKeyHeader
 from fastapi.templating import Jinja2Templates
 from frontend.static import HashedAssetStaticFiles
@@ -159,6 +160,8 @@ app.add_middleware(
     path=api_roster_comparisons_router.UPLOAD_PATH,
     max_body_size=api_roster_comparisons_router.MAX_UPLOAD_BYTES,
 )
+# Added last, so it is outermost and its timing covers the other middleware.
+app.add_middleware(RequestTiming)
 
 app.include_router(
     api_admin_router.get_router(),

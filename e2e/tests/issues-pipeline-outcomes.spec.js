@@ -11,7 +11,8 @@
  * And a running pipeline can be cancelled from the panel
  *
  * Unstubbed: the flow, the rows and the issue list come from the real endpoints over the seeded
- * runs, so a change to their shapes fails here. Cancel is stubbed: it reaches Temporal. Counts are
+ * runs and their seeded pipeline_outcomes rows, so a change to their shapes fails here. How a run
+ * becomes an outcome is tested in test_pipeline_outcome_refresh.py, not here. Cancel is stubbed: it reaches Temporal. Counts are
  * not asserted: other fixtures add runs and issues to the same states.
  */
 

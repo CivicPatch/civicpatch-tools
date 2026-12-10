@@ -141,6 +141,19 @@ erDiagram
         timestamptz_null updated_at         "ours, not the source's: PERSON_UPSERT stamps now() on insert and on any real change; its DO UPDATE has a WHERE so an unchanged republish does not move it"
     }
 
+    pipeline_outcomes {
+        text            jurisdiction_ocdid  PK  "286: derived from pipeline_runs and pipeline_run_issues, one row per (jurisdiction_ocdid, kind). Written only by database/pipeline_outcome_refresh.py, beside every run and issue write, under an advisory lock per pair; one_offs/05 rebuilds it"
+        text            kind                PK
+        text            outcome             "check: failed|warning|not_run|ok, from the newest finished, uncancelled run"
+        uuid_null       latest_run_id       FK  "idx. ON DELETE CASCADE"
+        text_null       latest_status
+        timestamptz_null latest_finished_at
+        text_array      issue_types         "the latest run's pending issue types, sorted"
+        uuid_null       running_run_id      FK  "the newest unfinished run. idx. ON DELETE CASCADE"
+        text_null       running_step
+        timestamptz_null running_updated_at
+    }
+
     pipeline_run_issues {
         uuid            id                  PK
         uuid            pipeline_run_id     FK "unique: (pipeline_run_id, issue_type) — one issue of a type per run, so a retried activity refreshes"
@@ -469,6 +482,7 @@ erDiagram
     changesets ||--o| pipeline_runs : "changeset_id"
     pipeline_runs ||--o{ llm_calls : "pipeline_run_id"
     pipeline_runs ||--o{ pipeline_run_issues : "pipeline_run_id (ON DELETE CASCADE)"
+    pipeline_runs ||--o{ pipeline_outcomes : "latest_run_id, running_run_id (ON DELETE CASCADE)"
     changesets ||--o{ changeset_issues : "changeset_id (ON DELETE CASCADE)"
     users ||--o{ review_sessions : "user_id"
     users ||--o{ changesets : "created_by_user_id"
