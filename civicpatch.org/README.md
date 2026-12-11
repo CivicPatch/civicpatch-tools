@@ -113,6 +113,8 @@ A page the visitor can't view redirects to `/`.
   and removed through `DELETE .../laws/{id}`, or a place's or a whole state's at once through the MCP tool
   `save_laws`, with `get_laws` and `remove_law`; maintainers only, since a law saved by hand is its
   maintainer's. A maintainer's agent key reaches them only through the MCP tools; the routes refuse it.
+  A law's file, where pipeline 1 can't download it: `POST` and `DELETE .../laws/{id}/upload` (below, "Upload
+  a law's file"); maintainers only, agent keys refused.
 - Edit a post's headcount and tracked state; delete a post, or fold it into another.
 - Choose a jurisdiction's default organization. (Creating, editing and deleting organizations is
   off while they come only from the config sync.)
@@ -254,6 +256,31 @@ only through MCP; the agent finds each link itself, and nothing is kept in a fil
 A session that stops halfway loses nothing saved: ask again, and the agent reads which places and kinds are set
 (`get_laws`) and does the rest. When a state's publishers may have changed: "Re-research `<state>`'s laws with
 the state-offices skill, then save what changed."
+
+### Upload a law's file
+
+Where pipeline 1 can't download a law (its issue says `source_blocked`), a maintainer uploads the file: a PDF,
+a scanned PDF, a Word file (.docx; not an old .doc) or a saved web page, up to 100 MiB. The upload stands for the whole law. Every later pipeline 1 run of the place
+reads it in place of the law's url, until it is removed or the law gets a new url. A run already going refuses to
+start another, and the next run reads the file. The routes refuse agent keys, so this needs a full key. A state's
+statutes or constitution are the state's law: use the state's ocdid (`ocd-jurisdiction/country:us/state:<state>/government`)
+below, and every place in the state reads the file.
+
+Deploy order, the first time: apply migration 287, then deploy cp.org, then pipelines. A pipeline deployed first
+refuses cp.org's law list (it has no `upload` field yet) and every pipeline 1 run ends in error.
+
+1. Make a **Full** key on `/connect` and put it in your shell: `export CIVICPATCH_API_KEY=<the key>`.
+2. Find the law's id: `curl -sS "https://civicpatch.org/api/v1/jurisdictions?jurisdiction_ocdid=<ocdid>" | jq '.laws[] | {id, kind, url}'`.
+3. Upload it:
+   ```
+   curl -sS -X POST "https://civicpatch.org/api/v1/jurisdictions/<ocdid>/laws/<law id>/upload" \
+     -H "Authorization: Bearer $CIVICPATCH_API_KEY" -F "file=@charter.pdf;type=application/pdf"
+   ```
+   A saved web page goes as `type=text/html`. It worked when the answer's `data.upload.id` is set and
+   `data.pipeline_run_id` names the run it started (null when a run was already going).
+4. It worked when that run's page shows the law stored, with no `source_blocked` issue for it.
+
+To remove the file, send the same url with `-X DELETE` and no file; it answers `{"data": null}`.
 
 ### The blobs bucket (one time, before the first deploy that stores blobs)
 

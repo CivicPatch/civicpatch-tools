@@ -42,6 +42,15 @@ async def read(url: str, logger: PipelineRunLogger) -> ReadPage:
     return by_browser
 
 
+async def read_file(file: FetchedPage, logger: PipelineRunLogger) -> ReadPage:
+    """A file a person uploaded for a law, converted as a download would be. Raises Unread with why."""
+    converted = await _converted(file.url, file, logger)
+    if converters.is_nearly_empty(converted.markdown):
+        logger.warning(f"{file.url}: the uploaded file is nearly empty")
+        raise Unread(file.url, TriedReason.FAILED)
+    return converted
+
+
 async def fetch(url: str, logger: PipelineRunLogger) -> FetchedPage:
     """Raises Unread with why."""
     return await _fetch(url, logger, by_browser=False)
@@ -66,6 +75,10 @@ async def _fetch(url: str, logger: PipelineRunLogger, *, by_browser: bool) -> Fe
 
 async def _read_once(url: str, logger: PipelineRunLogger, *, by_browser: bool) -> ReadPage:
     page = await _fetch(url, logger, by_browser=by_browser)
+    return await _converted(url, page, logger)
+
+
+async def _converted(url: str, page: FetchedPage, logger: PipelineRunLogger) -> ReadPage:
     try:
         # In a thread: a scan's OCR would hold the event loop for minutes.
         markdown = await asyncio.to_thread(converters.to_markdown, page)

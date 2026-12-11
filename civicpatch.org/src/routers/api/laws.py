@@ -9,7 +9,7 @@ from schemas.laws import LawSave
 from shared.schemas import Law
 
 
-def _editor(identity: Identity) -> str:
+def editor(identity: Identity) -> str:
     if identity.user_id is None:
         raise HTTPException(status_code=401, detail="Sign in to edit the jurisdiction.")
     return identity.user_id
@@ -39,7 +39,7 @@ def get_router() -> APIRouter:
         """Sets the place's law of the body's kind, replacing the one there; answers it as saved."""
         save = LawSave(jurisdiction_ocdid=jurisdiction_ocdid, **body.model_dump())
         try:
-            answer = await laws_service.save_laws([save], _editor(identity))
+            answer = await laws_service.save_laws([save], editor(identity))
         except REFUSALS as error:
             raise _refusal(error) from error
         [saved] = answer.rows()
@@ -48,7 +48,7 @@ def get_router() -> APIRouter:
     @router.delete("/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}", include_in_schema=False)
     async def remove_law_endpoint(jurisdiction_ocdid: str, law_id: str, identity: Identity = access):
         try:
-            await laws_service.remove_law(jurisdiction_ocdid, law_id, _editor(identity))
+            await laws_service.remove_law(jurisdiction_ocdid, law_id, editor(identity))
         except REFUSALS as error:
             raise _refusal(error) from error
         return {"data": None}

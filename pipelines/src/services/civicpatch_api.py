@@ -4,7 +4,7 @@ from typing import List, Optional
 import httpx
 from fastapi import Request
 from pipelines_environment import get_env_vars
-from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, SavedLaw
+from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, LawUploadFile, SavedLaw
 from shared.utils.config_utils import (
     RoleConfig,
 )
@@ -279,6 +279,14 @@ async def save_part(client: httpx.AsyncClient, law_id: str, url: str, pipeline_r
     )
     response.raise_for_status()
     return SavedLaw.model_validate(response.json()["data"])
+
+
+async def get_law_upload_file(client: httpx.AsyncClient, law_upload_id: str) -> LawUploadFile:
+    """A file a person uploaded for a law, as stored with its content type."""
+    env = get_env_vars()
+    response = await client.get(f"{env['CIVICPATCH_ORG_URL']}/api/v1/law-uploads/{law_upload_id}/file")
+    response.raise_for_status()
+    return LawUploadFile(body=response.content, content_type=response.headers["content-type"])
 
 
 async def get_law_version(client: httpx.AsyncClient, logger, law_version_id: str) -> dict:

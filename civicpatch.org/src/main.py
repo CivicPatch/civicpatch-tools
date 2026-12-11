@@ -18,6 +18,7 @@ import routers.api.data as api_data_router
 import routers.api.elections as api_elections_router
 import routers.api.jurisdictions as api_jurisdictions_router
 import routers.api.collector_runs as api_collector_runs_router
+import routers.api.law_uploads as api_law_uploads_router
 import routers.api.law_versions as api_law_versions_router
 import routers.api.laws as api_laws_router
 import routers.api.leaderboard as api_leaderboard_router
@@ -189,6 +190,8 @@ app.include_router(
 
 # Each route gates itself: maintainers only, refusing the service key.
 app.include_router(api_laws_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
+# Each route gates itself: maintainers upload and remove; only the service key reads a file back.
+app.include_router(api_law_uploads_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
 
 app.include_router(
     api_people_router.get_router(),

@@ -7,6 +7,7 @@ from core.laws import SavedTwice, save_plan
 from database.activity import record_change
 from database.database import get_pool
 from psycopg import AsyncCursor
+from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from schemas.laws import ChangedLaw, LawSave, SavedLaws
@@ -43,12 +44,12 @@ async def save_laws(saves: list[LawSave], user_id: str) -> SavedLaws:
         added = []
         for save in plan.added:
             saved = await laws_db.insert_law(cur, save.jurisdiction_ocdid, save, user_id)
-            await _record(cur, save.jurisdiction_ocdid, names[save.jurisdiction_ocdid], None, saved, user_id)
+            await record_law_change(cur, save.jurisdiction_ocdid, names[save.jurisdiction_ocdid], LAW_FIELD, None, saved, user_id)
             added.append(saved)
         changed = []
         for before, law in plan.changed:
             after = await laws_db.update_law(cur, before, law)
-            await _record(cur, before.jurisdiction_ocdid, names[before.jurisdiction_ocdid], before, after, user_id)
+            await record_law_change(cur, before.jurisdiction_ocdid, names[before.jurisdiction_ocdid], LAW_FIELD, before, after, user_id)
             changed.append(ChangedLaw(before=before, after=after))
     return SavedLaws(added=added, changed=changed, unchanged=plan.unchanged)
 
@@ -72,7 +73,7 @@ async def remove_law(jurisdiction_ocdid: str, law_id: str, user_id: str) -> None
         if before is None:
             raise UnknownLaw(f"No law {law_id} on {jurisdiction_ocdid}")
         await laws_db.delete_law(cur, jurisdiction_ocdid, law_id)
-        await _record(cur, jurisdiction_ocdid, names[jurisdiction_ocdid], before, None, user_id)
+        await record_law_change(cur, jurisdiction_ocdid, names[jurisdiction_ocdid], LAW_FIELD, before, None, user_id)
 
 
 async def _jurisdiction_names(jurisdiction_ocdids: list[str]) -> dict[str, str]:
@@ -87,12 +88,13 @@ async def _jurisdiction_names(jurisdiction_ocdids: list[str]) -> dict[str, str]:
     return names
 
 
-async def _record(
+async def record_law_change(
     cur: AsyncCursor,
     jurisdiction_ocdid: str,
     name: str,
-    before: SavedLaw | None,
-    after: SavedLaw | None,
+    field: str,
+    before: BaseModel | None,
+    after: BaseModel | None,
     user_id: str | None,
 ) -> None:
     await record_change(
@@ -106,7 +108,7 @@ async def _record(
             subject=name,
             fields=[
                 FieldChange(
-                    field=LAW_FIELD,
+                    field=field,
                     before=before.model_dump(mode="json") if before else None,
                     after=after.model_dump(mode="json") if after else None,
                 )

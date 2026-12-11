@@ -8,6 +8,7 @@ from services.civicpatch_api import (
     save_part,
     fetch_collector_config,
     get_extras_organizations_by_input_hash,
+    get_law_upload_file,
     get_law_version,
     get_organizations,
     get_role_config,
@@ -249,3 +250,20 @@ async def test_a_read_cp_org_refuses_is_not_retried():
         await get_roster_source_urls(client, MagicMock(), _OCDID)
 
     assert client.get.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_an_uploaded_file_is_read_back_as_stored_with_its_content_type():
+    pdf = b"%PDF-1.4 the charter"
+    asked: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        asked.append(str(request.url))
+        return httpx.Response(200, content=pdf, headers={"content-type": "application/pdf"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+        with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
+            file = await get_law_upload_file(client, "upload-1")
+
+    assert asked == ["https://civicpatch.org/api/v1/law-uploads/upload-1/file"]
+    assert (file.body, file.content_type) == (pdf, "application/pdf")

@@ -1,7 +1,9 @@
 """Pages to markdown: real statute text (public domain) inside made-up site chrome, so every
 section must survive and the chrome must not. No HTML out."""
 
+import io
 import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -117,3 +119,74 @@ def test_ocr_rejoins_a_word_a_scanned_line_broke():
     """Pipeline 2 quotes "commences", and checks the quote against this text."""
     assert rejoined_words("of office com-\nmences on November 15") == "of office commences on November 15"
     assert rejoined_words("ninety-\n nine and a\n- list") == "ninety-\n nine and a\n- list"
+
+
+_WORD_NAMESPACE = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+
+
+def _docx(paragraphs: str) -> bytes:
+    """A Word file holding only its document part, as Word writes it."""
+    document = f'<?xml version="1.0"?><w:document xmlns:w="{_WORD_NAMESPACE}"><w:body>{paragraphs}</w:body></w:document>'
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("[Content_Types].xml", "<Types/>")
+        zipped.writestr("word/document.xml", document)
+    return archive.getvalue()
+
+
+def _paragraph(text: str, style: str | None = None) -> str:
+    properties = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
+    return f"<w:p>{properties}<w:r><w:t>{text}</w:t></w:r></w:p>"
+
+
+_CHARTER_DOCX = _docx(
+    _paragraph("Charter of the Town of Stowe", "Title")
+    + _paragraph("Article I. Corporate Existence", "Heading1")
+    + _paragraph("Section 1. The Town Council consists of a mayor and four councilors.")
+    + "<w:p><w:r><w:t>Section 2.</w:t><w:tab/><w:t>Terms are two years.</w:t><w:br/><w:t>Elections are in March.</w:t></w:r></w:p>"
+    + _paragraph("", None)
+)
+
+
+def _upload(body: bytes, content_type: str) -> FetchedPage:
+    return FetchedPage(url="https://stowe.gov/charter", content_type=content_type, body=body, by_browser=False)
+
+
+def test_a_word_files_headings_become_markdown_headings_and_each_paragraph_a_line():
+    markdown = to_markdown(_upload(_CHARTER_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+
+    assert markdown == (
+        "# Charter of the Town of Stowe\n\n"
+        "# Article I. Corporate Existence\n\n"
+        "Section 1. The Town Council consists of a mayor and four councilors.\n\n"
+        "Section 2.\tTerms are two years.\nElections are in March."
+    )
+
+
+def test_a_word_file_sent_as_octet_stream_is_known_by_its_bytes():
+    markdown = to_markdown(_upload(_CHARTER_DOCX, "application/octet-stream"))
+
+    assert "Section 1. The Town Council consists of a mayor and four councilors." in markdown
+
+
+def test_a_zip_that_is_no_word_file_has_no_converter():
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("charter.txt", "Charter of the Town of Stowe")
+
+    with pytest.raises(UnsupportedContentType, match="no converter"):
+        to_markdown(_upload(archive.getvalue(), "application/zip"))
+
+
+def test_a_word_file_whose_document_will_not_parse_has_no_converter():
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("word/document.xml", "<w:document")
+
+    with pytest.raises(UnsupportedContentType, match="not a readable Word file"):
+        to_markdown(_upload(archive.getvalue(), "application/octet-stream"))
+
+
+def test_an_old_binary_word_file_has_no_converter():
+    with pytest.raises(UnsupportedContentType, match="no converter"):
+        to_markdown(_upload(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1 a .doc file", "application/msword"))

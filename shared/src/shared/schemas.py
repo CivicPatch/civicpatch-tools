@@ -654,6 +654,30 @@ class SavedLaw(Law):
         return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
 
 
+class LawUpload(BaseModel):
+    """A `law_uploads` row: a law's file a person uploaded, standing for the whole law at `url`."""
+
+    id: str
+    law_id: str
+    url: str
+    file_blob_id: str
+    uploaded_by_user_id: str
+    created_at: datetime
+
+
+class LawUploadFile(BaseModel):
+    """An uploaded law's file as stored, read back for the run."""
+
+    body: bytes
+    content_type: str
+
+
+class CollectedLaw(SavedLaw):
+    """A law as a pipeline 1 run is told it: with an upload, the run reads that file in place of the web."""
+
+    upload: LawUpload | None
+
+
 class JurisdictionExtras(BaseModel):
     """`PATCH /api/v1/jurisdictions/{ocdid}`: cp.org's own fields on a jurisdiction. A field left
     out stays as it is; a field sent replaces what was there, and may not be null."""

@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, ConfigDict, Field
-from shared.schemas import SavedLaw
+from shared.schemas import CollectedLaw, SavedLaw
 from shared.utils.run_reports import GoverningLawReport
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.statuses import PipelineRunStatus
@@ -19,7 +19,7 @@ class GoverningLawCollectorConfig(BaseModel):
     # Read by the engine, as the scrape's is; None inherits `pipeline.yml`'s default.
     pipeline_run_cap_usd: Optional[Decimal] = None
     # The place's own laws, then its state's.
-    laws: list[SavedLaw]
+    laws: list[CollectedLaw]
 
 
 class FetchedPage(BaseModel):

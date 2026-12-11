@@ -1,14 +1,15 @@
 """One handler per state of GOVERNING_LAW_COLLECTOR_TRANSITIONS. Each takes the context and
 answers it with the next state; the engine checks the answer against the graph."""
 
+from http import HTTPStatus
 from typing import List
 
 import httpx
 import services.civicpatch_api as civicpatch_api
 from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, LawParts
 from .. import law_check, pick, read
-from ..schemas import ReadPage
-from shared.schemas import PipelineRunLimits, SavedLaw
+from ..schemas import FetchedPage, ReadPage
+from shared.schemas import CollectedLaw, LawUpload, PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
@@ -25,14 +26,14 @@ async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context:
     return context, GoverningLawCollectorStep.FIND_SOURCES
 
 
-async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, _client: httpx.AsyncClient) -> Step:
+async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, client: httpx.AsyncClient) -> Step:
     """Each law's table of contents, read, checked and its parts picked; a law that fails is tried, with why."""
     config = context.data.config
     law_parts: List[LawParts] = []
     tried: List[TriedUrl] = []
     for law in config.laws:
         try:
-            law_parts.append(await _law_parts(law, context, logger))
+            law_parts.append(await _law_parts(law, context, client, logger))
         except read.Unread as unread:
             tried.append(TriedUrl(url=law.url, reason=unread.reason))
     logger.info(f"{len(law_parts)} of {len(config.laws)} law(s) read, {sum(len(found.part_urls) for found in law_parts)} part(s)")
@@ -40,19 +41,45 @@ async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, co
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
 
 
-async def _law_parts(law: SavedLaw, context: GoverningLawCollectorContext, logger: PipelineRunLogger) -> LawParts:
-    """Raises Unread with why the law could not be read."""
+async def _law_parts(
+    law: CollectedLaw, context: GoverningLawCollectorContext, client: httpx.AsyncClient, logger: PipelineRunLogger
+) -> LawParts:
+    """Raises Unread with why the law could not be read. An uploaded file stands for the whole law: no parts."""
     run_id, ocdid, place = context.pipeline_run_id, context.data.jurisdiction_ocdid, context.data.config.name
+    if law.upload is not None:
+        uploaded = await _uploaded(law, law.upload, client, logger)
+        await _check(law, uploaded, context, logger)
+        return LawParts(law=law, part_urls=[], whole=uploaded)
     toc = await read.read(law.url, logger)
-    if not await law_check.is_the_law(law.kind, toc.markdown, toc.page.url, place, run_id, ocdid):
-        logger.warning(f"{law.url}: not the {law.kind.value} it was saved as")
-        raise read.Unread(law.url, TriedReason.NOT_THE_TARGET)
+    await _check(law, toc, context, logger)
     try:
         part_urls = await pick.pick(toc.page, pick.law_name(law, place, ocdid), run_id, ocdid, logger)
     except pick.Unpicked as unpicked:
         logger.warning(f"{law.url}: parts not picked, {unpicked.why}")
         raise
     return LawParts(law=law, part_urls=part_urls, whole=None if part_urls else toc)
+
+
+async def _uploaded(law: CollectedLaw, upload: LawUpload, client: httpx.AsyncClient, logger: PipelineRunLogger) -> ReadPage:
+    """Raises Unread when the file is gone since the run was told of it, or can't be read."""
+    try:
+        file = await civicpatch_api.get_law_upload_file(client, upload.id)
+    except httpx.HTTPStatusError as error:
+        if error.response.status_code != HTTPStatus.NOT_FOUND:
+            raise
+        logger.warning(f"{law.url}: the file uploaded {upload.created_at:%Y-%m-%d} is gone")
+        raise read.Unread(law.url, TriedReason.FAILED) from error
+    logger.info(f"{law.url}: reading the file uploaded {upload.created_at:%Y-%m-%d} in place of the web")
+    page = FetchedPage(url=law.url, content_type=file.content_type, body=file.body, by_browser=False)
+    return await read.read_file(page, logger)
+
+
+async def _check(law: CollectedLaw, page: ReadPage, context: GoverningLawCollectorContext, logger: PipelineRunLogger) -> None:
+    """Raises Unread when the page is not the law it was saved as."""
+    run_id, ocdid, place = context.pipeline_run_id, context.data.jurisdiction_ocdid, context.data.config.name
+    if not await law_check.is_the_law(law.kind, page.markdown, page.page.url, place, run_id, ocdid):
+        logger.warning(f"{law.url}: not the {law.kind.value} it was saved as")
+        raise read.Unread(law.url, TriedReason.NOT_THE_TARGET)
 
 
 async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: GoverningLawCollectorContext, client: httpx.AsyncClient) -> Step:

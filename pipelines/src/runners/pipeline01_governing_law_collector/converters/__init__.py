@@ -1,7 +1,7 @@
 """Turning a fetched page into markdown, chosen by content type. Only markdown leaves the process."""
 
 from ..schemas import FetchedPage
-from . import ecode360, html, ocr, pdf
+from . import docx, ecode360, html, ocr, pdf
 
 # Shorter than this after conversion, a page is a shell: script-rendered, or a frameset.
 MIN_MARKDOWN_CHARS = 200
@@ -25,6 +25,12 @@ def to_markdown(page: FetchedPage) -> str:
             return ocr.to_markdown(page.body) if is_nearly_empty(text) else text
         except pdf.UnreadablePdf as unreadable:
             raise UnsupportedContentType(f"{page.url}: not a readable PDF ({unreadable})") from unreadable
+    # By its bytes, as a PDF: an upload sent without a type arrives as octet-stream.
+    if docx.is_docx(page.body):
+        try:
+            return docx.to_markdown(page.body)
+        except docx.UnreadableDocx as unreadable:
+            raise UnsupportedContentType(f"{page.url}: not a readable Word file ({unreadable})") from unreadable
     raise UnsupportedContentType(f"{page.url}: no converter for {page.content_type!r}")
 
 
