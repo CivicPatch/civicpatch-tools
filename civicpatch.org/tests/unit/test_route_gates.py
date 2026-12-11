@@ -260,6 +260,7 @@ DELIBERATELY_OPEN: dict[tuple[str, str], str] = {
     ("HEAD", "/openapi.json"): _DOCS,
     ("GET", "/redoc"): _DOCS,
     ("HEAD", "/redoc"): _DOCS,
+    ("PUT", "/api/v1/law-upload-links/{link_id}"): "a one-time link's Upload-Token, checked inside the handler",
     ("POST", "/webhooks/blog-sync"): "HMAC-verified inside the handler",
     ("POST", "/webhooks/github"): "HMAC-verified inside the handler",
     ("*", "/ws"): "websocket; authenticates through get_ws_user",

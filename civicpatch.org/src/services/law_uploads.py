@@ -1,19 +1,28 @@
 """A person's file for a law pipeline 1 could not download: stored, then read by the place's next pipeline 1 run in
 place of the web, and by every run after until removed or the law's url changes."""
 
+import hashlib
+import secrets
+from datetime import datetime, timedelta
+
 import database.blobs as blobs_db
 import database.jurisdictions as jurisdictions_db
+import database.law_issues as law_issues_db
+import database.law_upload_links as law_upload_links_db
 import database.law_uploads as law_uploads_db
 import database.laws as laws_db
 import services.blobs as blobs_service
 import services.collector_runs as collector_runs_service
 import services.laws as laws_service
+from core.law_uploads import BlockedPlace, blocked_place
 from database.database import get_pool
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from shared.schemas import LawUpload, LawUploadFile, SavedLaw
 from shared.utils.statuses import PipelineRunKind
 
 LAW_UPLOAD_FIELD = "law_upload"
+# Long enough to fetch one file and send it; others hand out 5 to 15 minutes (research/chat-law-uploads-research.md).
+LINK_LIFETIME = timedelta(minutes=15)
 
 
 class UnknownJurisdiction(Exception):
@@ -34,6 +43,18 @@ class EmptyFile(Exception):
 
 class NoUpload(Exception):
     pass
+
+
+class NoLink(Exception):
+    """Unknown, used, expired or the wrong token: one answer, so a guess learns nothing."""
+
+
+class LawUploadLink(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    token: str
+    expires_at: datetime
 
 
 class UploadedLaw(BaseModel):
@@ -63,6 +84,43 @@ async def upload_law(
     except collector_runs_service.AlreadyCollecting:
         return UploadedLaw(upload=upload, pipeline_run_id=None)
     return UploadedLaw(upload=upload, pipeline_run_id=claimed.pipeline_run_id)
+
+
+async def start_law_upload(jurisdiction_ocdid: str, law_id: str, user_id: str) -> LawUploadLink:
+    await _jurisdiction_name(jurisdiction_ocdid)
+    law = await _whole_law(jurisdiction_ocdid, law_id)
+    token = secrets.token_urlsafe(32)
+    issued = await law_upload_links_db.insert_law_upload_link(law.id, token_sha256(token), user_id, LINK_LIFETIME)
+    return LawUploadLink(id=issued.id, token=token, expires_at=issued.expires_at)
+
+
+async def upload_law_by_link(
+    link_id: str, token: str, body: bytes, content_type: str, dispatch_mode: str
+) -> UploadedLaw:
+    """The link is spent before the file is stored: a failed upload needs a new link."""
+    if not body:
+        raise EmptyFile()
+    used = await law_upload_links_db.use_law_upload_link(link_id, token_sha256(token))
+    if used is None:
+        raise NoLink(f"No upload link {link_id}, or it was used, expired or given the wrong token")
+    return await upload_law(
+        used.jurisdiction_ocdid, used.law_id, body, content_type, used.created_by_user_id, dispatch_mode
+    )
+
+
+def token_sha256(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def get_blocked_places(state: str, limit: int, offset: int) -> tuple[list[BlockedPlace], int]:
+    issues, total = await law_issues_db.get_pending_blocked_law_issues(state, limit, offset)
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        laws = await laws_db.get_places_laws(cur, [issue.jurisdiction_ocdid for issue in issues])
+    places = [
+        blocked_place(issue.jurisdiction_ocdid, issue.jurisdiction_name, issue.detail, laws) for issue in issues
+    ]
+    return places, total
 
 
 async def remove_law_upload(jurisdiction_ocdid: str, law_id: str, user_id: str) -> None:

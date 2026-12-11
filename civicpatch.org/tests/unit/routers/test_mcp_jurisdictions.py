@@ -1,5 +1,6 @@
 """The jurisdiction tools: a maintainer's edit reaches the route's own service, anyone else's is refused."""
 
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -150,3 +151,61 @@ async def test_a_states_laws_come_back():
 
     get.assert_awaited_once_with("ca")
     assert result == {"laws": [_SAVED.model_dump(mode="json")]}
+
+
+_LINK = mcp_jurisdictions.law_uploads_service.LawUploadLink(
+    id="link-1", token="tok-1", expires_at=datetime(2026, 12, 10, 12, 15, tzinfo=timezone.utc)
+)
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_a_maintainers_upload_link_is_theirs_and_answers_the_command_to_send_the_file():
+    with (
+        patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock(return_value=_LINK)) as start,
+        patch.object(mcp_jurisdictions.environment, "instance_url", return_value="https://civicpatch.org/"),
+    ):
+        result = await mcp_jurisdictions.start_law_upload(_OCDID, "row-1", _ctx(UserRole.MAINTAINERS))
+
+    start.assert_awaited_once_with(_OCDID, "row-1", "u-1")
+    assert result == {
+        "upload_url": "https://civicpatch.org/api/v1/law-upload-links/link-1",
+        "expires_at": "2026-12-10T12:15:00+00:00",
+        "command": (
+            'curl -sS --fail-with-body -X PUT "https://civicpatch.org/api/v1/law-upload-links/link-1" '
+            '-H "Upload-Token: tok-1" -H "Content-Type: application/octet-stream" --data-binary @<file>'
+        ),
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_a_contributor_gets_no_upload_link():
+    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock()) as start:
+        with pytest.raises(ToolError, match="maintainer"):
+            await mcp_jurisdictions.start_law_upload(_OCDID, "row-1", _ctx(UserRole.CONTRIBUTORS))
+
+    start.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_an_upload_link_for_a_part_of_a_law_is_an_error_the_agent_can_read():
+    part = mcp_jurisdictions.law_uploads_service.PartOfALaw("Law row-2 is a part of law row-1")
+    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock(side_effect=part)):
+        with pytest.raises(ToolError, match="part of law row-1"):
+            await mcp_jurisdictions.start_law_upload(_OCDID, "row-2", _ctx(UserRole.MAINTAINERS))
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_law_issues_come_a_page_at_a_time_for_the_lowercased_state():
+    place = SimpleNamespace(model_dump=lambda mode: {"jurisdiction_ocdid": _OCDID})
+    with patch.object(
+        mcp_jurisdictions.law_uploads_service, "get_blocked_places", AsyncMock(return_value=([place], 11))
+    ) as get:
+        result = await mcp_jurisdictions.list_law_issues("ME", page=2)
+
+    get.assert_awaited_once_with("me", mcp_jurisdictions.LAW_ISSUES_PAGE_SIZE, mcp_jurisdictions.LAW_ISSUES_PAGE_SIZE)
+    assert result["data"] == [{"jurisdiction_ocdid": _OCDID}]
+    assert (result["total_items"], result["page"]) == (11, 2)

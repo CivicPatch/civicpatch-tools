@@ -78,10 +78,13 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
         "get_laws",
         "save_laws",
         "remove_law",
+        "start_law_upload",
+        "list_law_issues",
     }
     assert f"{_INSTANCE}/api/v1/roster-comparisons" in (instructions or "")
     assert "$CIVICPATCH_API_KEY" in (instructions or "")
     assert "Send the file's own values first, without looking anything up" in (instructions or "")
+    assert f"settings to allow {_INSTANCE} for your code tool's network" in (instructions or "")
     assert "find_jurisdiction" in (instructions or "")
     assert (instructions or "").index("Once the report is") < 512
 

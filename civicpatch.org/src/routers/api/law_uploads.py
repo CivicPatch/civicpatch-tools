@@ -1,8 +1,11 @@
 """A law's uploaded file, for where pipeline 1 can't download it: maintainers upload and remove it, each change
 theirs; the collectors' service key reads it back for the run."""
 
+import asyncio
+from typing import Annotated, Awaitable, Callable
+
 import services.law_uploads as law_uploads_service
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, UploadFile
 from lib.auth import require_route_access
 from routers.api.law_versions import FORM_PART_CONTENT_TYPE
 from routers.api.laws import editor
@@ -14,6 +17,13 @@ SERVED_AS_DOWNLOAD = {"Content-Disposition": "attachment", "X-Content-Type-Optio
 
 # A scan of a whole charter fits well under it; held in memory while stored (plan: 2026-12-10-law-uploads.md).
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+# At worst slots times the cap sit in memory: a small share of the app container's memory limit (plan as above).
+UPLOAD_SLOTS = 4
+# The upload path holds an ocdid, so the cap covers every jurisdiction route; the rest take small JSON.
+LIMITED_PATH = "/api/v1/jurisdictions"
+LINKS_PATH = "/api/v1/law-upload-links"
+# A raw upload with no type: pipeline 1 tells a file by its bytes, not this label.
+UNKNOWN_CONTENT_TYPE = "application/octet-stream"
 
 REFUSALS = (
     law_uploads_service.UnknownJurisdiction,
@@ -21,6 +31,7 @@ REFUSALS = (
     law_uploads_service.PartOfALaw,
     law_uploads_service.EmptyFile,
     law_uploads_service.NoUpload,
+    law_uploads_service.NoLink,
 )
 
 
@@ -31,28 +42,37 @@ def _refusal(error: Exception) -> HTTPException:
         return HTTPException(status_code=422, detail=str(error))
     if isinstance(error, law_uploads_service.UnknownJurisdiction):
         return HTTPException(status_code=404, detail=f"No such jurisdiction: {error}")
+    if isinstance(error, law_uploads_service.NoLink):
+        return HTTPException(status_code=404, detail="No such upload link, or it was used, expired or the token is wrong.")
     return HTTPException(status_code=404, detail=str(error))
 
 
-def _refuse_too_large(file: UploadFile) -> None:
-    # Starlette counts a multipart file's size as it spools it, before the route runs.
-    assert file.size is not None
-    if file.size > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MiB.")
+async def _upload_in_a_slot(
+    slots: asyncio.Semaphore, upload: Callable[[], Awaitable[law_uploads_service.UploadedLaw]]
+) -> dict:
+    """`upload` reads the body itself, so a file is held in memory only once it has a slot."""
+    if slots.locked():
+        raise HTTPException(status_code=429, detail="Too many uploads at once. Try again in a minute.")
+    async with slots:
+        try:
+            uploaded = await upload()
+        except REFUSALS as error:
+            raise _refusal(error) from error
+    return {"data": uploaded.model_dump(mode="json")}
 
 
 def get_router() -> APIRouter:
     router = APIRouter()
     maintainer = Depends(require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS, ServiceKey.REFUSED))
     collector = Depends(require_route_access(RouteCategory.SERVICE))
+    upload_slots = asyncio.Semaphore(UPLOAD_SLOTS)
 
     @router.post("/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload", include_in_schema=False)
     async def upload_law_endpoint(jurisdiction_ocdid: str, law_id: str, file: UploadFile, identity: Identity = maintainer):
         """The law's file, read by pipeline 1 in place of its url; starts a run unless one is going, when
         `pipeline_run_id` is null and the next run reads it."""
-        _refuse_too_large(file)
-        try:
-            uploaded = await law_uploads_service.upload_law(
+        async def upload() -> law_uploads_service.UploadedLaw:
+            return await law_uploads_service.upload_law(
                 jurisdiction_ocdid,
                 law_id,
                 await file.read(),
@@ -60,9 +80,22 @@ def get_router() -> APIRouter:
                 editor(identity),
                 DISPATCH_MODE,
             )
-        except REFUSALS as error:
-            raise _refusal(error) from error
-        return {"data": uploaded.model_dump(mode="json")}
+
+        return await _upload_in_a_slot(upload_slots, upload)
+
+    @router.put("/law-upload-links/{link_id}", include_in_schema=False)
+    async def upload_law_by_link_endpoint(link_id: str, request: Request, upload_token: Annotated[str, Header()]):
+        """The raw file, sent by a maintainer's chat with the token its link came with; works once."""
+        async def upload() -> law_uploads_service.UploadedLaw:
+            return await law_uploads_service.upload_law_by_link(
+                link_id,
+                upload_token,
+                await request.body(),
+                request.headers.get("content-type") or UNKNOWN_CONTENT_TYPE,
+                DISPATCH_MODE,
+            )
+
+        return await _upload_in_a_slot(upload_slots, upload)
 
     @router.delete("/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload", include_in_schema=False)
     async def remove_law_upload_endpoint(jurisdiction_ocdid: str, law_id: str, identity: Identity = maintainer):
