@@ -13,6 +13,8 @@ _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _HEADING_STYLE = re.compile(r"^Heading([1-6])$")
 _TITLE_STYLE = "Title"
 PARAGRAPH_BREAK = "\n\n"
+# cp.org's upload cap (routers/api/law_uploads.py MAX_UPLOAD_BYTES): no part unpacks past what it accepts whole.
+MAX_DOCUMENT_BYTES = 100 * 1024 * 1024
 
 
 class UnreadableDocx(Exception):
@@ -32,6 +34,9 @@ def is_docx(body: bytes) -> bool:
 def to_markdown(body: bytes) -> str:
     try:
         with zipfile.ZipFile(io.BytesIO(body)) as archive:
+            # zipfile refuses a part that unpacks past its declared size, so checking that size first is enough.
+            if archive.getinfo(DOCUMENT_PART).file_size > MAX_DOCUMENT_BYTES:
+                raise UnreadableDocx(f"{DOCUMENT_PART} unpacks past {MAX_DOCUMENT_BYTES} bytes")
             document = ElementTree.fromstring(archive.read(DOCUMENT_PART))
     except (zipfile.BadZipFile, KeyError, ElementTree.ParseError) as error:
         raise UnreadableDocx(str(error)) from error

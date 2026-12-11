@@ -269,6 +269,24 @@ erDiagram
         uuid            law_version_id      PK  "285: FK law_versions, ON DELETE CASCADE; idx"
     }
 
+    law_uploads {
+        uuid            id                  PK  "287: a person's file for a law pipeline 1 could not download; append-only. default gen_random_uuid()"
+        uuid            law_id              FK  "ON DELETE CASCADE; idx: (law_id, created_at DESC). A run reads the newest made for the law's current url"
+        text            url                 "check: <> ''. The law's url when uploaded: a url saved since leaves the file behind"
+        uuid            file_blob_id        FK  "blobs"
+        uuid            uploaded_by_user_id FK  "users"
+        timestamptz     created_at          "default now()"
+    }
+
+    law_upload_links {
+        uuid            id                  PK  "288: a maintainer's one-time link for sending one law's file; using it deletes the row. default gen_random_uuid()"
+        uuid            law_id              FK  "ON DELETE CASCADE"
+        text            token_sha256        "check: <> ''. The token itself is never stored"
+        uuid            created_by_user_id  FK  "users; the upload is theirs"
+        timestamptz     created_at          "default now()"
+        timestamptz     expires_at          "check: > created_at"
+    }
+
     blobs {
         uuid            id                  PK  "275: one row per stored object; a table that needs a file points here by blob_id. default gen_random_uuid()"
         text            bucket              "idx: unique (bucket, key); check: <> ''"
@@ -466,6 +484,11 @@ erDiagram
     jurisdictions ||--o{ source_pages : "jurisdiction_ocdid"
     pipeline_runs ||--o{ source_pages : "pipeline_run_id"
     laws ||--o{ law_versions : "law_id"
+    laws ||--o{ law_uploads : "law_id (ON DELETE CASCADE)"
+    blobs ||--o{ law_uploads : "file_blob_id"
+    users ||--o{ law_uploads : "uploaded_by_user_id"
+    laws ||--o{ law_upload_links : "law_id (ON DELETE CASCADE)"
+    users ||--o{ law_upload_links : "created_by_user_id"
     blobs ||--o{ law_versions : "text_blob_id"
     blobs ||--o{ law_versions : "file_blob_id"
     pipeline_runs ||--o{ pipeline_run_law_versions : "pipeline_run_id"

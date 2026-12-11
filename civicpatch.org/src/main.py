@@ -161,6 +161,16 @@ app.add_middleware(
     path=api_roster_comparisons_router.UPLOAD_PATH,
     max_body_size=api_roster_comparisons_router.MAX_UPLOAD_BYTES,
 )
+app.add_middleware(
+    PathBodyLimit,
+    path=api_law_uploads_router.LIMITED_PATH,
+    max_body_size=api_law_uploads_router.MAX_UPLOAD_BYTES,
+)
+app.add_middleware(
+    PathBodyLimit,
+    path=api_law_uploads_router.LINKS_PATH,
+    max_body_size=api_law_uploads_router.MAX_UPLOAD_BYTES,
+)
 # Added last, so it is outermost and its timing covers the other middleware.
 app.add_middleware(RequestTiming)
 

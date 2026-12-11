@@ -12,6 +12,7 @@ from runners.pipeline01_governing_law_collector.converters import (
     is_nearly_empty,
     to_markdown,
 )
+from runners.pipeline01_governing_law_collector.converters import docx
 from runners.pipeline01_governing_law_collector.converters.ocr import reading_order, rejoined_words
 from runners.pipeline01_governing_law_collector.schemas import FetchedPage
 
@@ -185,6 +186,14 @@ def test_a_word_file_whose_document_will_not_parse_has_no_converter():
 
     with pytest.raises(UnsupportedContentType, match="not a readable Word file"):
         to_markdown(_upload(archive.getvalue(), "application/octet-stream"))
+
+
+def test_a_word_file_whose_document_unpacks_past_the_cap_is_refused_unread(monkeypatch):
+    monkeypatch.setattr(docx, "MAX_DOCUMENT_BYTES", 10)
+    monkeypatch.setattr(zipfile.ZipFile, "read", lambda *args: pytest.fail("read the oversized part"))
+
+    with pytest.raises(UnsupportedContentType, match="not a readable Word file"):
+        to_markdown(_upload(_CHARTER_DOCX, "application/octet-stream"))
 
 
 def test_an_old_binary_word_file_has_no_converter():

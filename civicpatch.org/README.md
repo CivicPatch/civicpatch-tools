@@ -260,13 +260,13 @@ the state-offices skill, then save what changed."
 ### Upload a law's file
 
 Where pipeline 1 can't download a law (its issue says `source_blocked`), a maintainer uploads the file: a PDF,
-a scanned PDF, a Word file (.docx; not an old .doc) or a saved web page, up to 100 MiB. The upload stands for the whole law. Every later pipeline 1 run of the place
+a scanned PDF, a Word file (.docx; not an old .doc) or a saved web page, up to 100 MB (Cloudflare, in front of civicpatch.org, refuses a larger body). The upload stands for the whole law. Every later pipeline 1 run of the place
 reads it in place of the law's url, until it is removed or the law gets a new url. A run already going refuses to
 start another, and the next run reads the file. The routes refuse agent keys, so this needs a full key. A state's
 statutes or constitution are the state's law: use the state's ocdid (`ocd-jurisdiction/country:us/state:<state>/government`)
 below, and every place in the state reads the file.
 
-Deploy order, the first time: apply migration 287, then deploy cp.org, then pipelines. A pipeline deployed first
+Deploy order, the first time: apply migrations 287 and 288, then deploy cp.org, then pipelines. A pipeline deployed first
 refuses cp.org's law list (it has no `upload` field yet) and every pipeline 1 run ends in error.
 
 1. Make a **Full** key on `/connect` and put it in your shell: `export CIVICPATCH_API_KEY=<the key>`.
