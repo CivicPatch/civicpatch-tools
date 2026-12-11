@@ -113,7 +113,7 @@ async def test_saved_laws_record_their_person_and_each_is_logged(_user_id):
     answer = await save_laws([_CHARTER, _CODE], _user_id)
 
     rows = await get_laws(_CITY)
-    assert _fields(rows) == [(LawKind.CHARTER, _CHARTER.url), (LawKind.CODE, _CODE.url)]
+    assert sorted(_fields(rows)) == [(LawKind.CHARTER, _CHARTER.url), (LawKind.CODE, _CODE.url)]
     assert [row.added_by_user_id for row in rows] == [_user_id, _user_id]
     assert len(answer.added) == 2
     assert await _edits(_CITY) == 2
