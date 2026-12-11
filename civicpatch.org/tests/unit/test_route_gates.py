@@ -163,6 +163,8 @@ async def test_an_agent_caller_reaches_exactly_its_routes_beyond_the_public_ones
         ("PATCH", "/api/v1/jurisdictions/{jurisdiction_ocdid:path}"),
         ("PUT", "/api/v1/jurisdictions/{jurisdiction_ocdid:path}/laws"),
         ("DELETE", "/api/v1/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}"),
+        ("POST", "/api/v1/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload"),
+        ("DELETE", "/api/v1/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload"),
         ("POST", "/api/v1/organizations/{organization_id}/posts"),
         ("POST", "/api/v1/api_keys"),
         ("POST", "/api/v1/api_keys/{api_key_id}/revoke"),

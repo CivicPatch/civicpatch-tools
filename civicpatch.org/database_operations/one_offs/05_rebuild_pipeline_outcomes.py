@@ -1,7 +1,7 @@
 """Recreate pipeline_outcomes from pipeline_runs and pipeline_run_issues.
 
-    cd ~/cp-infrastructure && mise run prod-backfill < <this file>            # dry
-    cd ~/cp-infrastructure && mise run prod-backfill -- --apply < <this file>
+    cd ~/CivicPatch/cp-infrastructure && mise run prod-backfill < <this file>            # dry
+    cd ~/CivicPatch/cp-infrastructure && mise run prod-backfill -- --apply < <this file>
 
 Dry by default: rebuilds inside a transaction, reports the row count and rolls back. `--apply` commits.
 

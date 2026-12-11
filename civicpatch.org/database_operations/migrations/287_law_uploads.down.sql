@@ -1,0 +1,5 @@
+BEGIN;
+
+DROP TABLE IF EXISTS law_uploads;
+
+COMMIT;

@@ -1,9 +1,12 @@
 """A whole governing_law_collector run through the engine, with its edges faked: the fetcher, the two model calls
 and cp.org. What is under test is each law's walk from its table of contents to stored versions or an issue."""
 
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Dict, List
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 import pytest
 from runners.engine import run_pipeline, terminal_states
 from runners.pipeline01_governing_law_collector.fetchers import RefusedByHost
@@ -18,7 +21,7 @@ from runners.pipeline01_governing_law_collector.schemas import (
 from runners.pipeline01_governing_law_collector.transitions.graph import GOVERNING_LAW_COLLECTOR_TRANSITIONS
 from runners.pipeline01_governing_law_collector.transitions.main import TRANSITION_MAP
 from services.open_router.decisions import ChoiceAnswer
-from shared.schemas import LawKind, SavedLaw
+from shared.schemas import CollectedLaw, LawKind, LawUpload, LawUploadFile, SavedLaw
 from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 
@@ -28,8 +31,8 @@ MAIN = "runners.pipeline01_governing_law_collector.transitions.main"
 COLLECTOR = "runners.pipeline01_governing_law_collector"
 _OCDID = "ocd-jurisdiction/country:us/state:vt/place:stowe/government"
 _STATE = "ocd-jurisdiction/country:us/state:vt/government"
-_CHARTER = SavedLaw(id="charter-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CHARTER, url="https://stowe.gov/charter")
-_STATUTES = SavedLaw(id="statutes-1", jurisdiction_ocdid=_STATE, kind=LawKind.STATUTE, url="https://vt.gov/statutes/title-24")
+_CHARTER = CollectedLaw(upload=None, id="charter-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CHARTER, url="https://stowe.gov/charter")
+_STATUTES = CollectedLaw(upload=None, id="statutes-1", jurisdiction_ocdid=_STATE, kind=LawKind.STATUTE, url="https://vt.gov/statutes/title-24")
 _PARTS = [f"{_STATUTES.url}/chapter-{n}" for n in (1, 2, 3)]
 _CHARTER_TEXT = "# Charter of the Town of Stowe\n\n" + "§ 1. Corporate existence retained. " * 40
 _STATUTE_TEXT = "# Title 24 Vermont Statutes\n\n" + "§ 1. Municipal government. " * 40
@@ -55,7 +58,7 @@ def _site(pages: Pages) -> AsyncMock:
     return AsyncMock(side_effect=fetch)
 
 
-def _context(laws: List[SavedLaw]) -> GoverningLawCollectorContext:
+def _context(laws: List[CollectedLaw]) -> GoverningLawCollectorContext:
     return GoverningLawCollectorContext(
         pipeline_run_id="run-1",
         current_state=PipelineRunStatus.INIT,
@@ -69,14 +72,31 @@ def _saved_part(_client, law_id: str, url: str, run_id: str) -> SavedLaw:
     return SavedLaw(id=f"part:{url}", jurisdiction_ocdid=_STATE, kind=LawKind.STATUTE, url=url, pipeline_run_id=run_id, part_of_law_id=law_id)
 
 
+def _answers(uploaded: Dict[str, LawUploadFile | Exception]):
+    async def get_law_upload_file(_client, upload_id: str) -> LawUploadFile:
+        file = uploaded[upload_id]
+        if isinstance(file, Exception):
+            raise file
+        return file
+
+    return get_law_upload_file
+
+
 async def _run(
-    laws: List[SavedLaw], pages: Pages, choice: str, picked: List[str] | None = None, checked: Dict[str, str] | None = None
+    laws: List[CollectedLaw],
+    pages: Pages,
+    choice: str,
+    picked: List[str] | None = None,
+    checked: Dict[str, str] | None = None,
+    uploaded: Dict[str, LawUploadFile | Exception] | None = None,
 ) -> tuple[GoverningLawCollectorContext, MagicMock]:
     """`choice` is what the check names every table of contents; `checked` maps a part's id to a version a run
-    checked within a day."""
+    checked within a day; `uploaded` maps an upload's id to its file."""
     stored = iter(f"version-{n}" for n in range(1, 10))
     checked = checked or {}
+    uploaded = uploaded or {}
     api = MagicMock()
+    api.get_law_upload_file = AsyncMock(side_effect=_answers(uploaded))
     api.get_checked_law_version = AsyncMock(side_effect=lambda _client, law_id: {"id": checked[law_id]} if law_id in checked else None)
     api.save_part = AsyncMock(side_effect=_saved_part)
     api.store_law_version = AsyncMock(side_effect=lambda *_: {"id": next(stored)})
@@ -182,7 +202,7 @@ async def test_a_model_pick_of_every_link_is_trusted():
 
 @pytest.mark.asyncio
 async def test_a_sites_overview_of_its_codes_is_tried_not_stored_as_the_law():
-    overview = SavedLaw(id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://codelibrary.amlegal.com/codes/stowevt/latest/overview")
+    overview = CollectedLaw(upload=None, id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://codelibrary.amlegal.com/codes/stowevt/latest/overview")
     pages: Pages = {overview.url: _html(overview.url, _CHARTER_TEXT)}
 
     context, api = await _run([overview], pages, choice="code")
@@ -191,7 +211,7 @@ async def test_a_sites_overview_of_its_codes_is_tried_not_stored_as_the_law():
     api.store_law_version.assert_not_awaited()
 
 
-_ECODE360 = SavedLaw(id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://ecode360.com/ST1234")
+_ECODE360 = CollectedLaw(upload=None, id="code-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://ecode360.com/ST1234")
 _ECODE360_TOC = "https://ecode360.com/toc/ST1234"
 
 
@@ -221,7 +241,7 @@ async def test_an_ecode360_listing_that_is_not_its_json_contents_is_tried_as_unr
 
 @pytest.mark.asyncio
 async def test_a_page_a_site_reads_whole_is_stored_whole():
-    chapter = SavedLaw(id="charter-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CHARTER, url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003")
+    chapter = CollectedLaw(upload=None, id="charter-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CHARTER, url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003")
     pages: Pages = {chapter.url: _html(chapter.url, _CHARTER_TEXT)}
 
     context, api = await _run([chapter], pages, choice="charter")
@@ -229,3 +249,73 @@ async def test_a_page_a_site_reads_whole_is_stored_whole():
     api.save_part.assert_not_awaited()
     assert api.store_law_version.await_args.args[1] == chapter.id
     assert context.data.tried == []
+
+
+_FIXTURES = Path(__file__).parent / "fixtures"
+_UPLOADED_AT = datetime(2026, 12, 10, tzinfo=timezone.utc)
+
+
+def _uploaded(law: CollectedLaw) -> CollectedLaw:
+    upload = LawUpload(id=f"upload:{law.id}", law_id=law.id, url=law.url, file_blob_id="blob-1", uploaded_by_user_id="user-1", created_at=_UPLOADED_AT)
+    return law.model_copy(update={"upload": upload})
+
+
+@pytest.mark.asyncio
+async def test_an_uploaded_pdf_is_read_in_place_of_the_web_and_stored_whole_with_its_file():
+    pdf = (_FIXTURES / "charter_whole.pdf").read_bytes()
+    charter = _uploaded(_CHARTER)
+
+    # No pages: a fetch from the web would fail the run.
+    context, api = await _run([charter], {}, choice="charter", uploaded={f"upload:{_CHARTER.id}": LawUploadFile(body=pdf, content_type="application/octet-stream")})
+
+    assert context.current_state == PipelineRunStatus.SUCCESS
+    law_id, source_url, text, file, file_content_type = api.store_law_version.await_args.args[1:6]
+    assert (law_id, source_url, file, file_content_type) == (_CHARTER.id, _CHARTER.url, pdf, "application/octet-stream")
+    assert "The Town Council consists of a mayor and four councilors." in text
+    assert context.data.law_version_ids == ["version-1"]
+    assert context.data.tried == []
+
+
+@pytest.mark.asyncio
+async def test_an_uploaded_page_stands_for_the_whole_law_and_its_links_are_not_followed():
+    page = _html(_STATUTES.url, _STATUTE_TEXT + _links(_PARTS))
+    statutes = _uploaded(_STATUTES)
+
+    context, api = await _run([statutes], {}, choice="statute", uploaded={f"upload:{_STATUTES.id}": LawUploadFile(body=page.body, content_type="text/html; charset=utf-8")})
+
+    api.save_part.assert_not_awaited()
+    assert api.store_law_version.await_args.args[1] == _STATUTES.id
+    assert context.data.law_version_ids == ["version-1"]
+
+
+@pytest.mark.asyncio
+async def test_an_upload_with_no_converter_is_tried_with_why_and_nothing_is_stored():
+    photo = LawUploadFile(body=b"\xff\xd8\xff\xe0 a photo of a page", content_type="image/jpeg")
+
+    context, api = await _run([_uploaded(_CHARTER)], {}, choice="charter", uploaded={f"upload:{_CHARTER.id}": photo})
+
+    assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.FAILED)]
+    api.store_law_version.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_an_uploaded_file_is_checked_as_a_download_is():
+    pdf = LawUploadFile(body=(_FIXTURES / "charter_whole.pdf").read_bytes(), content_type="application/pdf")
+
+    context, api = await _run([_uploaded(_CHARTER)], {}, choice="news", uploaded={f"upload:{_CHARTER.id}": pdf})
+
+    assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.NOT_THE_TARGET)]
+    api.store_law_version.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_an_upload_gone_since_the_run_began_is_tried_and_the_other_law_is_stored():
+    gone = httpx.Request("GET", "https://civicpatch.org/api/v1/law-uploads/x/file")
+    missing = httpx.HTTPStatusError("404", request=gone, response=httpx.Response(404, request=gone))
+    pages: Pages = {_STATUTES.url: _html(_STATUTES.url, _STATUTE_TEXT)}
+
+    context, _ = await _run([_uploaded(_CHARTER), _STATUTES], pages, choice="statute", uploaded={f"upload:{_CHARTER.id}": missing})
+
+    assert context.current_state == PipelineRunStatus.SUCCESS
+    assert context.data.tried == [TriedUrl(url=_CHARTER.url, reason=TriedReason.FAILED)]
+    assert context.data.law_version_ids == ["version-1"]
