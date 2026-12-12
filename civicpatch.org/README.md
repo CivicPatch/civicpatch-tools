@@ -113,7 +113,7 @@ A page the visitor can't view redirects to `/`.
   and removed through `DELETE .../laws/{id}`, or a place's or a whole state's at once through the MCP tool
   `save_laws`, with `get_laws` and `remove_law`; maintainers only, since a law saved by hand is its
   maintainer's. A maintainer's agent key reaches them only through the MCP tools; the routes refuse it.
-  A place's documents (a file a pipeline couldn't download, or one a clerk sent): `POST .../documents` and
+  A place's documents (a file a pipeline couldn't download, or one a clerk sent): `GET` and `POST .../documents` and
   `DELETE .../documents/{id}` (below, "Add a document"); maintainers only, agent keys refused, and private to
   maintainers. A maintainer's chat lists what pipelines were kept out of with the MCP tool
   `list_blocked_downloads`, gets one-time links from `start_uploads`, and reads or removes documents with
@@ -275,8 +275,10 @@ next run reads it. A state's statutes or constitution are the state's law: add t
 (`ocd-jurisdiction/country:us/state:<state>/government`), and every place in the state reads it. The routes refuse
 agent keys, so adding by hand needs a full key.
 
-Deploy order, the first time: apply migrations 287 to 289, then deploy cp.org, then pipelines. A pipeline deployed
-first refuses cp.org's law list (it has no `document` field yet) and every pipeline 1 run ends in error.
+Deploy order, the first time: cp.org first (its pods apply migrations 287 to 290 as they start), then pipelines
+straight after. A pipeline deployed first refuses cp.org's law list (it has no `document` field yet), and one left
+on its old code after cp.org saves parts through a route that is gone (one `PUT .../parts` replaced each part's
+`POST`): either way its pipeline 1 runs end in error.
 
 From a chat with the civicpatch connector, a maintainer can ask: "Clear `<state>`'s blocked downloads." The chat
 lists them (`list_blocked_downloads`), gets each file the way its publisher allows, asks for one yes a batch, and

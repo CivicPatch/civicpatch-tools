@@ -100,3 +100,13 @@ export interface SavedLaw {
   pipeline_run_id: string | null;
   part_of_law_id: string | null;
 }
+
+// Mirrors schemas.laws.LawRead: what the place's pipeline 1 runs made of one law.
+export interface LawRead {
+  law_id: string;
+  last_read_at: string | null;
+  parts: number;
+  failure: TriedReason | null;
+  // The place's pipeline 1 runs in a row that filed a miss, this law's link among the misses; 0 when none.
+  failing_runs: number;
+}

@@ -649,9 +649,23 @@ class SavedLaw(Law):
     added_by_user_id: str | None = None
     pipeline_run_id: str | None = None
     part_of_law_id: str | None = None
+    # A part's place in its law's table of contents, from 1; none on a whole law or a part no longer listed.
+    sort_order: int | None = Field(default=None, ge=1)
 
     def law(self) -> Law:
         return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
+
+
+class LawPartLink(BaseModel):
+    """A part as its law's table of contents lists it: its link, and the link's text when it has any."""
+
+    url: str = Field(min_length=1)
+    name: str | None = Field(default=None, min_length=1)
+
+    @field_validator("url")
+    @classmethod
+    def validate_link(cls, url: str) -> str | None:
+        return refuse_non_web_url(url)
 
 
 class LawDocument(BaseModel):

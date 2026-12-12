@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from services.civicpatch_api import (
     get_checked_law_version,
-    save_part,
+    save_parts,
     fetch_collector_config,
     get_extras_organizations_by_input_hash,
     get_document_file,
@@ -21,6 +21,7 @@ from shared.schemas import (
     GoverningLawOrganizations,
     JurisdictionExtras,
     LawKind,
+    LawPartLink,
     QuoteScope,
     RunFormSource,
     SavedLaw,
@@ -138,18 +139,22 @@ async def test_a_law_checked_today_answers_its_version_and_none_means_fetch():
 
 
 @pytest.mark.asyncio
-async def test_a_part_the_run_read_is_saved_under_its_law():
-    saved = SavedLaw(id="part-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://x.gov/code/ch1", pipeline_run_id="run-1", part_of_law_id="law-1")
+async def test_a_laws_table_of_contents_is_saved_as_its_parts_in_order():
+    saved = SavedLaw(
+        id="part-1", jurisdiction_ocdid=_OCDID, kind=LawKind.CODE, url="https://x.gov/code/ch1", name="Chapter 1", sort_order=1,
+        pipeline_run_id="run-1", part_of_law_id="law-1",
+    )
     client = MagicMock()
-    client.post = AsyncMock(return_value=_response(saved.model_dump(mode="json")))
+    client.put = AsyncMock(return_value=_response([saved.model_dump(mode="json")]))
 
     with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
-        answer = await save_part(client, "law-1", "https://x.gov/code/ch1", "run-1")
+        answer = await save_parts(client, "law-1", [LawPartLink(url="https://x.gov/code/ch1", name="Chapter 1")], "run-1")
 
-    client.post.assert_awaited_once_with(
-        "https://civicpatch.org/api/v1/laws/law-1/parts", json={"url": "https://x.gov/code/ch1", "pipeline_run_id": "run-1"}
+    client.put.assert_awaited_once_with(
+        "https://civicpatch.org/api/v1/laws/law-1/parts",
+        json={"parts": [{"url": "https://x.gov/code/ch1", "name": "Chapter 1"}], "pipeline_run_id": "run-1"},
     )
-    assert answer == saved
+    assert answer == [saved]
 
 
 @pytest.mark.asyncio

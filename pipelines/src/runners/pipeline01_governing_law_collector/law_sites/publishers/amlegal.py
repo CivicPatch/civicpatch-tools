@@ -19,7 +19,7 @@ def answer(url: str, page: FetchedPage) -> Answer:
         return NotContents(why="an American Legal overview of a client's codes, not a law's table of contents")
     document = re.compile(rf"^/codes/{re.escape(match.group(1))}/latest/{re.escape(match.group(2))}/0-0-0-\d+$")
     found = [
-        link.url
+        link
         for link in links_off_the_page(page)
         if host_of(link.url) == HOST and document.match(urlparse(link.url).path)
     ]

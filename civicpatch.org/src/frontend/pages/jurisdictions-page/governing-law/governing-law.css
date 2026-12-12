@@ -56,11 +56,49 @@
   margin: 0.5rem 0;
 }
 
-/* Laws: kind, link, source and a control; each row is a `governing-law__row`. */
+/* Laws: kind, the law with its status line, and the row's edit; each row is a `governing-law__row`. */
 .governing-law__laws {
   display: grid;
-  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr) auto;
   column-gap: 1rem;
+}
+
+.governing-law__laws .pane__section {
+  grid-column: 1 / -1;
+}
+
+.governing-law__law {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: var(--font-size-sm);
+}
+
+/* A law's popup: the details pane's fields, so the label column needs the room. */
+.law-edit {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem;
+}
+
+.law-edit__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* No other file input on the site: the global file button is taller than the fields beside it. */
+.law-edit [type="file"] {
+  height: var(--control-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.law-edit [type="file"]::file-selector-button {
+  height: var(--control-h);
+  padding: 0 0.9rem;
+  font-size: var(--font-size-sm);
 }
 
 .governing-law__error {

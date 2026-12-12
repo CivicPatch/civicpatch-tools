@@ -1,0 +1,20 @@
+@layer components {
+.popup {
+    box-sizing: border-box;
+    padding: 0.4rem;
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+    color: var(--text-default);
+    font-size: var(--font-size-sm);
+}
+
+/* Under its trigger where the browser can anchor it; centred where it cannot. */
+@supports (position-area: bottom) {
+    .popup {
+        inset: auto;
+        margin: 2px 0 0;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+}
+}

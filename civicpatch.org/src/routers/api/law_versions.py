@@ -5,7 +5,7 @@ import services.laws as laws_service
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from lib.auth import require_route_access
 from schemas.common import Identity, RouteCategory, ServiceKey
-from schemas.law_versions import LawPartRequest
+from schemas.law_versions import LawPartsRequest
 
 # RFC 7578 4.4: a form part that names no content type is text/plain.
 FORM_PART_CONTENT_TYPE = "text/plain"
@@ -54,13 +54,13 @@ def get_router() -> APIRouter:
             raise HTTPException(status_code=404, detail=f"No law version {law_version_id}")
         return {"data": {**found.version.model_dump(mode="json"), "text": found.text}}
 
-    @router.post("/laws/{law_id}/parts", include_in_schema=False)
-    async def post_law_part_endpoint(law_id: str, body: LawPartRequest, _: Identity = access):
-        """A page of the law its run read; the same url again answers the same row."""
+    @router.put("/laws/{law_id}/parts", include_in_schema=False)
+    async def put_law_parts_endpoint(law_id: str, body: LawPartsRequest, _: Identity = access):
+        """The law's parts, in its table of contents' order; a url saved before answers the same row."""
         try:
-            part = await laws_service.save_part(law_id, body.url, body.pipeline_run_id)
+            parts = await laws_service.save_parts(law_id, body.parts, body.pipeline_run_id)
         except laws_service.UnknownLaw:
             raise HTTPException(status_code=404, detail=f"No such law: {law_id}")
-        return {"data": part.model_dump(mode="json")}
+        return {"data": [part.model_dump(mode="json") for part in parts]}
 
     return router

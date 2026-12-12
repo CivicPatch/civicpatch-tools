@@ -39,6 +39,7 @@ import { groupCardsByOrganization, peopleIn } from "./roster-organization-groupi
 import { rosterLede } from "./jurisdiction-lede.js";
 import { renderGoverningLaw } from "./governing-law/governing-law.js";
 import { renderLaws } from "./governing-law/laws.js";
+import { lawKindsFor } from "./governing-law/laws-model.js";
 import { useLaws } from "./governing-law/use-laws.js";
 import { renderRosterDisplay } from "./roster-section.js";
 import { renderDataFlag, renderDetailsSection } from "./jurisdiction-record.js";
@@ -140,7 +141,8 @@ function JurisdictionPage({
 
   const renderedData = jurisdiction_data ? JSON.parse(jurisdiction_data) : null;
   // Kept apart from `jurisdictionData`: each law write answers only its own row.
-  const lawsState = useLaws(jurisdiction_ocdid, renderedData?.laws ?? []);
+  const canEditLaws = !!permissions.can_write_config;
+  const lawsState = useLaws(jurisdiction_ocdid, renderedData?.laws ?? [], renderedData?.law_reads ?? [], canEditLaws);
   // The page is server-rendered; a saved government form answers with the details as they now are.
   const jurisdictionData = renderedData && savedDetails ? { ...renderedData, ...savedDetails } : renderedData;
   // Split rather than decorate: a scrape in flight is a different thing from one waiting on a
@@ -317,7 +319,16 @@ function JurisdictionPage({
             ${isSignedIn
               ? renderGoverningLaw(jurisdictionData?.extras_organizations ?? null, publishedGroups)
               : nothing}
-            ${isSignedIn ? renderLaws(lawsState.laws, !!permissions.can_write_config, lawsState.writing, lawsState.error, lawsState.handlers) : nothing}
+            ${isSignedIn && renderedData
+              ? renderLaws({
+                  ...lawsState,
+                  placeName: renderedData.data.name,
+                  stateCode: jurisdictionOcdidToState(jurisdiction_ocdid),
+                  kinds: lawKindsFor(jurisdiction_ocdid),
+                  stateLaws: renderedData?.state_laws ?? [],
+                  canEdit: canEditLaws,
+                })
+              : nothing}
             ${countyLocalities}
           </div>
         </div>

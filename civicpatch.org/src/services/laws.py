@@ -1,8 +1,12 @@
 """A jurisdiction's laws, saved one place or a whole state at a time; each call is one transaction, and each changed
 row one activity row."""
 
+import database.blocked_downloads as blocked_downloads_db
 import database.jurisdictions as jurisdictions_db
+import database.law_versions as law_versions_db
 import database.laws as laws_db
+import services.governing_law as governing_law_service
+from core.law_reads import law_reads
 from core.laws import SavedTwice, save_plan
 from database.activity import record_change
 from database.database import get_pool
@@ -10,8 +14,8 @@ from psycopg import AsyncCursor
 from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
-from schemas.laws import ChangedLaw, LawSave, SavedLaws
-from shared.schemas import SavedLaw
+from schemas.laws import ChangedLaw, LawRead, LawSave, LawsPane, SavedLaws
+from shared.schemas import LawPartLink, SavedLaw
 from shared.utils.statuses import ActivityType
 
 LAW_FIELD = "law"
@@ -34,6 +38,23 @@ async def get_state_laws(state: str) -> list[SavedLaw]:
     return await laws_db.get_state_laws(state)
 
 
+async def get_laws_pane(jurisdiction_ocdid: str) -> LawsPane:
+    read = await governing_law_service.laws_read_by(jurisdiction_ocdid)
+    state_laws = []
+    for law in read:
+        if law.jurisdiction_ocdid != jurisdiction_ocdid:
+            state_laws.append(law)
+    return LawsPane(state_laws=state_laws, law_reads=await get_law_reads(jurisdiction_ocdid, read))
+
+
+async def get_law_reads(jurisdiction_ocdid: str, laws: list[SavedLaw]) -> list[LawRead]:
+    """`laws` are those the place's runs read: its own and its state's."""
+    versions = await law_versions_db.get_newest_law_versions(jurisdiction_ocdid)
+    parts = await laws_db.get_parts([law.id for law in laws])
+    issue = await blocked_downloads_db.get_pending_law_issue(jurisdiction_ocdid)
+    return law_reads(laws, parts, versions, issue)
+
+
 async def save_laws(saves: list[LawSave], user_id: str) -> SavedLaws:
     """Each save sets its place's law of that kind; a replaced law keeps its source."""
     names = await _jurisdiction_names([save.jurisdiction_ocdid for save in saves])
@@ -54,14 +75,14 @@ async def save_laws(saves: list[LawSave], user_id: str) -> SavedLaws:
     return SavedLaws(added=added, changed=changed, unchanged=plan.unchanged)
 
 
-async def save_part(law_id: str, url: str, pipeline_run_id: str) -> SavedLaw:
-    """A page of a law its run read, on the law's place. Not logged as an edit: the run is its record."""
+async def save_parts(law_id: str, parts: list[LawPartLink], pipeline_run_id: str) -> list[SavedLaw]:
+    """A law's table of contents as its run read it, on the law's place. Not logged as an edit: the run is its record."""
     law = await laws_db.get_law_by_id(law_id)
     if law is None:
         raise UnknownLaw(f"No law {law_id}")
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        return await laws_db.insert_part(cur, law, url, pipeline_run_id)
+        return await laws_db.save_parts(cur, law, parts, pipeline_run_id)
 
 
 async def remove_law(jurisdiction_ocdid: str, law_id: str, user_id: str) -> None:

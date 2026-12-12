@@ -8,6 +8,7 @@ from shared.schemas import CollectedLaw, SavedLaw
 from shared.utils.run_reports import GoverningLawReport
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.statuses import PipelineRunStatus
+from utils.page_links import PageLink
 
 
 GoverningLawCollectorState = PipelineRunStatus | GoverningLawCollectorStep
@@ -34,7 +35,8 @@ class LawParts(BaseModel):
     """What FIND_SOURCES read of one law, for STORE_SOURCES to store."""
 
     law: SavedLaw
-    part_urls: List[str]
+    # In the table of contents' order.
+    part_links: List[PageLink]
     # The table of contents read when it is the whole law, with no parts; kept out of the context sent to cp.org.
     whole: Optional[ReadPage] = Field(default=None, exclude=True)
 

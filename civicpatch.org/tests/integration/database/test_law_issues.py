@@ -10,6 +10,7 @@ import pytest_asyncio
 import database.issues as issues_db
 from core.pipeline_run_issues.issue import RosterMissIssue, SourceBlockedIssue
 from database.database import get_pool
+from database.blocked_downloads import get_pending_law_issue
 from database.law_issues import supersede_earlier_law_issues
 from shared.utils.issue_types import IssueType
 from shared.utils.run_reports import MissDetail, Missing, TriedReason, TriedUrl
@@ -114,3 +115,34 @@ async def test_another_places_and_another_pipelines_issues_are_left_alone():
     await _report(clean, blocked=False)
 
     assert await _statuses(other_place, roster, failed) == ["pending", "pending", "superseded"]
+
+
+async def test_the_places_pending_issue_reads_with_the_runs_in_a_row_that_failed():
+    first, second = await _run(), await _run()
+    await _report(first)
+    await _report(second)
+
+    issue = await get_pending_law_issue(_OCDID)
+
+    assert issue is not None
+    assert (issue.detail, issue.failing.runs) == (_DETAIL, 2)
+
+
+async def test_a_place_a_clean_run_settled_and_another_places_issue_read_as_none():
+    other_place, failed, clean = await _run(_OTHER), await _run(), await _run()
+    await _report(other_place)
+    await _report(failed)
+    await _report(clean, blocked=False)
+
+    assert await get_pending_law_issue(_OCDID) is None
+
+
+async def test_an_issue_a_crashed_run_followed_reads_with_no_streak():
+    failed, crashed = await _run(), await _run()
+    await _report(failed)
+    await _finish(crashed)
+
+    issue = await get_pending_law_issue(_OCDID)
+
+    assert issue is not None
+    assert (issue.detail, issue.failing) == (_DETAIL, None)

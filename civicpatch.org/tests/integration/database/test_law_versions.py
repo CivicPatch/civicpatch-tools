@@ -153,10 +153,10 @@ async def _law(ocdid: str, kind: LawKind) -> SavedLaw:
     return law
 
 
-async def _part(law: SavedLaw, url: str, run_id: str) -> SavedLaw:
+async def _part(law: SavedLaw, url: str, run_id: str, sort_order: int = 1) -> SavedLaw:
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, url, run_id)
+        part = await laws_db.insert_part(cur, law, url, None, sort_order, run_id)
         await conn.commit()
     return part
 
@@ -220,3 +220,26 @@ async def _rows_recorded(run_id: str) -> int:
         row = await cur.fetchone()
     assert row
     return row[0]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_laws_parts_read_back_and_another_laws_do_not():
+    run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    code = await _law(_OCDID, LawKind.CODE)
+    charter = await _law(_OCDID, LawKind.CHARTER)
+    part = await _part(code, "https://zz.gov/code/chapter-1", run)
+    await _part(charter, "https://zz.gov/charter/article-1", run)
+
+    assert [found.id for found in await laws_db.get_parts([code.id])] == [part.id]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_laws_parts_read_back_in_their_table_of_contents_order_not_the_order_saved():
+    run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    code = await _law(_OCDID, LawKind.CODE)
+    second = await _part(code, "https://zz.gov/code/chapter-2", run, sort_order=2)
+    first = await _part(code, "https://zz.gov/code/chapter-1", run, sort_order=1)
+
+    assert [found.id for found in await laws_db.get_parts([code.id])] == [first.id, second.id]

@@ -7,12 +7,13 @@ from typing import Callable, List, Tuple
 from pydantic import BaseModel, ConfigDict
 
 from converters.page import FetchedPage
+from utils.page_links import PageLink
 
 
 class Parts(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    urls: Tuple[str, ...]
+    links: Tuple[PageLink, ...]
 
 
 class WholeLaw(BaseModel):
@@ -42,7 +43,7 @@ def listed_on_the_page(url: str) -> str:
     return url
 
 
-def parts_or_whole(urls: List[str]) -> Answer:
-    if not urls:
+def parts_or_whole(links: List[PageLink]) -> Answer:
+    if not links:
         return WholeLaw()
-    return Parts(urls=tuple(urls))
+    return Parts(links=tuple(links))

@@ -27,29 +27,13 @@ civ-picker {
 
 /* Popup */
 .picker__popup {
-    box-sizing: border-box;
     width: min(18rem, calc(100vw - 2rem));
-    padding: 0.4rem;
-    border: var(--border-width) solid var(--border);
-    background: var(--surface);
-    color: var(--text-default);
-    font-size: var(--font-size-sm);
 }
 
 .picker__popup:popover-open {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-}
-
-/* Under its button where the browser can anchor it; centred where it cannot. */
-@supports (position-area: bottom) {
-    .picker__popup {
-        inset: auto;
-        margin: 2px 0 0;
-        position-area: bottom span-right;
-        position-try-fallbacks: flip-block, flip-inline;
-    }
 }
 
 .picker__filter {

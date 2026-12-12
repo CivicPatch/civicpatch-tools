@@ -1,7 +1,9 @@
 import { html } from "lit-html";
-import { component, useMemo, useState } from "haunted";
+import { component, useState } from "haunted";
 import { attachFocus, type FocusRef } from "../fields/field-utils.js";
 import { hostDispatch } from "../../utils/host-dispatch.js";
+import { popup, usePopupId } from "../popup/popup.js";
+import { popupAnchors } from "../popup/popup-model.js";
 import "./picker.css";
 
 export const PICK_EVENT = "pick";
@@ -19,15 +21,12 @@ type PickerHost = HTMLElement & {
   focusRef?: FocusRef | null;
 };
 
-let pickerCount = 0;
-
 const matches = (option: PickerOption, query: string) =>
   option.label.toLowerCase().includes(query.trim().toLowerCase());
 
-// The demo's filterable picker. The list is a native popover, so no pane clips it and the
-// browser handles Esc, outside clicks and returning focus to the button.
+// The demo's filterable picker, its list in the shared popup.
 function Picker(host: PickerHost) {
-  const id = useMemo(() => `picker-${++pickerCount}`, []);
+  const id = usePopupId();
   const [query, setQuery] = useState("");
   const options = host.options;
   const shown = options.filter((option) => matches(option, query));
@@ -48,15 +47,17 @@ function Picker(host: PickerHost) {
       ${attachFocus(host.focusRef ?? null)}
       type="button"
       class="picker__button"
-      style=${`anchor-name: --${id}`}
+      style=${popupAnchors(id).trigger}
       popovertarget=${id}
       aria-label=${`${host.name}: ${display}`}
       ?disabled=${host.disabled ?? false}
     >
       ${display}
     </button>
-    <div id=${id} class="picker__popup" style=${`position-anchor: --${id}`} popover @toggle=${handleToggle}>
-      <input
+    ${popup(
+      id,
+      "picker__popup",
+      html`<input
         class="picker__filter"
         autofocus
         aria-label=${`Filter ${host.noun}`}
@@ -79,8 +80,9 @@ function Picker(host: PickerHost) {
           </button>`,
         )}
       </div>
-      <span class="picker__count" aria-live="polite">${count}</span>
-    </div>
+      <span class="picker__count" aria-live="polite">${count}</span>`,
+      handleToggle,
+    )}
   `;
 }
 

@@ -53,6 +53,13 @@ def _refusal(error: Exception) -> HTTPException:
     return HTTPException(status_code=404, detail=str(error))
 
 
+async def _refused_as_http[T](call: Awaitable[T]) -> T:
+    try:
+        return await call
+    except REFUSALS as error:
+        raise _refusal(error) from error
+
+
 def _description(sent: str) -> DocumentDescription:
     try:
         return DocumentDescription.model_validate_json(sent)
@@ -124,12 +131,15 @@ def get_router() -> APIRouter:
 
         return await _upload_in_a_slot(upload_slots, upload)
 
+    @router.get("/jurisdictions/{jurisdiction_ocdid:path}/documents", include_in_schema=False)
+    async def get_documents_endpoint(jurisdiction_ocdid: str, _: Identity = maintainer):
+        """Newest first."""
+        documents = await _refused_as_http(documents_service.get_documents(jurisdiction_ocdid))
+        return {"data": [document.model_dump(mode="json") for document in documents]}
+
     @router.delete("/jurisdictions/{jurisdiction_ocdid:path}/documents/{document_id}", include_in_schema=False)
     async def remove_document_endpoint(jurisdiction_ocdid: str, document_id: str, identity: Identity = maintainer):
-        try:
-            await documents_service.remove_document(jurisdiction_ocdid, document_id, editor(identity))
-        except REFUSALS as error:
-            raise _refusal(error) from error
+        await _refused_as_http(documents_service.remove_document(jurisdiction_ocdid, document_id, editor(identity)))
         return {"data": None}
 
     @router.get("/documents/{document_id}/file", include_in_schema=False)

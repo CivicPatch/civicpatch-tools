@@ -7,6 +7,7 @@ from runners.pipeline01_governing_law_collector.law_sites import LawSite, NotCon
 from runners.pipeline01_governing_law_collector.law_sites.publishers import ecode360
 from converters.page import FetchedPage
 from scripts.crawl_benchmark.tape import as_page, read_tape, read_truth
+from utils.page_links import PageLink
 
 pytestmark = pytest.mark.unit
 
@@ -33,8 +34,9 @@ def test_a_sites_rule_finds_every_part_a_person_listed(scenario: str, table_of_c
     answer = _answer(scenario, table_of_contents)
 
     assert isinstance(answer, Parts)
+    urls = [link.url for link in answer.links]
     for part in read_truth(scenario):
-        assert part in answer.urls
+        assert part in urls
 
 
 def test_a_vermont_title_is_read_as_each_chapters_full_text():
@@ -42,7 +44,8 @@ def test_a_vermont_title_is_read_as_each_chapters_full_text():
 
     chapters = [part.replace("/statutes/chapter/", "/statutes/fullchapter/") for part in read_truth("vt_statutes_title_24")]
     assert isinstance(answer, Parts)
-    assert sorted(answer.urls) == sorted(chapters)
+    assert sorted(link.url for link in answer.links) == sorted(chapters)
+    assert all(link.text for link in answer.links)
 
 
 def test_an_ecode360_code_is_read_from_its_json_contents_as_each_chapters_print_page():
@@ -52,7 +55,9 @@ def test_an_ecode360_code_is_read_from_its_json_contents_as_each_chapters_print_
     answer = _answer("ecode360_town_code", url)
 
     guids = [part.rsplit("/", 1)[1] for part in read_truth("ecode360_town_code")]
-    assert answer == Parts(urls=tuple(f"https://ecode360.com/print/HO0741?guid={guid}" for guid in guids))
+    assert isinstance(answer, Parts)
+    assert [link.url for link in answer.links] == [f"https://ecode360.com/print/HO0741?guid={guid}" for guid in guids]
+    assert all(link.text for link in answer.links)
 
 
 def test_a_vermont_full_chapter_is_the_whole_law():
@@ -99,7 +104,9 @@ def test_an_american_legal_code_without_a_trailing_slash_lists_its_documents():
     url = "https://codelibrary.amlegal.com/codes/x/latest/x_code"
     body = b'<html><body><a href="/codes/x/latest/x_code/0-0-0-2">Chapter 1</a></body></html>'
 
-    assert _site(url).answer(url, _page(url, body)) == Parts(urls=("https://codelibrary.amlegal.com/codes/x/latest/x_code/0-0-0-2",))
+    assert _site(url).answer(url, _page(url, body)) == Parts(
+        links=(PageLink(url="https://codelibrary.amlegal.com/codes/x/latest/x_code/0-0-0-2", text="Chapter 1"),)
+    )
 
 
 def test_an_ecode360_listing_that_is_not_its_json_contents_raises_a_value_error():
@@ -113,7 +120,18 @@ def test_an_ecode360_chapter_without_a_guid_is_not_a_part():
     url = "https://ecode360.com/ST1234"
     toc = b'{"children": [{"type": "chapter", "title": "Chapter 1"}, {"type": "chapter", "title": "Chapter 2", "guid": "9"}]}'
 
-    assert _site(url).answer(url, _page(_site(url).contents_url(url), toc)) == Parts(urls=("https://ecode360.com/print/ST1234?guid=9",))
+    assert _site(url).answer(url, _page(_site(url).contents_url(url), toc)) == Parts(
+        links=(PageLink(url="https://ecode360.com/print/ST1234?guid=9", text="Chapter 2"),)
+    )
+
+
+def test_an_ecode360_chapter_listed_twice_is_one_part():
+    url = "https://ecode360.com/ST1234"
+    toc = b'{"children": [{"type": "chapter", "title": "Chapter 2", "guid": "9", "children": [{"type": "chapter", "title": "Chapter 2", "guid": "9"}]}]}'
+
+    assert _site(url).answer(url, _page(_site(url).contents_url(url), toc)) == Parts(
+        links=(PageLink(url="https://ecode360.com/print/ST1234?guid=9", text="Chapter 2"),)
+    )
 
 
 def test_an_ecode360_print_page_is_read_by_that_sites_reader_and_other_pages_by_their_format():

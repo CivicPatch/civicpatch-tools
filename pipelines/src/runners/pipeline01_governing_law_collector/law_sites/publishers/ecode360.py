@@ -10,7 +10,9 @@ from converters import html
 from converters.converter import Converter
 from converters.page import FetchedPage
 from pydantic import BaseModel
+from utils.page_links import PageLink
 
+from ...parts import one_per_url
 from ..answers import Answer, LawSite, NotContents, Parts
 
 HOST = "ecode360.com"
@@ -47,15 +49,15 @@ def answer(url: str, listing: FetchedPage) -> Answer:
     found = chapters(code, TocNode.model_validate_json(listing.body))
     if not found:
         return NotContents(why="eCode360 lists no chapters for this code")
-    return Parts(urls=tuple(found))
+    return Parts(links=tuple(one_per_url(found)))
 
 
-def chapters(code: str, toc: TocNode) -> List[str]:
-    """Every chapter with a guid but reserved ones, at any depth."""
-    found: List[str] = []
+def chapters(code: str, toc: TocNode) -> List[PageLink]:
+    """Every chapter with a guid but reserved ones, at any depth, each with its title in the contents."""
+    found: List[PageLink] = []
     for child in toc.children:
         if child.type == _CHAPTER and child.title != _RESERVED and child.guid:
-            found.append(f"https://{HOST}{PRINT_PATH}{code}?guid={child.guid}")
+            found.append(PageLink(url=f"https://{HOST}{PRINT_PATH}{code}?guid={child.guid}", text=child.title or ""))
         found.extend(chapters(code, child))
     return found
 
