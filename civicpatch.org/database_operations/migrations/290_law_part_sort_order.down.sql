@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE laws DROP CONSTRAINT IF EXISTS laws_sort_order_check;
+ALTER TABLE laws DROP COLUMN IF EXISTS sort_order;
+
+COMMIT;

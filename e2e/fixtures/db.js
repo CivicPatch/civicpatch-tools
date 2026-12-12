@@ -27,6 +27,10 @@ export const TEST_CHANGESET_ID = "00000000-0000-0000-eeee-000000000001";
 // A law a maintainer saved on the test jurisdiction, so a reader's laws pane has a row to show.
 export const TEST_LAW_ID = "00000000-0000-0000-1a00-000000000001";
 export const TEST_LAW_URL = "https://e2e-laws.example.gov/code";
+// The test place's state, with a statute its laws pane shows read-only.
+export const TEST_STATE_OCDID = "ocd-jurisdiction/country:us/state:nj/government";
+export const TEST_STATE_LAW_ID = "00000000-0000-0000-1a00-000000000002";
+export const TEST_STATE_LAW_URL = "https://e2e-laws.example.gov/nj-statutes";
 // person_id is a uuid since migration 144 — the old "e2e-jane" style fails at the insert now.
 export const JANE_PERSON_ID = "00000000-0000-0000-aaaa-000000000001";
 
@@ -855,6 +859,18 @@ export async function seedE2eFixtures() {
       [TEST_LAW_ID, TEST_JURISDICTION_OCDID, TEST_LAW_URL, ELEVATED_USERS[0].email],
     );
     await client.query(
+      `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data)
+       VALUES ($1, 'nj', 'active', '{"name":"New Jersey","e2e_seeded":true}')
+       ON CONFLICT (jurisdiction_ocdid) DO NOTHING`,
+      [TEST_STATE_OCDID],
+    );
+    await client.query(
+      `INSERT INTO laws (id, jurisdiction_ocdid, kind, url, name, added_by_user_id)
+       SELECT $1, $2, 'statute', $3, 'E2E State Statutes', id FROM users WHERE email = $4
+       ON CONFLICT (id) DO NOTHING`,
+      [TEST_STATE_LAW_ID, TEST_STATE_OCDID, TEST_STATE_LAW_URL, ELEVATED_USERS[0].email],
+    );
+    await client.query(
       `INSERT INTO pipeline_runs (id, kind, jurisdiction_ocdid, status, progress, changeset_id, finished_at)
        VALUES ($1, 'people_collector', $2, 'SUCCESS', 100, $3, NOW() - INTERVAL '30 days')
        ON CONFLICT (id) DO NOTHING`,
@@ -1529,6 +1545,12 @@ export async function teardownE2eFixtures() {
     // By jurisdiction, not by changeset id: the card under review is no longer the only
     // changeset a fixture seeds — `seedPriorCollection` adds one to put the review in
     // RECONCILE mode.
+    // The state's law by id, and its row only if this seed made it: a real NJ row is never ours to drop.
+    await client.query(`DELETE FROM laws WHERE id = $1`, [TEST_STATE_LAW_ID]);
+    await client.query(
+      `DELETE FROM jurisdictions WHERE jurisdiction_ocdid = $1 AND data->>'e2e_seeded' = 'true'`,
+      [TEST_STATE_OCDID],
+    );
     for (const jOcdid of [
       TEST_JURISDICTION_OCDID,
       TEST_JURISDICTION_OCDID_2,

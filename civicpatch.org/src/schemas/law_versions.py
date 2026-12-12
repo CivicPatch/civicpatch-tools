@@ -1,12 +1,16 @@
-from pydantic import BaseModel, Field, field_validator
-from shared.utils.url_utils import refuse_non_web_url
+from pydantic import BaseModel, model_validator
+from shared.schemas import LawPartLink
 
 
-class LawPartRequest(BaseModel):
-    url: str = Field(min_length=1)
+class LawPartsRequest(BaseModel):
+    """A law's table of contents as a run read it, in its order: the law's parts from now on."""
+
+    parts: list[LawPartLink]
     pipeline_run_id: str
 
-    @field_validator("url")
-    @classmethod
-    def validate_url(cls, url: str) -> str | None:
-        return refuse_non_web_url(url)
+    @model_validator(mode="after")
+    def refuse_a_repeated_url(self) -> "LawPartsRequest":
+        urls = [part.url for part in self.parts]
+        if len(set(urls)) != len(urls):
+            raise ValueError("a table of contents lists each part once: a url is repeated")
+        return self

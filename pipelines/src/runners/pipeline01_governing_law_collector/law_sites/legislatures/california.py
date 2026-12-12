@@ -16,7 +16,7 @@ def answer(url: str, page: FetchedPage) -> Answer:
     if match is None:
         return WholeLaw()
     branch = f"codes_displayexpandedbranch.xhtml?{_TOC_CODE}={match.group(1)}&"
-    return parts_or_whole(one_per_url([link.url for link in links_off_the_page(page) if branch in link.url]))
+    return parts_or_whole(one_per_url([link for link in links_off_the_page(page) if branch in link.url]))
 
 
 SITE = LawSite(contents_url=listed_on_the_page, answer=answer)

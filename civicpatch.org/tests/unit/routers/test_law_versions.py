@@ -11,7 +11,7 @@ from lib.auth import get_optional_user
 from routers.api import law_versions as law_versions_router
 from schemas.common import Identity, UserRole
 from services.law_versions import LawVersionNotFound, LawVersionText, NotPlainText, UnknownLaw
-from shared.schemas import LawKind, LawVersion, SavedLaw
+from shared.schemas import LawKind, LawPartLink, LawVersion, SavedLaw
 
 pytestmark = pytest.mark.unit
 
@@ -97,14 +97,18 @@ def test_a_version_checked_today_is_answered_and_none_means_fetch(client):
         assert client.get(f"{URL}/checked").status_code == 404
 
 
-def test_a_part_the_run_read_is_saved_and_an_unknown_law_is_404(client):
+def test_a_laws_parts_are_saved_as_listed_and_an_unknown_law_is_404(client):
     client.app.dependency_overrides[get_optional_user] = _service_key
-    part = SavedLaw(id="part-1", jurisdiction_ocdid=OCDID, kind=LawKind.CHARTER, url=_SOURCE_URL, part_of_law_id="law-1", pipeline_run_id="run-1")
-    body = {"url": _SOURCE_URL, "pipeline_run_id": "run-1"}
-    with patch.object(laws_service, "save_part", new=AsyncMock(return_value=part)) as save:
-        response = client.post("/laws/law-1/parts", json=body)
-    assert response.json() == {"data": part.model_dump(mode="json")}
-    save.assert_awaited_once_with("law-1", _SOURCE_URL, "run-1")
-    with patch.object(laws_service, "save_part", new=AsyncMock(side_effect=laws_service.UnknownLaw("x"))):
-        assert client.post("/laws/x/parts", json=body).status_code == 404
-    assert client.post("/laws/law-1/parts", json={**body, "url": "file:///etc"}).status_code == 422
+    part = SavedLaw(
+        id="part-1", jurisdiction_ocdid=OCDID, kind=LawKind.CHARTER, url=_SOURCE_URL, name="Article 1", sort_order=1, part_of_law_id="law-1", pipeline_run_id="run-1"
+    )
+    listed = {"url": _SOURCE_URL, "name": "Article 1"}
+    body = {"parts": [listed], "pipeline_run_id": "run-1"}
+    with patch.object(laws_service, "save_parts", new=AsyncMock(return_value=[part])) as save:
+        response = client.put("/laws/law-1/parts", json=body)
+    assert response.json() == {"data": [part.model_dump(mode="json")]}
+    save.assert_awaited_once_with("law-1", [LawPartLink(url=_SOURCE_URL, name="Article 1")], "run-1")
+    with patch.object(laws_service, "save_parts", new=AsyncMock(side_effect=laws_service.UnknownLaw("x"))):
+        assert client.put("/laws/x/parts", json=body).status_code == 404
+    assert client.put("/laws/law-1/parts", json={**body, "parts": [{"url": "file:///etc"}]}).status_code == 422
+    assert client.put("/laws/law-1/parts", json={**body, "parts": [listed, listed]}).status_code == 422

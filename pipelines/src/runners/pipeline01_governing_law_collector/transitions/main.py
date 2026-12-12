@@ -7,11 +7,11 @@ from typing import List
 import httpx
 import services.civicpatch_api as civicpatch_api
 from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, LawParts
-from .. import law_check, law_outcome, pick, read
+from .. import law_check, law_outcome, parts, pick, read
 from converters.page import FetchedPage
 
 from ..schemas import ReadPage
-from shared.schemas import CollectedLaw, LawDocument, PipelineRunLimits, SavedLaw
+from shared.schemas import CollectedLaw, LawDocument, LawPartLink, PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
@@ -38,7 +38,7 @@ async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, co
             law_parts.append(await _law_parts(law, context, client, logger))
         except read.Unread as unread:
             tried.append(TriedUrl(url=law.url, reason=unread.reason))
-    logger.info(f"{len(law_parts)} of {len(config.laws)} law(s) read, {sum(len(found.part_urls) for found in law_parts)} part(s)")
+    logger.info(f"{len(law_parts)} of {len(config.laws)} law(s) read, {sum(len(found.part_links) for found in law_parts)} part(s)")
     laws = [law.law() for law in config.laws]
     next_context = _next(context, law_parts=law_parts, tried=tried, uncollected=list(tried), laws=laws)
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
@@ -52,15 +52,15 @@ async def _law_parts(
     if law.text is not None:
         text = await _added(law, law.text, client, logger)
         await _check(law, text, context, logger)
-        return LawParts(law=law, part_urls=[], whole=text)
+        return LawParts(law=law, part_links=[], whole=text)
     toc = await _table_of_contents(law, client, logger)
     await _check(law, toc, context, logger)
     try:
-        part_urls = await pick.pick(toc.page, pick.law_name(law, place, ocdid), run_id, ocdid, logger)
+        part_links = await pick.pick(toc.page, pick.law_name(law, place, ocdid), run_id, ocdid, logger)
     except pick.Unpicked as unpicked:
         logger.warning(f"{law.url}: parts not picked, {unpicked.why}")
         raise
-    return LawParts(law=law, part_urls=part_urls, whole=None if part_urls else toc)
+    return LawParts(law=law, part_links=part_links, whole=None if part_links else toc)
 
 
 async def _table_of_contents(law: CollectedLaw, client: httpx.AsyncClient, logger: PipelineRunLogger) -> ReadPage:
@@ -110,14 +110,16 @@ async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, c
 async def _stored_versions(
     found: LawParts, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger
 ) -> tuple[List[str], List[TriedUrl]]:
-    """The version ids stored for a law, and the parts that could not be read with why."""
+    """The version ids stored for a law, and the parts that could not be read with why. The parts are saved before any
+    is read, so a run stopped by a host still leaves the whole table of contents; a whole law lists none."""
+    listed = [LawPartLink(url=link.url, name=parts.part_name(link)) for link in found.part_links]
+    saved_parts = await civicpatch_api.save_parts(client, found.law.id, listed, pipeline_run_id)
     if found.whole is not None:
         stored = await _store(client, found.law.id, found.law.url, found.whole, pipeline_run_id)
         return [stored["id"]], []
     stored_ids: List[str] = []
     unread: List[TriedUrl] = []
-    for url in found.part_urls:
-        part = await civicpatch_api.save_part(client, found.law.id, url, pipeline_run_id)
+    for part in saved_parts:
         outcome = await _part_version_id(part, pipeline_run_id, client, logger)
         if isinstance(outcome, TriedUrl):
             unread.append(outcome)

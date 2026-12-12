@@ -12,7 +12,9 @@ from routers.frontend import build_permissions, get_router, needs_username, regi
 from schemas.common import Identity, UserRole
 from lib.auth import get_optional_user
 from schemas.jurisdictions import GovernmentFormSummary, JurisdictionDetailsFields
-from shared.schemas import GoverningLawOrganizations, GoverningLawOrganizationsExtras, GovernmentForm
+from schemas.laws import LawRead, LawsPane
+from shared.schemas import GoverningLawOrganizations, GoverningLawOrganizationsExtras, GovernmentForm, LawKind, SavedLaw
+from shared.utils.run_reports import TriedReason
 
 
 _LADDER_ORDER = [UserRole.DEFAULT, UserRole.CONTRIBUTORS, UserRole.MAINTAINERS, UserRole.ADMINS]
@@ -287,6 +289,57 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_read(permissions_cl
 
     assert response.status_code == 200
     assert "2026-10-21T18:39:00Z" in response.text
+
+
+_NO_DETAILS = JurisdictionDetailsFields(
+    government_form=None,
+    government_form_options=[],
+    open_pull_request_url=None,
+    extras_government_form=None,
+    extras_organizations=None,
+    laws=[],
+)
+_STATUTES = SavedLaw(
+    id="statutes-1",
+    jurisdiction_ocdid="ocd-jurisdiction/country:us/state:vt/government",
+    kind=LawKind.STATUTE,
+    url="https://legislature.vermont.gov/statutes",
+)
+_REFUSED = LawRead(law_id="statutes-1", last_read_at=None, parts=0, failure=TriedReason.REFUSED, failing_runs=2)
+
+
+def _jurisdiction_page(client: TestClient, laws_pane: AsyncMock):
+    with (
+        patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {"name": "Stowe"}}),
+        patch("routers.frontend.jurisdiction_details_fields", new_callable=AsyncMock, return_value=_NO_DETAILS),
+        patch("routers.frontend.get_laws_pane", laws_pane),
+    ):
+        return client.get("/ocd-jurisdiction/country:us/state:vt/place:stowe/government")
+
+
+@pytest.mark.unit
+def test_a_signed_in_user_gets_the_laws_panes_state_laws_and_reads(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: MAINTAINER
+    laws_pane = AsyncMock(return_value=LawsPane(state_laws=[_STATUTES], law_reads=[_REFUSED]))
+
+    response = _jurisdiction_page(TestClient(permissions_client), laws_pane)
+
+    assert response.status_code == 200
+    assert "https://legislature.vermont.gov/statutes" in response.text
+    assert "refused" in response.text
+    laws_pane.assert_awaited_once_with("ocd-jurisdiction/country:us/state:vt/place:stowe/government")
+
+
+@pytest.mark.unit
+def test_a_visitor_gets_no_pipeline_failures_on_the_page(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: None
+    laws_pane = AsyncMock(return_value=LawsPane(state_laws=[_STATUTES], law_reads=[_REFUSED]))
+
+    response = _jurisdiction_page(TestClient(permissions_client), laws_pane)
+
+    assert response.status_code == 200
+    assert "law_reads" not in response.text
+    laws_pane.assert_not_awaited()
 
 
 # ── GET /{path}/activity ──────────────────────────────────────────────────────

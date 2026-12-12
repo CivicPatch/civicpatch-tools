@@ -5,12 +5,15 @@ from database.database import get_pool
 from schemas.documents import NOT_A_LAWS_TEXT, Document, DocumentDescription
 from shared.schemas import LawDocument
 
+# `law_id` only while the law keeps the url it was linked at: a run reads the text then and only then.
 _SELECT = """SELECT documents.id::text, documents.jurisdiction_ocdid, documents.file_blob_id::text, documents.title,
     documents.kind, documents.obtained_how, documents.copy_of_url, documents.publisher, documents.obtained_from,
     documents.document_date, documents.current_through, documents.received_on, documents.note,
     documents.added_by_user_id::text, documents.created_at,
     ARRAY(SELECT tag FROM document_tags WHERE document_tags.document_id = documents.id ORDER BY tag),
-    (SELECT law_id::text FROM law_documents WHERE law_documents.document_id = documents.id LIMIT 1)
+    (SELECT law_documents.law_id::text FROM law_documents
+     JOIN laws ON laws.id = law_documents.law_id AND laws.url = law_documents.law_url
+     WHERE law_documents.document_id = documents.id LIMIT 1)
 FROM jurisdiction_documents documents"""
 
 

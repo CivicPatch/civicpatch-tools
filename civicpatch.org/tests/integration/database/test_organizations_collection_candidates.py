@@ -124,8 +124,8 @@ async def test_a_newer_version_the_places_latest_run_no_longer_read_makes_it_not
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         statutes = await laws_db.insert_law(cur, _STATE, Law(kind=LawKind.STATUTE, url="https://zz.gov/statutes"), SYSTEM_USER_ID)
-        kept = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-1", earlier)
-        dropped = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-2", earlier)
+        kept = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-1", "Chapter 1", 1, earlier)
+        dropped = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-2", "Chapter 2", 2, earlier)
         await conn.commit()
     kept_version = await factories.law_version(kept.id, earlier, _JANUARY)
     dropped_version = await factories.law_version(dropped.id, earlier, _JUNE)

@@ -4,7 +4,7 @@ from typing import List, Optional
 import httpx
 from fastapi import Request
 from pipelines_environment import get_env_vars
-from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, DocumentFile, SavedLaw
+from shared.schemas import GoverningLawOrganizations, JurisdictionExtras, KnownOrganization, DocumentFile, LawPartLink, SavedLaw
 from shared.utils.config_utils import (
     RoleConfig,
 )
@@ -271,14 +271,15 @@ async def get_checked_law_version(client: httpx.AsyncClient, law_id: str) -> dic
     return response.json()["data"]
 
 
-async def save_part(client: httpx.AsyncClient, law_id: str, url: str, pipeline_run_id: str) -> SavedLaw:
-    """A page of the law the run read; the same url again answers the same row."""
+async def save_parts(client: httpx.AsyncClient, law_id: str, parts: List[LawPartLink], pipeline_run_id: str) -> List[SavedLaw]:
+    """The law's table of contents as the run read it, which becomes the law's parts in that order; answers their rows."""
     env = get_env_vars()
-    response = await client.post(
-        f"{env['CIVICPATCH_ORG_URL']}/api/v1/laws/{law_id}/parts", json={"url": url, "pipeline_run_id": pipeline_run_id}
+    response = await client.put(
+        f"{env['CIVICPATCH_ORG_URL']}/api/v1/laws/{law_id}/parts",
+        json={"parts": [part.model_dump(mode="json") for part in parts], "pipeline_run_id": pipeline_run_id},
     )
     response.raise_for_status()
-    return SavedLaw.model_validate(response.json()["data"])
+    return [SavedLaw.model_validate(row) for row in response.json()["data"]]
 
 
 async def get_document_file(client: httpx.AsyncClient, document_id: str) -> DocumentFile:

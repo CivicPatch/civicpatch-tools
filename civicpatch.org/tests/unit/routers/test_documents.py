@@ -24,6 +24,7 @@ pytestmark = pytest.mark.unit
 
 OCDID = "ocd-jurisdiction/country:us/state:me/place:bar_harbor/government"
 UPLOAD_URL = f"/jurisdictions/{OCDID}/documents"
+LIST_URL = f"/jurisdictions/{OCDID}/documents"
 REMOVE_URL = f"/jurisdictions/{OCDID}/documents/document-1"
 FILE_URL = "/documents/document-1/file"
 PDF = b"%PDF-1.4 the charter"
@@ -105,6 +106,26 @@ def test_a_description_that_is_not_a_whole_document_description_is_a_422_before_
     add.assert_not_awaited()
 
 
+def test_a_maintainer_reads_the_places_documents(client):
+    client.app.dependency_overrides[get_optional_user] = _person(UserRole.MAINTAINERS)
+    with patch.object(documents_service, "get_documents", new=AsyncMock(return_value=[UPLOADED.document])) as listed:
+        response = client.get(LIST_URL)
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"data": [UPLOADED.document.model_dump(mode="json")]}
+    listed.assert_awaited_once_with(OCDID)
+
+
+def test_the_documents_of_a_place_that_is_not_one_are_a_404(client):
+    client.app.dependency_overrides[get_optional_user] = _person(UserRole.MAINTAINERS)
+    with patch.object(
+        documents_service, "get_documents", new=AsyncMock(side_effect=documents_service.UnknownJurisdiction(OCDID))
+    ):
+        response = client.get(LIST_URL)
+
+    assert response.status_code == 404
+
+
 def test_removing_a_document_leaves_the_law(client):
     client.app.dependency_overrides[get_optional_user] = _person(UserRole.MAINTAINERS)
     with patch.object(documents_service, "remove_document", new=AsyncMock()) as remove, patch.object(
@@ -131,6 +152,7 @@ def test_removing_a_document_the_place_lacks_is_a_404(client):
     [
         ("add_document", "POST", UPLOAD_URL, {"file": ("charter.pdf", PDF, "application/pdf")}),
         ("remove_document", "DELETE", REMOVE_URL, None),
+        ("get_documents", "GET", LIST_URL, None),
     ],
 )
 def test_only_a_maintainer_reaches_the_documents_service(client, caller, service_function, method, url, files):

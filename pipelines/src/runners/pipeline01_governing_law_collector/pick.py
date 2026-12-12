@@ -1,6 +1,6 @@
 """A law's parts, from its table of contents: the site's own rule (`law_sites`), else the links below or beside the
 table of contents, else one model call over the page's links. None found means the page is the whole law
-(`plans/research/crawl-benchmark/2026-12-08-report.md`)."""
+(`plans/research/crawl-benchmark/2026-12-08-report.md`). Each part is its link, titled by the link's text."""
 
 from typing import List
 
@@ -46,7 +46,7 @@ class Unpicked(read.Unread):
 
 async def pick(
     page: FetchedPage, law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
-) -> List[str]:
+) -> List[PageLink]:
     """Raises Unread, or Unpicked when the parts can't be trusted."""
     found = await _found(page, law_name, pipeline_run_id, jurisdiction_ocdid, logger)
     if len(found) > parts.MAX_PARTS:
@@ -56,7 +56,7 @@ async def pick(
 
 async def _found(
     page: FetchedPage, law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str, logger: PipelineRunLogger
-) -> List[str]:
+) -> List[PageLink]:
     site = law_sites.site_of(page.url)
     if site is not None:
         return await _site_parts(site, page, logger)
@@ -67,7 +67,7 @@ async def _found(
     return await _asked(page.url, links, law_name, pipeline_run_id, jurisdiction_ocdid)
 
 
-async def _site_parts(site: law_sites.LawSite, page: FetchedPage, logger: PipelineRunLogger) -> List[str]:
+async def _site_parts(site: law_sites.LawSite, page: FetchedPage, logger: PipelineRunLogger) -> List[PageLink]:
     """Raises Unread when the site's listing can't be read, Unpicked when it says the page is no table of contents."""
     source = site.contents_url(page.url)
     listing = page if source == page.url else await read.fetch(source, logger)
@@ -76,15 +76,15 @@ async def _site_parts(site: law_sites.LawSite, page: FetchedPage, logger: Pipeli
     except ValueError as unparsed:
         raise read.Unread(source, TriedReason.FAILED) from unparsed
     match answer:
-        case law_sites.Parts(urls=urls):
-            return list(urls)
+        case law_sites.Parts(links=links):
+            return list(links)
         case law_sites.WholeLaw():
             return []
         case law_sites.NotContents(why=why):
             raise Unpicked(page.url, why)
 
 
-async def _asked(url: str, links: List[PageLink], law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str) -> List[str]:
+async def _asked(url: str, links: List[PageLink], law_name: str, pipeline_run_id: str, jurisdiction_ocdid: str) -> List[PageLink]:
     """One attempt: an answer that doesn't parse is an issue, never a retry."""
     if not links:
         return []

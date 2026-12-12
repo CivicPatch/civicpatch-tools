@@ -21,7 +21,7 @@ from runners.pipeline01_governing_law_collector.schemas import (
 from runners.pipeline01_governing_law_collector.transitions.graph import GOVERNING_LAW_COLLECTOR_TRANSITIONS
 from runners.pipeline01_governing_law_collector.transitions.main import TRANSITION_MAP
 from services.open_router.decisions import ChoiceAnswer
-from shared.schemas import CollectedLaw, DocumentFile, LawDocument, LawKind, SavedLaw
+from shared.schemas import CollectedLaw, DocumentFile, LawDocument, LawKind, LawPartLink, SavedLaw
 from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import TERMINAL_PIPELINE_RUN_STATUSES, PipelineRunStatus
 
@@ -68,8 +68,25 @@ def _context(laws: List[CollectedLaw]) -> GoverningLawCollectorContext:
     )
 
 
-def _saved_part(_client, law_id: str, url: str, run_id: str) -> SavedLaw:
-    return SavedLaw(id=f"part:{url}", jurisdiction_ocdid=_STATE, kind=LawKind.STATUTE, url=url, pipeline_run_id=run_id, part_of_law_id=law_id)
+def _saved_parts(_client, law_id: str, parts: List[LawPartLink], run_id: str) -> List[SavedLaw]:
+    return [
+        SavedLaw(
+            id=f"part:{part.url}",
+            jurisdiction_ocdid=_STATE,
+            kind=LawKind.STATUTE,
+            url=part.url,
+            name=part.name,
+            sort_order=sort_order,
+            pipeline_run_id=run_id,
+            part_of_law_id=law_id,
+        )
+        for sort_order, part in enumerate(parts, start=1)
+    ]
+
+
+def _listed(api: MagicMock) -> List[List[LawPartLink]]:
+    """Each law's parts as its run saved them, one list per law."""
+    return [call.args[2] for call in api.save_parts.await_args_list]
 
 
 def _answers(uploaded: Dict[str, DocumentFile | Exception]):
@@ -98,7 +115,7 @@ async def _run(
     api = MagicMock()
     api.get_document_file = AsyncMock(side_effect=_answers(uploaded))
     api.get_checked_law_version = AsyncMock(side_effect=lambda _client, law_id: {"id": checked[law_id]} if law_id in checked else None)
-    api.save_part = AsyncMock(side_effect=_saved_part)
+    api.save_parts = AsyncMock(side_effect=_saved_parts)
     api.store_law_version = AsyncMock(side_effect=lambda *_: {"id": next(stored)})
     engine_api = MagicMock()
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
@@ -132,7 +149,7 @@ async def test_a_charter_with_no_parts_is_stored_whole_with_its_file_under_its_l
     law_id, source_url, text, file, file_content_type = api.store_law_version.await_args.args[1:6]
     assert (law_id, source_url, file, file_content_type) == (_CHARTER.id, _CHARTER.url, page.body, "text/html")
     assert "<" not in text and "Corporate existence retained" in text
-    api.save_part.assert_not_awaited()
+    assert _listed(api) == [[]]
     assert context.data.law_version_ids == ["version-1"]
     assert context.data.tried == []
 
@@ -147,7 +164,7 @@ async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_tri
 
     context, api = await _run([_STATUTES], pages, choice="statute", checked={f"part:{_PARTS[0]}": "checked-1"})
 
-    assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS
+    assert _listed(api) == [[LawPartLink(url=url, name=f"Chapter {n}") for n, url in enumerate(_PARTS, 1)]]
     assert [call.args[1] for call in api.store_law_version.await_args_list] == [f"part:{_PARTS[1]}"]
     assert api.store_law_version.await_args.args[4] == pages[_PARTS[1]].body
     assert context.data.law_version_ids == ["checked-1", "version-1"]
@@ -180,7 +197,8 @@ async def test_a_host_that_refuses_a_part_is_asked_for_no_more_of_the_laws_parts
 
     context, api = await _run([_STATUTES], pages, choice="statute")
 
-    assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS[:1]
+    assert [part.url for part in _listed(api)[0]] == _PARTS
+    assert [call.args[1] for call in api.get_checked_law_version.await_args_list] == [f"part:{_PARTS[0]}"]
     api.store_law_version.assert_not_awaited()
     assert context.data.tried == [TriedUrl(url=_PARTS[0], reason=TriedReason.CHALLENGED)]
     assert context.data.uncollected == [TriedUrl(url=_STATUTES.url, reason=TriedReason.CHALLENGED)]
@@ -215,7 +233,7 @@ async def test_a_model_pick_of_every_link_is_trusted():
 
     context, api = await _run([_CHARTER], pages, choice="charter", picked=["L0000", "L0001", "L0002"])
 
-    assert [call.args[2] for call in api.save_part.await_args_list] == chapters
+    assert [part.url for part in _listed(api)[0]] == chapters
     assert context.data.tried == []
 
 
@@ -265,7 +283,7 @@ async def test_a_page_a_site_reads_whole_is_stored_whole():
 
     context, api = await _run([chapter], pages, choice="charter")
 
-    api.save_part.assert_not_awaited()
+    assert _listed(api) == [[]]
     assert api.store_law_version.await_args.args[1] == chapter.id
     assert context.data.tried == []
 
@@ -305,7 +323,7 @@ async def test_an_uploaded_page_stands_for_the_whole_law_and_its_links_are_not_f
 
     context, api = await _run([statutes], {}, choice="statute", uploaded={f"document:{_STATUTES.id}": DocumentFile(body=page.body, content_type="text/html; charset=utf-8")})
 
-    api.save_part.assert_not_awaited()
+    assert _listed(api) == [[]]
     assert api.store_law_version.await_args.args[1] == _STATUTES.id
     assert context.data.law_version_ids == ["version-1"]
 
@@ -354,7 +372,7 @@ async def test_a_copy_of_a_laws_url_stands_for_that_page_and_its_parts_are_read_
         uploaded={f"copy:{_STATUTES.id}": DocumentFile(body=toc.body, content_type="text/html")},
     )
 
-    assert [call.args[2] for call in api.save_part.await_args_list] == _PARTS
+    assert [part.url for part in _listed(api)[0]] == _PARTS
     assert context.data.law_version_ids == ["version-1", "version-2", "version-3"]
     assert context.data.tried == []
 
@@ -368,6 +386,6 @@ async def test_a_copy_of_a_single_page_laws_url_is_stored_as_the_whole_law():
         uploaded={f"copy:{_CHARTER.id}": DocumentFile(body=pdf, content_type="application/pdf")},
     )
 
-    api.save_part.assert_not_awaited()
+    assert _listed(api) == [[]]
     assert api.store_law_version.await_args.args[1:3] == (_CHARTER.id, _CHARTER.url)
     assert context.data.law_version_ids == ["version-1"]

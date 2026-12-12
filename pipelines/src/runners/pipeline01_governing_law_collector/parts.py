@@ -1,5 +1,5 @@
 """The link helpers `pick` and `law_sites` share, and the generic rule for a site without its own: the links below
-or beside the table of contents. Pure: the pages come in, urls go out
+or beside the table of contents. Pure: the pages come in, the parts' links go out, in the table of contents' order
 (`plans/research/crawl-benchmark/2026-12-08-report.md`)."""
 
 from typing import Dict, List
@@ -22,11 +22,16 @@ def is_the_page(url: str, table_of_contents: str) -> bool:
     return url.rstrip("/") == table_of_contents.rstrip("/")
 
 
-def one_per_url(urls: List[str]) -> List[str]:
-    seen: Dict[str, None] = {}
-    for url in urls:
-        seen.setdefault(url, None)
-    return list(seen)
+def one_per_url(links: List[PageLink]) -> List[PageLink]:
+    seen: Dict[str, PageLink] = {}
+    for link in links:
+        seen.setdefault(link.url, link)
+    return list(seen.values())
+
+
+def part_name(link: PageLink) -> str | None:
+    """A part's title is its link's text; a link without text, an icon, leaves it untitled."""
+    return link.text.strip() or None
 
 
 def links_off_the_page(page: FetchedPage) -> List[PageLink]:
@@ -45,11 +50,11 @@ def _path_prefixes(table_of_contents: str) -> List[str]:
     return [below, beside]
 
 
-def under_path(table_of_contents: str, links: List[PageLink]) -> List[str]:
+def under_path(table_of_contents: str, links: List[PageLink]) -> List[PageLink]:
     host = host_of(table_of_contents)
     same_host = [link for link in links if host_of(link.url) == host and not is_the_page(link.url, table_of_contents)]
     for prefix in _path_prefixes(table_of_contents):
-        under = [link.url for link in same_host if urlparse(link.url).path.startswith(prefix)]
+        under = [link for link in same_host if urlparse(link.url).path.startswith(prefix)]
         if under:
             return one_per_url(under)
     return []
@@ -64,7 +69,7 @@ def link_lines(links: List[PageLink]) -> str:
     return "\n".join(f"{link_id(index)}\t{link.url}\t{link.text[:100]}" for index, link in enumerate(links))
 
 
-def links_named(ids: List[str], links: List[PageLink]) -> List[str]:
+def links_named(ids: List[str], links: List[PageLink]) -> List[PageLink]:
     """An id the list doesn't hold is dropped."""
-    by_id = {link_id(index): link.url for index, link in enumerate(links)}
+    by_id = {link_id(index): link for index, link in enumerate(links)}
     return one_per_url([by_id[name] for name in ids if name in by_id])

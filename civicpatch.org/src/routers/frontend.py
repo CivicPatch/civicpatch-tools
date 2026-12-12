@@ -11,6 +11,7 @@ from core.activity_atom import FEED_TITLE
 from database.jurisdictions import get_jurisdiction
 from database.people import get_people_by_ids
 from services.government_form import jurisdiction_details_fields
+from services.laws import get_laws_pane
 from database.users import get_user_by_username
 from shared.utils.id_utils import OCDID_PREFIX
 
@@ -433,9 +434,14 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
             {
                 "request": request,
                 "jurisdiction_ocdid": jurisdiction_ocdid,
-                # The same fields the jurisdiction GET adds, so the page needs no second request.
+                # The same fields the jurisdiction GET adds, so the page needs no second request; the laws pane's
+                # only for a signed-in user, who alone sees it.
                 "jurisdiction_data": json.dumps(
-                    {**jurisdiction, **(await jurisdiction_details_fields(jurisdiction_ocdid)).model_dump(mode="json")}
+                    {
+                        **jurisdiction,
+                        **(await jurisdiction_details_fields(jurisdiction_ocdid)).model_dump(mode="json"),
+                        **((await get_laws_pane(jurisdiction_ocdid)).model_dump(mode="json") if identity else {}),
+                    }
                 ),
                 "user": user,
             },

@@ -204,6 +204,7 @@ async def test_a_new_url_for_the_law_leaves_its_text_behind():
 
     [told] = (await collector_config(_OCDID)).laws
     assert (told.text, told.url_copy) == (None, None)
+    assert [document.law_id for document in await get_documents(_OCDID)] == [None]
 
 
 async def test_a_removed_document_is_logged_and_the_next_run_reads_the_web():
@@ -284,7 +285,7 @@ async def test_a_part_a_copy_of_a_parts_url_an_unknown_or_another_places_law_and
     run_id = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", run_id)
+        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", "Article 1", 1, run_id)
         await conn.commit()
 
     copy_of_a_part = DocumentDescription(
@@ -446,7 +447,7 @@ async def test_a_batch_with_a_part_of_a_law_makes_no_link_at_all():
     run_id = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", run_id)
+        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", "Article 1", 1, run_id)
         await conn.commit()
 
     with pytest.raises(PartOfALaw):

@@ -8,6 +8,7 @@ import pytest
 import pytest_asyncio
 from psycopg.errors import CheckViolation, NotNullViolation, UniqueViolation
 
+import database.laws as laws_db
 from database.database import get_pool
 from schemas.laws import LawSave
 from services.laws import (
@@ -18,9 +19,9 @@ from services.laws import (
     get_state_laws,
     remove_law,
     save_laws,
-    save_part,
+    save_parts,
 )
-from shared.schemas import LawKind
+from shared.schemas import LawKind, LawPartLink
 from shared.utils.statuses import PipelineRunKind
 from tests.integration.factories import start_run
 
@@ -244,16 +245,23 @@ async def test_a_law_needs_a_link(_user_id):
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_part_a_run_read_is_saved_under_its_law_once_per_url(_user_id):
+async def test_a_laws_parts_are_its_table_of_contents_as_the_newest_run_listed_it(_user_id):
     [code] = (await save_laws([_CODE], _user_id)).rows()
     run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     later_run = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    animals, council, fees = (LawPartLink(url=f"{_CODE.url}/chapter-{n}", name=f"Chapter {n}") for n in (1, 2, 3))
 
-    part = await save_part(code.id, f"{_CODE.url}/chapter-1", run_id)
-    again = await save_part(code.id, f"{_CODE.url}/chapter-1", later_run)
+    first = await save_parts(code.id, [animals, council], run_id)
+    again = await save_parts(code.id, [fees, animals.model_copy(update={"name": "Chapter 1A. Animals"})], later_run)
 
-    assert again == part
-    assert (part.part_of_law_id, part.kind, part.jurisdiction_ocdid, part.pipeline_run_id) == (code.id, LawKind.CODE, _CITY, run_id)
+    assert [(part.url, part.name, part.sort_order) for part in again] == [(fees.url, fees.name, 1), (animals.url, "Chapter 1A. Animals", 2)]
+    assert again[1].id == first[0].id
+    assert (first[0].part_of_law_id, first[0].kind, first[0].jurisdiction_ocdid, again[1].pipeline_run_id) == (code.id, LawKind.CODE, _CITY, run_id)
+    assert [part.url for part in await laws_db.get_parts([code.id])] == [fees.url, animals.url]
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        dropped = await laws_db.get_part_by_url(cur, council.url)
+    assert dropped is not None and dropped.sort_order is None
     assert await get_laws(_CITY) == [code]
 
 
@@ -262,4 +270,4 @@ async def test_a_part_a_run_read_is_saved_under_its_law_once_per_url(_user_id):
 async def test_a_part_of_an_unknown_law_is_refused(_user_id):
     run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     with pytest.raises(UnknownLaw):
-        await save_part("00000000-0000-0000-0000-000000000000", _CHARTER.url, run_id)
+        await save_parts("00000000-0000-0000-0000-000000000000", [], run_id)

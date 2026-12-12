@@ -331,6 +331,7 @@ erDiagram
         text_null       citation            "check: <> ''"
         text_null       source_url          "check: <> ''. The page that cited the law, when it isn't the law's own"
         uuid_null       part_of_law_id      FK  "279: ON DELETE CASCADE; set on a part, which shares its law's kind. 281: idx: unique (part_of_law_id, url) where part_of_law_id is not null"
+        int_null        sort_order          "290: a part's place in its law's table of contents, its link text in name. check: >= 1, only on a part"
         uuid_null       added_by_user_id    FK  "the person who saved it, by hand or through their agent. check: exactly one of added_by_user_id, pipeline_run_id"
         uuid_null       pipeline_run_id     FK  "the run that found it"
         timestamptz     created_at          "default now()"
