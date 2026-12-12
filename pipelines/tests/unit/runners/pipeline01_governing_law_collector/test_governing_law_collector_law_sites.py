@@ -3,8 +3,9 @@ person listed for each (`tests/unit/fixtures/crawl_benchmark`)."""
 
 import pytest
 from runners.pipeline01_governing_law_collector import law_sites
-from runners.pipeline01_governing_law_collector.law_sites import LawSite, NotContents, Parts, WholeLaw
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from runners.pipeline01_governing_law_collector.law_sites import LawSite, NotContents, Parts, WholeLaw, reader_of
+from runners.pipeline01_governing_law_collector.law_sites.publishers import ecode360
+from converters.page import FetchedPage
 from scripts.crawl_benchmark.tape import as_page, read_tape, read_truth
 
 pytestmark = pytest.mark.unit
@@ -113,3 +114,9 @@ def test_an_ecode360_chapter_without_a_guid_is_not_a_part():
     toc = b'{"children": [{"type": "chapter", "title": "Chapter 1"}, {"type": "chapter", "title": "Chapter 2", "guid": "9"}]}'
 
     assert _site(url).answer(url, _page(_site(url).contents_url(url), toc)) == Parts(urls=("https://ecode360.com/print/ST1234?guid=9",))
+
+
+def test_an_ecode360_print_page_is_read_by_that_sites_reader_and_other_pages_by_their_format():
+    assert reader_of("https://ecode360.com/print/HO0741?guid=1") is ecode360.PRINT_PAGE_READER
+    assert reader_of("https://ecode360.com/HO0741") is None
+    assert reader_of("https://example.gov/print/charter") is None

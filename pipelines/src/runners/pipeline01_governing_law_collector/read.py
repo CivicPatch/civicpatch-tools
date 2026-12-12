@@ -12,8 +12,11 @@ from shared.utils.run_reports import TriedReason
 from utils.log_utils import PipelineRunLogger
 from utils.request_utils import retry_after_seconds, with_retry
 
-from . import converters, fetchers
-from .schemas import FetchedPage, ReadPage
+import converters
+from converters.page import FetchedPage
+
+from . import fetchers, page_text
+from .schemas import ReadPage
 
 FETCH_RETRIES = 2
 # Asked again only as long as a 429's host said to wait; each ask has its own FETCH_RETRIES.
@@ -81,7 +84,7 @@ async def _read_once(url: str, logger: PipelineRunLogger, *, by_browser: bool) -
 async def _converted(url: str, page: FetchedPage, logger: PipelineRunLogger) -> ReadPage:
     try:
         # In a thread: a scan's OCR would hold the event loop for minutes.
-        markdown = await asyncio.to_thread(converters.to_markdown, page)
+        markdown = await asyncio.to_thread(page_text.to_markdown, page)
     except converters.UnsupportedContentType as unsupported:
         logger.warning(f"{unsupported}; skipped")
         raise Unread(url, TriedReason.FAILED) from unsupported

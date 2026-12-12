@@ -15,18 +15,25 @@ class PendingLawIssue(BaseModel):
 
 
 async def get_pending_blocked_law_issues(state: str, limit: int, offset: int) -> tuple[list[PendingLawIssue], int]:
-    """Pipeline 1's pending source_blocked issues in a state, by place name."""
+    """Pipeline 1's pending source_blocked issues in a state's active places, by place name: a place's newest only,
+    since each run raises at most one and older ones describe an earlier try."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            """SELECT run.jurisdiction_ocdid, COALESCE(jurisdictions.data->>'name', run.jurisdiction_ocdid),
-                   issue.data, COUNT(*) OVER()
-            FROM pipeline_run_issues issue
-            JOIN pipeline_runs run ON run.id = issue.pipeline_run_id
-            JOIN jurisdictions ON jurisdictions.jurisdiction_ocdid = run.jurisdiction_ocdid
-            WHERE run.kind = %(kind)s AND issue.issue_type = %(issue_type)s AND issue.status = %(pending)s
-              AND jurisdictions.state = %(state)s
-            ORDER BY 2, run.jurisdiction_ocdid, issue.created_at
+            """WITH newest AS (
+                SELECT DISTINCT ON (run.jurisdiction_ocdid)
+                       run.jurisdiction_ocdid, COALESCE(jurisdictions.data->>'name', run.jurisdiction_ocdid) AS name,
+                       issue.data
+                FROM pipeline_run_issues issue
+                JOIN pipeline_runs run ON run.id = issue.pipeline_run_id
+                JOIN jurisdictions ON jurisdictions.jurisdiction_ocdid = run.jurisdiction_ocdid
+                WHERE run.kind = %(kind)s AND issue.issue_type = %(issue_type)s AND issue.status = %(pending)s
+                  AND jurisdictions.state = %(state)s AND jurisdictions.status = 'active'
+                ORDER BY run.jurisdiction_ocdid, issue.created_at DESC
+            )
+            SELECT jurisdiction_ocdid, name, data, COUNT(*) OVER()
+            FROM newest
+            ORDER BY name, jurisdiction_ocdid
             LIMIT %(limit)s OFFSET %(offset)s""",
             {
                 "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,

@@ -5,23 +5,27 @@ import asyncio
 from typing import Annotated, Awaitable, Callable
 
 import services.law_uploads as law_uploads_service
+from core.page_urls import LAW_UPLOAD_LINKS_PATH
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, UploadFile
 from lib.auth import require_route_access
 from routers.api.law_versions import FORM_PART_CONTENT_TYPE
 from routers.api.laws import editor
 from routers.api.pipeline_runs import DISPATCH_MODE
 from schemas.common import Identity, RouteCategory, ServiceKey, UserRole
+from shared.utils.file_limits import MAX_FILE_BYTES
 
 # The type is the uploader's: a browser must save the file, never render it on our origin.
 SERVED_AS_DOWNLOAD = {"Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff"}
 
-# A scan of a whole charter fits well under it; held in memory while stored (plan: 2026-12-10-law-uploads.md).
-MAX_UPLOAD_BYTES = 100 * 1024 * 1024
-# At worst slots times the cap sit in memory: a small share of the app container's memory limit (plan as above).
+# Held in memory while stored.
+MAX_UPLOAD_BYTES = MAX_FILE_BYTES
+# Slots x the cap x WEB_CONCURRENCY processes sit in memory at worst: keep it a small share of the app container's
+# memory limit (cp-infrastructure apps/civicpatch: base/app.yaml, overlays/prod/qos.yaml).
 UPLOAD_SLOTS = 4
 # The upload path holds an ocdid, so the cap covers every jurisdiction route; the rest take small JSON.
 LIMITED_PATH = "/api/v1/jurisdictions"
-LINKS_PATH = "/api/v1/law-upload-links"
+LINKS_PATH = LAW_UPLOAD_LINKS_PATH
+UPLOAD_TOKEN_HEADER = "Upload-Token"
 # A raw upload with no type: pipeline 1 tells a file by its bytes, not this label.
 UNKNOWN_CONTENT_TYPE = "application/octet-stream"
 
@@ -84,11 +88,18 @@ def get_router() -> APIRouter:
         return await _upload_in_a_slot(upload_slots, upload)
 
     @router.put("/law-upload-links/{link_id}", include_in_schema=False)
-    async def upload_law_by_link_endpoint(link_id: str, request: Request, upload_token: Annotated[str, Header()]):
+    async def upload_law_by_link_endpoint(
+        link_id: str, request: Request, upload_token: Annotated[str, Header(alias=UPLOAD_TOKEN_HEADER)]
+    ):
         """The raw file, sent by a maintainer's chat with the token its link came with; works once."""
+        try:
+            link = await law_uploads_service.get_law_upload_link(link_id, upload_token)
+        except REFUSALS as error:
+            raise _refusal(error) from error
+
         async def upload() -> law_uploads_service.UploadedLaw:
             return await law_uploads_service.upload_law_by_link(
-                link_id,
+                link,
                 upload_token,
                 await request.body(),
                 request.headers.get("content-type") or UNKNOWN_CONTENT_TYPE,

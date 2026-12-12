@@ -10,7 +10,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from routers import mcp_caller
 from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
-from schemas.laws import LawSave, SavedLaws
+from schemas.laws import LawSave, LawToUpload, SavedLaws
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, SavedLaw
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
@@ -154,47 +154,51 @@ async def test_a_states_laws_come_back():
 
 
 _LINK = mcp_jurisdictions.law_uploads_service.LawUploadLink(
-    id="link-1", token="tok-1", expires_at=datetime(2026, 12, 10, 12, 15, tzinfo=timezone.utc)
+    jurisdiction_ocdid=_OCDID,
+    law_id="row-1",
+    id="link-1",
+    token="tok-1",
+    expires_at=datetime(2026, 12, 10, 12, 15, tzinfo=timezone.utc),
 )
+_TO_UPLOAD = [LawToUpload(jurisdiction_ocdid=_OCDID, law_id="row-1")]
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_a_maintainers_upload_link_is_theirs_and_answers_the_command_to_send_the_file():
+async def test_a_maintainers_upload_links_are_theirs_and_answer_one_script_to_send_the_files():
     with (
-        patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock(return_value=_LINK)) as start,
+        patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock(return_value=[_LINK])) as start,
         patch.object(mcp_jurisdictions.environment, "instance_url", return_value="https://civicpatch.org/"),
     ):
-        result = await mcp_jurisdictions.start_law_upload(_OCDID, "row-1", _ctx(UserRole.MAINTAINERS))
+        result = await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
 
-    start.assert_awaited_once_with(_OCDID, "row-1", "u-1")
+    start.assert_awaited_once_with(_TO_UPLOAD, "u-1")
     assert result == {
-        "upload_url": "https://civicpatch.org/api/v1/law-upload-links/link-1",
-        "expires_at": "2026-12-10T12:15:00+00:00",
-        "command": (
+        "links": [{"jurisdiction_ocdid": _OCDID, "law_id": "row-1", "expires_at": "2026-12-10T12:15:00+00:00"}],
+        "script": (
             'curl -sS --fail-with-body -X PUT "https://civicpatch.org/api/v1/law-upload-links/link-1" '
-            '-H "Upload-Token: tok-1" -H "Content-Type: application/octet-stream" --data-binary @<file>'
+            '-H "Upload-Token: tok-1" -H "Content-Type: application/octet-stream" --data-binary @"<file for law row-1>"'
         ),
     }
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_a_contributor_gets_no_upload_link():
-    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock()) as start:
+async def test_a_contributor_gets_no_upload_links():
+    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock()) as start:
         with pytest.raises(ToolError, match="maintainer"):
-            await mcp_jurisdictions.start_law_upload(_OCDID, "row-1", _ctx(UserRole.CONTRIBUTORS))
+            await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.CONTRIBUTORS))
 
     start.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_an_upload_link_for_a_part_of_a_law_is_an_error_the_agent_can_read():
+async def test_upload_links_for_a_part_of_a_law_are_an_error_the_agent_can_read():
     part = mcp_jurisdictions.law_uploads_service.PartOfALaw("Law row-2 is a part of law row-1")
-    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_upload", AsyncMock(side_effect=part)):
+    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock(side_effect=part)):
         with pytest.raises(ToolError, match="part of law row-1"):
-            await mcp_jurisdictions.start_law_upload(_OCDID, "row-2", _ctx(UserRole.MAINTAINERS))
+            await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
 
 
 @pytest.mark.asyncio

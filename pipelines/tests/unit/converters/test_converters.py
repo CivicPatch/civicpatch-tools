@@ -7,19 +7,19 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from runners.pipeline01_governing_law_collector.converters import (
-    UnsupportedContentType,
-    is_nearly_empty,
-    to_markdown,
-)
-from runners.pipeline01_governing_law_collector.converters import docx
-from runners.pipeline01_governing_law_collector.converters.ocr import reading_order, rejoined_words
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from converters import UnsupportedContentType, converter_for, docx, is_nearly_empty
+from converters import to_markdown as converted
+from converters.ocr import reading_order, rejoined_words
+from converters.page import FetchedPage
 
 pytestmark = pytest.mark.unit
 
 FIXTURES = Path(__file__).parent / "fixtures"
 _HTML_TAG = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(\s[^<>]*)?>")
+
+
+def to_markdown(page: FetchedPage) -> str:
+    return converted(page, converter_for(page))
 
 
 def _page(name: str, content_type: str = "text/html; charset=utf-8") -> FetchedPage:
@@ -189,11 +189,32 @@ def test_a_word_file_whose_document_will_not_parse_has_no_converter():
 
 
 def test_a_word_file_whose_document_unpacks_past_the_cap_is_refused_unread(monkeypatch):
-    monkeypatch.setattr(docx, "MAX_DOCUMENT_BYTES", 10)
+    monkeypatch.setattr(docx, "MAX_FILE_BYTES", 10)
     monkeypatch.setattr(zipfile.ZipFile, "read", lambda *args: pytest.fail("read the oversized part"))
 
     with pytest.raises(UnsupportedContentType, match="not a readable Word file"):
         to_markdown(_upload(_CHARTER_DOCX, "application/octet-stream"))
+
+
+def test_a_word_file_whose_document_is_bzip2_compressed_is_refused_unread(monkeypatch):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_BZIP2) as zipped:
+        zipped.writestr("word/document.xml", "<w:document/>")
+    monkeypatch.setattr(zipfile.ZipFile, "read", lambda *args: pytest.fail("read a part Word never writes"))
+
+    with pytest.raises(UnsupportedContentType, match="not a readable Word file"):
+        to_markdown(_upload(archive.getvalue(), "application/octet-stream"))
+
+
+def test_a_saved_page_sent_as_octet_stream_is_read_as_a_page():
+    page = FetchedPage(
+        url="https://example.gov/charter",
+        content_type="application/octet-stream",
+        body=(FIXTURES / "vt_24_vsa_chapter_39.html").read_bytes(),
+        by_browser=False,
+    )
+
+    assert to_markdown(page) == to_markdown(_page("vt_24_vsa_chapter_39.html"))
 
 
 def test_an_old_binary_word_file_has_no_converter():

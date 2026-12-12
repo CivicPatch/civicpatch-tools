@@ -8,7 +8,9 @@ import httpx
 import services.civicpatch_api as civicpatch_api
 from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, LawParts
 from .. import law_check, pick, read
-from ..schemas import FetchedPage, ReadPage
+from converters.page import FetchedPage
+
+from ..schemas import ReadPage
 from shared.schemas import CollectedLaw, LawUpload, PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl

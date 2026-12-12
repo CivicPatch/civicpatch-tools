@@ -114,7 +114,9 @@ A page the visitor can't view redirects to `/`.
   `save_laws`, with `get_laws` and `remove_law`; maintainers only, since a law saved by hand is its
   maintainer's. A maintainer's agent key reaches them only through the MCP tools; the routes refuse it.
   A law's file, where pipeline 1 can't download it: `POST` and `DELETE .../laws/{id}/upload` (below, "Upload
-  a law's file"); maintainers only, agent keys refused.
+  a law's file"); maintainers only, agent keys refused. A maintainer's chat lists those laws with the MCP tool
+  `list_law_issues` and gets one-time links from `start_law_uploads`; a link's `PUT /api/v1/law-upload-links/{id}`
+  takes the file with the link's `Upload-Token` instead of a key, and works once.
 - Edit a post's headcount and tracked state; delete a post, or fold it into another.
 - Choose a jurisdiction's default organization. (Creating, editing and deleting organizations is
   off while they come only from the config sync.)
@@ -268,6 +270,11 @@ below, and every place in the state reads the file.
 
 Deploy order, the first time: apply migrations 287 and 288, then deploy cp.org, then pipelines. A pipeline deployed first
 refuses cp.org's law list (it has no `upload` field yet) and every pipeline 1 run ends in error.
+
+From a chat with the civicpatch connector, a maintainer can ask: "Clear `<state>`'s blocked laws." The chat lists
+them (`list_law_issues`), gets each file the way its publisher allows, asks for one yes a batch, and sends them
+through one-time links (`start_law_uploads`). Its code tool must be allowed to reach civicpatch.org; the chat says
+where when it can't. By hand:
 
 1. Make a **Full** key on `/connect` and put it in your shell: `export CIVICPATCH_API_KEY=<the key>`.
 2. Find the law's id: `curl -sS "https://civicpatch.org/api/v1/jurisdictions?jurisdiction_ocdid=<ocdid>" | jq '.laws[] | {id, kind, url}'`.

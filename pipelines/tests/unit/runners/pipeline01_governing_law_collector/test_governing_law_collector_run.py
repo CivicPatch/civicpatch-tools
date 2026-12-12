@@ -12,8 +12,8 @@ from runners.engine import run_pipeline, terminal_states
 from runners.pipeline01_governing_law_collector.fetchers import RefusedByHost
 from runners.pipeline01_governing_law_collector.main import MACHINE
 from runners.pipeline01_governing_law_collector.pick import LinkIds
+from converters.page import FetchedPage
 from runners.pipeline01_governing_law_collector.schemas import (
-    FetchedPage,
     GoverningLawCollectorConfig,
     GoverningLawCollectorContext,
     GoverningLawCollectorData,

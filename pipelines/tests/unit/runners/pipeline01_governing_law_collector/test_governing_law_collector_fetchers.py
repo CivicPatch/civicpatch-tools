@@ -14,7 +14,7 @@ from runners.pipeline01_governing_law_collector.fetchers import browser, plain
 from runners.pipeline01_governing_law_collector.fetchers.pace import PAUSE_SECONDS
 import services.browser as shared_browser
 import services.polite as polite
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from converters.page import FetchedPage
 
 pytestmark = pytest.mark.unit
 

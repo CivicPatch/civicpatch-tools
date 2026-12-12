@@ -6,7 +6,7 @@ import httpx
 import pytest
 from runners.pipeline01_governing_law_collector import read
 from runners.pipeline01_governing_law_collector.fetchers import OffLimits, RefusedByHost
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from converters.page import FetchedPage
 from services.polite import DisallowedByRobots
 from shared.utils.run_reports import TriedReason
 

@@ -2,7 +2,7 @@ from http import HTTPStatus
 
 import httpx
 import services.polite as polite
-from ..schemas import FetchedPage
+from converters.page import FetchedPage
 from .pace import PAUSE_SECONDS
 from utils.request_utils import RETRY_AFTER_HEADER
 

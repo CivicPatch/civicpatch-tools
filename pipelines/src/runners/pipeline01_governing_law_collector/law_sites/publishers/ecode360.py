@@ -1,15 +1,22 @@
 """eCode360 (General Code): a code's chapters come from its JSON table of contents, each read as its print page,
-since the ordinary page is mostly a cookie banner."""
+since the ordinary page is mostly a cookie banner. The print page's header is dropped when read: it carries today's
+date, which would change the text's hash every day."""
 
 from typing import List, Optional
 from urllib.parse import urlparse
 
+from bs4 import BeautifulSoup
+from converters import html
+from converters.converter import Converter
+from converters.page import FetchedPage
 from pydantic import BaseModel
 
-from ...converters.ecode360 import HOST, PRINT_PATH
-from ...schemas import FetchedPage
 from ..answers import Answer, LawSite, NotContents, Parts
 
+HOST = "ecode360.com"
+PRINT_PATH = "/print/"
+CONTENT_ID = "content"
+HEADER_CLASS = "printHeader"
 _CHAPTER = "chapter"
 _RESERVED = "(Reserved)"
 
@@ -54,3 +61,22 @@ def chapters(code: str, toc: TocNode) -> List[str]:
 
 
 SITE = LawSite(contents_url=contents_url, answer=answer)
+
+
+def is_print_page(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.netloc.lower().removeprefix("www.") == HOST and parsed.path.startswith(PRINT_PATH)
+
+
+def print_page_to_markdown(body: bytes) -> str:
+    soup = BeautifulSoup(body, "html.parser")
+    for header in soup.find_all(class_=HEADER_CLASS):
+        header.decompose()
+    content = soup.find(id=CONTENT_ID)
+    return html.to_markdown(f"<html><body>{content}</body></html>".encode() if content else body)
+
+
+# A web page, read the way this site's print page needs.
+PRINT_PAGE_READER = Converter(
+    name=html.CONVERTER.name, labelled=html.labelled, opens_as=html.opens_as, to_markdown=print_page_to_markdown
+)

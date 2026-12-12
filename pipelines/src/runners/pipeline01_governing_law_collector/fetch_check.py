@@ -11,10 +11,12 @@ from enum import StrEnum
 import httpx
 from pydantic import BaseModel
 
+import converters
 import services.polite as polite
-from . import converters
+from converters.page import FetchedPage
+
+from . import page_text
 from .fetchers import RefusedByHost, browser, plain
-from .schemas import FetchedPage
 
 
 class FetchWay(StrEnum):
@@ -39,7 +41,7 @@ class FetchCheck(BaseModel):
 
 def page_check(url: str, way: FetchWay, page: FetchedPage) -> FetchCheck:
     try:
-        markdown = converters.to_markdown(page)
+        markdown = page_text.to_markdown(page)
     except converters.UnsupportedContentType as error:
         return FetchCheck(url=url, way=way, status=FetchStatus.FAILED, detail=f"UnsupportedContentType: {error}")
     status = FetchStatus.NEARLY_EMPTY if converters.is_nearly_empty(markdown) else FetchStatus.OK

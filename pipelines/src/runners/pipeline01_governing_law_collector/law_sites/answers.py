@@ -6,7 +6,7 @@ from typing import Callable, List, Tuple
 
 from pydantic import BaseModel, ConfigDict
 
-from ..schemas import FetchedPage
+from converters.page import FetchedPage
 
 
 class Parts(BaseModel):
