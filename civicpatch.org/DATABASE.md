@@ -281,7 +281,7 @@ erDiagram
     law_upload_links {
         uuid            id                  PK  "288: a maintainer's one-time link for sending one law's file; using it deletes the row. default gen_random_uuid()"
         uuid            law_id              FK  "ON DELETE CASCADE"
-        text            token_sha256        "check: <> ''. The token itself is never stored"
+        text            token_hash          "check: <> ''. The token itself is never stored"
         uuid            created_by_user_id  FK  "users; the upload is theirs"
         timestamptz     created_at          "default now()"
         timestamptz     expires_at          "check: > created_at"

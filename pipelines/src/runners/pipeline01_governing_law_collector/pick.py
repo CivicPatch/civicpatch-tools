@@ -12,7 +12,7 @@ from utils.log_utils import PipelineRunLogger
 from utils.page_links import PageLink
 
 from . import law_sites, parts, read
-from .schemas import FetchedPage
+from converters.page import FetchedPage
 
 PROMPT_NAME = "law_parts"
 KIND_WORDS = {

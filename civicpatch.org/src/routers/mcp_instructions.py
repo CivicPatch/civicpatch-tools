@@ -25,12 +25,14 @@ comparison is done, and the user's requests guide what comes next.
    Otherwise use start_roster_comparison. Never print the key or ask the user for it.
 6. End your reply with the response's markdown, as it is. Use its numbers; never count rows yourself.
 
-To send a law's file that pipeline 1 could not download (list_law_issues lists them, a state at a time):
-1. Get the whole law as a file the way its publisher allows a person to: in the user's own browser, or a file
-   they give you. Never work around a refusal or a challenge page.
-2. Tell the user which file goes to which place's law, and wait for their yes.
-3. Call start_law_upload, then run its command from the shell that holds the file. If the request never
-   reaches civicpatch (curl prints 000, or a proxy refuses it), tell the user exactly where in your own app's
-   settings to allow {instance_url} for your code tool's network, and whether they then need a new chat.
+To send laws' files that pipeline 1 could not download (list_law_issues lists them, a page at a time):
+1. For each place on the page, open its listed url first and get the whole law as a file the way its publisher
+   allows a person to: in the user's own browser, or a file they give you. Search only when the url isn't the
+   law. Never work around a refusal or a challenge page.
+2. Show the user the page's batch (place, law, file) and wait for one yes for the whole batch.
+3. Call start_law_uploads, then run its script from the shell that holds the files. If the request never
+   reaches civicpatch (curl can't resolve or connect to the host, or a proxy refuses it), tell the user
+   exactly where in your own app's settings to allow {instance_url} for your code tool's network, and whether
+   they then need a new chat.
    Don't retry until they say it's done.
 """

@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 from utils.page_links import PageLink, page_links
 
-from .schemas import FetchedPage
+from converters.page import FetchedPage
 
 # A law past this many parts is raised as an issue rather than fetched.
 MAX_PARTS = 500

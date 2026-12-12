@@ -1,6 +1,7 @@
 from decimal import Decimal
 from typing import List, Optional
 
+from converters.page import FetchedPage
 from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, ConfigDict, Field
 from shared.schemas import CollectedLaw, SavedLaw
@@ -20,13 +21,6 @@ class GoverningLawCollectorConfig(BaseModel):
     pipeline_run_cap_usd: Optional[Decimal] = None
     # The place's own laws, then its state's.
     laws: list[CollectedLaw]
-
-
-class FetchedPage(BaseModel):
-    url: str
-    content_type: str
-    body: bytes
-    by_browser: bool
 
 
 class ReadPage(BaseModel):

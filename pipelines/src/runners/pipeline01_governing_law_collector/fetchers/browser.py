@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from . import plain
 import services.browser as shared_browser
 import services.polite as polite
-from ..schemas import FetchedPage
+from converters.page import FetchedPage
 from .pace import PAUSE_SECONDS
 
 HTML = "text/html"

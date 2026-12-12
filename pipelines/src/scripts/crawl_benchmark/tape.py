@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Awaitable, Callable, Optional
 
 from pydantic import BaseModel, ConfigDict
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from converters.page import FetchedPage
 
 FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "unit" / "fixtures" / "crawl_benchmark"
 

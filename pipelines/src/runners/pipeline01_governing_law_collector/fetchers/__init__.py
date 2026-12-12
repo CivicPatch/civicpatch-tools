@@ -6,7 +6,7 @@ from http import HTTPStatus
 from . import browser, plain
 from .plain import RefusedByHost
 from services.polite import DisallowedByRobots, OffLimits
-from ..schemas import FetchedPage
+from converters.page import FetchedPage
 
 __all__ = ["OffLimits", "RefusedByHost", "fetch", "fetch_plain_first"]
 

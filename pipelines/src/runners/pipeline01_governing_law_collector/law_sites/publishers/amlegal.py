@@ -5,7 +5,7 @@ import re
 from urllib.parse import urlparse
 
 from ...parts import host_of, links_off_the_page, one_per_url
-from ...schemas import FetchedPage
+from converters.page import FetchedPage
 from ..answers import Answer, LawSite, NotContents, listed_on_the_page, parts_or_whole
 
 HOST = "codelibrary.amlegal.com"

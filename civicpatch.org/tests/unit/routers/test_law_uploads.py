@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 import main
 import services.law_uploads as law_uploads_service
 import services.laws as laws_service
+from database.law_upload_links import ValidLink
 from lib.auth import get_optional_user
 from routers.api import law_uploads as law_uploads_router
 from routers.api import laws as laws_router
@@ -186,19 +187,29 @@ def test_an_upload_with_every_slot_taken_is_refused_before_anything_is_stored(mo
 
 
 LINK_URL = "/law-upload-links/link-1"
+LINK = ValidLink(id="link-1", jurisdiction_ocdid=OCDID, law_id="row-1", created_by_user_id="user-789")
+
+
+def _open_link():
+    return patch.object(law_uploads_service, "get_law_upload_link", new=AsyncMock(return_value=LINK))
 
 
 def test_a_file_sent_to_a_link_is_uploaded_with_its_token_and_label(client):
-    with patch.object(law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)) as upload:
+    with _open_link() as checked, patch.object(
+        law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)
+    ) as upload:
         response = client.put(LINK_URL, content=PDF, headers={"Upload-Token": "tok-1", "Content-Type": "application/pdf"})
 
     assert response.status_code == 200
     assert response.json()["data"]["upload"]["id"] == "upload-1"
-    upload.assert_awaited_once_with("link-1", "tok-1", PDF, "application/pdf", DISPATCH_MODE)
+    checked.assert_awaited_once_with("link-1", "tok-1")
+    upload.assert_awaited_once_with(LINK, "tok-1", PDF, "application/pdf", DISPATCH_MODE)
 
 
 def test_a_file_sent_to_a_link_with_no_label_is_kept_as_unknown_bytes(client):
-    with patch.object(law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)) as upload:
+    with _open_link(), patch.object(
+        law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)
+    ) as upload:
         client.put(LINK_URL, content=PDF, headers={"Upload-Token": "tok-1", "Content-Type": ""})
 
     assert upload.await_args.args[3] == "application/octet-stream"
@@ -214,15 +225,31 @@ def test_a_link_with_no_token_is_refused_before_anything_is_stored(client):
 
 def test_a_used_expired_or_unknown_link_is_one_404_that_names_none_of_them(client):
     refused = law_uploads_service.NoLink("No upload link link-1, or it was used, expired or given the wrong token")
-    with patch.object(law_uploads_service, "upload_law_by_link", new=AsyncMock(side_effect=refused)):
+    with patch.object(law_uploads_service, "get_law_upload_link", new=AsyncMock(side_effect=refused)):
         response = client.put(LINK_URL, content=PDF, headers={"Upload-Token": "guess"})
 
     assert response.status_code == 404
     assert "link-1" not in response.json()["detail"]
 
 
+def test_a_wrong_token_is_refused_before_it_waits_for_a_slot(monkeypatch):
+    monkeypatch.setattr(law_uploads_router, "UPLOAD_SLOTS", 0)
+    app = FastAPI()
+    app.include_router(law_uploads_router.get_router())
+    refused = law_uploads_service.NoLink("wrong token")
+    with patch.object(law_uploads_service, "get_law_upload_link", new=AsyncMock(side_effect=refused)), patch.object(
+        law_uploads_service, "upload_law_by_link", new=AsyncMock()
+    ) as upload:
+        response = TestClient(app).put(LINK_URL, content=PDF, headers={"Upload-Token": "guess"})
+
+    assert response.status_code == 404
+    upload.assert_not_awaited()
+
+
 def test_a_body_past_the_cap_sent_to_a_link_is_refused_as_it_arrives():
-    with patch.object(law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)) as upload:
+    with _open_link(), patch.object(
+        law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)
+    ) as upload:
         response = TestClient(main.app).put(
             f"/api/v1{LINK_URL}",
             content=_chunks_past(law_uploads_router.MAX_UPLOAD_BYTES),
@@ -231,3 +258,15 @@ def test_a_body_past_the_cap_sent_to_a_link_is_refused_as_it_arrives():
 
     assert response.status_code == 413
     upload.assert_not_awaited()
+
+
+def test_a_body_at_the_cap_sent_to_a_link_is_taken():
+    with _open_link(), patch.object(
+        law_uploads_service, "upload_law_by_link", new=AsyncMock(return_value=UPLOADED)
+    ) as upload:
+        response = TestClient(main.app).put(
+            f"/api/v1{LINK_URL}", content=b"x" * law_uploads_router.MAX_UPLOAD_BYTES, headers={"Upload-Token": "tok-1"}
+        )
+
+    assert response.status_code == 200
+    assert len(upload.await_args.args[2]) == law_uploads_router.MAX_UPLOAD_BYTES

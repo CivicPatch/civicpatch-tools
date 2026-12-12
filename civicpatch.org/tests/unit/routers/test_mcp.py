@@ -78,7 +78,7 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
         "get_laws",
         "save_laws",
         "remove_law",
-        "start_law_upload",
+        "start_law_uploads",
         "list_law_issues",
     }
     assert f"{_INSTANCE}/api/v1/roster-comparisons" in (instructions or "")

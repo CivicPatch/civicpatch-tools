@@ -1,7 +1,7 @@
 import pytest
 from runners.pipeline01_governing_law_collector.fetch_check import FetchStatus, FetchWay, page_check, refusal_check
 from runners.pipeline01_governing_law_collector.fetchers import RefusedByHost
-from runners.pipeline01_governing_law_collector.schemas import FetchedPage
+from converters.page import FetchedPage
 
 pytestmark = pytest.mark.unit
 
@@ -22,7 +22,9 @@ def test_a_shell_page_is_nearly_empty():
 
 
 def test_a_page_no_converter_reads_failed():
-    assert page_check(_URL, FetchWay.BROWSER, _page(_TEXT, "image/png")).status == FetchStatus.FAILED
+    image = FetchedPage(url=_URL, content_type="image/png", body=b"\x89PNG\r\n\x1a\n an image", by_browser=False)
+
+    assert page_check(_URL, FetchWay.BROWSER, image).status == FetchStatus.FAILED
 
 
 def test_a_challenge_is_told_apart_from_a_plain_refusal():

@@ -15,14 +15,17 @@ import services.jurisdiction_extras as jurisdiction_extras_service
 import services.law_uploads as law_uploads_service
 import services.laws as laws_service
 from core.government_form_source import FormSourceRefused
-from routers.api.law_uploads import LINKS_PATH, UNKNOWN_CONTENT_TYPE
+from core.page_urls import law_upload_link_url
+from routers.api.law_uploads import UNKNOWN_CONTENT_TYPE, UPLOAD_TOKEN_HEADER
 from routers.mcp_caller import maintainer_id
 from schemas.pagination import paginated_response, pagination_offset
-from schemas.laws import MAX_SAVES, LawSave
+from schemas.laws import MAX_SAVES, LawSave, LawToUpload
 from shared.schemas import JurisdictionExtras
 
 # Small enough for a chat to keep a page of places and their laws in view.
 LAW_ISSUES_PAGE_SIZE = 10
+# One page of issues is one batch the person approves.
+MAX_LINKS = LAW_ISSUES_PAGE_SIZE
 
 # Raised as a ToolError so the agent reads why; the SDK hides any other exception's message.
 AGENT_REFUSALS = (
@@ -81,17 +84,18 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
         description=(
             f"Places in a state (two letters, \"me\") where pipeline 1 was refused, challenged or kept out by "
             f"robots.txt, {LAW_ISSUES_PAGE_SIZE} a page by name: the urls that kept it out, and the place's laws with "
-            "the ids start_law_upload takes. Work through them one place at a time."
+            "the ids start_law_uploads takes. Open each listed url first; search only when it isn't the law."
         ),
     )
     server.add_tool(
-        start_law_upload,
+        start_law_uploads,
         description=(
-            "A one-time link to send one law's file to civicpatch, for a law pipeline 1 could not download: the "
-            "whole law (a PDF, a scanned PDF, a .docx or a saved page), never a chapter. Pipeline 1 reads the file in "
-            "place of the law's link from then on. Before sending, tell the person which file is going to which "
-            "place's law and wait for their yes. Send it with `command`, from a shell that holds the file; the link "
-            "works once and expires at `expires_at`. Never show the token anywhere else."
+            f"One-time links to send up to {MAX_LINKS} laws' files to civicpatch, for laws pipeline 1 could not "
+            "download: each the whole law (a PDF, a scanned PDF, a .docx or a saved page), never a chapter. Pipeline 1 "
+            "reads each file in place of its law's link until the file is removed or the link changes. Before calling it, show the person the batch "
+            "(place, law, file) and wait for one yes. Run `script` from a shell that holds the files, each "
+            "`<file for law ...>` replaced by its file's path; every link works once and expires at `expires_at`. "
+            "Never show a token anywhere else. Any law refused means no links are made: fix or drop it and call again."
         ),
     )
     server.add_tool(
@@ -146,22 +150,27 @@ async def list_law_issues(state: str, page: int = 1) -> dict:
     return paginated_response(total, page, LAW_ISSUES_PAGE_SIZE, [place.model_dump(mode="json") for place in places])
 
 
-async def start_law_upload(jurisdiction_ocdid: str, law_id: str, ctx: Context) -> dict:
+async def start_law_uploads(
+    laws: Annotated[list[LawToUpload], Field(min_length=1, max_length=MAX_LINKS)], ctx: Context
+) -> dict:
     try:
-        link = await law_uploads_service.start_law_upload(jurisdiction_ocdid, law_id, maintainer_id(ctx))
+        links = await law_uploads_service.start_law_uploads(laws, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
-    upload_url = upload_link_url(environment.instance_url(), link.id)
-    return {"upload_url": upload_url, "expires_at": link.expires_at.isoformat(), "command": upload_command(upload_url, link.token)}
+    instance_url = environment.instance_url()
+    commands = [upload_command(law_upload_link_url(instance_url, link.id), link.token, link.law_id) for link in links]
+    return {
+        "links": [
+            {"jurisdiction_ocdid": link.jurisdiction_ocdid, "law_id": link.law_id, "expires_at": link.expires_at.isoformat()}
+            for link in links
+        ],
+        "script": "\n".join(commands),
+    }
 
 
-def upload_link_url(instance_url: str, link_id: str) -> str:
-    return f"{instance_url.rstrip('/')}{LINKS_PATH}/{link_id}"
-
-
-def upload_command(upload_url: str, token: str) -> str:
+def upload_command(upload_url: str, token: str, law_id: str) -> str:
     # curl labels --data-binary as a form unless told; the route stores the label it is sent.
     return (
-        f'curl -sS --fail-with-body -X PUT "{upload_url}" -H "Upload-Token: {token}" '
-        f'-H "Content-Type: {UNKNOWN_CONTENT_TYPE}" --data-binary @<file>'
+        f'curl -sS --fail-with-body -X PUT "{upload_url}" -H "{UPLOAD_TOKEN_HEADER}: {token}" '
+        f'-H "Content-Type: {UNKNOWN_CONTENT_TYPE}" --data-binary @"<file for law {law_id}>"'
     )
