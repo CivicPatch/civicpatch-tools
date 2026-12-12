@@ -8,7 +8,7 @@ from services.civicpatch_api import (
     save_part,
     fetch_collector_config,
     get_extras_organizations_by_input_hash,
-    get_law_upload_file,
+    get_document_file,
     get_law_version,
     get_organizations,
     get_role_config,
@@ -263,7 +263,7 @@ async def test_an_uploaded_file_is_read_back_as_stored_with_its_content_type():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
         with patch(f"{MODULE}.get_env_vars", return_value=_ENV):
-            file = await get_law_upload_file(client, "upload-1")
+            file = await get_document_file(client, "document-1")
 
-    assert asked == ["https://civicpatch.org/api/v1/law-uploads/upload-1/file"]
+    assert asked == ["https://civicpatch.org/api/v1/documents/document-1/file"]
     assert (file.body, file.content_type) == (pdf, "application/pdf")

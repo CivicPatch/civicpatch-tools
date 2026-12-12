@@ -61,10 +61,40 @@ async def test_a_pipeline_1_upload_records_the_law_versions_it_read():
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_read,
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()),
+        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()),
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
     record_read.assert_awaited_once_with(_RUN_ID, ["v1"])
+
+
+@pytest.mark.asyncio
+async def test_a_clean_pipeline_1_run_settles_the_places_earlier_law_issues():
+    zip_path, temp_dir = _upload({"law_version_ids": ["v1"]})
+
+    with (
+        patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
+        patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()),
+        patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
+        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()) as supersede,
+    ):
+        await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
+
+    upsert.assert_not_awaited()
+    supersede.assert_awaited_once_with(_RUN_ID)
+
+
+@pytest.mark.asyncio
+async def test_a_pipeline_2_run_settles_no_law_issues():
+    zip_path, temp_dir = _upload({"input_hash": "7c21", "stopped_at_cost_cap": False})
+
+    with (
+        patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
+        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()) as supersede,
+    ):
+        await handle_pipeline_run_submission(PipelineRunKind.ORGANIZATIONS_COLLECTOR, _RUN_ID, zip_path, temp_dir)
+
+    supersede.assert_not_awaited()
 
 
 @pytest.mark.asyncio

@@ -9,6 +9,7 @@ import zipfile
 from core.law_versions import versions_read
 from core.pipeline_run_issues import run_issue
 from database.issues import upsert_issue
+from database.law_issues import supersede_earlier_law_issues
 from database.law_versions import record_law_versions_read
 from database.llm_calls import record_calls
 from shared.utils.statuses import PipelineRunKind
@@ -33,6 +34,8 @@ async def handle_pipeline_run_submission(kind: PipelineRunKind, pipeline_run_id:
         issue = run_issue(kind, context)
         if issue is not None:
             await upsert_issue(pipeline_run_id, issue)
+        if kind == PipelineRunKind.GOVERNING_LAW_COLLECTOR:
+            await supersede_earlier_law_issues(pipeline_run_id)
     except Exception:
         logger.exception(f"[{pipeline_run_id}] {kind} submission failed")
     finally:

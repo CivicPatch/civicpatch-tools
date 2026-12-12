@@ -18,7 +18,7 @@ import routers.api.data as api_data_router
 import routers.api.elections as api_elections_router
 import routers.api.jurisdictions as api_jurisdictions_router
 import routers.api.collector_runs as api_collector_runs_router
-import routers.api.law_uploads as api_law_uploads_router
+import routers.api.documents as api_documents_router
 import routers.api.law_versions as api_law_versions_router
 import routers.api.laws as api_laws_router
 import routers.api.leaderboard as api_leaderboard_router
@@ -163,13 +163,13 @@ app.add_middleware(
 )
 app.add_middleware(
     PathBodyLimit,
-    path=api_law_uploads_router.LIMITED_PATH,
-    max_body_size=api_law_uploads_router.MAX_UPLOAD_BYTES,
+    path=api_documents_router.LIMITED_PATH,
+    max_body_size=api_documents_router.MAX_UPLOAD_BYTES,
 )
 app.add_middleware(
     PathBodyLimit,
-    path=api_law_uploads_router.LINKS_PATH,
-    max_body_size=api_law_uploads_router.MAX_UPLOAD_BYTES,
+    path=api_documents_router.LINKS_PATH,
+    max_body_size=api_documents_router.MAX_UPLOAD_BYTES,
 )
 # Added last, so it is outermost and its timing covers the other middleware.
 app.add_middleware(RequestTiming)
@@ -200,8 +200,8 @@ app.include_router(
 
 # Each route gates itself: maintainers only, refusing the service key.
 app.include_router(api_laws_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
-# Each route gates itself: maintainers upload and remove; only the service key reads a file back.
-app.include_router(api_law_uploads_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
+# Each route gates itself: maintainers add and remove documents; only the service key reads a file back.
+app.include_router(api_documents_router.get_router(), prefix="/api/v1", tags=["jurisdictions"])
 
 app.include_router(
     api_people_router.get_router(),

@@ -517,7 +517,7 @@ def test_a_collector_run_is_told_its_kinds_config_and_its_cap(service_client):
 
 @pytest.mark.unit
 def test_a_collector_run_gets_its_laws_with_the_ids_it_stores_under(service_client):
-    saved = CollectedLaw(id="row-1", jurisdiction_ocdid=TEST_OCDID, kind=LawKind.CODE, url="https://library.municode.com/vt/stowe", added_by_user_id="user-1", upload=None)
+    saved = CollectedLaw(id="row-1", jurisdiction_ocdid=TEST_OCDID, kind=LawKind.CODE, url="https://library.municode.com/vt/stowe", added_by_user_id="user-1", text=None, url_copy=None)
     collector_config = AsyncMock(return_value=CollectorConfig(name="Stowe town", laws=[saved]))
     with patch("routers.api.pipeline_runs.get_pipeline_run", new_callable=AsyncMock, return_value={
         "jurisdiction_ocdid": TEST_OCDID, "pipeline_run_cap_usd": "0.5000", "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,

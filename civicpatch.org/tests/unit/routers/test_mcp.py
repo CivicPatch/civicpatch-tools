@@ -78,8 +78,10 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
         "get_laws",
         "save_laws",
         "remove_law",
-        "start_law_uploads",
-        "list_law_issues",
+        "list_blocked_downloads",
+        "start_uploads",
+        "list_documents",
+        "remove_document",
     }
     assert f"{_INSTANCE}/api/v1/roster-comparisons" in (instructions or "")
     assert "$CIVICPATCH_API_KEY" in (instructions or "")

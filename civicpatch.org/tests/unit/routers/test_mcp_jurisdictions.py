@@ -10,7 +10,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from routers import mcp_caller
 from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
-from schemas.laws import LawSave, LawToUpload, SavedLaws
+from schemas.documents import DocumentDescription, DocumentKind, DocumentToUpload, ObtainedHow
+from schemas.laws import LawSave, SavedLaws
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, SavedLaw
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
@@ -153,31 +154,40 @@ async def test_a_states_laws_come_back():
     assert result == {"laws": [_SAVED.model_dump(mode="json")]}
 
 
-_LINK = mcp_jurisdictions.law_uploads_service.LawUploadLink(
+_LINK = mcp_jurisdictions.documents_service.UploadLink(
     jurisdiction_ocdid=_OCDID,
-    law_id="row-1",
+    title="Fresno city charter",
     id="link-1",
     token="tok-1",
     expires_at=datetime(2026, 12, 10, 12, 15, tzinfo=timezone.utc),
 )
-_TO_UPLOAD = [LawToUpload(jurisdiction_ocdid=_OCDID, law_id="row-1")]
+_TO_UPLOAD = [
+    DocumentToUpload(
+        jurisdiction_ocdid=_OCDID,
+        description=DocumentDescription(
+            title="Fresno city charter", kind=DocumentKind.CHARTER, obtained_how=ObtainedHow.DOWNLOADED, law_id="row-1"
+        ),
+    )
+]
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_maintainers_upload_links_are_theirs_and_answer_one_script_to_send_the_files():
     with (
-        patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock(return_value=[_LINK])) as start,
+        patch.object(mcp_jurisdictions.documents_service, "start_uploads", AsyncMock(return_value=[_LINK])) as start,
         patch.object(mcp_jurisdictions.environment, "instance_url", return_value="https://civicpatch.org/"),
     ):
-        result = await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
+        result = await mcp_jurisdictions.start_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
 
     start.assert_awaited_once_with(_TO_UPLOAD, "u-1")
     assert result == {
-        "links": [{"jurisdiction_ocdid": _OCDID, "law_id": "row-1", "expires_at": "2026-12-10T12:15:00+00:00"}],
+        "links": [
+            {"id": "link-1", "jurisdiction_ocdid": _OCDID, "title": "Fresno city charter", "expires_at": "2026-12-10T12:15:00+00:00"}
+        ],
         "script": (
-            'curl -sS --fail-with-body -X PUT "https://civicpatch.org/api/v1/law-upload-links/link-1" '
-            '-H "Upload-Token: tok-1" -H "Content-Type: application/octet-stream" --data-binary @"<file for law row-1>"'
+            'curl -sS --fail-with-body -X PUT "https://civicpatch.org/api/v1/upload-links/link-1" '
+            '-H "Upload-Token: tok-1" -H "Content-Type: application/octet-stream" --data-binary @"<file for link link-1>"'
         ),
     }
 
@@ -185,9 +195,9 @@ async def test_a_maintainers_upload_links_are_theirs_and_answer_one_script_to_se
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_a_contributor_gets_no_upload_links():
-    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock()) as start:
+    with patch.object(mcp_jurisdictions.documents_service, "start_uploads", AsyncMock()) as start:
         with pytest.raises(ToolError, match="maintainer"):
-            await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.CONTRIBUTORS))
+            await mcp_jurisdictions.start_uploads(_TO_UPLOAD, _ctx(UserRole.CONTRIBUTORS))
 
     start.assert_not_awaited()
 
@@ -195,21 +205,45 @@ async def test_a_contributor_gets_no_upload_links():
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_upload_links_for_a_part_of_a_law_are_an_error_the_agent_can_read():
-    part = mcp_jurisdictions.law_uploads_service.PartOfALaw("Law row-2 is a part of law row-1")
-    with patch.object(mcp_jurisdictions.law_uploads_service, "start_law_uploads", AsyncMock(side_effect=part)):
+    part = mcp_jurisdictions.documents_service.PartOfALaw("Law row-2 is a part of law row-1")
+    with patch.object(mcp_jurisdictions.documents_service, "start_uploads", AsyncMock(side_effect=part)):
         with pytest.raises(ToolError, match="part of law row-1"):
-            await mcp_jurisdictions.start_law_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
+            await mcp_jurisdictions.start_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
 
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_law_issues_come_a_page_at_a_time_for_the_lowercased_state():
-    place = SimpleNamespace(model_dump=lambda mode: {"jurisdiction_ocdid": _OCDID})
+async def test_blocked_downloads_come_a_page_at_a_time_for_the_lowercased_state():
+    download = SimpleNamespace(model_dump=lambda mode: {"jurisdiction_ocdid": _OCDID})
     with patch.object(
-        mcp_jurisdictions.law_uploads_service, "get_blocked_places", AsyncMock(return_value=([place], 11))
+        mcp_jurisdictions.documents_service, "get_blocked_downloads", AsyncMock(return_value=([download], 11))
     ) as get:
-        result = await mcp_jurisdictions.list_law_issues("ME", page=2)
+        result = await mcp_jurisdictions.list_blocked_downloads("ME", page=2)
 
-    get.assert_awaited_once_with("me", mcp_jurisdictions.LAW_ISSUES_PAGE_SIZE, mcp_jurisdictions.LAW_ISSUES_PAGE_SIZE)
+    page_size = mcp_jurisdictions.BLOCKED_DOWNLOADS_PAGE_SIZE
+    get.assert_awaited_once_with("me", page_size, page_size)
     assert result["data"] == [{"jurisdiction_ocdid": _OCDID}]
     assert (result["total_items"], result["page"]) == (11, 2)
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_a_contributor_sees_no_documents():
+    with patch.object(mcp_jurisdictions.documents_service, "get_documents", AsyncMock()) as get:
+        with pytest.raises(ToolError, match="maintainer"):
+            await mcp_jurisdictions.list_documents(_OCDID, _ctx(UserRole.CONTRIBUTORS))
+
+    get.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_a_maintainer_removes_a_document_as_theirs_and_gets_the_places_documents():
+    with (
+        patch.object(mcp_jurisdictions.documents_service, "remove_document", AsyncMock()) as remove,
+        patch.object(mcp_jurisdictions.documents_service, "get_documents", AsyncMock(return_value=[])),
+    ):
+        result = await mcp_jurisdictions.remove_document(_OCDID, "document-1", _ctx(UserRole.MAINTAINERS))
+
+    remove.assert_awaited_once_with(_OCDID, "document-1", "u-1")
+    assert result == {"documents": []}

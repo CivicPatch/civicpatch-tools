@@ -1,5 +1,5 @@
-"""The jurisdiction tools: its fields as the jurisdiction GET gives them, the PATCH's body, and its laws, a place or a
-state at a time, each through the route's own service."""
+"""The jurisdiction tools: its fields as the jurisdiction GET gives them, the PATCH's body, its laws, a place or a
+state at a time, and its documents, each through the route's own service."""
 
 from typing import Annotated
 
@@ -12,20 +12,19 @@ import environment
 import services.extras_organizations as extras_organizations_service
 import services.government_form as government_form_service
 import services.jurisdiction_extras as jurisdiction_extras_service
-import services.law_uploads as law_uploads_service
+import services.documents as documents_service
 import services.laws as laws_service
 from core.government_form_source import FormSourceRefused
-from core.page_urls import law_upload_link_url
-from routers.api.law_uploads import UNKNOWN_CONTENT_TYPE, UPLOAD_TOKEN_HEADER
+from core.page_urls import upload_link_url
+from routers.api.documents import UNKNOWN_CONTENT_TYPE, UPLOAD_TOKEN_HEADER
 from routers.mcp_caller import maintainer_id
 from schemas.pagination import paginated_response, pagination_offset
-from schemas.laws import MAX_SAVES, LawSave, LawToUpload
+from schemas.documents import MAX_UPLOAD_LINKS, DocumentToUpload
+from schemas.laws import MAX_SAVES, LawSave
 from shared.schemas import JurisdictionExtras
 
-# Small enough for a chat to keep a page of places and their laws in view.
-LAW_ISSUES_PAGE_SIZE = 10
-# One page of issues is one batch the person approves.
-MAX_LINKS = LAW_ISSUES_PAGE_SIZE
+# One page of blocked downloads is one batch the person approves.
+BLOCKED_DOWNLOADS_PAGE_SIZE = MAX_UPLOAD_LINKS
 
 # Raised as a ToolError so the agent reads why; the SDK hides any other exception's message.
 AGENT_REFUSALS = (
@@ -40,9 +39,10 @@ AGENT_REFUSALS = (
     laws_service.UnknownLaw,
     laws_service.DuplicateLaw,
     laws_service.SavedTwice,
-    law_uploads_service.UnknownJurisdiction,
-    law_uploads_service.UnknownLaw,
-    law_uploads_service.PartOfALaw,
+    documents_service.UnknownJurisdiction,
+    documents_service.UnknownLaw,
+    documents_service.PartOfALaw,
+    documents_service.NoDocument,
 )
 
 
@@ -80,23 +80,36 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
         ),
     )
     server.add_tool(
-        list_law_issues,
+        list_blocked_downloads,
         description=(
-            f"Places in a state (two letters, \"me\") where pipeline 1 was refused, challenged or kept out by "
-            f"robots.txt, {LAW_ISSUES_PAGE_SIZE} a page by name: the urls that kept it out, and the place's laws with "
-            "the ids start_law_uploads takes. Open each listed url first; search only when it isn't the law."
+            f"Places in a state (two letters, \"me\") where a pipeline was refused, challenged or kept out by "
+            f"robots.txt, {BLOCKED_DOWNLOADS_PAGE_SIZE} a page by name: which pipeline (`pipeline_kind`: "
+            "governing_law_collector reads laws, people_collector the roster), the urls that kept it out, since when "
+            "and for how many runs (`failing`), and the place's laws with the ids start_uploads takes. Open each "
+            "listed url first; search only when it isn't what the pipeline needs."
         ),
     )
     server.add_tool(
-        start_law_uploads,
+        start_uploads,
         description=(
-            f"One-time links to send up to {MAX_LINKS} laws' files to civicpatch, for laws pipeline 1 could not "
-            "download: each the whole law (a PDF, a scanned PDF, a .docx or a saved page), never a chapter. Pipeline 1 "
-            "reads each file in place of its law's link until the file is removed or the link changes. Before calling it, show the person the batch "
-            "(place, law, file) and wait for one yes. Run `script` from a shell that holds the files, each "
-            "`<file for law ...>` replaced by its file's path; every link works once and expires at `expires_at`. "
-            "Never show a token anywhere else. Any law refused means no links are made: fix or drop it and call again."
+            f"One-time links to send up to {MAX_UPLOAD_LINKS} files to a place's documents: a PDF, a scanned PDF, a "
+            ".docx or a saved page. Describe each: title, kind, obtained_how, and every other field the file or its "
+            "source states. copy_of_url is the url the file is a copy of; leave it out for a file never on the web. "
+            "law_id when the file is the whole text of one of the place's laws, never a chapter. Pipeline 1 reads a "
+            "law's text, or a copy of a law's url, in place of the web until it is removed. Before calling it, show "
+            "the person the batch (place, title, file) and wait for one yes. Run `script` from a shell that holds the "
+            "files, each `<file for link ...>` replaced by its file's path; every link works once and expires at "
+            "`expires_at`. Never show a token anywhere else. Any document refused means no links are made: fix or "
+            "drop it and call again."
         ),
+    )
+    server.add_tool(
+        list_documents,
+        description="A place's documents, newest first, with their ids remove_document takes. Maintainers only.",
+    )
+    server.add_tool(
+        remove_document,
+        description="Remove one of a place's documents. A law it was the text of reads the web again. Returns the place's documents.",
     )
     server.add_tool(
         remove_law,
@@ -142,35 +155,61 @@ async def remove_law(jurisdiction_ocdid: str, law_id: str, ctx: Context) -> dict
     return {"laws": [law.model_dump(mode="json") for law in laws]}
 
 
-async def list_law_issues(state: str, page: int = 1) -> dict:
+async def list_blocked_downloads(state: str, page: int = 1) -> dict:
     page = max(page, 1)
-    places, total = await law_uploads_service.get_blocked_places(
-        state.lower(), LAW_ISSUES_PAGE_SIZE, pagination_offset(page, LAW_ISSUES_PAGE_SIZE)
+    downloads, total = await documents_service.get_blocked_downloads(
+        state.lower(), BLOCKED_DOWNLOADS_PAGE_SIZE, pagination_offset(page, BLOCKED_DOWNLOADS_PAGE_SIZE)
     )
-    return paginated_response(total, page, LAW_ISSUES_PAGE_SIZE, [place.model_dump(mode="json") for place in places])
+    return paginated_response(
+        total, page, BLOCKED_DOWNLOADS_PAGE_SIZE, [download.model_dump(mode="json") for download in downloads]
+    )
 
 
-async def start_law_uploads(
-    laws: Annotated[list[LawToUpload], Field(min_length=1, max_length=MAX_LINKS)], ctx: Context
+async def start_uploads(
+    documents: Annotated[list[DocumentToUpload], Field(min_length=1, max_length=MAX_UPLOAD_LINKS)], ctx: Context
 ) -> dict:
     try:
-        links = await law_uploads_service.start_law_uploads(laws, maintainer_id(ctx))
+        links = await documents_service.start_uploads(documents, maintainer_id(ctx))
     except AGENT_REFUSALS as error:
         raise ToolError(str(error)) from error
     instance_url = environment.instance_url()
-    commands = [upload_command(law_upload_link_url(instance_url, link.id), link.token, link.law_id) for link in links]
+    commands = [upload_command(upload_link_url(instance_url, link.id), link.token, link.id) for link in links]
     return {
         "links": [
-            {"jurisdiction_ocdid": link.jurisdiction_ocdid, "law_id": link.law_id, "expires_at": link.expires_at.isoformat()}
+            {
+                "id": link.id,
+                "jurisdiction_ocdid": link.jurisdiction_ocdid,
+                "title": link.title,
+                "expires_at": link.expires_at.isoformat(),
+            }
             for link in links
         ],
         "script": "\n".join(commands),
     }
 
 
-def upload_command(upload_url: str, token: str, law_id: str) -> str:
+async def list_documents(jurisdiction_ocdid: str, ctx: Context) -> dict:
+    try:
+        # Documents are private to maintainers.
+        maintainer_id(ctx)
+        documents = await documents_service.get_documents(jurisdiction_ocdid)
+    except AGENT_REFUSALS as error:
+        raise ToolError(str(error)) from error
+    return {"documents": [document.model_dump(mode="json") for document in documents]}
+
+
+async def remove_document(jurisdiction_ocdid: str, document_id: str, ctx: Context) -> dict:
+    try:
+        await documents_service.remove_document(jurisdiction_ocdid, document_id, maintainer_id(ctx))
+    except AGENT_REFUSALS as error:
+        raise ToolError(str(error)) from error
+    documents = await documents_service.get_documents(jurisdiction_ocdid)
+    return {"documents": [document.model_dump(mode="json") for document in documents]}
+
+
+def upload_command(upload_url: str, token: str, link_id: str) -> str:
     # curl labels --data-binary as a form unless told; the route stores the label it is sent.
     return (
         f'curl -sS --fail-with-body -X PUT "{upload_url}" -H "{UPLOAD_TOKEN_HEADER}: {token}" '
-        f'-H "Content-Type: {UNKNOWN_CONTENT_TYPE}" --data-binary @"<file for law {law_id}>"'
+        f'-H "Content-Type: {UNKNOWN_CONTENT_TYPE}" --data-binary @"<file for link {link_id}>"'
     )

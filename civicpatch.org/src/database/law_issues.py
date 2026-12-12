@@ -1,53 +1,34 @@
-from pydantic import BaseModel, ConfigDict
-
 from database.database import get_pool
-from shared.utils.issue_types import IssueType
-from shared.utils.run_reports import MissDetail
+from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 
 
-class PendingLawIssue(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    jurisdiction_ocdid: str
-    jurisdiction_name: str
-    detail: MissDetail
-
-
-async def get_pending_blocked_law_issues(state: str, limit: int, offset: int) -> tuple[list[PendingLawIssue], int]:
-    """Pipeline 1's pending source_blocked issues in a state's active places, by place name: a place's newest only,
-    since each run raises at most one and older ones describe an earlier try."""
+async def supersede_earlier_law_issues(pipeline_run_id: str) -> None:
+    """Only the newest pipeline 1 run of a place that has reported keeps a pending issue: a clean run clears the
+    place, and a report that arrives after a newer run finished settles its own."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            """WITH newest AS (
-                SELECT DISTINCT ON (run.jurisdiction_ocdid)
-                       run.jurisdiction_ocdid, COALESCE(jurisdictions.data->>'name', run.jurisdiction_ocdid) AS name,
-                       issue.data
-                FROM pipeline_run_issues issue
-                JOIN pipeline_runs run ON run.id = issue.pipeline_run_id
-                JOIN jurisdictions ON jurisdictions.jurisdiction_ocdid = run.jurisdiction_ocdid
-                WHERE run.kind = %(kind)s AND issue.issue_type = %(issue_type)s AND issue.status = %(pending)s
-                  AND jurisdictions.state = %(state)s AND jurisdictions.status = 'active'
-                ORDER BY run.jurisdiction_ocdid, issue.created_at DESC
+            """WITH current_run AS (
+                SELECT jurisdiction_ocdid FROM pipeline_runs WHERE id = %(run)s::uuid
+            ), newest AS (
+                SELECT max(run.created_at) AS created_at
+                FROM pipeline_runs run JOIN current_run USING (jurisdiction_ocdid)
+                WHERE run.kind = %(kind)s AND (run.finished_at IS NOT NULL OR run.id = %(run)s::uuid)
             )
-            SELECT jurisdiction_ocdid, name, data, COUNT(*) OVER()
-            FROM newest
-            ORDER BY name, jurisdiction_ocdid
-            LIMIT %(limit)s OFFSET %(offset)s""",
+            UPDATE pipeline_run_issues SET status = %(superseded)s, resolved_at = now()
+            WHERE status = %(pending)s AND pipeline_run_id IN (
+                SELECT run.id FROM pipeline_runs run JOIN current_run USING (jurisdiction_ocdid), newest
+                WHERE run.kind = %(kind)s AND run.created_at < newest.created_at
+            )
+            RETURNING pipeline_run_id::text""",
             {
+                "run": pipeline_run_id,
                 "kind": PipelineRunKind.GOVERNING_LAW_COLLECTOR,
-                "issue_type": IssueType.SOURCE_BLOCKED,
+                "superseded": PipelineIssueStatus.SUPERSEDED,
                 "pending": PipelineIssueStatus.PENDING,
-                "state": state,
-                "limit": limit,
-                "offset": offset,
             },
         )
-        rows = await cur.fetchall()
-    total = rows[0][3] if rows else 0
-    issues = [
-        PendingLawIssue(jurisdiction_ocdid=row[0], jurisdiction_name=row[1], detail=MissDetail.model_validate(row[2]))
-        for row in rows
-    ]
-    return issues, total
+        superseded_run_ids = [row[0] for row in await cur.fetchall()]
+        await refresh_pipeline_outcomes(cur, superseded_run_ids)
+
