@@ -68,6 +68,16 @@ async def get_law(cur: AsyncCursor, jurisdiction_ocdid: str, law_id: str) -> Sav
     return _saved(row) if row else None
 
 
+async def get_part_by_url(cur: AsyncCursor, url: str) -> SavedLaw | None:
+    """Any place's part at this url: the same page is one part wherever it is read."""
+    await cur.execute(
+        f"SELECT {COLUMNS} FROM laws WHERE laws.url = %s AND laws.part_of_law_id IS NOT NULL ORDER BY laws.id LIMIT 1",
+        (url,),
+    )
+    row = await cur.fetchone()
+    return _saved(row) if row else None
+
+
 async def get_places_laws(cur: AsyncCursor, jurisdiction_ocdids: list[str]) -> list[SavedLaw]:
     """Laws only, not their parts."""
     await cur.execute(

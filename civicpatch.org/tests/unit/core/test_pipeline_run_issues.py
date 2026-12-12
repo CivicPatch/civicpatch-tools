@@ -29,8 +29,10 @@ _REFUSED = [TriedUrl(url="https://library.municode.com/or/carlton/codes/code_of_
 _NOT_THE_LAW = [TriedUrl(url="https://www.oaklandca.gov/charter", reason=TriedReason.NOT_THE_TARGET)]
 
 
-def _report(tried: list[TriedUrl], law_version_ids=("statute-row",)) -> GoverningLawReport:
-    return GoverningLawReport(law_version_ids=list(law_version_ids), tried=tried)
+def _report(uncollected: list[TriedUrl], law_version_ids=("statute-row",), part_failures=()) -> GoverningLawReport:
+    return GoverningLawReport(
+        law_version_ids=list(law_version_ids), tried=[*uncollected, *part_failures], uncollected=uncollected
+    )
 
 
 def test_every_law_collected_files_nothing():
@@ -52,24 +54,22 @@ def test_a_law_whose_host_refused_us_is_source_blocked():
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
 
 
-def test_a_refused_part_beside_stored_ones_is_source_blocked_naming_it():
-    refused_part = [TriedUrl(url="https://ecode360.com/print/MA2843?guid=1", reason=TriedReason.REFUSED)]
+def test_a_law_a_host_kept_the_run_out_of_a_part_of_is_source_blocked_naming_the_law():
+    code = "https://ecode360.com/MA2843"
+    refused_part = TriedUrl(url="https://ecode360.com/print/MA2843?guid=1", reason=TriedReason.REFUSED)
+    kept_out = [TriedUrl(url=code, reason=TriedReason.REFUSED)]
 
-    issue = governing_law_issue(_report(refused_part, law_version_ids=("part-row",)))
+    issue = governing_law_issue(_report(kept_out, law_version_ids=("part-row",), part_failures=[refused_part]))
 
     assert issue is not None
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
-    assert _stored(issue)["tried"] == [entry.model_dump(mode="json") for entry in refused_part]
+    assert _stored(issue)["tried"] == [entry.model_dump(mode="json") for entry in kept_out]
 
 
-def test_a_part_that_could_not_be_read_beside_stored_ones_is_a_law_not_found():
-    failed_part = [TriedUrl(url="https://ecode360.com/print/MA2843?guid=2", reason=TriedReason.FAILED)]
+def test_a_part_that_could_not_be_read_beside_stored_ones_files_nothing():
+    failed_part = TriedUrl(url="https://ecode360.com/print/MA2843?guid=2", reason=TriedReason.FAILED)
 
-    issue = governing_law_issue(_report(failed_part, law_version_ids=("part-row",)))
-
-    assert issue is not None
-    assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
-    assert _stored(issue)["missing"] == Missing.LAW
+    assert governing_law_issue(_report([], law_version_ids=("part-row",), part_failures=[failed_part])) is None
 
 
 def test_a_report_from_before_parts_were_tried_still_reads():

@@ -98,6 +98,9 @@ class GoverningLawReport(BaseModel):
     # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked,
     # and each part that could not be read.
     tried: List[TriedUrl] = []
+    # Each law a reviewer can act on, by its url: nothing of it stored, or a host kept the run out of a part of it.
+    # A part that failed while its law stored is in `tried` only, for the next run to try again.
+    uncollected: List[TriedUrl] = []
     laws: List[Law] = []
 
     @property
@@ -106,7 +109,7 @@ class GoverningLawReport(BaseModel):
 
     @property
     def blocked(self) -> bool:
-        return any(tried.reason in BLOCKED_REASONS for tried in self.tried)
+        return any(tried.reason in BLOCKED_REASONS for tried in self.uncollected)
 
 
 class CostCapDetail(IssueDetail):

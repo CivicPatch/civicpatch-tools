@@ -269,20 +269,45 @@ erDiagram
         uuid            law_version_id      PK  "285: FK law_versions, ON DELETE CASCADE; idx"
     }
 
-    law_uploads {
-        uuid            id                  PK  "287: a person's file for a law pipeline 1 could not download; append-only. default gen_random_uuid()"
-        uuid            law_id              FK  "ON DELETE CASCADE; idx: (law_id, created_at DESC). A run reads the newest made for the law's current url"
-        text            url                 "check: <> ''. The law's url when uploaded: a url saved since leaves the file behind"
+    jurisdiction_documents {
+        uuid            id                  PK  "289: a file a person added to a place: a copy of a url a pipeline couldn't download, or a file with no url (a clerk's email). default gen_random_uuid()"
+        text            jurisdiction_ocdid  FK  "jurisdictions; idx: (jurisdiction_ocdid, created_at DESC)"
         uuid            file_blob_id        FK  "blobs"
-        uuid            uploaded_by_user_id FK  "users"
+        text            title               "check: <> ''"
+        text            kind                "check: constitution, statute, charter, code, optional_plan, ballot_measure, roster, minutes, letter"
+        text            obtained_how        "check: downloaded, emailed, mailed"
+        text            copy_of_url         "nullable; check: <> ''. idx: (copy_of_url, created_at DESC) where not null. A law whose url this is reads the newest, from any place"
+        text            publisher           "nullable; check: <> ''"
+        text            obtained_from       "nullable; check: <> ''. An office, never a person's email"
+        date            document_date       "nullable"
+        date            current_through     "nullable"
+        date            received_on         "nullable"
+        text            note                "nullable; check: <> ''"
+        uuid            added_by_user_id    FK  "users"
         timestamptz     created_at          "default now()"
     }
 
-    law_upload_links {
-        uuid            id                  PK  "288: a maintainer's one-time link for sending one law's file; using it deletes the row. default gen_random_uuid()"
-        uuid            law_id              FK  "ON DELETE CASCADE"
+    document_tags {
+        uuid            document_id         PK  "289: FK jurisdiction_documents, ON DELETE CASCADE"
+        text            tag                 PK  "check: scanned, partial, certified_copy, draft"
+        uuid            added_by_user_id    FK  "users"
+        timestamptz     created_at          "default now()"
+    }
+
+    law_documents {
+        uuid            law_id              PK  "289: FK laws, ON DELETE CASCADE; the document is that law's whole text"
+        uuid            document_id         PK  "FK jurisdiction_documents, ON DELETE CASCADE; idx"
+        text            law_url             "check: <> ''. The law's url when linked: a url saved since leaves the document behind"
+        uuid            linked_by_user_id   FK  "users"
+        timestamptz     created_at          "default now()"
+    }
+
+    upload_links {
+        uuid            id                  PK  "289: a maintainer's one-time link for sending one document's file; using it deletes the row. default gen_random_uuid()"
+        text            jurisdiction_ocdid  FK  "jurisdictions"
+        jsonb           description         "what the file is, as DocumentDescription (schemas/documents.py)"
         text            token_hash          "check: <> ''. The token itself is never stored"
-        uuid            created_by_user_id  FK  "users; the upload is theirs"
+        uuid            created_by_user_id  FK  "users; the document is theirs"
         timestamptz     created_at          "default now()"
         timestamptz     expires_at          "check: > created_at"
     }
@@ -484,11 +509,14 @@ erDiagram
     jurisdictions ||--o{ source_pages : "jurisdiction_ocdid"
     pipeline_runs ||--o{ source_pages : "pipeline_run_id"
     laws ||--o{ law_versions : "law_id"
-    laws ||--o{ law_uploads : "law_id (ON DELETE CASCADE)"
-    blobs ||--o{ law_uploads : "file_blob_id"
-    users ||--o{ law_uploads : "uploaded_by_user_id"
-    laws ||--o{ law_upload_links : "law_id (ON DELETE CASCADE)"
-    users ||--o{ law_upload_links : "created_by_user_id"
+    jurisdictions ||--o{ jurisdiction_documents : "jurisdiction_ocdid"
+    blobs ||--o{ jurisdiction_documents : "file_blob_id"
+    users ||--o{ jurisdiction_documents : "added_by_user_id"
+    jurisdiction_documents ||--o{ document_tags : "document_id (ON DELETE CASCADE)"
+    jurisdiction_documents ||--o{ law_documents : "document_id (ON DELETE CASCADE)"
+    laws ||--o{ law_documents : "law_id (ON DELETE CASCADE)"
+    jurisdictions ||--o{ upload_links : "jurisdiction_ocdid"
+    users ||--o{ upload_links : "created_by_user_id"
     blobs ||--o{ law_versions : "text_blob_id"
     blobs ||--o{ law_versions : "file_blob_id"
     pipeline_runs ||--o{ pipeline_run_law_versions : "pipeline_run_id"

@@ -10,13 +10,6 @@ class LawSave(Law):
     jurisdiction_ocdid: str = Field(min_length=1)
 
 
-class LawToUpload(BaseModel):
-    """A whole law a person is about to send the file of."""
-
-    jurisdiction_ocdid: str = Field(min_length=1)
-    law_id: str = Field(min_length=1)
-
-
 class ChangedLaw(BaseModel):
     before: SavedLaw
     after: SavedLaw

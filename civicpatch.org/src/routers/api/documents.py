@@ -1,17 +1,19 @@
-"""A law's uploaded file, for where pipeline 1 can't download it: maintainers upload and remove it, each change
-theirs; the collectors' service key reads it back for the run."""
+"""A place's documents: maintainers add and remove them, each change theirs; the collectors' service key reads a
+file back for the run."""
 
 import asyncio
 from typing import Annotated, Awaitable, Callable
 
-import services.law_uploads as law_uploads_service
-from core.page_urls import LAW_UPLOAD_LINKS_PATH
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, UploadFile
+import services.documents as documents_service
+from core.page_urls import UPLOAD_LINKS_PATH
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request, Response, UploadFile
 from lib.auth import require_route_access
+from pydantic import ValidationError
 from routers.api.law_versions import FORM_PART_CONTENT_TYPE
 from routers.api.laws import editor
 from routers.api.pipeline_runs import DISPATCH_MODE
 from schemas.common import Identity, RouteCategory, ServiceKey, UserRole
+from schemas.documents import DocumentDescription
 from shared.utils.file_limits import MAX_FILE_BYTES
 
 # The type is the uploader's: a browser must save the file, never render it on our origin.
@@ -24,45 +26,52 @@ MAX_UPLOAD_BYTES = MAX_FILE_BYTES
 UPLOAD_SLOTS = 4
 # The upload path holds an ocdid, so the cap covers every jurisdiction route; the rest take small JSON.
 LIMITED_PATH = "/api/v1/jurisdictions"
-LINKS_PATH = LAW_UPLOAD_LINKS_PATH
+LINKS_PATH = UPLOAD_LINKS_PATH
 UPLOAD_TOKEN_HEADER = "Upload-Token"
-# A raw upload with no type: pipeline 1 tells a file by its bytes, not this label.
+# A raw upload with no type: a pipeline tells a file by its bytes, not this label.
 UNKNOWN_CONTENT_TYPE = "application/octet-stream"
 
 REFUSALS = (
-    law_uploads_service.UnknownJurisdiction,
-    law_uploads_service.UnknownLaw,
-    law_uploads_service.PartOfALaw,
-    law_uploads_service.EmptyFile,
-    law_uploads_service.NoUpload,
-    law_uploads_service.NoLink,
+    documents_service.UnknownJurisdiction,
+    documents_service.UnknownLaw,
+    documents_service.PartOfALaw,
+    documents_service.EmptyFile,
+    documents_service.NoDocument,
+    documents_service.NoLink,
 )
 
 
 def _refusal(error: Exception) -> HTTPException:
-    if isinstance(error, law_uploads_service.EmptyFile):
+    if isinstance(error, documents_service.EmptyFile):
         return HTTPException(status_code=422, detail="The file is empty.")
-    if isinstance(error, law_uploads_service.PartOfALaw):
+    if isinstance(error, documents_service.PartOfALaw):
         return HTTPException(status_code=422, detail=str(error))
-    if isinstance(error, law_uploads_service.UnknownJurisdiction):
+    if isinstance(error, documents_service.UnknownJurisdiction):
         return HTTPException(status_code=404, detail=f"No such jurisdiction: {error}")
-    if isinstance(error, law_uploads_service.NoLink):
+    if isinstance(error, documents_service.NoLink):
         return HTTPException(status_code=404, detail="No such upload link, or it was used, expired or the token is wrong.")
     return HTTPException(status_code=404, detail=str(error))
 
 
+def _description(sent: str) -> DocumentDescription:
+    try:
+        return DocumentDescription.model_validate_json(sent)
+    except ValidationError as error:
+        raise HTTPException(status_code=422, detail=error.errors(include_url=False, include_context=False)) from error
+
+
 async def _upload_in_a_slot(
-    slots: asyncio.Semaphore, upload: Callable[[], Awaitable[law_uploads_service.UploadedLaw]]
+    slots: asyncio.Semaphore, upload: Callable[[], Awaitable[documents_service.AddedDocument]]
 ) -> dict:
     """`upload` reads the body itself, so a file is held in memory only once it has a slot."""
     if slots.locked():
         raise HTTPException(status_code=429, detail="Too many uploads at once. Try again in a minute.")
     async with slots:
         try:
-            uploaded = await upload()
+            added = await upload()
         except REFUSALS as error:
             raise _refusal(error) from error
-    return {"data": uploaded.model_dump(mode="json")}
+    return {"data": added.model_dump(mode="json")}
 
 
 def get_router() -> APIRouter:
@@ -71,14 +80,21 @@ def get_router() -> APIRouter:
     collector = Depends(require_route_access(RouteCategory.SERVICE))
     upload_slots = asyncio.Semaphore(UPLOAD_SLOTS)
 
-    @router.post("/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload", include_in_schema=False)
-    async def upload_law_endpoint(jurisdiction_ocdid: str, law_id: str, file: UploadFile, identity: Identity = maintainer):
-        """The law's file, read by pipeline 1 in place of its url; starts a run unless one is going, when
-        `pipeline_run_id` is null and the next run reads it."""
-        async def upload() -> law_uploads_service.UploadedLaw:
-            return await law_uploads_service.upload_law(
+    @router.post("/jurisdictions/{jurisdiction_ocdid:path}/documents", include_in_schema=False)
+    async def add_document_endpoint(
+        jurisdiction_ocdid: str,
+        file: UploadFile,
+        description: Annotated[str, Form()],
+        identity: Identity = maintainer,
+    ):
+        """The file and `description` (JSON, `DocumentDescription`). A law's text, or a copy of a law's url, starts a
+        pipeline 1 run unless one is going, when `pipeline_run_id` is null and the next run reads it."""
+        described = _description(description)
+
+        async def upload() -> documents_service.AddedDocument:
+            return await documents_service.add_document(
                 jurisdiction_ocdid,
-                law_id,
+                described,
                 await file.read(),
                 file.content_type or FORM_PART_CONTENT_TYPE,
                 editor(identity),
@@ -87,18 +103,18 @@ def get_router() -> APIRouter:
 
         return await _upload_in_a_slot(upload_slots, upload)
 
-    @router.put("/law-upload-links/{link_id}", include_in_schema=False)
-    async def upload_law_by_link_endpoint(
+    @router.put("/upload-links/{link_id}", include_in_schema=False)
+    async def add_document_by_link_endpoint(
         link_id: str, request: Request, upload_token: Annotated[str, Header(alias=UPLOAD_TOKEN_HEADER)]
     ):
         """The raw file, sent by a maintainer's chat with the token its link came with; works once."""
         try:
-            link = await law_uploads_service.get_law_upload_link(link_id, upload_token)
+            link = await documents_service.get_upload_link(link_id, upload_token)
         except REFUSALS as error:
             raise _refusal(error) from error
 
-        async def upload() -> law_uploads_service.UploadedLaw:
-            return await law_uploads_service.upload_law_by_link(
+        async def upload() -> documents_service.AddedDocument:
+            return await documents_service.add_document_by_link(
                 link,
                 upload_token,
                 await request.body(),
@@ -108,21 +124,21 @@ def get_router() -> APIRouter:
 
         return await _upload_in_a_slot(upload_slots, upload)
 
-    @router.delete("/jurisdictions/{jurisdiction_ocdid:path}/laws/{law_id}/upload", include_in_schema=False)
-    async def remove_law_upload_endpoint(jurisdiction_ocdid: str, law_id: str, identity: Identity = maintainer):
+    @router.delete("/jurisdictions/{jurisdiction_ocdid:path}/documents/{document_id}", include_in_schema=False)
+    async def remove_document_endpoint(jurisdiction_ocdid: str, document_id: str, identity: Identity = maintainer):
         try:
-            await law_uploads_service.remove_law_upload(jurisdiction_ocdid, law_id, editor(identity))
+            await documents_service.remove_document(jurisdiction_ocdid, document_id, editor(identity))
         except REFUSALS as error:
             raise _refusal(error) from error
         return {"data": None}
 
-    @router.get("/law-uploads/{law_upload_id}/file", include_in_schema=False)
-    async def get_law_upload_file_endpoint(law_upload_id: str, _: Identity = collector):
-        """The file as uploaded, for the run that reads it in place of the law's url."""
+    @router.get("/documents/{document_id}/file", include_in_schema=False)
+    async def get_document_file_endpoint(document_id: str, _: Identity = collector):
+        """The file as added, for the run that reads it in place of a url."""
         try:
-            found = await law_uploads_service.read_law_upload_file(law_upload_id)
-        except law_uploads_service.NoUpload:
-            raise HTTPException(status_code=404, detail=f"No law upload file {law_upload_id}")
+            found = await documents_service.read_document_file(document_id)
+        except documents_service.NoDocument:
+            raise HTTPException(status_code=404, detail=f"No document file {document_id}")
         return Response(content=found.body, media_type=found.content_type, headers=SERVED_AS_DOWNLOAD)
 
     return router

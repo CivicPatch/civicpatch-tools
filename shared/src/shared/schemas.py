@@ -654,28 +654,28 @@ class SavedLaw(Law):
         return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
 
 
-class LawUpload(BaseModel):
-    """A `law_uploads` row: a law's file a person uploaded, standing for the whole law at `url`."""
+class LawDocument(BaseModel):
+    """A place's document a run reads for a law: its whole text, or a copy of its url's page."""
+
+    model_config = ConfigDict(frozen=True)
 
     id: str
-    law_id: str
-    url: str
-    file_blob_id: str
-    uploaded_by_user_id: str
     created_at: datetime
 
 
-class LawUploadFile(BaseModel):
-    """An uploaded law's file as stored, read back for the run."""
+class DocumentFile(BaseModel):
+    """A document's file as stored, read back for the run."""
 
     body: bytes
     content_type: str
 
 
 class CollectedLaw(SavedLaw):
-    """A law as a pipeline 1 run is told it: with an upload, the run reads that file in place of the web."""
+    """A law as a pipeline 1 run is told it. Its text stands for the whole law, read in place of the web; else a copy
+    of its url is read in place of fetching that page, and its parts are found as from the web."""
 
-    upload: LawUpload | None
+    text: LawDocument | None
+    url_copy: LawDocument | None
 
 
 class JurisdictionExtras(BaseModel):
