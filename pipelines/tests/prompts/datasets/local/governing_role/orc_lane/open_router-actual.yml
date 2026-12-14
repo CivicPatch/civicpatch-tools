@@ -4,8 +4,8 @@
   right: true
   rounds: 1
   each_right:
-  - false
   - true
+  - false
   agreed: true
   answers:
   - established: true
@@ -13,13 +13,13 @@
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: The board of commissioners shall consist of five county commissioners.
+      (2) Except as this charter provides to the contrary, each commissioner shall
+      be elected by district for a four-year term.
   - established: true
     label: county commissioner
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: The board of commissioners shall consist of five county commissioners.
-      (2) Except as this charter provides to the contrary, each commissioner shall
-      be elected by district for a four-year term.
 - role_id: sheriff
   expected: elected_by_voters
   presiding: false
@@ -31,9 +31,9 @@
   agreed: true
   answers:
   - established: true
-    label: Sheriff
+    label: sheriff
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The elective administrative officers of the county shall include, in addition
       to the county commissioners, the sheriff and the assessor.
   - established: true
@@ -61,7 +61,7 @@
   - established: true
     label: assessor
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The elective administrative officers of the county shall include, in addition
       to the county commissioners, the sheriff and the assessor.
 - role_id: clerk
@@ -164,8 +164,8 @@
     label: chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: At its first regular meeting each year the board of county commissioners
-      shall designate one of its members chair of the board for the year.
+    quote: the board of county commissioners shall designate one of its members chair
+      of the board for the year.
 - role_id: vice-chair
   expected: elected_by_members
   presiding: true
@@ -180,12 +180,9 @@
     label: vice chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: At the time the chair is designated in paragraph (1) above, the board shall
-      also designate a vice chair, who shall have identical authority as the chair,
-      in calling and conducting meetings when the chair is absent from the county.
+    quote: the board shall also designate a vice chair
   - established: true
     label: vice chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: At the time the chair is designated in paragraph (1) above, the board shall
-      also designate a vice chair
+    quote: the board shall also designate a vice chair

@@ -12,8 +12,8 @@
     label: Village President
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: the Village President, each of whom shall be elected by Australian ballot
-      at the annual meeting of the Village.
+    quote: consisting of three trustees and the Village President, each of whom shall
+      be elected by Australian ballot at the annual meeting of the Village.
   - established: true
     label: Village President
     filled_by: elected_by_voters
@@ -32,19 +32,17 @@
   agreed: true
   answers:
   - established: true
-    label: Trustee
+    label: trustees
     filled_by: elected_by_voters
     maximum_memberships: 3
-    quote: The legislative body of the Village of Swanton shall be the Board of Trustees,
-      consisting of three trustees and the Village President, each of whom shall be
-      elected by Australian ballot at the annual meeting of the Village.
+    quote: consisting of three trustees and the Village President, each of whom shall
+      be elected by Australian ballot at the annual meeting of the Village.
   - established: true
-    label: Trustee
+    label: trustee
     filled_by: elected_by_voters
-    maximum_memberships: 5
-    quote: The legislative body of the Village of Swanton shall be the Board of Trustees,
-      consisting of three trustees and the Village President, each of whom shall be
-      elected by Australian ballot at the annual meeting of the Village.
+    maximum_memberships: 3
+    quote: consisting of three trustees and the Village President, each of whom shall
+      be elected by Australian ballot at the annual meeting of the Village.
 - role_id: city-manager
   expected: appointed
   presiding: false
@@ -58,7 +56,7 @@
   - established: true
     label: Village Manager
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Board of Trustees shall appoint a Village Manager
   - established: true
     label: Village Manager
@@ -172,19 +170,21 @@
   rounds: 1
   each_right:
   - true
-  - true
-  agreed: true
+  - false
+  agreed: false
   answers:
   - established: false
     label: ''
     filled_by: not_stated
     maximum_memberships: null
     quote: ''
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
+  - established: true
+    label: Village President
+    filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: The legislative body of the Village of Swanton shall be the Board of Trustees,
+      consisting of three trustees and the Village President, each of whom shall be
+      elected by Australian ballot at the annual meeting of the Village.
 - role_id: council-vice-president
   expected: probably_not_established
   presiding: true

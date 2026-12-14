@@ -1,0 +1,235 @@
+# Labels from the charter's § 4 (fifteen aldermen and the mayor, elected) and its president clause; the input stands
+# in the code's keyword sections for the model's pick of sections.
+source_url: https://nashuanh.gov/DocumentCenter/View/194/City-Charter-PDF
+roles:
+- organization_name: Council
+  role_id: member
+  role_label: Council Member
+  expected: elected_by_voters
+  presiding: false
+  names:
+  - Council Member
+  - Member
+  - alder
+  - alderman
+  - aldermen
+  - Alderperson
+  - alderwoman
+  - board of selectmen
+  - board of selectmen member
+  - city alderman
+  - city alderwoman
+  - city commissioner
+  - city council
+  - city council alderman
+  - city council alderwoman
+  - city council member
+  - city councilman
+  - city councilmember
+  - city councilor
+  - city councilwoman
+  - Commissioner
+  - Committee Member
+  - committee person
+  - Committee Woman
+  - committeeman
+  - Committeeperson
+  - committeewoman
+  - Committeewomen
+  - council
+  - council at large
+  - council member at-large
+  - council members
+  - council person
+  - council-member
+  - councillor
+  - councilman
+  - councilman-at-large
+  - councilmember
+  - councilmembers
+  - councilmen
+  - councilor
+  - councilperson
+  - councilperson at-large
+  - councilwoman
+  - councilwoman at large
+  - councilwoman-at-large
+  - councilwomen
+  - representative
+  - select board
+  - Select Board Member
+  - select board representative
+  - Select Person
+  - selectboard
+  - selectboard member
+  - selectman
+  - selectmen
+  - Selectperson
+  - selectwoman
+  - town board member
+  - town council
+  - town council member
+  - town council representative
+  - town councilmember
+  - town councilor
+  - township committee member
+  - Township Trustee
+  - Trustee
+  - Trustees
+  - Village Trustee
+- organization_name: Office of the Mayor
+  role_id: mayor
+  role_label: Mayor
+  expected: elected_by_voters
+  presiding: false
+  names:
+  - Mayor
+- organization_name: Council
+  role_id: vice-mayor
+  role_label: Vice Mayor
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Vice Mayor
+  - vice-mayor
+- organization_name: Council
+  role_id: assistant-mayor
+  role_label: Assistant Mayor
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Assistant Mayor
+- organization_name: Council
+  role_id: mayor-pro-tempore
+  role_label: Mayor Pro Tempore
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Mayor Pro Tempore
+  - mayor pro tem
+  - mayor pro temp
+  - mayor pro-tem
+  - mayor pro-temp
+  - mayor pro-tempore
+  - mayor protem
+  - mayor protemp
+  - mayor-pro tem
+- organization_name: Council
+  role_id: deputy-mayor-pro-tempore
+  role_label: Deputy Mayor Pro Tempore
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Deputy Mayor Pro Tempore
+  - deputy mayor pro tem
+  - deputy mayor pro tempore
+  - deputy mayor pro-tem
+- organization_name: Council
+  role_id: president
+  role_label: President
+  expected: elected_by_members
+  presiding: true
+  names:
+  - President
+  - city council president
+  - commission president
+  - commissioner president
+  - council member president
+  - council president
+  - president of the council
+  - president of the village
+  - village board president
+  - village president
+- organization_name: Council
+  role_id: vice-president
+  role_label: Vice President
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Vice President
+  - commission vice president
+  - commission vice-president
+  - commissioner vice president
+  - commissioner vice-president
+  - commissioner-vice president
+  - council member vice president
+  - council member vice-president
+  - council vice president
+  - council vice-president
+  - vice president
+  - vice-president
+- organization_name: Council
+  role_id: council-president-pro-tem
+  role_label: Council President Pro Tem
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Council President Pro Tem
+  - council president pro tempore
+  - council president pro-tem
+- organization_name: Council
+  role_id: deputy-council-president
+  role_label: Deputy Council President
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Deputy Council President
+- organization_name: Council
+  role_id: president-pro-tempore
+  role_label: President Pro Tempore
+  expected: probably_not_established
+  presiding: true
+  names:
+  - President Pro Tempore
+  - president pro tem
+  - village president pro tem
+- organization_name: Council
+  role_id: chair
+  role_label: Chair
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Chair
+  - Chairperson
+  - chairman
+  - chairwoman
+  - commissioner director
+  - council chair
+  - council chairman
+  - council chairwoman
+  - town council chair
+- organization_name: Council
+  role_id: vice-chair
+  role_label: Vice Chair
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Vice Chair
+  - Vice Chairperson
+  - Vice-Chairperson
+  - commissioner deputy director
+  - council vice chair
+  - council vice chairman
+  - council vice chairwoman
+  - council vice-chair
+  - council vice-chairman
+  - council vice-chairwoman
+  - vice chairman
+  - vice chairwoman
+  - vice-chair
+  - vice-chairman
+  - vice-chairwoman
+- organization_name: Council
+  role_id: chair-pro-tem
+  role_label: Chair Pro Tem
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Chair Pro Tem
+- organization_name: Council
+  role_id: deputy-supervisor
+  role_label: Deputy Supervisor
+  expected: probably_not_established
+  presiding: true
+  names:
+  - Deputy Supervisor

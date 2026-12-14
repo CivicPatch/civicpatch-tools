@@ -17,7 +17,7 @@ import requests
 import yaml
 
 import services.open_router.llm as open_router_llm
-import services.open_router.prompts as open_router_prompts
+import services.open_router.governing_law_prompts as governing_law_prompts
 from eval_utils import gather_capped, record_history, record_run, text_as_read, write_pass_fail_report
 from runners.pipeline02_organizations_collector.government_form import answered_government_form, form_source
 from runners.pipeline02_organizations_collector.schemas import GovernmentFormAnswer
@@ -36,7 +36,7 @@ CASES_AT_ONCE = 4
 _EVAL_RUN_ID = "run-eval"
 # The role cases' texts carry the title the role eval sends; a stored version has none, the title is added.
 _CHARTER_TITLE = "# Charter\n\n"
-NOT_SETTLED = open_router_prompts.GOVERNMENT_FORM_NOT_SETTLED
+NOT_SETTLED = governing_law_prompts.GOVERNMENT_FORM_NOT_SETTLED
 # `run_prompt` names its log by jurisdiction; the cases are charters, so one id for all.
 _LOG_JURISDICTION = "ocd-jurisdiction/country:us/state:vt/place:eval/government"
 
@@ -82,12 +82,12 @@ async def ask(case: dict) -> GovernmentFormAnswer | None:
     """None when the call still failed after `run_prompt`'s retries (a bad body is a ValueError), scored wrong."""
     expected = case["expected"]
     choices = [GovernmentForm(choice) for choice in expected["choices"]]
-    question = open_router_prompts.governing_form_question(choices, JurisdictionLevel(expected["level"]))
+    question = governing_law_prompts.governing_form_question(choices, JurisdictionLevel(expected["level"]))
     try:
         response = await open_router_llm.run_prompt(
             _EVAL_RUN_ID,
             _LOG_JURISDICTION,
-            open_router_prompts.governing_law_reader_prompt(),
+            governing_law_prompts.governing_law_reader_prompt(),
             prompt_name="government_form",
             response_schema=GovernmentFormAnswer,
             content=f"{case['law']}\n\n{question}",
@@ -135,7 +135,7 @@ def _write_report(results_by_case: dict[str, dict], elapsed_seconds: float) -> d
         "total_cost_usd": float(cost_utils.sum_cost(all_costs)),
     }
     os.makedirs(EVALS_DIR, exist_ok=True)
-    run = record_run(EVALS_DIR, open_router_prompts.governing_law_reader_prompt())
+    run = record_run(EVALS_DIR, governing_law_prompts.governing_law_reader_prompt())
     record_history(
         EVALS_DIR,
         MODEL_NAME,

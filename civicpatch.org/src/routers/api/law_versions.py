@@ -4,7 +4,7 @@ import services.law_versions as law_versions_service
 import services.laws as laws_service
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from lib.auth import require_route_access
-from schemas.common import Identity, RouteCategory, ServiceKey
+from schemas.common import Identity, RouteCategory, ServiceKey, UserRole
 from schemas.law_versions import LawPartsRequest
 
 # RFC 7578 4.4: a form part that names no content type is text/plain.
@@ -14,6 +14,9 @@ FORM_PART_CONTENT_TYPE = "text/plain"
 def get_router() -> APIRouter:
     router = APIRouter()
     access = Depends(require_route_access(RouteCategory.TEAM_REQUIRED, service_key=ServiceKey.ACCEPTED))
+    maintainer_access = Depends(
+        require_route_access(RouteCategory.TEAM_REQUIRED, required_role=UserRole.MAINTAINERS, service_key=ServiceKey.ACCEPTED)
+    )
 
     @router.post("/laws/{law_id}/versions", include_in_schema=False)
     async def post_law_version_endpoint(
@@ -47,7 +50,7 @@ def get_router() -> APIRouter:
         return {"data": version.model_dump(mode="json") if version else None}
 
     @router.get("/law_versions/{law_version_id}", include_in_schema=False)
-    async def get_law_version_endpoint(law_version_id: str, _: Identity = access):
+    async def get_law_version_endpoint(law_version_id: str, _: Identity = maintainer_access):
         try:
             found = await law_versions_service.read_law_version(law_version_id)
         except law_versions_service.LawVersionNotFound:

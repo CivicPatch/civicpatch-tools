@@ -337,6 +337,16 @@ erDiagram
         timestamptz     created_at          "default now()"
     }
 
+    required_laws {
+        uuid            id                  PK  "291: a kind of law every place of a state with that legal status word must have. default gen_random_uuid()"
+        text            state               "idx: unique (state, lsad, kind)"
+        text            lsad                "the legal status word its name ends in: city"
+        text            kind                "unchecked: the model's LawKind is the list"
+        text            citation            "the law that requires it: RSA 49-B:2"
+        uuid            added_by_user_id    FK  "the person who saved it, by hand or through their agent"
+        timestamptz     created_at          "default now()"
+    }
+
     source_pages {
         uuid            id                          PK  "241: one row per url per run; unique: (pipeline_run_id, source_url)"
         text            source_url                  "idx: (source_url, created_at DESC); check: <> ''"
@@ -524,6 +534,7 @@ erDiagram
     law_versions ||--o{ pipeline_run_law_versions : "law_version_id"
     jurisdictions ||--o{ laws : "jurisdiction_ocdid"
     users ||--o{ laws : "added_by_user_id"
+    users ||--o{ required_laws : "added_by_user_id"
     laws ||--o{ laws : "part_of_law_id (ON DELETE CASCADE)"
     pipeline_runs ||--o{ laws : "pipeline_run_id"
     changesets ||--o{ source_pages : "changeset_id"

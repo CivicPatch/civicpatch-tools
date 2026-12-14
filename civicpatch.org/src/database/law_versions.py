@@ -19,7 +19,7 @@ _SELECT = f"SELECT {_COLUMNS} FROM law_versions JOIN laws ON laws.id = law_versi
 
 def versions_read_sql(place: LiteralString) -> LiteralString:
     """The ids of the versions the place's latest pipeline 1 run that recorded any read, `place` the SQL for its
-    ocdid. A run records only when it ended well and read everything (`core.law_versions.versions_read`)."""
+    ocdid. A run that ended well records what it read, a law left unread its previous versions (`core.law_versions`)."""
     # A closed enum's value, never input, so it may be spliced.
     kind = cast(LiteralString, PipelineRunKind.GOVERNING_LAW_COLLECTOR.value)
     return (
@@ -104,6 +104,17 @@ async def get_law_version(law_version_id: str) -> LawVersion | None:
     return _version(row) if row else None
 
 
+async def get_law_versions(law_version_ids: list[str]) -> list[LawVersion]:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            f"{_SELECT} WHERE law_versions.id = ANY(%s::uuid[])",
+            (law_version_ids,),
+        )
+        rows = await cur.fetchall()
+    return [_version(row) for row in rows]
+
+
 async def get_checked_law_version(law_id: str, within: timedelta) -> LawVersion | None:
     """The law's version last checked, if within the window."""
     pool = await get_pool()
@@ -115,6 +126,17 @@ async def get_checked_law_version(law_id: str, within: timedelta) -> LawVersion 
             ORDER BY law_versions.last_checked_at DESC LIMIT 1
             """,
             (law_id, within),
+        )
+        row = await cur.fetchone()
+    return _version(row) if row else None
+
+
+async def get_newest_law_version(law_id: str) -> LawVersion | None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            f"{_SELECT} WHERE law_versions.law_id = %s::uuid ORDER BY law_versions.last_checked_at DESC, law_versions.id LIMIT 1",
+            (law_id,),
         )
         row = await cur.fetchone()
     return _version(row) if row else None

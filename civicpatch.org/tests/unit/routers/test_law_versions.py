@@ -34,6 +34,13 @@ def _contributor():
     )
 
 
+def _maintainer():
+    return Identity(
+        type="session", provider="github", provider_user_id="u5",
+        email="m@x.com", role=UserRole.MAINTAINERS, user_id="user-555",
+    )
+
+
 def _service_key():
     return Identity(type="service_api_key", provider="system", provider_user_id="service_api_key", email=None)
 
@@ -65,8 +72,10 @@ def test_html_is_422_and_an_unknown_law_404(client):
     assert _post(client, _service_key, raises=UnknownLaw("law-1"))[0].status_code == 404
 
 
-def test_the_team_reads_a_version_back_and_a_missing_one_is_404(client):
+def test_a_maintainer_reads_a_version_back_a_contributor_may_not_and_a_missing_one_is_404(client):
     client.app.dependency_overrides[get_optional_user] = _contributor
+    assert client.get("/law_versions/row-1").status_code == 403
+    client.app.dependency_overrides[get_optional_user] = _maintainer
     found = LawVersionText(version=_PAGE, text="§ 1.")
     with patch.object(law_versions_service, "read_law_version", new=AsyncMock(return_value=found)):
         assert client.get("/law_versions/row-1").json() == {"data": {**_PAGE.model_dump(mode="json"), "text": "§ 1."}}

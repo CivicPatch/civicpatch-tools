@@ -1,0 +1,74 @@
+{% extends "layouts/base.html" %} {% block title %}{{ page.title }} —
+CivicPatch{% endblock %} {% block scripts %}
+<script type="module" src="{{ vite_asset('assets/index.js') }}"></script>
+{% endblock %} {% block styles %}<link rel="stylesheet" href="{{ url_for('frontend', path='/css/blog.css') }}">{% for href in vite_css('assets/index.js')
+%}<link rel="stylesheet" href="{{ href }}" />{% endfor %}{% endblock %}
+{% block header %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% endblock %}
+{% block content %}
+<div class="blog-post law-page page-content" data-layout="mux">
+  <header class="blog-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      {% for crumb in page.breadcrumb %}
+      {% if loop.last %}<span aria-current="page">{{ crumb.label }}</span>{% else %}<a href="{{ crumb.href }}">{{ crumb.label }}</a>
+      <span aria-hidden="true">/</span>{% endif %}
+      {% endfor %}
+    </nav>
+    <h1 class="page-head__title">{{ page.title }}</h1>
+    <div class="blog-post__meta">
+      <span>{{ page.meta }}</span>
+      {% if page.source %}
+      <a href="{{ page.source.href }}" target="_blank" rel="noopener noreferrer" class="blog-post__discuss">
+        {{ page.source.label }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </a>
+      {% endif %}
+    </div>
+  </header>
+  <div class="sectioned">
+  {% if page.parts %}
+  <aside class="sectioned__rail blog-post__toc">
+    <section class="rail-section">
+      <details class="blog-post__toc-mobile" open>
+        <summary class="blog-post__toc-label rail-filters__label">parts</summary>
+        <nav aria-label="Parts of {{ page.breadcrumb[-2].label }}">
+          <ul>
+            {% for entry in page.parts %}
+            <li><a href="{{ entry.link.href }}"{% if entry.current %} class="blog-post__toc-link--active" aria-current="page"{% endif %}>{{ entry.link.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+      </details>
+    </section>
+  </aside>
+  {% elif page.text and page.text.toc_html %}
+  <aside class="sectioned__rail blog-post__toc">
+    <section class="rail-section">
+      <details class="blog-post__toc-mobile" open>
+        <summary class="blog-post__toc-label rail-filters__label">on this page</summary>
+        <nav aria-label="On this page">{{ page.text.toc_html | safe }}</nav>
+      </details>
+    </section>
+  </aside>
+  {% endif %}
+  <div class="secbody">
+  <div class="blog-post__body" id="law-text">
+    {% if page.contents %}
+    <ol>
+      {% for link in page.contents %}<li><a href="{{ link.href }}">{{ link.label }}</a></li>
+      {% endfor %}
+    </ol>
+    {% elif page.text %}
+    {{ page.text.body_html | safe }}
+    {% else %}
+    <p>No text stored yet.</p>
+    {% endif %}
+    {% if page.previous or page.next %}
+    <nav class="law-page__pager" aria-label="Previous and next part">
+      {% if page.previous %}<a href="{{ page.previous.href }}">&lt; {{ page.previous.label }}</a>{% else %}<span></span>{% endif %}
+      {% if page.next %}<a href="{{ page.next.href }}">{{ page.next.label }} &gt;</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+  </div>
+  </div>
+</div>
+{% endblock %}

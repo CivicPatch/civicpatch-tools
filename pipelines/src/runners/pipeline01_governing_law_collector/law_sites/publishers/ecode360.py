@@ -1,7 +1,9 @@
 """eCode360 (General Code): a code's chapters come from its JSON table of contents, each read as its print page,
-since the ordinary page is mostly a cookie banner. The print page's header is dropped when read: it carries today's
-date, which would change the text's hash every day."""
+since the ordinary page is mostly a cookie banner. A print page saved as a law (a charter that is the code's chapter
+C) is the whole law. The print page's header is dropped when read: it carries today's date, which would change the
+text's hash every day."""
 
+import re
 from typing import List, Optional
 from urllib.parse import urlparse
 
@@ -13,7 +15,7 @@ from pydantic import BaseModel
 from utils.page_links import PageLink
 
 from ...parts import one_per_url
-from ..answers import Answer, LawSite, NotContents, Parts
+from ..answers import Answer, LawSite, NotContents, Parts, WholeLaw
 
 HOST = "ecode360.com"
 PRINT_PATH = "/print/"
@@ -21,6 +23,8 @@ CONTENT_ID = "content"
 HEADER_CLASS = "printHeader"
 _CHAPTER = "chapter"
 _RESERVED = "(Reserved)"
+# Workaround: its headings open on a line of their own ("<h2>\n  <a ...>Title</a>"), which reads as an empty heading and a stray line.
+_TITLE_ON_THE_NEXT_LINE = re.compile(r"^(#{1,6})[ \t]*\n[ \t]*(?=\S)", re.MULTILINE)
 
 
 class TocNode(BaseModel):
@@ -37,12 +41,14 @@ def code_of(url: str) -> str:
 
 def contents_url(url: str) -> str:
     code = code_of(url)
-    if not code:
+    if not code or is_print_page(url):
         return url
     return f"https://{HOST}/toc/{code}"
 
 
 def answer(url: str, listing: FetchedPage) -> Answer:
+    if is_print_page(url):
+        return WholeLaw()
     code = code_of(url)
     if not code:
         return NotContents(why="an eCode360 url naming no code")
@@ -75,7 +81,12 @@ def print_page_to_markdown(body: bytes) -> str:
     for header in soup.find_all(class_=HEADER_CLASS):
         header.decompose()
     content = soup.find(id=CONTENT_ID)
-    return html.to_markdown(f"<html><body>{content}</body></html>".encode() if content else body)
+    page = f"<html><body>{content}</body></html>".encode() if content else body
+    return joined_headings(html.to_markdown(page))
+
+
+def joined_headings(markdown: str) -> str:
+    return _TITLE_ON_THE_NEXT_LINE.sub(r"\1 ", markdown)
 
 
 # A web page, read the way this site's print page needs.

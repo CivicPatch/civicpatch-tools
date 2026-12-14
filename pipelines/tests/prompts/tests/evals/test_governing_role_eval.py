@@ -21,7 +21,7 @@ import pytest
 import yaml
 
 import services.open_router.llm as open_router_llm
-import services.open_router.prompts as open_router_prompts
+import services.open_router.governing_law_prompts as governing_law_prompts
 from eval_utils import gather_capped, law_as_read, record_history, record_run, write_pass_fail_report
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.schemas import FilledBy, PresidingAnswer, RoleAnswer
@@ -82,14 +82,14 @@ async def ask(case: dict, role: dict, rejected_quotes: list[str]) -> RoleAnswer 
     """None when the call still failed after `run_prompt`'s retries, scored wrong, as EXTRACT
     leaves such a role unanswered. A re-ask carries the quotes that did not support a post."""
     if rejected_quotes:
-        question = open_router_prompts.governing_role_question_again(role["role_label"], role["organization_name"], rejected_quotes)
+        question = governing_law_prompts.governing_role_question_again(role["role_label"], role["organization_name"], role["names"], rejected_quotes)
     else:
-        question = open_router_prompts.governing_role_question(role["role_label"], role["organization_name"])
+        question = governing_law_prompts.governing_role_question(role["role_label"], role["organization_name"], role["names"])
     try:
         response = await open_router_llm.run_prompt(
             _EVAL_RUN_ID,
             _LOG_JURISDICTION,
-            open_router_prompts.governing_law_reader_prompt(),
+            governing_law_prompts.governing_law_reader_prompt(),
             prompt_name="governing_role",
             response_schema=RoleAnswer,
             content=f"{case['law']}\n\n{question}",
@@ -143,12 +143,12 @@ async def _result(case: dict, role: dict, first_round: list[RoleAnswer | None]) 
 
 
 async def ask_presiding(case: dict, roles: list[dict]) -> PresidingAnswer | None:
-    question = open_router_prompts.governing_presiding_question(roles[0]["organization_name"], [(role["role_id"], role["names"]) for role in roles])
+    question = governing_law_prompts.governing_presiding_question(roles[0]["organization_name"], [(role["role_id"], role["names"]) for role in roles])
     try:
         response = await open_router_llm.run_prompt(
             _EVAL_RUN_ID,
             _LOG_JURISDICTION,
-            open_router_prompts.governing_law_reader_prompt(),
+            governing_law_prompts.governing_law_reader_prompt(),
             prompt_name="governing_presiding",
             response_schema=PresidingAnswer,
             content=f"{case['law']}\n\n{question}",
@@ -220,7 +220,7 @@ def _write_report(results_by_case: dict[str, list[dict]], elapsed_seconds: float
         "total_cost_usd": float(cost_utils.sum_cost(all_costs)),
     }
     os.makedirs(EVALS_DIR, exist_ok=True)
-    run = record_run(EVALS_DIR, open_router_prompts.governing_law_reader_prompt())
+    run = record_run(EVALS_DIR, governing_law_prompts.governing_law_reader_prompt())
     record_history(
         EVALS_DIR,
         MODEL_NAME,

@@ -20,10 +20,7 @@
     label: Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: At the annual meeting there shall be elected, by ballot if called for by
-      three voters, a Clerk, a Treasurer, a Chief Engineer, First and Second Assistant
-      Engineers, a Collector, and five trustees, who shall serve until their successors
-      are elected.
+    quote: there shall be elected, by ballot if called for by three voters, a Clerk
 - role_id: treasurer
   expected: elected_by_voters
   presiding: false
@@ -45,9 +42,7 @@
     label: Treasurer
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: At the annual meeting there shall be elected, by ballot if called for by
-      three voters, a Clerk, a Treasurer, a Chief Engineer, First and Second Assistant
-      Engineers, a Collector, and five trustees
+    quote: a Treasurer
 - role_id: member
   expected: elected_by_voters
   presiding: false
@@ -64,16 +59,14 @@
     maximum_memberships: 5
     quote: At the annual meeting there shall be elected, by ballot if called for by
       three voters, a Clerk, a Treasurer, a Chief Engineer, First and Second Assistant
-      Engineers, a Collector, and five trustees, who shall serve until their successors
-      are elected.
+      Engineers, a Collector, and five trustees
   - established: true
-    label: trustee
+    label: trustees
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: At the annual meeting there shall be elected, by ballot if called for by
       three voters, a Clerk, a Treasurer, a Chief Engineer, First and Second Assistant
-      Engineers, a Collector, and five trustees, who shall serve until their successors
-      are elected.
+      Engineers, a Collector, and five trustees
 - role_id: commission-president
   expected: probably_not_established
   presiding: true
@@ -198,12 +191,33 @@
   expected: probably_not_established
   presiding: true
   right: true
-  rounds: 1
+  rounds: 3
   each_right:
   - true
   - true
-  agreed: true
+  agreed: false
   answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: true
+    label: Senior Trustee
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: The Senior Trustee shall act as President if the President is absent at
+      the annual meeting or any meeting of the trustees.
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
   - established: false
     label: ''
     filled_by: not_stated

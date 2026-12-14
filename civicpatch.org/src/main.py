@@ -13,6 +13,7 @@ import routers.api.connected_apps as connected_apps_router
 import routers.api.blog as api_blog_router
 import routers.api.activity as api_activity_router
 import routers.activity_feed as activity_feed_router
+import routers.law_pages as law_pages_router
 import routers.api.coverage as api_coverage_router
 import routers.api.data as api_data_router
 import routers.api.elections as api_elections_router
@@ -508,6 +509,8 @@ app.include_router(oauth_consent_router.get_router(templates))
 
 # Public: see README's Permissions.
 app.include_router(activity_feed_router.get_router())
+# Constraint: registered ahead of the jurisdiction pages' catch-all.
+app.include_router(law_pages_router.get_router(templates))
 
 # Must be last: contains a /{path:path} catch-all for jurisdiction pages
 app.include_router(frontend_router(templates))

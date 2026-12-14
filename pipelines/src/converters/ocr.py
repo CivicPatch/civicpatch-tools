@@ -1,5 +1,5 @@
 """A scanned PDF's text, read off its pages: what `pdf` cannot give when the file carries photos of its pages.
-RapidOCR, chosen by measurement (`.docs/2026-11-23-research-ocr-for-scanned-charters.md`)."""
+RapidOCR, chosen by measurement."""
 
 import re
 from functools import lru_cache

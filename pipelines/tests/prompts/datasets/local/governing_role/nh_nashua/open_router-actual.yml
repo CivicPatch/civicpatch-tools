@@ -1,0 +1,313 @@
+- role_id: member
+  expected: elected_by_voters
+  presiding: false
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: true
+    label: alderman
+    filled_by: elected_by_voters
+    maximum_memberships: 15
+    quote: The board of aldermen shall consist of fifteen aldermen, sitting and acting
+      together as a single body. The mayor and six aldermen shall be chosen by the
+      qualified voters of the city at large, voting in their respective wards, and
+      the other nine aldermen shall be elected, one from each ward, by the qualified
+      voters thereof.
+  - established: true
+    label: alderman
+    filled_by: elected_by_voters
+    maximum_memberships: 15
+    quote: The board of aldermen shall consist of fifteen aldermen, sitting and acting
+      together as a single body. The mayor and six aldermen shall be chosen by the
+      qualified voters of the city at large, voting in their respective wards, and
+      the other nine aldermen shall be elected, one from each ward, by the qualified
+      voters thereof.
+- role_id: mayor
+  expected: elected_by_voters
+  presiding: false
+  right: true
+  rounds: 1
+  each_right:
+  - false
+  - true
+  agreed: true
+  answers:
+  - established: true
+    label: mayor
+    filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: The mayor ... shall be chosen by the qualified voters of the city at large,
+      voting in their respective wards.
+  - established: true
+    label: mayor
+    filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: a principal officer to be called the mayor
+- role_id: vice-mayor
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: assistant-mayor
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: mayor-pro-tempore
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: deputy-mayor-pro-tempore
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: president
+  expected: elected_by_members
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: true
+    label: president
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: The board of aldermen shall choose one of its own members, an alderman-at-large,
+      as president, who shall be its presiding officer.
+  - established: true
+    label: President
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: The board of aldermen shall choose one of its own members, an alderman-at-large,
+      as president, who shall be its presiding officer.
+- role_id: vice-president
+  expected: probably_not_established
+  presiding: true
+  right: false
+  rounds: 1
+  each_right:
+  - false
+  - false
+  agreed: true
+  answers:
+  - established: true
+    label: Vice President
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: The Board of Aldermen shall choose one of its own Aldermen at large as
+      Vice President.
+  - established: true
+    label: Vice President
+    filled_by: elected_by_members
+    maximum_memberships: 1
+    quote: The Board of Aldermen shall choose one of its own Aldermen at large as
+      Vice President.
+- role_id: council-president-pro-tem
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: deputy-council-president
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: president-pro-tempore
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: chair
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: vice-chair
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: chair-pro-tem
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+- role_id: deputy-supervisor
+  expected: probably_not_established
+  presiding: true
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''
+  - established: false
+    label: ''
+    filled_by: not_stated
+    maximum_memberships: null
+    quote: ''

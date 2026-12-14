@@ -11,15 +11,17 @@
   - established: true
     label: Trustee
     filled_by: elected_by_voters
-    maximum_memberships: 5
-    quote: the corporation shall elect a presiding officer, a clerk, five trustees,
-      a treasurer, and a collector of taxes
+    maximum_memberships: 3
+    quote: At such meeting, or at an adjournment thereof, the corporation shall elect
+      a presiding officer, a clerk, five trustees, a treasurer, and a collector of
+      taxes
   - established: true
     label: Trustee
     filled_by: elected_by_voters
     maximum_memberships: 3
     quote: At each annual meeting the Village shall elect, by ballot if called for
-      by three legal voters, the following officers. One Trustee;
+      by three legal voters, the following officers. One Trustee; one Auditor, a President,
+      a Clerk, and a Treasurer.
 - role_id: president
   expected: elected_by_voters
   presiding: false
@@ -33,7 +35,7 @@
   - established: true
     label: President
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: At each annual meeting the Village shall elect, by ballot if called for
       by three legal voters, the following officers. One Trustee; one Auditor, a President,
       a Clerk, and a Treasurer.
@@ -41,7 +43,9 @@
     label: President
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: the Village shall elect ... a President
+    quote: At each annual meeting the Village shall elect, by ballot if called for
+      by three legal voters, the following officers. One Trustee; one Auditor, a President,
+      a Clerk, and a Treasurer.
 - role_id: chair
   expected: elected_by_members
   presiding: true
@@ -49,8 +53,8 @@
   rounds: 1
   each_right:
   - true
-  - true
-  agreed: true
+  - false
+  agreed: false
   answers:
   - established: true
     label: Chairman
@@ -60,7 +64,7 @@
       the Board, a Chairman
   - established: true
     label: Chairman
-    filled_by: elected_by_members
+    filled_by: appointed
     maximum_memberships: 1
     quote: The Trustees shall immediately after the annual meeting appoint from among
       the Board, a Chairman

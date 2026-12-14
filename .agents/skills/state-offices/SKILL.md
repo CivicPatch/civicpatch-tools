@@ -46,7 +46,7 @@ Cite the statute or charter section for each organization and role in the config
 ## Step 1: Research the law
 
 List an office only if a statute or charter states it; nothing from memory or another state.
-Research goes to `.docs/YYYY-MM-DD-research-<state>-<subject>.md`, one doc per classification
+Research goes to `plans/research/YYYY-MM-DD-research-<state>-<subject>.md` (never into git), one doc per classification
 (cities, towns, counties) when they are governed differently, each quoting only the relevant
 snippet of a source with a link to its section.
 
@@ -124,7 +124,7 @@ snippet of a source with a link to its section.
 ### Ground truth for about five places
 
 Current officers of a large city, a mid city, a small one, and one county per form, in
-`.docs/YYYY-MM-DD-ground-truth-<state>-<subject>.yml`, in this shape:
+`plans/research/YYYY-MM-DD-ground-truth-<state>-<subject>.yml` (never into git), in this shape:
 
 ```yaml
 towns:

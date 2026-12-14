@@ -82,9 +82,6 @@ Safe to rerun: it only fills in what's missing. It:
    open-data and jurisdictions, and two GitHub Apps. Keys go to `civicpatch.org.env` in the folder
    that holds this repo (not inside it), and setup prints the full path when it finishes.
 
-Keys off disk instead: set `INFISICAL_DOMAIN` and `INFISICAL_PROJECT_ID` in your own mise config,
-`infisical login`, then `mise run setup-github -- --store infisical`.
-
 ### Run
 
 ```sh

@@ -332,7 +332,7 @@ def cost_cap_issue() -> CostCapIssue:
 
 def source_blocked_issue(url: str = "https://law") -> SourceBlockedIssue:
     tried = [TriedUrl(url=url, reason=TriedReason.REFUSED)]
-    return SourceBlockedIssue(data=MissDetail(missing=Missing.CHARTER, tried=tried, skipped_urls=[]))
+    return SourceBlockedIssue(data=MissDetail(missing=Missing.LAW, tried=tried, skipped_urls=[]))
 
 
 def no_roster_found_issue() -> RosterMissIssue:

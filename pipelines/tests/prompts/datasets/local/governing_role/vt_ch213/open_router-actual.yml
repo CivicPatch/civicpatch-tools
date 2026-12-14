@@ -38,17 +38,17 @@
     label: Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The officers of the corporation shall be a Board of three Trustees, a Clerk,
-      a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all of which
-      officers shall be chosen by ballot at each annual meeting of the legal voters
-      of the corporation or at a special meeting as hereafter provided.
+    quote: a Clerk, ... all of which officers shall be chosen by ballot at each annual
+      meeting of the legal voters of the corporation or at a special meeting as hereafter
+      provided.
   - established: true
     label: Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: a Board of three Trustees, a Clerk, a Treasurer, a Collector of Taxes,
-      an Auditor, and a Fire Marshal, all of which officers shall be chosen by ballot
-      at each annual meeting of the legal voters of the corporation
+    quote: The officers of the corporation shall be a Board of three Trustees, a Clerk,
+      a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all of which
+      officers shall be chosen by ballot at each annual meeting of the legal voters
+      of the corporation or at a special meeting as hereafter provided.
 - role_id: treasurer
   expected: elected_by_voters
   presiding: false
@@ -74,7 +74,7 @@
     quote: The officers of the corporation shall be a Board of three Trustees, a Clerk,
       a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all of which
       officers shall be chosen by ballot at each annual meeting of the legal voters
-      of the corporation
+      of the corporation or at a special meeting as hereafter provided.
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

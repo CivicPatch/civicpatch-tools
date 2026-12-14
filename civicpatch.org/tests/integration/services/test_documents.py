@@ -456,7 +456,7 @@ async def test_a_batch_with_a_part_of_a_law_makes_no_link_at_all():
 
 
 _BLOCKED = MissDetail(
-    missing=Missing.CHARTER,
+    missing=Missing.LAW,
     tried=[
         TriedUrl(url=_CHARTER.url, reason=TriedReason.CHALLENGED),
         TriedUrl(url="https://zz.example/charter", reason=TriedReason.NOT_THE_TARGET),
@@ -489,6 +489,17 @@ async def test_a_states_blocked_downloads_list_each_pipelines_urls_that_kept_it_
         [TriedUrl(url=_ROSTER_URL, reason=TriedReason.REFUSED)],
     ]
     assert [saved.id for saved in downloads[0].laws] == [law.id]
+
+
+async def test_a_place_missing_a_kind_of_law_it_must_have_is_listed_with_nothing_that_kept_it_out():
+    run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    missing = MissDetail(missing=Missing.LAW, tried=[], skipped_urls=[], missing_kinds=[LawKind.CHARTER])
+    await issues_db.upsert_issue(run, LawMissIssue(data=missing))
+
+    [download], total = await get_blocked_downloads("zz", limit=10, offset=0)
+
+    assert total == 1
+    assert (download.blocked, download.missing_kinds) == ([], [LawKind.CHARTER])
 
 
 async def test_a_place_blocked_on_several_runs_is_listed_once_with_its_newest_issue():

@@ -15,7 +15,7 @@
     quote: 'The officers elected by the Town at its annual meeting shall be: (1) Five
       Selectboard members.'
   - established: true
-    label: Selectboard member
+    label: Selectboard members
     filled_by: elected_by_voters
     maximum_memberships: 7
     quote: 'The officers elected by the Town at its annual meeting shall be: (1) Five
@@ -33,14 +33,13 @@
   - established: true
     label: Town Manager
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Selectboard shall appoint a Town Manager for an indefinite term
   - established: true
     label: Town Manager
     filled_by: appointed
     maximum_memberships: 1
-    quote: The Selectboard shall appoint a Town Manager for an indefinite term, and
-      upon such conditions as they may determine.
+    quote: The Selectboard shall appoint a Town Manager for an indefinite term
 - role_id: chair
   expected: elected_by_members
   presiding: true

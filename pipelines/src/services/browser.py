@@ -15,14 +15,16 @@ PDF = "pdf"
 REDIRECT_TIMEOUT_MS = 15_000
 
 
-async def open_browser(playwright: Playwright, launch_args: list[str] | None = None) -> BrowserContext:
-    """Chrome, headed, with its own user agent: announcing CivicPatchBot got whole sites refused."""
+async def open_browser(
+    playwright: Playwright, launch_args: list[str] | None = None, user_agent: str | None = None
+) -> BrowserContext:
     return await playwright.chromium.launch_persistent_context(
         user_data_dir="",
         channel="chrome",
         headless=False,
         no_viewport=True,
         args=launch_args or [],
+        user_agent=user_agent,
     )
 
 

@@ -9,11 +9,11 @@
   agreed: true
   answers:
   - established: true
-    label: Select Board member
+    label: Select Board members
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: five Select Board members elected from the Town at large at a duly warned
-      annual town meeting
+    quote: The elective officers of the Town shall be five Select Board members elected
+      from the Town at large at a duly warned annual town meeting
   - established: true
     label: Select Board members
     filled_by: elected_by_voters
@@ -48,7 +48,7 @@
   right: true
   rounds: 1
   each_right:
-  - true
+  - false
   - true
   agreed: true
   answers:
@@ -58,12 +58,14 @@
     maximum_memberships: 1
     quote: The elective officers of the Town shall be five Select Board members elected
       from the Town at large at a duly warned annual town meeting; a Town Clerk; a
-      Treasurer; and a Moderator
+      Treasurer; and a Moderator.
   - established: true
     label: Town Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: a Town Clerk
+    quote: The elective officers of the Town shall be five Select Board members elected
+      from the Town at large at a duly warned annual town meeting; a Town Clerk; a
+      Treasurer; and a Moderator
 - role_id: treasurer
   expected: elected_by_voters
   presiding: false
@@ -87,8 +89,7 @@
     maximum_memberships: 1
     quote: The elective officers of the Town shall be five Select Board members elected
       from the Town at large at a duly warned annual town meeting; a Town Clerk; a
-      Treasurer; and a Moderator, unless by a majority vote of the Town the Moderator
-      becomes an appointed position.
+      Treasurer; and a Moderator
 - role_id: moderator
   expected: elected_by_voters
   presiding: false
@@ -102,14 +103,16 @@
   - established: true
     label: Moderator
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The elective officers of the Town shall be ... a Moderator
   - established: true
     label: Moderator
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: a Moderator, unless by a majority vote of the Town the Moderator becomes
-      an appointed position.
+    quote: The elective officers of the Town shall be five Select Board members elected
+      from the Town at large at a duly warned annual town meeting; a Town Clerk; a
+      Treasurer; and a Moderator, unless by a majority vote of the Town the Moderator
+      becomes an appointed position.
 - role_id: assessor
   expected: appointed
   presiding: false
@@ -125,7 +128,11 @@
     filled_by: appointed
     maximum_memberships: null
     quote: the Town Manager shall appoint and remove all Town employees, including
-      ... Assessor
+      Chief of the Fire Department, Chief of Police, Director of Public Works, Assistant
+      Town Manager, Finance Director, Zoning Administrator, Assessor, Code Compliance
+      Officer, Health Officer, Parks Director and Tree Warden, Recreation Director,
+      and all other officers and employees as may be required by general law of the
+      State, by this charter, or by the Select Board.
   - established: true
     label: Assessor
     filled_by: appointed

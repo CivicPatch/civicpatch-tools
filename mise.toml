@@ -430,7 +430,7 @@ printf '\\n━━━ Starting civicpatch stack ━━━\\n'
 printf 'Inbucket UI:  http://localhost:54324  (captured OTP emails)\\n'
 printf 'Supabase:     http://localhost:54321\\n'
 printf 'civicpatch:   http://localhost:8000\\n\\n'
-docker compose up --watch
+python3 scripts/infisical_env.py -- docker compose up --watch
 """
 
 [tasks.watch-worker]

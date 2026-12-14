@@ -62,6 +62,8 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
 
     assert tools == {
         "find_jurisdiction",
+        "get_required_laws",
+        "save_required_laws",
         "get_jurisdiction_people",
         "list_roster_comparisons",
         "get_roster_comparison",

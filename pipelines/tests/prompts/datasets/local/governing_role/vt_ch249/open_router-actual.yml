@@ -5,11 +5,11 @@
   rounds: 1
   each_right:
   - true
-  - false
+  - true
   agreed: true
   answers:
   - established: true
-    label: Trustee
+    label: trustees
     filled_by: elected_by_voters
     maximum_memberships: 3
     quote: The officers of said corporation shall be a Board of three trustees, a
@@ -23,7 +23,7 @@
     quote: The officers of said corporation shall be a Board of three trustees, a
       Clerk, a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all
       of which officers shall be chosen by ballot at each annual meeting of the legal
-      voters of said corporation or at a special meeting as hereafter provided.
+      voters of the said corporation
 - role_id: clerk
   expected: elected_by_voters
   presiding: false
@@ -67,15 +67,14 @@
     quote: The officers of said corporation shall be a Board of three trustees, a
       Clerk, a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all
       of which officers shall be chosen by ballot at each annual meeting of the legal
-      voters of the said corporation or at a special meeting as hereafter provided.
+      voters of the said corporation
   - established: true
     label: Treasurer
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The officers of said corporation shall be a Board of three trustees, a
-      Clerk, a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all
+    quote: a Treasurer, a Collector of Taxes, an Auditor, and a Fire Marshal, all
       of which officers shall be chosen by ballot at each annual meeting of the legal
-      voters of the said corporation or at a special meeting as hereafter provided.
+      voters
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

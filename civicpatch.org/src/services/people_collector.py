@@ -214,7 +214,7 @@ async def _ingest_roster(
     )
     # Before the publish decision, not after: these are what `_publish_if_nothing_to_review`
     # asks about, and filing them afterwards meant they never gated anything.
-    issue = run_issue(PipelineRunKind.PEOPLE_COLLECTOR, workflow_context)
+    issue = run_issue(PipelineRunKind.PEOPLE_COLLECTOR, workflow_context, [])
     if issue is not None:
         await upsert_issue(request.pipeline_run_id, issue)
 

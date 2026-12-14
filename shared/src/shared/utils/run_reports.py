@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import List, Optional, Union
 
 from pydantic import BaseModel, TypeAdapter
-from shared.schemas import Law
+from shared.schemas import Law, LawKind
 
 
 class TriedReason(StrEnum):
@@ -49,7 +49,6 @@ class NoDetail(IssueDetail):
 
 
 class Missing(StrEnum):
-    CHARTER = "charter"
     EVERYTHING = "everything"
     # One of the place's laws, or a part of one, could not be collected, while others were.
     LAW = "law"
@@ -64,6 +63,8 @@ class MissDetail(IssueDetail):
     skipped_urls: List[str]
     # The place's laws the run started from: which link or list said what should have been found.
     laws: List[Law] = []
+    # Invariant: empty on issues filed before it existed.
+    missing_kinds: List[LawKind] = []
 
 
 class NavigationFailureReason(StrEnum):
@@ -102,6 +103,7 @@ class GoverningLawReport(BaseModel):
     # A part that failed while its law stored is in `tried` only, for the next run to try again.
     uncollected: List[TriedUrl] = []
     laws: List[Law] = []
+    found_laws: List[Law] = []
 
     @property
     def stored_anything(self) -> bool:

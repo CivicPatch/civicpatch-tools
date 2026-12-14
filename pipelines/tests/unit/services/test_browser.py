@@ -119,3 +119,12 @@ async def test_the_first_urls_challenge_reload_takes_no_second_turn():
 def test_a_pdf_is_known_by_its_content_type(content_type: str, pdf: bool):
     assert shared_browser.is_pdf(content_type) is pdf
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("user_agent", [polite.USER_AGENT, None])
+async def test_the_browser_opens_with_the_user_agent_it_is_given_and_none_keeps_chromes(user_agent: str | None):
+    playwright = _make_playwright_mock(_FIRST)
+
+    await shared_browser.open_browser(playwright, user_agent=user_agent)
+
+    assert playwright.chromium.launch_persistent_context.await_args.kwargs["user_agent"] == user_agent
