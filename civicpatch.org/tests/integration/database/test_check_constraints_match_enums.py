@@ -21,6 +21,7 @@ from database.database import get_pool
 from database.review_sessions import ReviewSessionEntryStatus
 from schemas.claims import ClaimKind, EntityType
 from schemas.common import ApiKeyScope, UserRole
+from schemas.documents import DocumentKind, DocumentTag, ObtainedHow
 from schemas.jurisdiction_pipelines import PipelineOutcome
 from schemas.roster_comparisons import PersonOutcome
 from shared.schemas import GovernmentForm, JurisdictionLevel, RoleAliasStatus, RoleStatus, SelectionMethod
@@ -57,6 +58,9 @@ EXACT = {
     "api_keys_scope_check": ApiKeyScope,
     "source_records_organization_placed_by_check": OrganizationPlacedBy,
     "pipeline_outcomes_outcome_check": PipelineOutcome,
+    "jurisdiction_documents_kind_check": DocumentKind,
+    "jurisdiction_documents_obtained_how_check": ObtainedHow,
+    "document_tags_tag_check": DocumentTag,
 }
 
 # No enum behind it: `active`/`inactive` exists only here and in the SQL that reads it.
