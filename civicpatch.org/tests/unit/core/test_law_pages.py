@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 import pytest
-from core.law_pages import law_page, law_title, neighbours, part_count, part_page, part_title, unlinked
+from core.law_pages import law_page, law_title, neighbours, part_page, part_title, unlinked
 from schemas.law_pages import PageLink, RenderedText
 from shared.schemas import LawKind, LawVersion, SavedLaw
 
@@ -32,11 +32,6 @@ def test_a_law_is_titled_by_its_name_else_its_kind_and_a_part_by_its_name_else_i
     assert part_title(_part(1, "Chapter 1. General Provisions")) == "Chapter 1. General Provisions"
 
 
-def test_one_part_is_singular_and_more_are_plural():
-    assert part_count(1) == "1 part"
-    assert part_count(53) == "53 parts"
-
-
 def test_a_link_into_the_publishers_own_page_keeps_only_its_words():
     markdown = "## [Chapter 1](#8728142)\n\n[A.](8728146#8728146) See [the state](https://nh.gov/rsa) ![seal](seal.png)"
 
@@ -51,20 +46,10 @@ def test_a_part_has_neighbours_but_at_either_end():
     assert neighbours(parts, "part-3") == (parts[1], None)
 
 
-def test_a_law_with_parts_is_its_table_of_contents():
-    page = law_page(_CODE, _PLACE, [_part(1, "Chapter 1"), _part(2)], None, None)
-
-    assert [(link.label, link.href) for link in page.contents] == [("Chapter 1", "/laws/law-1/parts/part-1"), ("Part 2", "/laws/law-1/parts/part-2")]
-    assert page.parts == [] and page.text is None
-    assert page.meta == "Nashua, 2 parts"
-    assert page.source == PageLink(label="ecode360.com", href=_CODE.url)
-    assert [crumb.href for crumb in page.breadcrumb] == ["/", f"{_PLACE.href}#laws", "/laws/law-1"]
-
-
 def test_a_whole_law_is_its_text_with_where_it_was_read():
-    page = law_page(_CODE, _PLACE, [], _version(_CODE.id), _TEXT)
+    page = law_page(_CODE, _PLACE, _version(_CODE.id), _TEXT)
 
-    assert page.text == _TEXT and page.contents == []
+    assert page.text == _TEXT and page.parts == []
     assert page.meta == "Nashua, read 10 dec 2026"
     assert page.source == PageLink(label="ecode360.com", href="https://www.ecode360.com/print/NA2698?guid=1")
 

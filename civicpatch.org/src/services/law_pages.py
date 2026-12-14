@@ -3,8 +3,8 @@ import database.law_versions as law_versions_db
 import database.laws as laws_db
 import lib.cache as cache
 import services.law_versions as law_versions_service
-from core.law_pages import law_page, part_page, unlinked
-from schemas.law_pages import LawPage, PageLink, RenderedText
+from core.law_pages import law_page, part_href, part_page, unlinked
+from schemas.law_pages import LawPage, PageLink, PartRedirect, RenderedText
 from services.blog_sync import render_post_html, sanitize_html
 from shared.schemas import LawVersion, SavedLaw
 
@@ -16,14 +16,15 @@ class UnknownLaw(Exception):
     pass
 
 
-async def get_law_page(law_id: str) -> LawPage:
+async def get_law_page(law_id: str) -> LawPage | PartRedirect:
     law = await laws_db.get_law_by_id(law_id)
     if law is None or law.part_of_law_id is not None:
         raise UnknownLaw(law_id)
     parts = await laws_db.get_parts([law.id])
+    if parts:
+        return PartRedirect(href=part_href(law.id, parts[0].id))
     version = await law_versions_db.get_newest_law_version(law.id)
-    text = None if parts else await _text(version)
-    return law_page(law, await _jurisdiction_link(law), parts, version, text)
+    return law_page(law, await _jurisdiction_link(law), version, await _text(version))
 
 
 async def get_part_page(law_id: str, part_id: str) -> LawPage:

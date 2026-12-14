@@ -27,8 +27,8 @@ export const TEST_CHANGESET_ID = "00000000-0000-0000-eeee-000000000001";
 // A law a maintainer saved on the test jurisdiction, so a reader's laws pane has a row to show.
 export const TEST_LAW_ID = "00000000-0000-0000-1a00-000000000001";
 export const TEST_LAW_URL = "https://e2e-laws.example.gov/code";
-// Contract: jurisdiction-laws.spec.js opens the second of these parts from the code's page.
-const TEST_FIRST_PART_ID = "00000000-0000-0000-1a00-000000000011";
+// Contract: jurisdiction-laws.spec.js opens the code on the first of these parts, then the second.
+export const TEST_FIRST_PART_ID = "00000000-0000-0000-1a00-000000000011";
 export const TEST_SECOND_PART_ID = "00000000-0000-0000-1a00-000000000012";
 // The test place's state, with a statute its laws pane shows read-only.
 export const TEST_STATE_OCDID = "ocd-jurisdiction/country:us/state:nj/government";
