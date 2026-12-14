@@ -55,9 +55,14 @@ export const isWebLink = (url: string): boolean => urlError(url) === null;
 
 export const lawTitle = (law: SavedLaw): string => law.name ?? siteOf(law.url);
 
+// Contract: the route core.law_pages.law_href builds.
+export const lawPageUrl = (lawId: string): string => `/laws/${lawId}`;
+
 const day = (moment: string): string => formatDay(utcDay(new Date(moment)));
 
 const runs = (count: number): string => (count === 1 ? "1 run" : `${count} runs`);
+
+const partCount = (count: number): string => (count === 1 ? "1 part" : `${count} parts`);
 
 // Documents come newest first, so the first linked to the law is the text a run reads.
 export const textOf = (documents: Document[], lawId: string): Document | null =>
@@ -74,7 +79,7 @@ export function lawStatus(read: LawRead | null, text: Document | null): LawStatu
     return { text: `${TRIED_REASON_LABEL[read.failure]}${streak}`, short: true };
   }
   if (!read.last_read_at) return { text: "not read yet", short: false };
-  const parts = read.parts ? `, ${read.parts} parts` : "";
+  const parts = read.parts ? `, ${partCount(read.parts)}` : "";
   return { text: `read ${day(read.last_read_at)}${parts}`, short: false };
 }
 

@@ -11,8 +11,11 @@
  * When I send the code's text from its popup, then remove it
  * Then the upload carries the law's id, kind and how I got it, the row says the text was uploaded,
  * and after removing it the row no longer does
+ * When I follow the code's title, then a part's title
+ * Then the code's page lists its parts, and the part's page opens
  * Given I am signed in without maintainer rights
- * Then I see the state's and the place's laws as text, with no edit or add
+ * Then I see the state's and the place's laws as text, with no edit or add, no link to a law's page,
+ * and each law's source icon
  *
  * Law saves and the first test's documents list are real: the law routes, the documents GET and the e2e
  * database. The second test stubs the documents routes (`page.route`), so a change to the upload's or removal's
@@ -20,7 +23,13 @@
  */
 
 import { test, expect } from "../fixtures/index.js";
-import { TEST_JURISDICTION_OCDID, TEST_LAW_ID, TEST_LAW_URL, TEST_STATE_LAW_URL } from "../fixtures/db.js";
+import {
+  TEST_JURISDICTION_OCDID,
+  TEST_LAW_ID,
+  TEST_LAW_URL,
+  TEST_SECOND_PART_ID,
+  TEST_STATE_LAW_URL,
+} from "../fixtures/db.js";
 
 const CHARTER_URL = "https://e2e-laws.example.gov/charter";
 const NEW_CHARTER_URL = "https://e2e-laws.example.gov/charter-2024";
@@ -114,6 +123,25 @@ test("a maintainer sends a law's text and removes it", async ({ maintainerPage: 
   await expect(code).not.toContainText("text uploaded");
 });
 
+test("a maintainer goes from the laws pane to the code's page and on to a part by links alone", async ({
+  maintainerPage: page,
+}) => {
+  await page.goto(`/${TEST_JURISDICTION_OCDID}`);
+  const laws = page.locator("#laws");
+  await expect(laws.getByRole("link", { name: "Source of E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
+
+  await laws.getByRole("link", { name: "E2E Municipal Code", exact: true }).click();
+
+  await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Municipal Code");
+  await expect(page.locator(".blog-post__meta")).toContainText("2 parts");
+
+  await page.getByRole("link", { name: "E2E Chapter 2" }).click();
+
+  await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}/parts/${TEST_SECOND_PART_ID}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Chapter 2");
+});
+
 async function linesSince(page, since) {
   const response = await page.request.get("/api/v1/activities?per_page=100");
   const body = await response.json();
@@ -132,4 +160,6 @@ test("a signed-in user without maintainer rights reads the laws without controls
   await expect(laws.locator(`a[href="${TEST_STATE_LAW_URL}"]`)).toHaveCount(1);
   await expect(laws.getByRole("button", { name: /^(Edit|Add) / })).toHaveCount(0);
   await expect(laws.locator("form")).toHaveCount(0);
+  await expect(laws.locator('a[href^="/laws/"]')).toHaveCount(0);
+  await expect(laws.getByRole("link", { name: "Source of E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
 });

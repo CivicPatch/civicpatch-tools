@@ -119,6 +119,7 @@ describe("a new link", () => {
 describe("a row's status line", () => {
   it("says when it was read, and its parts", () => {
     expect(lawStatus(read({ parts: 32 }), null)).toEqual({ text: "read 9 dec 2026, 32 parts", short: false });
+    expect(lawStatus(read({ parts: 1 }), null).text).toBe("read 9 dec 2026, 1 part");
     expect(lawStatus(read(), null).text).toBe("read 9 dec 2026");
   });
 
