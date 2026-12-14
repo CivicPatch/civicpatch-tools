@@ -155,37 +155,46 @@ async def test_a_charter_with_no_parts_is_stored_whole_with_its_file_under_its_l
 
 
 @pytest.mark.asyncio
-async def test_statute_parts_are_saved_read_once_a_day_and_a_refused_part_is_tried_with_why():
+async def test_statute_parts_are_saved_read_once_a_day_and_all_stored_once_every_part_is_read():
     pages: Pages = {
         _STATUTES.url: _html(_STATUTES.url, _STATUTE_TEXT + _links(_PARTS)),
         _PARTS[1]: _html(_PARTS[1], _STATUTE_TEXT),
-        _PARTS[2]: RefusedByHost(_PARTS[2], 404),
+        _PARTS[2]: _html(_PARTS[2], _STATUTE_TEXT),
     }
 
     context, api = await _run([_STATUTES], pages, choice="statute", checked={f"part:{_PARTS[0]}": "checked-1"})
 
     assert _listed(api) == [[LawPartLink(url=url, name=f"Chapter {n}") for n, url in enumerate(_PARTS, 1)]]
-    assert [call.args[1] for call in api.store_law_version.await_args_list] == [f"part:{_PARTS[1]}"]
-    assert api.store_law_version.await_args.args[4] == pages[_PARTS[1]].body
-    assert context.data.law_version_ids == ["checked-1", "version-1"]
-    assert context.data.tried == [TriedUrl(url=_PARTS[2], reason=TriedReason.REFUSED)]
-    assert context.data.uncollected == [TriedUrl(url=_STATUTES.url, reason=TriedReason.REFUSED)]
+    assert [call.args[1] for call in api.store_law_version.await_args_list] == [f"part:{_PARTS[1]}", f"part:{_PARTS[2]}"]
+    assert api.store_law_version.await_args_list[0].args[4] == pages[_PARTS[1]].body
+    assert context.data.law_version_ids == ["checked-1", "version-1", "version-2"]
+    assert context.data.tried == []
+    assert context.data.uncollected == []
 
 
+@pytest.mark.parametrize(
+    ("third_part", "reason"),
+    [
+        (RefusedByHost(_PARTS[2], 404), TriedReason.REFUSED),
+        (httpx.HTTPStatusError("404", request=httpx.Request("GET", _PARTS[2]), response=httpx.Response(404)), TriedReason.FAILED),
+    ],
+)
 @pytest.mark.asyncio
-async def test_a_dead_part_beside_stored_ones_is_tried_but_leaves_its_law_collected():
-    dead = httpx.HTTPStatusError("404", request=httpx.Request("GET", _PARTS[2]), response=httpx.Response(404))
+async def test_a_law_a_run_could_not_read_every_part_of_stores_none_and_names_the_law(third_part, reason):
     pages: Pages = {
         _STATUTES.url: _html(_STATUTES.url, _STATUTE_TEXT + _links(_PARTS)),
         _PARTS[0]: _html(_PARTS[0], _STATUTE_TEXT),
         _PARTS[1]: _html(_PARTS[1], _STATUTE_TEXT),
-        _PARTS[2]: dead,
+        _PARTS[2]: third_part,
     }
 
-    context, _ = await _run([_STATUTES], pages, choice="statute")
+    context, api = await _run([_STATUTES], pages, choice="statute")
 
-    assert context.data.tried == [TriedUrl(url=_PARTS[2], reason=TriedReason.FAILED)]
-    assert context.data.uncollected == []
+    assert [part.url for part in _listed(api)[0]] == _PARTS
+    api.store_law_version.assert_not_awaited()
+    assert context.data.law_version_ids == []
+    assert context.data.tried == [TriedUrl(url=_PARTS[2], reason=reason)]
+    assert context.data.uncollected == [TriedUrl(url=_STATUTES.url, reason=reason)]
 
 
 @pytest.mark.asyncio

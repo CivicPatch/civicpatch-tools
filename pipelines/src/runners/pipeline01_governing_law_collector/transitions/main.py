@@ -13,11 +13,12 @@ from converters.page import FetchedPage
 from ..schemas import ReadPage
 from shared.schemas import CollectedLaw, Law, LawDocument, LawPartLink, PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
-from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl
+from shared.utils.run_reports import TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
 from utils.log_utils import PipelineRunLogger
 
 Step = tuple[GoverningLawCollectorContext, GoverningLawCollectorState]
+PartRead = str | ReadPage
 
 
 def _next(context: GoverningLawCollectorContext, **data_updates) -> GoverningLawCollectorContext:
@@ -111,7 +112,7 @@ async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, c
         stored, unread = await _stored_versions(found, context.pipeline_run_id, client, logger)
         stored_ids.extend(stored)
         tried.extend(unread)
-        needs_a_reviewer = law_outcome.uncollected(found.law.url, stored, unread)
+        needs_a_reviewer = law_outcome.uncollected(found.law.url, unread)
         if needs_a_reviewer is not None:
             uncollected.append(needs_a_reviewer)
     return _next(context, law_version_ids=stored_ids, tried=tried, uncollected=uncollected), PipelineRunStatus.SUCCESS
@@ -120,38 +121,42 @@ async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, c
 async def _stored_versions(
     found: LawParts, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger
 ) -> tuple[List[str], List[TriedUrl]]:
-    """The version ids stored for a law, and the parts that could not be read with why. The parts are saved before any
-    is read, so a run stopped by a host still leaves the whole table of contents; a whole law lists none."""
+    """Invariant: the parts are saved before any is read, so a run that stops still leaves the whole table of contents."""
     listed = [LawPartLink(url=link.url, name=parts.part_name(link)) for link in found.part_links]
     saved_parts = await civicpatch_api.save_parts(client, found.law.id, listed, pipeline_run_id)
     if found.whole is not None:
         stored = await _store(client, found.law.id, found.law.url, found.whole, pipeline_run_id)
         return [stored["id"]], []
-    stored_ids: List[str] = []
-    unread: List[TriedUrl] = []
+    reads: List[tuple[SavedLaw, PartRead]] = []
     for part in saved_parts:
-        outcome = await _part_version_id(part, pipeline_run_id, client, logger)
+        outcome = await _read_part(part, client, logger)
         if isinstance(outcome, TriedUrl):
-            unread.append(outcome)
-            # Asking on after a host refused keeps it refusing; a document added for the law stands for all of it.
-            if outcome.reason in BLOCKED_REASONS:
-                break
-        else:
-            stored_ids.append(outcome)
-    return stored_ids, unread
+            # Invariant: a law is stored whole or not at all, so its first unread part ends it.
+            return [], [outcome]
+        reads.append((part, outcome))
+    return await _store_parts(reads, pipeline_run_id, client), []
 
 
-async def _part_version_id(part: SavedLaw, pipeline_run_id: str, client: httpx.AsyncClient, logger: PipelineRunLogger) -> str | TriedUrl:
-    """A part a run checked within a day is taken as it is, else read and stored; why, when it could not be read."""
+async def _read_part(part: SavedLaw, client: httpx.AsyncClient, logger: PipelineRunLogger) -> PartRead | TriedUrl:
+    """Contract: a version cp.org checked within a day (`CHECKED_WITHIN`) stands in for reading the part again."""
     checked = await civicpatch_api.get_checked_law_version(client, part.id)
     if checked is not None:
         return checked["id"]
     try:
-        page = await read.read(part.url, logger)
+        return await read.read(part.url, logger)
     except read.Unread as unread:
         return TriedUrl(url=unread.url, reason=unread.reason)
-    stored = await _store(client, part.id, part.url, page, pipeline_run_id)
-    return stored["id"]
+
+
+async def _store_parts(reads: List[tuple[SavedLaw, PartRead]], pipeline_run_id: str, client: httpx.AsyncClient) -> List[str]:
+    stored_ids: List[str] = []
+    for part, outcome in reads:
+        if isinstance(outcome, str):
+            stored_ids.append(outcome)
+            continue
+        stored = await _store(client, part.id, part.url, outcome, pipeline_run_id)
+        stored_ids.append(stored["id"])
+    return stored_ids
 
 
 async def _store(client: httpx.AsyncClient, law_id: str, source_url: str, read_page: ReadPage, pipeline_run_id: str) -> dict:

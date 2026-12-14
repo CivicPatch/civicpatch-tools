@@ -11,11 +11,11 @@
  * When I send the code's text from its popup, then remove it
  * Then the upload carries the law's id, kind and how I got it, the row says the text was uploaded,
  * and after removing it the row no longer does
- * When I follow the code's title, then a part's title
+ * When I follow the code's kind label, then a part's title
  * Then the code's page lists its parts, and the part's page opens
  * Given I am signed in without maintainer rights
- * Then I see the state's and the place's laws as text, with no edit or add, no link to a law's page,
- * and each law's source icon
+ * Then I see the state's and the place's laws, each linking its source, with no edit or add and no link to a
+ * law's page
  *
  * Law saves and the first test's documents list are real: the law routes, the documents GET and the e2e
  * database. The second test stubs the documents routes (`page.route`), so a change to the upload's or removal's
@@ -128,9 +128,9 @@ test("a maintainer goes from the laws pane to the code's page and on to a part b
 }) => {
   await page.goto(`/${TEST_JURISDICTION_OCDID}`);
   const laws = page.locator("#laws");
-  await expect(laws.getByRole("link", { name: "Source of E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
+  await expect(laws.getByRole("link", { name: "E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
 
-  await laws.getByRole("link", { name: "E2E Municipal Code", exact: true }).click();
+  await laws.getByRole("link", { name: "Code library", exact: true }).click();
 
   await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Municipal Code");
@@ -161,5 +161,5 @@ test("a signed-in user without maintainer rights reads the laws without controls
   await expect(laws.getByRole("button", { name: /^(Edit|Add) / })).toHaveCount(0);
   await expect(laws.locator("form")).toHaveCount(0);
   await expect(laws.locator('a[href^="/laws/"]')).toHaveCount(0);
-  await expect(laws.getByRole("link", { name: "Source of E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
+  await expect(laws.getByRole("link", { name: "E2E Municipal Code" })).toHaveAttribute("href", TEST_LAW_URL);
 });
