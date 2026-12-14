@@ -31,7 +31,7 @@ TERMINAL_PIPELINE_RUN_STATUSES = (
 class PipelineIssueStatus(StrEnum):
     PENDING = "pending"
     RESOLVED = "resolved"
-    # Automatically set on all pending issues when a newer run for the same jurisdiction reaches a terminal state
+    # Contract: set by supersede_earlier_run_issues when a newer run of the pipeline, for the place, produces a result
     SUPERSEDED = "superseded"
 
 

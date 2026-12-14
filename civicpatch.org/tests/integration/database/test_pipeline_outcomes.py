@@ -92,10 +92,12 @@ def _picked(
     issue_types=(),
     step=None,
     name_query=None,
+    jurisdiction_ocdid=None,
 ) -> OutcomeFilter:
     return OutcomeFilter(
         state_code=_STATE,
         name_query=name_query,
+        jurisdiction_ocdid=jurisdiction_ocdid,
         outcomes=frozenset(outcomes),
         running=running,
         pipeline=pipeline,
@@ -295,6 +297,14 @@ async def test_the_name_query_narrows_and_counts_match_the_page():
     await _seed_spread()
     jurisdictions, total = await get_outcome_page(_picked(name_query="ced"), 1, 25)
     assert ([j.jurisdiction_ocdid for j in jurisdictions], total) == ([CEDAR], 1)
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_jurisdiction_pick_lists_only_that_jurisdiction():
+    await _seed_spread()
+    jurisdictions, total = await get_outcome_page(_picked(jurisdiction_ocdid=BIRCH), 1, 25)
+    assert ([j.jurisdiction_ocdid for j in jurisdictions], total) == ([BIRCH], 1)
 
 
 @pytest.mark.integration

@@ -143,11 +143,18 @@ export function userSection(username: string, activityCount: number | null): Sec
   ];
 }
 
-export function jurisdictionSection(jurisdictionPath: string, activityHref: string): SectionNavItem[] {
-  return [
+export function jurisdictionSection(
+  jurisdictionPath: string,
+  activityHref: string,
+  issuesHref: string,
+  permissions: object,
+): SectionNavItem[] {
+  const items: SectionNavItem[] = [
     { label: "details", href: `/${jurisdictionPath}` },
     { label: "activity", href: activityHref },
   ];
+  if (perm(permissions, "can_view_jurisdiction_issues")) items.push({ label: "issues", href: issuesHref });
+  return items;
 }
 
 export function adminSection(permissions: object): SectionNavItem[] {

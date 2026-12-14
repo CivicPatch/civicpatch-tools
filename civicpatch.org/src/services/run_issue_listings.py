@@ -17,6 +17,7 @@ async def get_run_issues_page(
     show_archived: bool,
     pipeline_kind: PipelineRunKind | None,
     cell_filter: OutcomeFilter | None,
+    jurisdiction_ocdid: str | None,
 ) -> tuple[list[RunIssueRow], int]:
     cells = await get_matching_cells(cell_filter) if cell_filter else None
     return await get_pipeline_run_issues_page(
@@ -28,11 +29,18 @@ async def get_run_issues_page(
         show_archived=show_archived,
         pipeline_kind=pipeline_kind,
         cells=cells,
+        jurisdiction_ocdid=jurisdiction_ocdid,
     )
 
 
 async def get_run_issue_counts(
-    *, state_code: str | None, pipeline_kind: PipelineRunKind | None, cell_filter: OutcomeFilter | None
+    *,
+    state_code: str | None,
+    pipeline_kind: PipelineRunKind | None,
+    cell_filter: OutcomeFilter | None,
+    jurisdiction_ocdid: str | None,
 ) -> dict[str, int]:
     cells = await get_matching_cells(cell_filter) if cell_filter else None
-    return await get_pipeline_run_issue_counts(state_code=state_code, pipeline_kind=pipeline_kind, cells=cells)
+    return await get_pipeline_run_issue_counts(
+        state_code=state_code, pipeline_kind=pipeline_kind, cells=cells, jurisdiction_ocdid=jurisdiction_ocdid
+    )

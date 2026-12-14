@@ -17,7 +17,6 @@ from core.pipeline_run_issues import run_issue
 from core.required_laws import missing_kinds, required_kinds
 from database.governing_law import get_jurisdiction_name
 from database.issues import upsert_issue
-from database.law_issues import supersede_earlier_law_issues
 from database.law_versions import get_law_versions, get_newest_law_versions, record_law_versions_read
 from database.pipeline_runs import get_pipeline_run
 from database.required_laws import get_required_laws
@@ -70,8 +69,6 @@ async def _file_issue(kind: PipelineRunKind, pipeline_run_id: str, context: dict
     issue = run_issue(kind, context, required)
     if issue is not None:
         await upsert_issue(pipeline_run_id, issue)
-    if kind == PipelineRunKind.GOVERNING_LAW_COLLECTOR:
-        await supersede_earlier_law_issues(pipeline_run_id)
 
 
 async def _file_law_issue(kind: PipelineRunKind, pipeline_run_id: str, context: dict[str, Any]) -> None:

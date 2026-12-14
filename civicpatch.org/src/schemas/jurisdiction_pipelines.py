@@ -28,6 +28,7 @@ class OutcomeFilter(BaseModel):
 
     state_code: str | None
     name_query: str | None
+    jurisdiction_ocdid: str | None
     outcomes: frozenset[PipelineOutcome]
     running: bool
     pipeline: PipelineRunKind | None

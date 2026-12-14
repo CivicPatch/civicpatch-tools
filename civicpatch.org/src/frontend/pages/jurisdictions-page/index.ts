@@ -9,6 +9,9 @@ import { useOrganizations } from "../../hooks/use-organizations.js";
 import { useJurisdictionRoles } from "../../hooks/use-jurisdiction-roles.js";
 import { jurisdictionOcdidToPath, jurisdictionOcdidToState } from "../../components/ocdid-utils.js";
 import { activityUrl } from "./activity/activity-routes.js";
+import { issuesUrl } from "./issues/issues-routes.js";
+import { renderIssuesRail } from "./issues/issues-rail.js";
+import { useIssueSummary } from "./issues/use-issue-summary.js";
 import { pipelineRunStatusChannel } from "../../schemas/pubsub-channels.js";
 
 import "../../components/panel/panel.css";
@@ -200,6 +203,8 @@ function JurisdictionPage({
   // `is_running`, so this no longer has to know which statuses are terminal.
   const isRunInProgress = pipelineRunStatus?.is_running ?? !!liveEntry;
   const activityHref = activityUrl(jurisdictionOcdidToPath(jurisdiction_ocdid));
+  const issuesHref = issuesUrl(jurisdictionOcdidToPath(jurisdiction_ocdid));
+  const issueSummary = useIssueSummary(jurisdiction_ocdid, !!permissions.can_view_jurisdiction_issues);
 
   const canStartScrape = permissions.can_scrape;
   // The published roster, not the editor's unpublished edits: the intro and rail describe what is live.
@@ -257,7 +262,7 @@ function JurisdictionPage({
       ${isSignedIn
         ? PageLinks(
             "jurisdiction",
-            jurisdictionSection(jurisdictionOcdidToPath(jurisdiction_ocdid), activityHref),
+            jurisdictionSection(jurisdictionOcdidToPath(jurisdiction_ocdid), activityHref, issuesHref, permissions),
             `/${jurisdictionOcdidToPath(jurisdiction_ocdid)}`,
           )
         : nothing}
@@ -265,6 +270,7 @@ function JurisdictionPage({
         ${isSignedIn
           ? renderJurisdictionRail({
               pending: renderPendingReviews(awaitingReview, jurisdiction_ocdid),
+              issues: renderIssuesRail(issueSummary, issuesHref),
               actions: renderJurisdictionActions({
                 name: jurisdictionData?.data?.name,
                 ocdid: jurisdiction_ocdid,

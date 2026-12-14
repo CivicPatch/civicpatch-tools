@@ -47,7 +47,14 @@ async def _clean():
 
 def _running_in(state: str) -> OutcomeFilter:
     return OutcomeFilter(
-        state_code=state, name_query=None, outcomes=frozenset(), running=True, pipeline=None, issue_types=frozenset(), step=None
+        state_code=state,
+        name_query=None,
+        jurisdiction_ocdid=None,
+        outcomes=frozenset(),
+        running=True,
+        pipeline=None,
+        issue_types=frozenset(),
+        step=None,
     )
 
 

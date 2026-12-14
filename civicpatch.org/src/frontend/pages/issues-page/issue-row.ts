@@ -19,6 +19,19 @@ export type RowHandlers = {
   onDismiss: (issue: Issue) => void;
 };
 
+export function JurisdictionCell(issue: Issue) {
+  return html`
+    <td class="issues-page__issue-jurisdictions">
+      ${issue.jurisdictions?.length === 1
+        ? html`
+          <span class="issues-page__state-badge">${issue.jurisdictions[0].state.toLowerCase()}</span>
+          <a href="/${jurisdictionOcdidToPath(issue.jurisdictions[0].jurisdiction_ocdid)}" target="_blank" rel="noopener noreferrer">${issue.jurisdictions[0].name}</a>
+        `
+        : (issue.states || []).map((s) => html`<span class="issues-page__state-badge">${s.toLowerCase()}</span>`)}
+    </td>
+  `;
+}
+
 // Only pending rows are selectable or dismissable — the rest are archive.
 export function IssueRow(issue: Issue, handlers: RowHandlers) {
   const isPending = issue.status === PENDING;
@@ -44,14 +57,6 @@ export function IssueRow(issue: Issue, handlers: RowHandlers) {
           : null}
       </td>
       ${handlers.cells(issue)}
-      <td class="issues-page__issue-jurisdictions">
-        ${issue.jurisdictions?.length === 1
-          ? html`
-            <span class="issues-page__state-badge">${issue.jurisdictions[0].state.toLowerCase()}</span>
-            <a href="/${jurisdictionOcdidToPath(issue.jurisdictions[0].jurisdiction_ocdid)}" target="_blank" rel="noopener noreferrer">${issue.jurisdictions[0].name}</a>
-          `
-          : (issue.states || []).map((s) => html`<span class="issues-page__state-badge">${s.toLowerCase()}</span>`)}
-      </td>
       <td class="issues-page__issue-flag">
         <label class="issues-page__pick issues-page__flag-label">
           <input

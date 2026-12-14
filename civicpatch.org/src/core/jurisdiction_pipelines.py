@@ -34,6 +34,7 @@ def issue_cell_filter(
     return OutcomeFilter(
         state_code=state_code,
         name_query=name_query,
+        jurisdiction_ocdid=None,
         outcomes=frozenset(outcomes),
         running=running,
         pipeline=None,

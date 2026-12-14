@@ -25,11 +25,8 @@ ALLOWED: dict[tuple[str, str], int] = {
     # No refresh: no outcome reads changeset_id.
     ("database/changesets.py", "UPDATE pipeline_runs SET changeset_id"): 1,
     ("database/issues.py", "INSERT INTO pipeline_run_issues"): 1,
-    # supersede_prior_jurisdiction_issues. resolve_issue(s) name the table through sql.Identifier, so the scan
-    # can't see them; they refresh too.
-    ("database/issues.py", "UPDATE pipeline_run_issues"): 1,
-    # supersede_earlier_law_issues.
-    ("database/law_issues.py", "UPDATE pipeline_run_issues"): 1,
+    # Contract: supersede_earlier_run_issues; resolve_issue(s) hide the table in sql.Identifier, and refresh too.
+    ("database/earlier_run_issues.py", "UPDATE pipeline_run_issues"): 1,
 }
 
 

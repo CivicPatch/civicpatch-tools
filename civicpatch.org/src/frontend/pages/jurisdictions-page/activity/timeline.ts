@@ -17,6 +17,7 @@ import "../jurisdiction-page.css";
 import "./timeline.css";
 import "./timeline-entry.ts";
 import { IN_PROGRESS_ANCHOR, activityUrl } from "./activity-routes.js";
+import { issuesUrl } from "../issues/issues-routes.js";
 import { PageLinks, jurisdictionSection } from "../../../components/section-nav/index.js";
 import "../../../components/panel/panel.css";
 import type { InFlightEntry } from "../awaiting-review.js";
@@ -174,7 +175,7 @@ function CivTimeline({ jurisdiction_ocdid, jurisdiction_name }: TimelineProps) {
     <div class="jurisdiction-page page-content" data-layout="mux">
       ${PageLinks(
         "jurisdiction",
-        jurisdictionSection(jurisdictionPath, activityUrl(jurisdictionPath)),
+        jurisdictionSection(jurisdictionPath, activityUrl(jurisdictionPath), issuesUrl(jurisdictionPath), permissions),
         activityUrl(jurisdictionPath),
       )}
       <div class="sectioned">

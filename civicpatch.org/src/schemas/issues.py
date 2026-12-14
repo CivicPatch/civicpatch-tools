@@ -3,7 +3,7 @@ from typing import Literal, Optional, Union
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel
 from shared.utils.issue_types import IssueType
-from shared.utils.statuses import PipelineIssueStatus
+from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
 
 
 class UserReportedDetail(BaseModel):
@@ -38,6 +38,7 @@ class IssueRow(BaseModel):
 
 class RunIssueRow(IssueRow):
     pipeline_run_id: str
+    pipeline_kind: PipelineRunKind
     issue: Issue
 
 

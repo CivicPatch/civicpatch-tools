@@ -1,6 +1,7 @@
 // Mirrors civicpatch.org/src/core/pipeline_run_issues/issue.py and schemas/issues.py.
 import { ISSUE_TYPE } from "./issue-types.js";
 import type { Law, TriedUrl } from "./governing-law.js";
+import type { PipelineKind } from "./pipeline-kinds.js";
 
 export interface LastSeen {
   status: string;
@@ -133,6 +134,7 @@ interface IssueRowFields {
 
 export interface RunIssueRow extends IssueRowFields {
   pipeline_run_id: string;
+  pipeline_kind: PipelineKind;
   issue: RunIssue;
 }
 
