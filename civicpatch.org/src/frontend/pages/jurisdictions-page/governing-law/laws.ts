@@ -60,33 +60,25 @@ const editorId = (kind: LawKind) => `law-edit-${kind}`;
 const readOf = (reads: LawRead[], law: SavedLaw) =>
   reads.find((read) => read.law_id === law.id) ?? null;
 
-function renderSource(law: SavedLaw, title: string) {
-  if (!isWebLink(law.url)) return nothing;
-  return html` <a
-      href=${law.url}
-      target=${SOURCE_LINK_TARGET}
-      title=${law.url}
-      aria-label=${`Source of ${title}`}
-      ><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i
+function renderLink(law: SavedLaw) {
+  if (isWebLink(law.url)) {
+    return html`<a href=${law.url} target=${SOURCE_LINK_TARGET} title=${law.url}
+      >${lawTitle(law)}
+      <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i
     ></a>`;
+  }
+  return html`<span>${law.url}</span>`;
 }
 
-function renderLink(law: SavedLaw, canEdit: boolean) {
-  const title = isWebLink(law.url) ? lawTitle(law) : law.url;
-  const name = canEdit
-    ? html`<a href=${lawPageUrl(law.id)}>${title}</a>`
-    : html`${title}`;
-  return html`<span>${name}${renderSource(law, title)}</span>`;
+function renderKind(kind: LawKind, law: SavedLaw | null, canEdit: boolean) {
+  const label = LAW_KIND_LABEL[kind];
+  if (!law || !canEdit) return html`<span class="governing-law__label">${label}</span>`;
+  return html`<span class="governing-law__label"><a href=${lawPageUrl(law.id)}>${label}</a></span>`;
 }
 
-function renderLaw(
-  law: SavedLaw,
-  read: LawRead | null,
-  text: Document | null,
-  canEdit: boolean,
-) {
+function renderLaw(law: SavedLaw, read: LawRead | null, text: Document | null) {
   const status = lawStatus(read, text);
-  return html`${renderLink(law, canEdit)}<span
+  return html`${renderLink(law)}<span
       class="governing-law__fig ${status.short ? "governing-law__fig--short" : ""}"
       >${status.text}</span
     >`;
@@ -94,9 +86,9 @@ function renderLaw(
 
 function renderStateLaw(law: SavedLaw, reads: LawRead[], canEdit: boolean) {
   return html`<div class="governing-law__row">
-    <span class="governing-law__label">${LAW_KIND_LABEL[law.kind]}</span>
+    ${renderKind(law.kind, law, canEdit)}
     <span class="governing-law__law"
-      >${renderLaw(law, readOf(reads, law), null, canEdit)}</span
+      >${renderLaw(law, readOf(reads, law), null)}</span
     >
     <span></span>
   </div>`;
@@ -273,9 +265,9 @@ function renderSlot(slot: LawSlot, view: LawsView) {
     slot.law && view.documents ? textOf(view.documents, slot.law.id) : null;
   const error = view.errors[slot.kind];
   return html`<div class="governing-law__row">
-    <span class="governing-law__label">${LAW_KIND_LABEL[slot.kind]}</span>
+    ${renderKind(slot.kind, slot.law, view.canEdit)}
     <span class="governing-law__law">
-      ${slot.law ? renderLaw(slot.law, readOf(view.reads, slot.law), text, view.canEdit) : html`<span class="governing-law__fig">none</span>`}
+      ${slot.law ? renderLaw(slot.law, readOf(view.reads, slot.law), text) : html`<span class="governing-law__fig">none</span>`}
       ${error ? html`<span class="governing-law__error" role="alert">${error}</span>` : nothing}
     </span>
     ${view.canEdit ? renderTrigger(slot, view.saving.includes(slot.kind)) : html`<span></span>`}

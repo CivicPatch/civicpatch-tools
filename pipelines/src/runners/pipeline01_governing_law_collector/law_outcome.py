@@ -1,16 +1,11 @@
-"""Whether a law a run tried needs a reviewer: a law with nothing stored does, and so does one a host kept the run
-out of; a part that failed beside stored ones does not, since its url is the publisher's and the next run tries it."""
+"""Invariant: a law is stored whole or not at all, so any part a run could not read puts the law before a reviewer."""
 
 from typing import List, Optional
 
-from shared.utils.run_reports import BLOCKED_REASONS, TriedUrl
+from shared.utils.run_reports import TriedUrl
 
 
-def uncollected(law_url: str, stored_ids: List[str], unread: List[TriedUrl]) -> Optional[TriedUrl]:
-    """`unread` is never empty when nothing is stored: every part is either stored or unread."""
-    for tried in unread:
-        if tried.reason in BLOCKED_REASONS:
-            return TriedUrl(url=law_url, reason=tried.reason)
-    if stored_ids:
+def uncollected(law_url: str, unread: List[TriedUrl]) -> Optional[TriedUrl]:
+    if not unread:
         return None
     return TriedUrl(url=law_url, reason=unread[0].reason)
