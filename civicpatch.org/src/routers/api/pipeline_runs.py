@@ -541,17 +541,23 @@ def get_router(api_key_header):
         outcome: list[PipelineOutcome] = Query([], description="Run issues only: the pipeline's outcome"),
         running: bool = Query(False, description="Run issues only: a run of that pipeline is in flight"),
         q: Optional[str] = Query(None, description="Run issues only: part of a jurisdiction's name"),
+        jurisdiction_ocdid: Optional[str] = Query(None, description="One jurisdiction's issues only"),
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         if kind == PIPELINE_RUN_ISSUES:
             cell_filter = issue_cell_filter(state_code=state_code, name_query=q, outcomes=outcome, running=running)
             counts = await get_run_issue_counts(
-                state_code=state_code, pipeline_kind=pipeline_kind, cell_filter=cell_filter
+                state_code=state_code,
+                pipeline_kind=pipeline_kind,
+                cell_filter=cell_filter,
+                jurisdiction_ocdid=jurisdiction_ocdid,
             )
             return {"data": counts}
-        return {"data": await get_changeset_issue_counts(state_code=state_code)}
+        return {
+            "data": await get_changeset_issue_counts(state_code=state_code, jurisdiction_ocdid=jurisdiction_ocdid)
+        }
 
     @router.get(
         "/issues",
@@ -571,8 +577,9 @@ def get_router(api_key_header):
         outcome: list[PipelineOutcome] = Query([], description="Run issues only: the pipeline's outcome"),
         running: bool = Query(False, description="Run issues only: a run of that pipeline is in flight"),
         q: Optional[str] = Query(None, description="Run issues only: part of a jurisdiction's name"),
+        jurisdiction_ocdid: Optional[str] = Query(None, description="One jurisdiction's issues only"),
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ) -> IssuesPage:
         issue_types = [t.strip() for t in tags.split(",")] if tags else []
@@ -587,10 +594,17 @@ def get_router(api_key_header):
                 show_archived=show_archived,
                 pipeline_kind=pipeline_kind,
                 cell_filter=issue_cell_filter(state_code=state_code, name_query=q, outcomes=outcome, running=running),
+                jurisdiction_ocdid=jurisdiction_ocdid,
             )
             return IssuesPage(data=run_rows, total=total)
         changeset_rows, total = await get_changeset_issues_page(
-            issue_types, page, per_page, sort_desc, state_code=state_code, show_archived=show_archived
+            issue_types,
+            page,
+            per_page,
+            sort_desc,
+            state_code=state_code,
+            show_archived=show_archived,
+            jurisdiction_ocdid=jurisdiction_ocdid,
         )
         return IssuesPage(data=changeset_rows, total=total)
 
@@ -601,7 +615,7 @@ def get_router(api_key_header):
     async def resolve_review_issue_endpoint(
         issue_id: str,
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         issue = await get_issue_by_id(issue_id)
@@ -617,7 +631,7 @@ def get_router(api_key_header):
     async def dismiss_review_issue_endpoint(
         issue_id: str,
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         issue = await get_issue_by_id(issue_id)
@@ -633,7 +647,7 @@ def get_router(api_key_header):
     async def dismiss_review_issues_endpoint(
         request: DismissPipelineIssuesRequest,
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         """Ids already settled are not counted rather than raising: a 404 for one row would
@@ -649,7 +663,7 @@ def get_router(api_key_header):
         issue_id: str,
         request: FlagPipelineIssueRequest,
         _: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         issue = await get_issue_by_id(issue_id)
@@ -665,7 +679,7 @@ def get_router(api_key_header):
     async def get_review_issue_details_endpoint(
         issue_id: str,
         identity: Identity = Depends(
-            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.ADMINS)
+            require_route_access(RouteCategory.TEAM_REQUIRED, UserRole.MAINTAINERS)
         ),
     ):
         issue = await get_issue_by_id(issue_id)
@@ -713,7 +727,7 @@ def get_router(api_key_header):
                         buckets.DEBUG,
                         f"{debug_key_base}/pipeline_run_context.json",
                     )
-                    if debug_key_base
+                    if (debug_key_base and is_admin)
                     else None,
                     "debug_url": storage_service.get_bucket_url(
                         buckets.DEBUG, run_id

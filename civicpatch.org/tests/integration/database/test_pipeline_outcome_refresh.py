@@ -4,14 +4,13 @@ Isolation: sentinel state 'zr'.
 """
 
 import asyncio
-import uuid
 from datetime import timedelta
 
 import pytest
 import pytest_asyncio
 
 from database.database import get_pool
-from database.issues import resolve_issue, resolve_issues, supersede_prior_jurisdiction_issues, upsert_issue
+from database.issues import resolve_issue, resolve_issues, upsert_issue
 from database.pipeline_outcome_refresh import rebuild_pipeline_outcomes, refresh_pipeline_outcomes
 from database.pipeline_runs import expire_stale_pipeline_runs, update_pipeline_run_status
 from schemas.jurisdiction_pipelines import PipelineOutcome
@@ -103,9 +102,10 @@ async def test_resolving_a_page_of_issues_clears_the_warning():
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_newer_scrape_superseding_the_issue_clears_the_warning():
+async def test_a_newer_run_superseding_the_issue_clears_the_warning():
     await _warned_run(PEOPLE)
-    await supersede_prior_jurisdiction_issues(ELM, str(uuid.uuid4()))
+    newer = await factories.start_run(ELM, kind=PEOPLE)
+    await update_pipeline_run_status(newer, PipelineRunStatus.SUCCESS.value)
     assert (await _row(PEOPLE))[0] == PipelineOutcome.OK
 
 

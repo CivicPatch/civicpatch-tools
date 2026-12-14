@@ -21,10 +21,11 @@ from typing import Any
 import shared.utils.id_utils
 from database.changeset_predicates import WORK_IN_FLIGHT
 from database.database import get_pool
+from database.earlier_run_issues import supersede_earlier_run_issues
 from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from psycopg import AsyncCursor, sql
 from shared.utils.issue_types import IssueType
-from shared.utils.statuses import PipelineIssueStatus, PipelineRunKind
+from shared.utils.statuses import PipelineIssueStatus
 from core.pipeline_run_issues.issue import Issue
 from schemas.issues import UserReportedDetail
 
@@ -103,6 +104,7 @@ async def upsert_issue(pipeline_run_id: str, issue: Issue) -> None:
             ),
         )
         await refresh_pipeline_outcomes(cur, [pipeline_run_id])
+    await supersede_earlier_run_issues(pipeline_run_id)
 
 
 async def _run_ids_of_issues(cur: AsyncCursor, issue_ids: list[str]) -> list[str]:
@@ -158,38 +160,6 @@ async def set_issue_flagged(issue_id: str, is_flagged: bool) -> None:
                 ),
                 (is_flagged, issue_id),
             )
-
-
-async def supersede_prior_jurisdiction_issues(
-    jurisdiction_ocdid: str, current_changeset_id: str
-) -> None:
-    """A newer scrape for this jurisdiction settles what older scrapes reported. Only scrapes: only they mint a
-    changeset, and a collector's issue (a charter blocked, the law misread) is about what a scrape cannot see."""
-    pool = await get_pool()
-    async with pool.connection() as conn, conn.cursor() as cur:
-        await cur.execute(
-            """
-            UPDATE pipeline_run_issues
-            SET status = %s, resolved_at = NOW()
-            WHERE status = %s
-              AND pipeline_run_id IN (
-                SELECT run.id FROM pipeline_runs run
-                WHERE run.jurisdiction_ocdid = %s
-                  AND run.kind = %s
-                  AND (run.changeset_id IS NULL OR run.changeset_id::text <> %s)
-              )
-            RETURNING pipeline_run_id::text
-            """,
-            (
-                PipelineIssueStatus.SUPERSEDED,
-                PipelineIssueStatus.PENDING,
-                jurisdiction_ocdid,
-                PipelineRunKind.PEOPLE_COLLECTOR,
-                current_changeset_id,
-            ),
-        )
-        superseded_run_ids = [row[0] for row in await cur.fetchall()]
-        await refresh_pipeline_outcomes(cur, superseded_run_ids)
 
 
 # ── What a reviewer reported ─────────────────────────────────────────────────

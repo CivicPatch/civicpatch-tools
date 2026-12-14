@@ -57,6 +57,13 @@ def test_every_filter_reaches_the_service():
 
 
 @pytest.mark.unit
+def test_a_jurisdiction_pick_reaches_the_service():
+    ocdid = "ocd-jurisdiction/country:us/state:wa/place:buckley/government"
+    picked, _ = _asked(f"/pipeline_runs/by_jurisdiction?jurisdiction_ocdid={ocdid}")
+    assert picked.jurisdiction_ocdid == ocdid
+
+
+@pytest.mark.unit
 def test_running_with_a_step():
     picked, _ = _asked("/pipeline_runs/by_jurisdiction?running=true&pipeline=people_collector&step=CRAWL_PAGE")
     assert (picked.running, picked.step) == (True, "CRAWL_PAGE")

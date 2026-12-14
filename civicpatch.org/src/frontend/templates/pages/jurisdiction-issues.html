@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+{% block scripts %}<script type="module" src="{{ vite_asset('assets/jurisdiction-issues.ts') }}"></script>{% endblock %}
+{% block styles %}{% for href in vite_css('assets/jurisdiction-issues.ts') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endblock %} {% block title %}Issues{% endblock %}
+{% block header %}<civ-navbar user='{{ user | tojson }}'></civ-navbar>{% endblock %}
+{% block content %}
+
+<civ-jurisdiction-issues
+    jurisdiction_ocdid="{{ jurisdiction_ocdid }}"
+    jurisdiction_name="{{ jurisdiction_name }}"
+></civ-jurisdiction-issues>
+{% endblock %}

@@ -122,7 +122,7 @@ async def get_pending_blocked_issues(state: str, limit: int, offset: int) -> tup
 
 
 async def get_pending_law_issue(jurisdiction_ocdid: str) -> PendingLawIssue | None:
-    """The place's newest pending pipeline 1 miss, the only one a run leaves (`supersede_earlier_law_issues`)."""
+    """Contract: the place's newest pending pipeline 1 miss, the only one a run leaves (`supersede_earlier_run_issues`)."""
     kind = PipelineRunKind.GOVERNING_LAW_COLLECTOR
     issue_types = MISS_ISSUE_TYPES[kind]
     pool = await get_pool()

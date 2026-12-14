@@ -68,7 +68,7 @@ async def test_an_issue_on_an_open_changeset_blocks_its_jurisdiction():
 async def test_resolving_the_changeset_unblocks_it_even_with_the_issue_still_open():
     """The bug this replaces. A pending issue on a terminal changeset froze its jurisdiction
     forever: nothing could re-scrape it, so no run could finish, so
-    `supersede_prior_jurisdiction_issues` — which fires only from `finalize_pipeline_run` —
+    the supersede sweep, which fires only when a newer run finishes,
     never cleared the issue. The issue blocked the scrape that would have resolved it.
 
     Measured 2026-09-05: all 15 pending issues in dev sat on terminal changesets, freezing 10
@@ -103,9 +103,8 @@ async def test_a_scrape_settles_older_scrapes_issues_but_not_a_collectors():
     await issues_db.upsert_issue(old_scrape, factories.pipeline_error_issue())
     law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     await issues_db.upsert_issue(law_run, factories.source_blocked_issue())
-    new_changeset = await factories.complete_run(await factories.start_run(_OCDID))
 
-    await issues_db.supersede_prior_jurisdiction_issues(_OCDID, new_changeset)
+    await factories.complete_run(await factories.start_run(_OCDID))
 
     assert await _status_of(old_scrape) == PipelineIssueStatus.SUPERSEDED
     assert await _status_of(law_run) == PipelineIssueStatus.PENDING

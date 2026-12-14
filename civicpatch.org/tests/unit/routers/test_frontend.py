@@ -371,6 +371,45 @@ def test_activity_page_404s_for_a_jurisdiction_that_does_not_exist(permissions_c
     assert response.status_code == 404
 
 
+_ISSUES_PATH = "/ocd-jurisdiction/country:us/state:wa/place:carbonado/government/issues"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("identity", [MAINTAINER, ADMIN])
+def test_a_maintainer_opens_a_jurisdictions_issues_page(permissions_client, identity):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: identity
+    client = TestClient(permissions_client)
+    with patch(
+        "routers.frontend.get_jurisdiction",
+        new_callable=AsyncMock,
+        return_value={"data": {"name": "Carbonado"}},
+    ):
+        response = client.get(_ISSUES_PATH)
+    assert response.status_code == 200
+    assert "civ-jurisdiction-issues" in response.text
+    assert 'jurisdiction_name="Carbonado"' in response.text
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("identity", [None, DEFAULT, CONTRIBUTOR])
+def test_the_issues_page_sends_everyone_below_maintainer_home(permissions_client, identity):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: identity
+    client = TestClient(permissions_client)
+    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value={"data": {}}):
+        response = client.get(_ISSUES_PATH, follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers["location"] == "/"
+
+
+@pytest.mark.unit
+def test_the_issues_page_404s_for_a_jurisdiction_that_does_not_exist(permissions_client):
+    permissions_client.dependency_overrides[get_optional_user] = lambda: MAINTAINER
+    client = TestClient(permissions_client)
+    with patch("routers.frontend.get_jurisdiction", new_callable=AsyncMock, return_value=None):
+        response = client.get(_ISSUES_PATH)
+    assert response.status_code == 404
+
+
 # ── /activity is a section, not a page ────────────────────────────────────────
 # The change log and the cross-state changeset summary are two views of "what has been
 # happening". The bare path was the change log's own URL until the split, so it redirects.

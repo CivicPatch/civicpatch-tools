@@ -73,7 +73,6 @@ async def test_a_final_status_logs_pipeline_run_end_and_survives_the_write_faili
             return_value={"changeset_id": None},
         ),
         patch("services.pipeline_runs.dismiss_changeset", new_callable=AsyncMock),
-        patch("services.pipeline_runs.supersede_prior_jurisdiction_issues", new_callable=AsyncMock),
         patch("services.pipeline_runs.pubsub_service.publish", new_callable=AsyncMock),
         patch(
             "services.pipeline_runs.create_activity_row",
@@ -104,12 +103,8 @@ async def test_a_run_that_ended_without_a_roster_settles_its_request(status, rea
     They settle with different reasons: one gave up, someone stopped the other."""
     with (
         patch("services.pipeline_runs.dismiss_changeset", new_callable=AsyncMock) as dismiss,
-        patch(
-            "services.pipeline_runs.supersede_prior_jurisdiction_issues",
-            new_callable=AsyncMock,
-        ),
     ):
-        await run_lifecycle.finalize_pipeline_run(TEST_CHANGESET_ID, status, TEST_OCDID)
+        await run_lifecycle.finalize_pipeline_run(TEST_CHANGESET_ID, status)
 
     # No user id: a machine giving up, not a person declining. The reason is passed rather
     # than inferred later, because `status` is mutable and a guess could drift.
@@ -124,12 +119,8 @@ async def test_a_run_that_produced_something_is_left_for_review(status):
     had looked at."""
     with (
         patch("services.pipeline_runs.dismiss_changeset", new_callable=AsyncMock) as dismiss,
-        patch(
-            "services.pipeline_runs.supersede_prior_jurisdiction_issues",
-            new_callable=AsyncMock,
-        ),
     ):
-        await run_lifecycle.finalize_pipeline_run(TEST_CHANGESET_ID, status, TEST_OCDID)
+        await run_lifecycle.finalize_pipeline_run(TEST_CHANGESET_ID, status)
 
     dismiss.assert_not_awaited()
 
@@ -138,20 +129,12 @@ async def test_a_run_that_produced_something_is_left_for_review(status):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("status", ["CANCELLED", "ERROR"])
 async def test_a_run_that_minted_nothing_settles_nothing(status):
-    """A run that died before ingest has no proposal to dismiss and replaced nothing, so both
-    branches are skipped rather than matching zero rows. The attempt is still counted — the
-    changesets page reads runs, not only proposals."""
     with (
         patch("services.pipeline_runs.dismiss_changeset", new_callable=AsyncMock) as dismiss,
-        patch(
-            "services.pipeline_runs.supersede_prior_jurisdiction_issues",
-            new_callable=AsyncMock,
-        ) as supersede,
     ):
-        await run_lifecycle.finalize_pipeline_run(None, status, TEST_OCDID)
+        await run_lifecycle.finalize_pipeline_run(None, status)
 
     dismiss.assert_not_awaited()
-    supersede.assert_not_awaited()
 
 
 @pytest.mark.unit

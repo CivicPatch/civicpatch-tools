@@ -18,6 +18,7 @@ export default defineConfig(({ command }) => ({
         issues: "./assets/issues.js",
         jurisdiction: "./assets/jurisdiction.js",
         "jurisdiction-activity": "./assets/jurisdiction-activity.ts",
+        "jurisdiction-issues": "./assets/jurisdiction-issues.ts",
         login: "./assets/login.ts",
         "login-username": "./assets/login-username.ts",
         admin: "./assets/admin.ts",

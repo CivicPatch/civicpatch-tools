@@ -63,7 +63,6 @@ async def test_a_pipeline_1_upload_records_the_law_versions_it_read():
         patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_read,
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()),
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()),
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
@@ -71,7 +70,7 @@ async def test_a_pipeline_1_upload_records_the_law_versions_it_read():
 
 
 @pytest.mark.asyncio
-async def test_a_clean_pipeline_1_run_settles_the_places_earlier_law_issues():
+async def test_a_clean_pipeline_1_run_files_no_issue():
     zip_path, temp_dir = _upload({"law_version_ids": ["v1"]})
 
     with (
@@ -79,25 +78,10 @@ async def test_a_clean_pipeline_1_run_settles_the_places_earlier_law_issues():
         patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()) as supersede,
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
     upsert.assert_not_awaited()
-    supersede.assert_awaited_once_with(_RUN_ID)
-
-
-@pytest.mark.asyncio
-async def test_a_pipeline_2_run_settles_no_law_issues():
-    zip_path, temp_dir = _upload({"input_hash": "7c21", "stopped_at_cost_cap": False})
-
-    with (
-        patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()) as supersede,
-    ):
-        await handle_pipeline_run_submission(PipelineRunKind.ORGANIZATIONS_COLLECTOR, _RUN_ID, zip_path, temp_dir)
-
-    supersede.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -124,7 +108,6 @@ async def test_a_pipeline_1_run_whose_reads_cannot_be_recorded_still_records_its
         patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
         patch(f"{MODULE}._versions_to_record", new=AsyncMock(side_effect=RuntimeError("db down"))),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()),
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
@@ -140,7 +123,6 @@ async def test_a_pipeline_1_run_that_found_a_law_saves_it_on_its_place():
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
         patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()),
         patch(f"{MODULE}._run_jurisdiction", new=AsyncMock(return_value="ocd-jurisdiction/x")),
         patch(f"{MODULE}.laws_service.add_found_laws", new=AsyncMock(return_value=[])) as add,
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()),
@@ -160,24 +142,24 @@ async def test_a_pipeline_1_run_whose_required_laws_could_not_be_read_still_file
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
         patch(f"{MODULE}._required_kinds", new=AsyncMock(side_effect=RuntimeError("db down"))),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock()) as supersede,
         patch(f"{MODULE}._versions_to_record", new=AsyncMock(return_value=[])),
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
     [_, issue] = upsert.await_args.args
     assert issue.data.missing_kinds == []
-    supersede.assert_awaited_once()
 
 
 @pytest.mark.asyncio
 async def test_a_pipeline_1_run_whose_issue_could_not_be_filed_still_records_its_law_versions():
-    zip_path, temp_dir = _upload({"law_version_ids": ["v1"]})
+    refused = [{"url": "https://x.gov/c", "reason": "refused"}]
+    zip_path, temp_dir = _upload({"law_version_ids": ["v1"], "tried": refused, "uncollected": refused})
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
         patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
-        patch(f"{MODULE}.supersede_earlier_law_issues", new=AsyncMock(side_effect=RuntimeError("db down"))),
+        patch(f"{MODULE}.upsert_issue", new=AsyncMock(side_effect=RuntimeError("db down"))),
+        patch(f"{MODULE}._versions_to_record", new=AsyncMock(return_value=["v1"])),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_versions,
     ):
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)

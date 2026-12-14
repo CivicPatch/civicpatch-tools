@@ -26,6 +26,7 @@ def get_router() -> APIRouter:
         *,
         state_code: Optional[str] = None,
         q: Optional[str] = Query(None, description="Part of a jurisdiction's name"),
+        jurisdiction_ocdid: Optional[str] = Query(None, description="One jurisdiction only"),
         outcome: list[PipelineOutcome] = Query([], description="None picks every outcome"),
         running: bool = Query(False, description="Only runs in flight; overrides outcome and issue_type"),
         pipeline: Optional[PipelineRunKind] = None,
@@ -38,6 +39,7 @@ def get_router() -> APIRouter:
         picked = OutcomeFilter(
             state_code=state_code,
             name_query=q,
+            jurisdiction_ocdid=jurisdiction_ocdid,
             outcomes=frozenset(outcome),
             running=running,
             pipeline=pipeline,

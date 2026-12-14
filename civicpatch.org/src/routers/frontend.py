@@ -77,6 +77,8 @@ def build_permissions(identity: Optional[Identity]) -> dict:
         "can_view_reviews_page": has_at_least(role, UserRole.DEFAULT),
         "can_view_issues_page": has_at_least(role, UserRole.ADMINS),
         "can_view_activity_page": has_at_least(role, UserRole.DEFAULT),
+        # Contract: the same gate as the /api/v1/pipeline_runs/issues routes behind the page.
+        "can_view_jurisdiction_issues": has_at_least(role, UserRole.MAINTAINERS),
         "can_edit_jurisdiction_data": has_at_least(role, UserRole.MAINTAINERS),
         # No `can_create_post`: it resolved to `has_at_least(role, DEFAULT)`, which is the
         # ladder's floor, and its route is `AUTHENTICATED` — the same condition. It gated
@@ -383,6 +385,29 @@ def get_router(templates: Jinja2Templates) -> APIRouter:
         return templates.TemplateResponse(
             "pages/municipalities.html",
             {"request": request, "user": user, "state": state},
+        )
+
+    @router.get("/{path:path}/issues", response_class=HTMLResponse, include_in_schema=False)
+    async def jurisdiction_issues_page(
+        request: Request,
+        path: str,
+        user: dict = Depends(require_page_permission("can_view_jurisdiction_issues")),
+    ):
+        try:
+            jurisdiction_ocdid = _path_to_jurisdiction_ocdid(path)
+        except ValueError:
+            raise HTTPException(status_code=404, detail="Jurisdiction not found")
+        jurisdiction = await get_jurisdiction(jurisdiction_ocdid)
+        if not jurisdiction:
+            raise HTTPException(status_code=404, detail="Jurisdiction not found")
+        return templates.TemplateResponse(
+            "pages/jurisdiction-issues.html",
+            {
+                "request": request,
+                "jurisdiction_ocdid": jurisdiction_ocdid,
+                "jurisdiction_name": jurisdiction.get("data", {}).get("name", ""),
+                "user": user,
+            },
         )
 
     @router.get("/{path:path}/activity", response_class=HTMLResponse, include_in_schema=False)

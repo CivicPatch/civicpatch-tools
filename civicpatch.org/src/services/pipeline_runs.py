@@ -12,7 +12,7 @@ import lib.pubsub as pubsub_service
 from core.pipeline_run_issues.failures import settled_run_issue
 from core.pipeline_runs import dismissal_for, is_final
 from database.activity import create_activity_row
-from database.issues import supersede_prior_jurisdiction_issues, upsert_issue
+from database.issues import upsert_issue
 from database.pipeline_runs import get_pipeline_run, update_pipeline_run_status
 from database.publications import dismiss_changeset
 from shared.utils.run_reports import ErrorDetail, LastSeen
@@ -21,24 +21,18 @@ from shared.utils.statuses import ActivityType
 logger = logging.getLogger(__name__)
 
 
-async def finalize_pipeline_run(
-    changeset_id: Optional[str], status: str, jurisdiction_ocdid: Optional[str]
-) -> None:
+async def finalize_pipeline_run(changeset_id: Optional[str], status: str) -> None:
     """A run ended. Settle the proposal it minted, if it got that far.
 
     Takes the changeset, not the run: their ids diverged at migration 169, so passing the run's
     matched no row and both branches were silent no-ops.
     """
-    # It minted nothing, so there is nothing to settle and nothing it replaced.
     if changeset_id is None:
         return
 
     reason = dismissal_for(status)
     if reason:
         await dismiss_changeset(changeset_id, reason)
-
-    if jurisdiction_ocdid:
-        await supersede_prior_jurisdiction_issues(jurisdiction_ocdid, changeset_id)
 
 
 async def apply_pipeline_run_status(
@@ -83,7 +77,7 @@ async def apply_pipeline_run_status(
 
     if final:
         changeset_id = pipeline_run.get("changeset_id") if pipeline_run else None
-        await finalize_pipeline_run(changeset_id, status, jurisdiction_ocdid)
+        await finalize_pipeline_run(changeset_id, status)
         if error_type:
             await _file_run_failure(pipeline_run_id, error_type, error_detail, last_seen)
         # Best-effort, its own connection: this settles beside a report that already committed

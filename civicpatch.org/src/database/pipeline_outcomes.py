@@ -82,7 +82,8 @@ def _params(
 
 
 def _filter_params(outcome_filter: OutcomeFilter) -> dict[str, Any]:
-    return _params(state_code=outcome_filter.state_code, name_query=outcome_filter.name_query) | {
+    ocdids = [outcome_filter.jurisdiction_ocdid] if outcome_filter.jurisdiction_ocdid else None
+    return _params(state_code=outcome_filter.state_code, ocdids=ocdids, name_query=outcome_filter.name_query) | {
         "outcomes": [outcome.value for outcome in outcome_filter.outcomes],
         "running": outcome_filter.running,
         "pipeline": outcome_filter.pipeline,

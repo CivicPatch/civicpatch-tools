@@ -3,6 +3,7 @@ import { loginUrl } from "../../components/email-login/after-login-path.js";
 
 export interface JurisdictionRailProps {
   pending: TemplateResult | typeof nothing;
+  issues: TemplateResult | typeof nothing;
   actions: TemplateResult;
   rosterChanges: TemplateResult | typeof nothing;
   isPast: boolean;
@@ -20,7 +21,7 @@ const renderRosterChanges = (rosterChanges: TemplateResult | typeof nothing) =>
 // The page's rail holds what waits on a reviewer, then its actions. Its sibling pages are the page links above.
 export function renderJurisdictionRail(props: JurisdictionRailProps) {
   return html`<div class="sectioned__rail">
-    ${props.pending}
+    ${props.pending} ${props.issues}
     <section class="rail-section">
       <div class="secnav__group">actions</div>
       ${props.actions} ${renderReadOnlyNote(props.isPast)}

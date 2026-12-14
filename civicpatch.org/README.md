@@ -130,6 +130,11 @@ A page the visitor can't view redirects to `/`.
 - Read a law's text: its page `/laws/{id}` (a law with parts lists them, each on `/laws/{id}/parts/{part_id}`)
   and `GET /api/v1/law_versions/{id}`; the service key may read the route too. Hidden from everyone below.
 - Scrape a single jurisdiction; read pipeline run details; resume a paused run.
+- Read, flag and dismiss pipeline issues and reviewers' reports through `/api/v1/pipeline_runs/issues` and its
+  `counts`, `details`, `flag`, `resolve` and `dismiss` routes; `jurisdiction_ocdid` narrows the list and counts
+  to one place. A run's log and debug folder stay with admins.
+- See a jurisdiction's issues on its page `/{ocdid path}/issues`, linked from its details page. Hidden from
+  everyone below.
 - Run a curated-sheet import and publish what it produced. Starting one is paused in the UI;
   `POST /api/v1/imports` still accepts it.
 - Compare an uploaded roster with civicpatch's (`/api/v1/roster-comparisons`) and read every
@@ -146,7 +151,7 @@ A page the visitor can't view redirects to `/`.
 - Start a governing-law collection, for one jurisdiction or a whole state (API only), and set the
   collectors' cost caps.
 - Cancel a run; read a running run's Temporal state.
-- Moderate the Issues page.
+- The issues pages for every place, `/issues/pipeline` and `/issues/reported`.
 - Change other users' levels; roll back a user's hand-made edits.
 - Open the debug copies of the pages a scrape read.
 - The admin-bus endpoints (`od_sync`, `sheet_sync` and the rest).

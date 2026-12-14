@@ -11,10 +11,10 @@ import database.issues as issues_db
 from core.pipeline_run_issues.issue import RosterMissIssue, SourceBlockedIssue
 from database.database import get_pool
 from database.blocked_downloads import get_pending_law_issue
-from database.law_issues import supersede_earlier_law_issues
+from database.pipeline_runs import update_pipeline_run_status
 from shared.utils.issue_types import IssueType
 from shared.utils.run_reports import MissDetail, Missing, TriedReason, TriedUrl
-from shared.utils.statuses import PipelineRunKind
+from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 from tests.integration import factories
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
@@ -48,19 +48,10 @@ async def _run(ocdid: str = _OCDID, kind: PipelineRunKind = _KIND) -> str:
     return await factories.start_run(ocdid, kind=kind)
 
 
-async def _finish(run_id: str) -> None:
-    pool = await get_pool()
-    async with pool.connection() as conn, conn.cursor() as cur:
-        await cur.execute("UPDATE pipeline_runs SET finished_at = now() WHERE id = %s::uuid", (run_id,))
-        await conn.commit()
-
-
 async def _report(run_id: str, blocked: bool = True) -> None:
-    """A run's report filed as the submission does: its issue, if any, then the place's earlier ones settled."""
-    await _finish(run_id)
+    await update_pipeline_run_status(run_id, PipelineRunStatus.SUCCESS.value)
     if blocked:
         await issues_db.upsert_issue(run_id, SourceBlockedIssue(data=_DETAIL))
-    await supersede_earlier_law_issues(run_id)
 
 
 async def _statuses(*run_ids: str) -> list[str | None]:
@@ -140,7 +131,7 @@ async def test_a_place_a_clean_run_settled_and_another_places_issue_read_as_none
 async def test_an_issue_a_crashed_run_followed_reads_with_no_streak():
     failed, crashed = await _run(), await _run()
     await _report(failed)
-    await _finish(crashed)
+    await update_pipeline_run_status(crashed, PipelineRunStatus.ERROR.value)
 
     issue = await get_pending_law_issue(_OCDID)
 

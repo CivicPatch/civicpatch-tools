@@ -7,7 +7,7 @@ import { Pagination, PER_PAGE_OPTIONS } from "../../components/pagination/index.
 import { usePagerRef } from "../../hooks/use-pager-ref.js";
 import { renderSegmented } from "../../components/segmented/segmented.js";
 import { DANGER_VARIANT } from "../../components/confirm-modal/confirm-modal.js";
-import { IssueRow, PENDING, type Issue } from "./issue-row.js";
+import { IssueRow, JurisdictionCell, PENDING, type Issue } from "./issue-row.js";
 import { SECTIONS } from "./issue-sections.js";
 import { renderInlineDetail } from "../../components/inline-detail/inline-detail.js";
 import { formatIssueType } from "./utils.js";
@@ -90,7 +90,7 @@ function IssuesSection(host: SectionHost) {
   const allSelected = selectable.length > 0 && selected.length === selectable.length;
 
   const rowHandlers = {
-    cells: config.cells,
+    cells: (issue: Issue) => html`${config.cells(issue)}${JurisdictionCell(issue)}`,
     isSelected: (issue: Issue) => selected.includes(issue.id),
     onSelect: (issue: Issue) =>
       setSelected(

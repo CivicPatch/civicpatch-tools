@@ -7,6 +7,7 @@ import database.changesets as changesets_db
 import database.dismissals as dismissals_db
 from database.activity import create_activity_row
 from database.database import get_pool, to_iso
+from database.earlier_run_issues import supersede_earlier_run_issues
 from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from psycopg import sql
 from schemas.pipeline_runs import ExpiredRun, PipelineRun
@@ -313,7 +314,9 @@ async def update_pipeline_run_status(
         applied = cur.rowcount > 0
         if applied:
             await refresh_pipeline_outcomes(cur, [run_id])
-        return applied
+    if applied and status in _TERMINAL:
+        await supersede_earlier_run_issues(run_id)
+    return applied
 
 
 async def expire_stale_pipeline_runs(older_than: timedelta) -> list[ExpiredRun]:

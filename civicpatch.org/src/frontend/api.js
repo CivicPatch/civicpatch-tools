@@ -44,6 +44,28 @@ export const fetchActivityCounts = async ({ who, kinds = [] }) => {
   return res.json();
 };
 
+export const fetchJurisdictionIssueCounts = async ({ jurisdictionOcdid, kind }) => {
+  const params = new URLSearchParams({ jurisdiction_ocdid: jurisdictionOcdid, kind });
+  const res = await fetch(`/api/v1/pipeline_runs/issues/counts?${params}`, { credentials: "include" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+export const fetchJurisdictionIssues = async ({ jurisdictionOcdid, kind, pipelineKind, archived, sort, perPage }) => {
+  const params = new URLSearchParams({
+    jurisdiction_ocdid: jurisdictionOcdid,
+    kind,
+    sort,
+    page: 1,
+    per_page: perPage,
+  });
+  if (pipelineKind) params.set("pipeline_kind", pipelineKind);
+  if (archived) params.set("show_archived", "true");
+  const res = await fetch(`/api/v1/pipeline_runs/issues?${params}`, { credentials: "include" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
 export const fetchJobIssues = async (
   tags,
   page,

@@ -260,6 +260,7 @@ def test_an_issue_row_nests_its_type_and_data_under_issue(client):
         jurisdictions=[],
         changeset_id=None,
         pipeline_run_id="run-1",
+        pipeline_kind=PipelineRunKind.PEOPLE_COLLECTOR,
         issue=ShortfallIssue(data=Shortfall(found=2, expected=5)),
     )
     with patch(
@@ -273,6 +274,107 @@ def test_an_issue_row_nests_its_type_and_data_under_issue(client):
         "issue_type": "fewer_than_expected",
         "data": {"found": 2, "expected": 5, "last_seen": None},
     }
+
+
+@pytest.mark.unit
+def test_a_jurisdiction_pick_reaches_both_issue_listings_and_their_counts(client):
+    ocdid = "ocd-jurisdiction/country:us/state:wa/place:buckley/government"
+    with (
+        patch("routers.api.pipeline_runs.get_run_issues_page", new_callable=AsyncMock, return_value=([], 0)) as runs,
+        patch(
+            "routers.api.pipeline_runs.get_changeset_issues_page", new_callable=AsyncMock, return_value=([], 0)
+        ) as reported,
+        patch("routers.api.pipeline_runs.get_run_issue_counts", new_callable=AsyncMock, return_value={}) as run_counts,
+        patch(
+            "routers.api.pipeline_runs.get_changeset_issue_counts", new_callable=AsyncMock, return_value={}
+        ) as reported_counts,
+    ):
+        client.get("/pipeline_runs/issues", params={"jurisdiction_ocdid": ocdid})
+        client.get("/pipeline_runs/issues", params={"jurisdiction_ocdid": ocdid, "kind": "changeset"})
+        client.get("/pipeline_runs/issues/counts", params={"jurisdiction_ocdid": ocdid})
+        client.get("/pipeline_runs/issues/counts", params={"jurisdiction_ocdid": ocdid, "kind": "changeset"})
+
+    for mock in (runs, reported, run_counts, reported_counts):
+        assert mock.call_args.kwargs["jurisdiction_ocdid"] == ocdid
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("role", [UserRole.MAINTAINERS, UserRole.ADMINS])
+def test_a_maintainer_lists_flags_and_dismisses_issues(role):
+    client = _batch_client()
+    _as(client, role)
+    issue = RunIssueRow(
+        id="issue-1",
+        status=PipelineIssueStatus.PENDING,
+        resolved_at=None,
+        created_at=None,
+        is_flagged=False,
+        states=[],
+        jurisdictions=[],
+        changeset_id=None,
+        pipeline_run_id="run-1",
+        pipeline_kind=PipelineRunKind.PEOPLE_COLLECTOR,
+        issue=ShortfallIssue(data=Shortfall(found=2, expected=5)),
+    )
+    with (
+        patch("routers.api.pipeline_runs.get_run_issues_page", new_callable=AsyncMock, return_value=([], 0)),
+        patch("routers.api.pipeline_runs.get_issue_by_id", new_callable=AsyncMock, return_value=issue),
+        patch("routers.api.pipeline_runs.set_issue_flagged", new_callable=AsyncMock),
+        patch("routers.api.pipeline_runs.resolve_issue", new_callable=AsyncMock) as resolve,
+    ):
+        listed = client.get("/pipeline_runs/issues")
+        flagged = client.patch("/pipeline_runs/issues/issue-1/flag", json={"is_flagged": True})
+        dismissed = client.post("/pipeline_runs/issues/issue-1/dismiss")
+
+    assert (listed.status_code, flagged.status_code, dismissed.status_code) == (200, 200, 200)
+    resolve.assert_awaited_once_with("issue-1")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(("role", "debug_link"), [(UserRole.MAINTAINERS, None), (UserRole.ADMINS, "signed-url")])
+def test_an_issues_debug_links_go_to_admins_only(role, debug_link):
+    client = _batch_client()
+    _as(client, role)
+    issue = RunIssueRow(
+        id="issue-1",
+        status=PipelineIssueStatus.PENDING,
+        resolved_at=None,
+        created_at=None,
+        is_flagged=False,
+        states=[],
+        jurisdictions=[],
+        changeset_id="changeset-1",
+        pipeline_run_id="run-1",
+        pipeline_kind=PipelineRunKind.PEOPLE_COLLECTOR,
+        issue=ShortfallIssue(data=Shortfall(found=2, expected=5)),
+    )
+    changeset = {"changeset_id": "changeset-1", "pipeline_run_id": "run-1", "jurisdiction_ocdid": TEST_OCDID}
+    with (
+        patch("routers.api.pipeline_runs.get_issue_by_id", new_callable=AsyncMock, return_value=issue),
+        patch(
+            "routers.api.pipeline_runs.get_issue_changeset_details", new_callable=AsyncMock, return_value=[changeset]
+        ),
+        patch("routers.api.pipeline_runs.storage_service.get_presigned_url_cached", return_value="signed-url"),
+        patch("routers.api.pipeline_runs.storage_service.get_bucket_url", return_value="signed-url"),
+    ):
+        response = client.get("/pipeline_runs/issues/issue-1/details")
+
+    row = response.json()["data"][0]
+    assert response.status_code == 200
+    assert (row["pipeline_run_log_url"], row["pipeline_run_context_url"], row["debug_url"]) == (debug_link,) * 3
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("role", [UserRole.DEFAULT, UserRole.CONTRIBUTORS])
+def test_issues_are_refused_below_maintainer(role):
+    client = _batch_client()
+    _as(client, role)
+    with patch("routers.api.pipeline_runs.resolve_issue", new_callable=AsyncMock) as resolve:
+        listed = client.get("/pipeline_runs/issues")
+        dismissed = client.post("/pipeline_runs/issues/issue-1/dismiss")
+
+    assert (listed.status_code, dismissed.status_code) == (403, 403)
+    resolve.assert_not_awaited()
 
 
 # ── POST /pipeline_runs/{changeset_id}/cancel ───────────────────────────────────
