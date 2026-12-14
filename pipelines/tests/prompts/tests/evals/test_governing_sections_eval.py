@@ -20,7 +20,7 @@ import pytest
 import yaml
 
 import services.open_router.llm as open_router_llm
-import services.open_router.prompts as open_router_prompts
+import services.open_router.governing_law_prompts as governing_law_prompts
 from eval_utils import record_history, record_run, write_pass_fail_report
 from runners.pipeline02_organizations_collector.schemas import GoverningSectionsResponse
 from utils import cost_utils
@@ -77,7 +77,7 @@ async def run_eval(case: dict) -> dict:
     response = await open_router_llm.run_prompt(
         _EVAL_RUN_ID,
         expected["jurisdiction_ocdid"],
-        open_router_prompts.governing_sections_prompt(),
+        governing_law_prompts.governing_sections_prompt(),
         prompt_name="governing_sections",
         response_schema=GoverningSectionsResponse,
         content=case["headings"],
@@ -103,7 +103,7 @@ def _write_report(results: list[dict], elapsed_seconds: float) -> None:
     kept = sum(result["picked"] for result in results) / max(sum(result["listed"] for result in results), 1)
     by_case = {case["id"]: result for case, result in zip(_eval_cases, results)}
     os.makedirs(EVALS_DIR, exist_ok=True)
-    run = record_run(EVALS_DIR, open_router_prompts.governing_sections_prompt())
+    run = record_run(EVALS_DIR, governing_law_prompts.governing_sections_prompt())
     record_history(
         EVALS_DIR,
         MODEL_NAME,

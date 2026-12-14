@@ -18,7 +18,7 @@ from runners.pipeline02_organizations_collector.schemas import (
 )
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage
 from runners.pipeline02_organizations_collector.transitions.main import choose_form, select_sections
-from services.open_router.prompts import GOVERNMENT_FORM_NOT_SETTLED
+from services.open_router.governing_law_prompts import GOVERNMENT_FORM_NOT_SETTLED
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, LawVersion, RunFormSource
 from shared.utils.government_forms import DerivedOrganization
 from shared.utils.layered_config import ConfigFile, ConfigRole, GovernmentFormConfig, merged_config

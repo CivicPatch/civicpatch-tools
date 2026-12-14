@@ -25,6 +25,11 @@ comparison is done, and the user's requests guide what comes next.
    Otherwise use start_roster_comparison. Never print the key or ask the user for it.
 6. End your reply with the response's markdown, as it is. Use its numbers; never count rows yourself.
 
+A place listed by list_blocked_downloads with a kind in `missing_kinds`, or a url in `not_read`, needs a law's
+link: find the place's own copy or its publisher's, show the user each link, and on their yes save it with
+save_laws. One with `missing: everything` and no `laws` has none saved yet: find its laws the same way. The next
+run reads them.
+
 To send files a pipeline could not download (list_blocked_downloads lists them, a page at a time):
 1. For each place on the page, open its listed url first and get the file the way its publisher allows a person
    to: in the user's own browser, or a file they give you. Search only when the url isn't what the pipeline

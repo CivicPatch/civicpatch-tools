@@ -34,9 +34,9 @@
     label: Councilor
     filled_by: elected_by_voters
     maximum_memberships: 9
-    quote: The Council shall be composed of nine Councilors, one from each ward. ...
-      There shall be elected one Councilor from each ward at each general municipal
-      election.
+    quote: The Council shall be composed of nine Councilors, one from each ward. The
+      term of office of Councilors shall be two years. There shall be elected one
+      Councilor from each ward at each general municipal election.
   - established: true
     label: Councilor
     filled_by: elected_by_voters
@@ -113,15 +113,17 @@
   right: true
   rounds: 1
   each_right:
+  - false
   - true
-  - true
-  agreed: true
+  agreed: false
   answers:
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
+  - established: true
+    label: marshal
+    filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: The mayor, alderpersons, recorder, treasurer, and marshal of a municipal
+      corporation organized under sections 1 to 6, pages 119 to 123, Oregon Laws 1893,
+      shall be elected to two-year terms by the electors of the city.
   - established: false
     label: ''
     filled_by: not_stated
@@ -138,11 +140,12 @@
   agreed: true
   answers:
   - established: true
-    label: President of the Council
+    label: president
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+    quote: At its first meeting after this Charter takes effect and thereafter at
+      its first meeting of each odd-numbered year, the Council by ballot shall elect
+      a president and a vice-president from its membership.
   - established: true
     label: president
     filled_by: elected_by_members
@@ -164,8 +167,9 @@
     label: vice-president
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+    quote: At its first meeting after this Charter takes effect and thereafter at
+      its first meeting of each odd-numbered year, the Council by ballot shall elect
+      a president and a vice-president from its membership.
   - established: true
     label: vice-president
     filled_by: elected_by_members

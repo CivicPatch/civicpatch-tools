@@ -1,6 +1,6 @@
 """The plain fetcher never reaches a url that is not a public web address, on the first hop or
 any redirect hop: not http, no dotted host, or a bare IP address. It keeps to robots.txt and a pace.
-A publisher's 403 goes to the browser; every other refusal stands."""
+A refusal stands: it never goes to the browser."""
 
 import re
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -156,56 +156,31 @@ async def test_a_cloudflare_challenge_is_a_refusal_marked_as_a_challenge(httpx_m
 
 
 _PUBLISHER = "https://codelibrary.amlegal.com/codes/unionor/latest/overview"
-_BROWSER_PAGE = FetchedPage(url=_PUBLISHER, content_type="text/html", body=b"law", by_browser=True)
-
-
-@pytest.mark.asyncio
-async def test_a_publishers_403_goes_to_the_browser_once(httpx_mock: HTTPXMock):
-    _no_robots(httpx_mock)
-    httpx_mock.add_response(url=_PUBLISHER, status_code=403)
-
-    with patch.object(fetchers.browser, "fetch", new=AsyncMock(return_value=_BROWSER_PAGE)) as by_browser:
-        page = await fetchers.fetch_plain_first(_PUBLISHER)
-
-    by_browser.assert_awaited_once_with(_PUBLISHER)
-    assert page == _BROWSER_PAGE
-
-
-@pytest.mark.asyncio
-async def test_a_redirect_to_a_publishers_403_goes_to_the_browser_at_the_publishers_url(httpx_mock: HTTPXMock):
-    _no_robots(httpx_mock)
-    httpx_mock.add_response(url=_CHARTER, status_code=302, headers={"Location": _PUBLISHER})
-    httpx_mock.add_response(url=_PUBLISHER, status_code=403)
-
-    with patch.object(fetchers.browser, "fetch", new=AsyncMock(return_value=_BROWSER_PAGE)) as by_browser:
-        await fetchers.fetch_plain_first(_CHARTER)
-
-    by_browser.assert_awaited_once_with(_PUBLISHER)
-
-
-@pytest.mark.asyncio
-async def test_a_places_own_403_goes_to_the_browser_once(httpx_mock: HTTPXMock):
-    _no_robots(httpx_mock)
-    httpx_mock.add_response(url=_CHARTER, status_code=403)
-    own_page = _BROWSER_PAGE.model_copy(update={"url": _CHARTER})
-
-    with patch.object(fetchers.browser, "fetch", new=AsyncMock(return_value=own_page)) as by_browser:
-        page = await fetchers.fetch_plain_first(_CHARTER)
-
-    by_browser.assert_awaited_once_with(_CHARTER)
-    assert page == own_page
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("url", [_CHARTER, _PUBLISHER])
-async def test_a_429_stays_refused(httpx_mock: HTTPXMock, url: str):
+@pytest.mark.parametrize("status", [403, 429])
+async def test_a_refusal_stands_and_never_reaches_the_browser(httpx_mock: HTTPXMock, url: str, status: int):
     _no_robots(httpx_mock)
-    httpx_mock.add_response(url=url, status_code=429)
+    httpx_mock.add_response(url=url, status_code=status)
 
     with patch.object(fetchers.browser, "fetch", new=AsyncMock()) as by_browser, pytest.raises(plain.RefusedByHost):
-        await fetchers.fetch_plain_first(url)
+        await fetchers.fetch(url, by_browser=False)
 
     by_browser.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_redirect_to_a_publishers_403_is_refused_at_the_publishers_url(httpx_mock: HTTPXMock):
+    _no_robots(httpx_mock)
+    httpx_mock.add_response(url=_CHARTER, status_code=302, headers={"Location": _PUBLISHER})
+    httpx_mock.add_response(url=_PUBLISHER, status_code=403)
+
+    with pytest.raises(plain.RefusedByHost) as refused:
+        await fetchers.fetch(_CHARTER, by_browser=False)
+
+    assert refused.value.url == _PUBLISHER
 
 
 @pytest.mark.asyncio
@@ -224,7 +199,7 @@ async def test_a_publisher_url_robots_txt_disallows_never_reaches_the_browser(ht
     httpx_mock.add_response(url=re.compile(r".*/robots\.txt$"), text="User-agent: *\nDisallow: /\n")
 
     with patch.object(fetchers.browser, "fetch", new=AsyncMock()) as by_browser, pytest.raises(polite.DisallowedByRobots):
-        await fetchers.fetch_plain_first(_PUBLISHER)
+        await fetchers.fetch(_PUBLISHER, by_browser=False)
 
     by_browser.assert_not_awaited()
 

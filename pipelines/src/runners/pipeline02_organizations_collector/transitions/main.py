@@ -9,7 +9,7 @@ import httpx
 from pydantic import ValidationError
 import services.civicpatch_api as civicpatch_api
 import services.open_router.llm as open_router_llm
-import services.open_router.prompts as open_router_prompts
+import services.open_router.governing_law_prompts as governing_law_prompts
 from runners.pipeline02_organizations_collector import government_form, sections
 from runners.pipeline02_organizations_collector import verify as verify_rules
 from shared.utils import citation
@@ -148,7 +148,7 @@ async def _pick(context: OrganizationsCollectorContext, found: List[sections.Sec
     response = await open_router_llm.run_prompt(
         context.pipeline_run_id,
         context.data.jurisdiction_ocdid,
-        open_router_prompts.governing_sections_prompt(),
+        governing_law_prompts.governing_sections_prompt(),
         prompt_name="governing_sections",
         response_schema=GoverningSectionsResponse,
         content=sections.heading_listing(found),
@@ -192,9 +192,9 @@ async def _answer(context: OrganizationsCollectorContext, logger: PipelineRunLog
     carries the quotes VERIFY rejected, so the model looks elsewhere instead of repeating them."""
     rejected = verify_rules.rejected_quotes(context.data.claims, ask.role_id)
     if rejected:
-        question = open_router_prompts.governing_role_question_again(ask.role_label, ask.organization_name, rejected)
+        question = governing_law_prompts.governing_role_question_again(ask.role_label, ask.organization_name, ask.names, rejected)
     else:
-        question = open_router_prompts.governing_role_question(ask.role_label, ask.organization_name)
+        question = governing_law_prompts.governing_role_question(ask.role_label, ask.organization_name, ask.names)
     try:
         response = await _ask(context, "governing_role", question, RoleAnswer)
     except Exception as error:
@@ -210,7 +210,7 @@ async def _presiding(context: OrganizationsCollectorContext, logger: PipelineRun
     if not asks:
         return []
     organization_name = asks[0].organization_name
-    question = open_router_prompts.governing_presiding_question(organization_name, [(ask.role_id, ask.names) for ask in asks])
+    question = governing_law_prompts.governing_presiding_question(organization_name, [(ask.role_id, ask.names) for ask in asks])
     responses = await asyncio.gather(
         *[_ask(context, "governing_presiding", question, PresidingAnswer) for _ in range(ASKS_PER_QUESTION)], return_exceptions=True
     )
@@ -243,7 +243,7 @@ async def _ask(context: OrganizationsCollectorContext, prompt_name: str, questio
     return await open_router_llm.run_prompt(
         context.pipeline_run_id,
         context.data.jurisdiction_ocdid,
-        open_router_prompts.governing_law_reader_prompt(),
+        governing_law_prompts.governing_law_reader_prompt(),
         prompt_name=prompt_name,
         response_schema=response_schema,
         content=f"{law}\n\n{question}",

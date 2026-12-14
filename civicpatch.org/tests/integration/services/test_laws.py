@@ -13,6 +13,7 @@ from database.database import get_pool
 from schemas.laws import LawSave
 from services.laws import (
     SavedTwice,
+    add_found_laws,
     UnknownJurisdiction,
     UnknownLaw,
     get_laws,
@@ -21,7 +22,8 @@ from services.laws import (
     save_laws,
     save_parts,
 )
-from shared.schemas import LawKind, LawPartLink
+from database.users import SYSTEM_USER_ID
+from shared.schemas import Law, LawKind, LawPartLink
 from shared.utils.statuses import PipelineRunKind
 from tests.integration.factories import start_run
 
@@ -271,3 +273,18 @@ async def test_a_part_of_an_unknown_law_is_refused(_user_id):
     run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     with pytest.raises(UnknownLaw):
         await save_parts("00000000-0000-0000-0000-000000000000", [], run_id)
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_found_law_is_saved_by_the_system_only_where_its_place_has_none_of_its_kind(_user_id):
+    await save_laws([_CHARTER], _user_id)
+    found_charter = Law(kind=LawKind.CHARTER, url="https://ecode360.example/9", source_url=_CODE.url)
+    found_code = Law(kind=LawKind.CODE, url=_CODE.url)
+
+    added = await add_found_laws(_CITY, [found_charter, found_code])
+
+    rows = await get_laws(_CITY)
+    assert sorted(_fields(rows)) == [(LawKind.CHARTER, _CHARTER.url), (LawKind.CODE, _CODE.url)]
+    assert [(law.kind, law.added_by_user_id) for law in added] == [(LawKind.CODE, SYSTEM_USER_ID)]
+    assert await _edits(_CITY) == 2

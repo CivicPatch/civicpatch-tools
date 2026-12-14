@@ -12,12 +12,11 @@
     label: Mayor
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: At the biennial general election held in 1954 and every fourth year thereafter,
-      a Mayor shall be elected for a term of four years.
+    quote: a Mayor shall be elected for a term of four years.
   - established: true
     label: Mayor
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: At the biennial general election held in 1954 and every fourth year thereafter,
       a Mayor shall be elected for a term of four years.
 - role_id: member
@@ -34,8 +33,7 @@
     label: Councilor
     filled_by: elected_by_voters
     maximum_memberships: 9
-    quote: There shall be elected one Councilor from each ward at each general municipal
-      election.
+    quote: The Council shall be composed of nine Councilors, one from each ward.
   - established: true
     label: Councilor
     filled_by: elected_by_voters
@@ -56,7 +54,7 @@
   - established: true
     label: City Manager
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The offices of City Manager, Municipal Judge, and City Attorney are hereby
       created. The Council shall fill each of these offices by appointment as the
       need so arises.
@@ -142,7 +140,7 @@
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+      its membership
   - established: true
     label: president
     filled_by: elected_by_members
@@ -164,7 +162,7 @@
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: the Council by ballot shall elect a president and a vice-president from
-      its membership.
+      its membership
   - established: true
     label: vice-president
     filled_by: elected_by_members

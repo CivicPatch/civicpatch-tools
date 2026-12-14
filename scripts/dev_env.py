@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from infisical_env import FROM_INFISICAL, INFISICAL_ENV, PIPELINES_PATH, run_with_infisical
+
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_KEYS = ("OPEN_ROUTER_TOKEN", "GOOGLE_GEMINI_TOKEN")
 # Where each key is created. Each person uses their own account's key.
@@ -22,11 +24,6 @@ KEY_LINKS = {
     "GOOGLE_GEMINI_TOKEN": "https://aistudio.google.com/apikey",
 }
 PIPELINES_ENV_FILE = ROOT.parent / "pipelines.env"
-# Which Infisical: set both in your own mise config (~/.config/mise/config.toml [env]), never in this repo.
-INFISICAL_ENV_KEYS = ("INFISICAL_PROJECT_ID", "INFISICAL_DOMAIN")
-INFISICAL_ENV = "dev"
-INFISICAL_PATH = "/apps/pipelines"
-FROM_INFISICAL = "CP_SECRETS_FROM_INFISICAL"
 SETUP_COMMAND = ("mise", "run", "setup")
 COMMAND_REQUIRE_SETUP = "require-setup"
 COMMAND_CHECK = "check"
@@ -75,16 +72,8 @@ def how_to_fix(missing: list[str]) -> str:
         "mise run setup walks you through it, or do one or both:\n"
         "  - copy pipelines.env.example to ../pipelines.env (outside the repo, gitignored) and fill it in;\n"
         "  - use Infisical: set INFISICAL_DOMAIN and INFISICAL_PROJECT_ID in your own mise config, then\n"
-        f"    infisical login; the keys are read from {INFISICAL_ENV} {INFISICAL_PATH} at run time, never written to disk."
+        f"    infisical login; the keys are read from {INFISICAL_ENV} {PIPELINES_PATH} at run time, never written to disk."
     )
-
-
-def infisical_command(env: dict[str, str], inner: list[str]) -> list[str] | None:
-    project_id, domain = (env.get(key, "") for key in INFISICAL_ENV_KEYS)
-    if not (project_id and domain):
-        return None
-    return ["infisical", "run", "--silent", f"--projectId={project_id}", f"--domain={domain}",
-            f"--env={INFISICAL_ENV}", f"--path={INFISICAL_PATH}", "--", *inner]
 
 
 def setup_done() -> bool:
@@ -100,16 +89,6 @@ def require_setup() -> None:
     if not sys.stdin.isatty() or input("Run it now? [Y/n] ").strip().lower() == "n":
         sys.exit(1)
     subprocess.run(SETUP_COMMAND, cwd=ROOT, check=True)
-
-
-def with_infisical(env: dict[str, str], inner: list[str]) -> subprocess.CompletedProcess | None:
-    command = infisical_command(env, inner)
-    if command is None:
-        return None
-    try:
-        return subprocess.run(command, env={**env, FROM_INFISICAL: "1"})
-    except FileNotFoundError:
-        return None
 
 
 def ask_for_keys(missing: list[str]) -> dict[str, str]:
@@ -135,9 +114,9 @@ def check() -> int:
     if not missing:
         ok("LLM keys: set")
         return 0
-    probe = with_infisical(env, [sys.executable, __file__, COMMAND_HAS_KEYS])
+    probe = run_with_infisical(env, (PIPELINES_PATH,), [sys.executable, __file__, COMMAND_HAS_KEYS])
     if probe is not None and probe.returncode == 0:
-        ok(f"LLM keys: from Infisical {INFISICAL_ENV} {INFISICAL_PATH}")
+        ok(f"LLM keys: from Infisical {INFISICAL_ENV} {PIPELINES_PATH}")
         return 0
     if sys.stdin.isatty() and (saved := ask_for_keys(missing)):
         save_env_file(PIPELINES_ENV_FILE, saved)
@@ -156,9 +135,9 @@ def run(command: list[str]) -> int:
     if not missing:
         os.execvp(command[0], command)
     if env.get(FROM_INFISICAL):
-        print(f"Infisical {INFISICAL_ENV} {INFISICAL_PATH} lacks: {' '.join(missing)}", file=sys.stderr)
+        print(f"Infisical {INFISICAL_ENV} {PIPELINES_PATH} lacks: {' '.join(missing)}", file=sys.stderr)
         return 1
-    result = with_infisical(env, [sys.executable, __file__, COMMAND_RUN, "--", *command])
+    result = run_with_infisical(env, (PIPELINES_PATH,), [sys.executable, __file__, COMMAND_RUN, "--", *command])
     if result is None:
         print(how_to_fix(missing), file=sys.stderr)
         return 1

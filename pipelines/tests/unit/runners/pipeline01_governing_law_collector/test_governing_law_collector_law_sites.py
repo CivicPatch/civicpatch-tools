@@ -1,6 +1,8 @@
 """Each law site's own rule, run through `site_of` on the benchmark's recorded pages and checked against the parts a
 person listed for each (`tests/unit/fixtures/crawl_benchmark`)."""
 
+import re
+
 import pytest
 from runners.pipeline01_governing_law_collector import law_sites
 from runners.pipeline01_governing_law_collector.law_sites import LawSite, NotContents, Parts, WholeLaw, reader_of
@@ -138,3 +140,36 @@ def test_an_ecode360_print_page_is_read_by_that_sites_reader_and_other_pages_by_
     assert reader_of("https://ecode360.com/print/HO0741?guid=1") is ecode360.PRINT_PAGE_READER
     assert reader_of("https://ecode360.com/HO0741") is None
     assert reader_of("https://example.gov/print/charter") is None
+
+
+def test_a_heading_whose_title_is_on_the_next_line_keeps_it():
+    markdown = "## \n                [Chapter 1. General Provisions](#8728142)\n              \n\n#### \n  § 1-1. Citation.\n"
+
+    assert ecode360.joined_headings(markdown) == "## [Chapter 1. General Provisions](#8728142)\n              \n\n#### § 1-1. Citation.\n"
+
+
+def test_a_heading_with_its_title_on_its_line_and_a_lone_marker_before_a_blank_line_stay_as_they_are():
+    markdown = "## Article I\n\nText.\n\n##\n\nMore."
+
+    assert ecode360.joined_headings(markdown) == markdown
+
+
+def test_an_ecode360_print_pages_headings_keep_their_titles():
+    body = (
+        "<html><body><div id='content'><h2>\n  <a href='#1'>Chapter 1. General Provisions</a>\n</h2><p>"
+        + "The ordinances embraced in the following chapters shall constitute the Code. " * 8
+        + "</p><h4>\n  <a href='#2'>§ 1-1. Citation of Code.</a>\n</h4><p>"
+        + "The Code may be cited as the Nashua Revised Ordinances. " * 8
+        + "</p></div></body></html>"
+    ).encode()
+    markdown = ecode360.PRINT_PAGE_READER.to_markdown(body)
+
+    assert re.search(r"^## \[?Chapter 1\. General Provisions", markdown, re.MULTILINE)
+    assert re.search(r"^#### \[?§ 1-1\. Citation of Code\.", markdown, re.MULTILINE)
+
+
+def test_an_ecode360_print_page_saved_as_a_law_is_the_whole_law_read_from_itself():
+    url = "https://ecode360.com/print/DO0878?guid=32591433"
+
+    assert _site(url).contents_url(url) == url
+    assert _site(url).answer(url, _page(url, b"<html><body>Charter</body></html>")) == WholeLaw()

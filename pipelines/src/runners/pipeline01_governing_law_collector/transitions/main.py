@@ -7,11 +7,11 @@ from typing import List
 import httpx
 import services.civicpatch_api as civicpatch_api
 from ..schemas import GoverningLawCollectorContext, GoverningLawCollectorState, LawParts
-from .. import law_check, law_outcome, parts, pick, read
+from .. import found_laws, law_check, law_outcome, parts, pick, read
 from converters.page import FetchedPage
 
 from ..schemas import ReadPage
-from shared.schemas import CollectedLaw, LawDocument, LawPartLink, PipelineRunLimits, SavedLaw
+from shared.schemas import CollectedLaw, Law, LawDocument, LawPartLink, PipelineRunLimits, SavedLaw
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.run_reports import BLOCKED_REASONS, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunStatus
@@ -40,8 +40,18 @@ async def find_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, co
             tried.append(TriedUrl(url=law.url, reason=unread.reason))
     logger.info(f"{len(law_parts)} of {len(config.laws)} law(s) read, {sum(len(found.part_links) for found in law_parts)} part(s)")
     laws = [law.law() for law in config.laws]
-    next_context = _next(context, law_parts=law_parts, tried=tried, uncollected=list(tried), laws=laws)
+    found = _found_laws(config.laws, law_parts, logger)
+    next_context = _next(context, law_parts=law_parts, tried=tried, uncollected=list(tried), laws=laws, found_laws=found)
     return next_context, GoverningLawCollectorStep.STORE_SOURCES
+
+
+def _found_laws(laws: List[CollectedLaw], law_parts: List[LawParts], logger: PipelineRunLogger) -> List[Law]:
+    chapters = found_laws.charter_chapters(laws, law_parts)
+    if chapters.ambiguous:
+        logger.warning(f"{len(chapters.found)} chapters titled as a charter, none saved: {[chapter.url for chapter in chapters.found]}")
+    for charter in chapters.saved:
+        logger.info(f"{charter.url}: the charter, found in {charter.source_url}")
+    return chapters.saved
 
 
 async def _law_parts(

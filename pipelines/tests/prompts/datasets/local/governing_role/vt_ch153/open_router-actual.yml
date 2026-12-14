@@ -9,7 +9,7 @@
   agreed: true
   answers:
   - established: true
-    label: Selectboard member
+    label: Selectboard members
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: 'The elected officers of the Town of Stowe shall be: Selectboard members,
@@ -18,7 +18,8 @@
     label: Selectboard member
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: All Selectboard members shall be elected at large.
+    quote: 'The elected officers of the Town of Stowe shall be: Selectboard members,
+      Moderator, and listers.'
 - role_id: city-manager
   expected: appointed
   presiding: false
@@ -78,11 +79,13 @@
     quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
       by a majority vote of the entire Selectboard
   - established: true
-    label: Clerk
+    label: Town Clerk
     filled_by: appointed
     maximum_memberships: 1
-    quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
-      by a majority vote of the entire Selectboard
+    quote: The Town Manager shall have authority to hire, appoint, fix the salary
+      of, discipline, suspend, and remove the Zoning Administrator, Town Clerk, Town
+      Treasurer, Assistant Town Clerk(s), Assistant Treasurer(s), and all other employees
+      of the Town not hired or appointed by the Selectboard
 - role_id: treasurer
   expected: appointed
   presiding: false
@@ -108,7 +111,8 @@
     quote: The Town Manager shall have authority to hire, appoint, fix the salary
       of, discipline, suspend, and remove the Zoning Administrator, Town Clerk, Town
       Treasurer, Assistant Town Clerk(s), Assistant Treasurer(s), and all other employees
-      of the Town not hired or appointed by the Selectboard
+      of the Town not hired or appointed by the Selectboard, subject to the provisions
+      of this charter or personnel rules adopted pursuant to this charter.
 - role_id: chair
   expected: elected_by_members
   presiding: true
@@ -123,9 +127,8 @@
     label: Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Forthwith after their election and qualification, the Selectboard shall
-      organize and elect a Chair, Vice Chair, and Clerk by a majority vote of the
-      entire Selectboard
+    quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
+      by a majority vote of the entire Selectboard
   - established: true
     label: Chair
     filled_by: elected_by_members
@@ -146,9 +149,8 @@
     label: Vice Chair
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: Forthwith after their election and qualification, the Selectboard shall
-      organize and elect a Chair, Vice Chair, and Clerk by a majority vote of the
-      entire Selectboard
+    quote: the Selectboard shall organize and elect a Chair, Vice Chair, and Clerk
+      by a majority vote of the entire Selectboard
   - established: true
     label: Vice Chair
     filled_by: elected_by_members

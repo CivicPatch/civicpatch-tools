@@ -9,7 +9,14 @@
   agreed: true
   answers:
   - established: true
-    label: trustee
+    label: trustees
+    filled_by: elected_by_voters
+    maximum_memberships: 3
+    quote: All the officers shall be elected at the annual meeting for a term of one
+      year, except that in the case of the trustees, the term of office shall be three
+      years, one trustee to be elected at each annual meeting.
+  - established: true
+    label: trustees
     filled_by: elected_by_voters
     maximum_memberships: 3
     quote: The elective officers of the Village shall be a President, a Clerk, a Treasurer,
@@ -19,13 +26,6 @@
       elected at the annual meeting for a term of one year, except that in the case
       of the trustees, the term of office shall be three years, one trustee to be
       elected at each annual meeting.
-  - established: true
-    label: trustees
-    filled_by: elected_by_voters
-    maximum_memberships: 3
-    quote: All the officers shall be elected at the annual meeting for a term of one
-      year, except that in the case of the trustees, the term of office shall be three
-      years, one trustee to be elected at each annual meeting.
 - role_id: commission-president
   expected: probably_not_established
   presiding: true

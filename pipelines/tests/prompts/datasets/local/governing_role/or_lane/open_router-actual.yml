@@ -4,7 +4,7 @@
   right: true
   rounds: 1
   each_right:
-  - true
+  - false
   - true
   agreed: true
   answers:
@@ -13,13 +13,13 @@
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: The board of commissioners shall consist of five county commissioners.
-      (2) Except as this charter provides to the contrary, each commissioner shall
-      be elected by district for a four-year term.
+      Except as this charter provides to the contrary, each commissioner shall be
+      elected by district for a four-year term.
   - established: true
     label: county commissioner
     filled_by: elected_by_voters
     maximum_memberships: 5
-    quote: The board of commissioners shall consist of five county commissioners.
+    quote: (1) The board of commissioners shall consist of five county commissioners.
       (2) Except as this charter provides to the contrary, each commissioner shall
       be elected by district for a four-year term.
 - role_id: sheriff
@@ -41,7 +41,7 @@
   - established: true
     label: sheriff
     filled_by: elected_by_voters
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The elective administrative officers of the county shall include, in addition
       to the county commissioners, the sheriff and the assessor.
 - role_id: assessor
@@ -63,79 +63,47 @@
   - established: true
     label: assessor
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The elective administrative officers of the county shall include, in addition
       to the county commissioners, the sheriff and the assessor.
 - role_id: clerk
   expected: appointed
   presiding: false
   right: false
-  rounds: 3
-  each_right:
-  - false
-  - false
-  agreed: true
-  answers:
-  - established: true
-    label: county clerk
-    filled_by: appointed
-    maximum_memberships: null
-    quote: all administrative officers and employees of the county other than elective
-      administrative officers shall be appointed by the board or pursuant to its authority;
-  - established: true
-    label: county clerk
-    filled_by: appointed
-    maximum_memberships: null
-    quote: all administrative officers and employees of the county other than elective
-      administrative officers shall be appointed by the board or pursuant to its authority.
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
-- role_id: treasurer
-  expected: appointed
-  presiding: false
-  right: false
-  rounds: 3
+  rounds: 1
   each_right:
   - false
   - false
   agreed: false
   answers:
-  - established: false
-    label: ''
-    filled_by: not_stated
-    maximum_memberships: null
-    quote: ''
   - established: true
-    label: county treasurer
+    label: county clerk
+    filled_by: elected_by_voters
+    maximum_memberships: 1
+    quote: 'The following county officers shall be elected at the primary election
+      or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
+      clerk.'
+  - established: true
+    label: county clerk
     filled_by: appointed
     maximum_memberships: null
-    quote: finance and auditing functions, which shall include the functions of the
-      county treasurer under state law all administrative officers and employees of
-      the county other than elective administrative officers shall be appointed by
-      the board or pursuant to its authority
-  - established: false
-    label: ''
-    filled_by: not_stated
+    quote: all administrative officers and employees of the county other than elective
+      administrative officers shall be appointed by the board or pursuant to its authority
+- role_id: treasurer
+  expected: appointed
+  presiding: false
+  right: false
+  rounds: 2
+  each_right:
+  - false
+  - false
+  agreed: false
+  answers:
+  - established: true
+    label: county treasurer
+    filled_by: elected_by_voters
     maximum_memberships: null
-    quote: ''
+    quote: (d) A county treasurer.
   - established: false
     label: ''
     filled_by: not_stated
@@ -148,11 +116,12 @@
     quote: 'The following county officers shall be elected at the primary election
       or general election, as provided in ORS 249.088: (a) A sheriff. (b) A county
       clerk. (c) A county assessor. (d) A county treasurer.'
-  - established: false
-    label: ''
-    filled_by: not_stated
+  - established: true
+    label: county treasurer
+    filled_by: elected_by_voters
     maximum_memberships: null
-    quote: ''
+    quote: 'The following county officers shall be elected at the primary election
+      or general election, as provided in ORS 249.088: ... (d) A county treasurer.'
 - role_id: surveyor
   expected: appointed
   presiding: false
@@ -212,7 +181,7 @@
     quote: At its first regular meeting each year the board of county commissioners
       shall designate one of its members chair of the board for the year.
   - established: true
-    label: chair of the board
+    label: chair
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: At its first regular meeting each year the board of county commissioners
@@ -232,7 +201,8 @@
     filled_by: elected_by_members
     maximum_memberships: 1
     quote: At the time the chair is designated in paragraph (1) above, the board shall
-      also designate a vice chair
+      also designate a vice chair, who shall have identical authority as the chair,
+      in calling and conducting meetings when the chair is absent from the county.
   - established: true
     label: vice chair
     filled_by: elected_by_members

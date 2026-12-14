@@ -9,14 +9,14 @@
   agreed: true
   answers:
   - established: true
-    label: Selectboard member
+    label: Selectboard members
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: There shall be three Selectboard members elected for a staggered term of
       three years, with only one of these positions vacant in any one year, and two
       Selectboard members elected for a one-year term.
   - established: true
-    label: Selectboard member
+    label: Selectboard members
     filled_by: elected_by_voters
     maximum_memberships: 5
     quote: There shall be three Selectboard members elected for a staggered term of
@@ -36,11 +36,11 @@
     label: Town Clerk
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: Town Clerk. The Town Clerk shall be elected for a three-year term.
+    quote: The Town Clerk shall be elected for a three-year term.
   - established: true
     label: Town Clerk
     filled_by: elected_by_voters
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The Town Clerk shall be elected for a three-year term.
 - role_id: treasurer
   expected: elected_by_voters
@@ -56,7 +56,8 @@
     label: Town Treasurer
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Town Treasurer shall be elected to a term of three years.
+    quote: Town Treasurer. The Town Treasurer shall be elected to a term of three
+      years.
   - established: true
     label: Town Treasurer
     filled_by: elected_by_voters

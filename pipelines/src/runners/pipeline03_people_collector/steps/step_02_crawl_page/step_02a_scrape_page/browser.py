@@ -139,6 +139,7 @@ def _blocked_by_https_upgrade(error: NavigationError, website_url: str) -> bool:
 async def _open(
     playwright: Playwright, logger, website_url: str, timeout: int, launch_args: list[str]
 ) -> Tuple[BrowserContext, Page, Response]:
+    # Workaround: Chrome's own user agent, since announcing CivicPatchBot got whole sites refused.
     browser = await shared_browser.open_browser(playwright, launch_args)
     try:
         stopped = await shared_browser.guard_hops(browser, website_url, _PAUSE_SECONDS)

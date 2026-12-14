@@ -1,44 +1,44 @@
 run:
-  timestamp: '2026-11-25T01:22:18+00:00'
-  prompt_sha256: 38e82ee685c8
-  prompt_file: _prompts/38e82ee685c8.txt
+  timestamp: '2026-12-13T02:32:42+00:00'
+  prompt_sha256: 32a6fb26bc4c
+  prompt_file: _prompts/32a6fb26bc4c.txt
 cost_summary:
   model: deepseek/deepseek-v4-flash
-  elapsed_seconds: 725.62
-  total_input_tokens: 6349498
-  total_cached_input_tokens: 5437184
-  total_output_tokens: 313967
-  total_cost_usd: 0.183937936
-total_cases: 54
-passed_cases: 51
+  elapsed_seconds: 361.77
+  total_input_tokens: 6727196
+  total_cached_input_tokens: 5673216
+  total_output_tokens: 345390
+  total_cost_usd: 0.095147629472
+total_cases: 55
+passed_cases: 52
 failed_cases:
+- case_id: or_lakeview
+  wrong_roles:
+  - city-manager
 - case_id: or_lane
   wrong_roles:
   - clerk
   - treasurer
-- case_id: orc_lakeview
-  wrong_roles:
-  - city-manager
 - case_id: orc_lane
   wrong_roles:
   - clerk
   - treasurer
   - surveyor
-roles_right: 0.9705882352941176
-single_ask_right: 0.9191176470588235
-agreement: 0.9656862745098039
-presiding_gold_right: 48
-presiding_gold_asked: 48
-roles_re_asked: 7
-candidates_asked: 638
-candidates_verified: 4
+roles_right: 0.9710144927536232
+single_ask_right: 0.9009661835748792
+agreement: 0.961352657004831
+presiding_gold_right: 49
+presiding_gold_asked: 49
+roles_re_asked: 9
+candidates_asked: 650
+candidates_verified: 6
 by_expected:
   elected_by_voters:
-    right: 102
-    total: 102
+    right: 104
+    total: 104
   elected_by_members:
-    right: 50
-    total: 50
+    right: 51
+    total: 51
   appointed:
     right: 37
     total: 43
@@ -49,6 +49,21 @@ by_expected:
     right: 1
     total: 1
 candidates_to_read:
+  nh_nashua:
+  - role_id: vice-president
+    answers:
+    - established: true
+      label: Vice President
+      filled_by: elected_by_members
+      maximum_memberships: 1
+      quote: The Board of Aldermen shall choose one of its own Aldermen at large as
+        Vice President.
+    - established: true
+      label: Vice President
+      filled_by: elected_by_members
+      maximum_memberships: 1
+      quote: The Board of Aldermen shall choose one of its own Aldermen at large as
+        Vice President.
   vt_ch101:
   - role_id: chair
     answers:
@@ -57,7 +72,7 @@ candidates_to_read:
       filled_by: elected_by_members
       maximum_memberships: 1
       quote: The Selectboard shall meet within seven business days after the annual
-        Town election to elect a Chair and a Vice Chair and to designate a Clerk.
+        Town election to elect a Chair and a Vice Chair
     - established: true
       label: Chair
       filled_by: elected_by_members
@@ -71,13 +86,27 @@ candidates_to_read:
       filled_by: elected_by_members
       maximum_memberships: 1
       quote: The Selectboard shall meet within seven business days after the annual
-        Town election to elect a Chair and a Vice Chair and to designate a Clerk.
+        Town election to elect a Chair and a Vice Chair
     - established: true
       label: Vice Chair
       filled_by: elected_by_members
       maximum_memberships: 1
       quote: The Selectboard shall meet within seven business days after the annual
         Town election to elect a Chair and a Vice Chair and to designate a Clerk.
+  vt_ch207:
+  - role_id: chair
+    answers:
+    - established: true
+      label: chair
+      filled_by: elected_by_members
+      maximum_memberships: 1
+      quote: In the absence of the President, the Trustees shall elect a chair from
+        among their number.
+    - established: true
+      label: chair
+      filled_by: elected_by_members
+      maximum_memberships: null
+      quote: the Trustees shall elect a chair from among their number
   vt_ch227:
   - role_id: council-president
     answers:
@@ -95,20 +124,16 @@ candidates_to_read:
   - role_id: council-president
     answers:
     - established: true
-      label: President of the Board of Trustees
+      label: President
       filled_by: elected_by_voters
       maximum_memberships: 1
-      quote: a President, who shall preside at all Village meetings, and be vested
-        with the powers of a moderator at town meeting and who shall be, by virtue
-        of this office, one of the trustees of the Village and President of the Board
-        of Trustees
+      quote: the Village shall, by ballot, if called for by three or more legal voters
+        in the meeting, elect for the ensuing year, and, until their successors are
+        chosen; a President
     - established: true
       label: President
       filled_by: elected_by_voters
       maximum_memberships: 1
       quote: the Village shall, by ballot, if called for by three or more legal voters
         in the meeting, elect for the ensuing year, and, until their successors are
-        chosen; a President, who shall preside at all Village meetings, and be vested
-        with the powers of a moderator at town meeting and who shall be, by virtue
-        of this office, one of the trustees of the Village and President of the Board
-        of Trustees
+        chosen; a President

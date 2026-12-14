@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 from schemas.documents import DocumentDescription
-from shared.schemas import CollectedLaw, LawDocument, SavedLaw
+from shared.schemas import CollectedLaw, LawDocument, LawKind, SavedLaw
 from shared.utils.run_reports import BLOCKED_REASONS, MissDetail, Missing, TriedUrl
 from shared.utils.statuses import PipelineRunKind
 
@@ -61,7 +61,9 @@ class BlockedDownload(BaseModel):
     jurisdiction_name: str
     pipeline_kind: PipelineRunKind
     missing: Missing
+    missing_kinds: list[LawKind]
     blocked: list[TriedUrl]
+    not_read: list[TriedUrl]
     failing: FailingRuns
     laws: list[SavedLaw]
 
@@ -74,14 +76,22 @@ def blocked_download(
     failing: FailingRuns,
     laws: list[SavedLaw],
 ) -> BlockedDownload:
-    blocked = [tried for tried in detail.tried if tried.reason in BLOCKED_REASONS]
+    blocked: list[TriedUrl] = []
+    not_read: list[TriedUrl] = []
+    for tried in detail.tried:
+        if tried.reason in BLOCKED_REASONS:
+            blocked.append(tried)
+        elif pipeline_kind == PipelineRunKind.GOVERNING_LAW_COLLECTOR:
+            not_read.append(tried)
     own_laws = [law for law in laws if law.jurisdiction_ocdid == jurisdiction_ocdid]
     return BlockedDownload(
         jurisdiction_ocdid=jurisdiction_ocdid,
         jurisdiction_name=jurisdiction_name,
         pipeline_kind=pipeline_kind,
         missing=detail.missing,
+        missing_kinds=detail.missing_kinds,
         blocked=blocked,
+        not_read=not_read,
         failing=failing,
         laws=own_laws,
     )

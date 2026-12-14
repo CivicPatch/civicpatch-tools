@@ -36,6 +36,9 @@ dependencies = [
     "pypdfium2 (>=5.14.0,<6.0.0)",
     "rapidocr>=3,<4",
     "onnxruntime>=1.20",
+    "docling>=2.158.0,<3",
+    "torch>=2.15.0,<3",
+    "torchvision>=0.29.2,<1",
 ]
 
 [dependency-groups]
@@ -66,3 +69,6 @@ package = true
 
 [tool.uv.sources]
 shared = { workspace = true } 
+# docling's layout models run on CPU; PyPI's torch would bring the CUDA libraries.
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

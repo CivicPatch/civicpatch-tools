@@ -15,7 +15,8 @@ from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from schemas.laws import ChangedLaw, LawRead, LawSave, LawsPane, SavedLaws
-from shared.schemas import LawPartLink, SavedLaw
+from database.users import SYSTEM_USER_ID
+from shared.schemas import Law, LawPartLink, SavedLaw
 from shared.utils.statuses import ActivityType
 
 LAW_FIELD = "law"
@@ -73,6 +74,21 @@ async def save_laws(saves: list[LawSave], user_id: str) -> SavedLaws:
             await record_law_change(cur, before.jurisdiction_ocdid, names[before.jurisdiction_ocdid], LAW_FIELD, before, after, user_id)
             changed.append(ChangedLaw(before=before, after=after))
     return SavedLaws(added=added, changed=changed, unchanged=plan.unchanged)
+
+
+async def add_found_laws(jurisdiction_ocdid: str, found: list[Law]) -> list[SavedLaw]:
+    """Invariant: a law a person saved is never replaced."""
+    names = await _jurisdiction_names([jurisdiction_ocdid])
+    saves = [LawSave(jurisdiction_ocdid=jurisdiction_ocdid, **law.model_dump()) for law in found]
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        plan = save_plan(saves, await laws_db.get_places_laws(cur, [jurisdiction_ocdid]))
+        added = []
+        for save in plan.added:
+            saved = await laws_db.insert_law(cur, jurisdiction_ocdid, save, SYSTEM_USER_ID)
+            await record_law_change(cur, jurisdiction_ocdid, names[jurisdiction_ocdid], LAW_FIELD, None, saved, SYSTEM_USER_ID)
+            added.append(saved)
+    return added
 
 
 async def save_parts(law_id: str, parts: list[LawPartLink], pipeline_run_id: str) -> list[SavedLaw]:

@@ -12,17 +12,17 @@
     label: Mayor
     filled_by: elected_by_voters
     maximum_memberships: 1
+    quote: The Mayor and the Auditor are elected at large by the legal voters of the
+      City of Portland.
+  - established: true
+    label: Mayor
+    filled_by: elected_by_voters
+    maximum_memberships: 1
     quote: There shall be no elective officers of the City of Portland other than
       twelve (12) Councilors, the Mayor and the Auditor. Councilors are elected to
       represent a geographic district of the City by the legal voters residing in
       said district. The Mayor and the Auditor are elected at large by the legal voters
       of the City of Portland.
-  - established: true
-    label: Mayor
-    filled_by: elected_by_voters
-    maximum_memberships: 1
-    quote: The Mayor and the Auditor are elected at large by the legal voters of the
-      City of Portland.
 - role_id: member
   expected: elected_by_voters
   presiding: false
@@ -52,44 +52,28 @@
   rounds: 1
   each_right:
   - true
-  - true
+  - false
   agreed: true
   answers:
   - established: true
     label: Auditor
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Mayor and the Auditor are elected at large by the legal voters of the
-      City of Portland.
+    quote: There shall be an Auditor of the City of Portland. The Auditor shall have
+      the qualifications of the Mayor, and in addition, shall at the time of filing
+      a declaration of candidacy, or a nominating petition for the office of Auditor
+      be a Certified Public Accountant, Certified Internal Auditor, or Certified Management
+      Accountant and remain certified as such throughout the term of office, if elected.
+      The Auditor shall be elected at the general municipal election and shall serve
+      for a term of four (4) years.
   - established: true
     label: Auditor
     filled_by: elected_by_voters
     maximum_memberships: 1
-    quote: The Mayor and the Auditor are elected at large by the legal voters of the
-      City of Portland.
+    quote: There shall be an Auditor of the City of Portland. The Auditor shall be
+      elected at the general municipal election and shall serve for a term of four
+      (4) years.
 - role_id: city-administrator
-  expected: appointed
-  presiding: false
-  right: true
-  rounds: 1
-  each_right:
-  - true
-  - true
-  agreed: true
-  answers:
-  - established: true
-    label: City Administrator
-    filled_by: appointed
-    maximum_memberships: 1
-    quote: The City Administrator must be a person of demonstrated administrative
-      ability with experience in a responsible, important executive capacity and must
-      be chosen by the Mayor solely on the basis of executive and administrative qualifications.
-  - established: true
-    label: City Administrator
-    filled_by: appointed
-    maximum_memberships: null
-    quote: Appoint the City Administrator, subject to Council confirmation
-- role_id: city-attorney
   expected: appointed
   presiding: false
   right: true
@@ -100,16 +84,36 @@
   agreed: true
   answers:
   - established: true
+    label: City Administrator
+    filled_by: appointed
+    maximum_memberships: 1
+    quote: Appoint the City Administrator, subject to Council confirmation
+  - established: true
+    label: City Administrator
+    filled_by: appointed
+    maximum_memberships: 1
+    quote: The Mayor appoints, subject to Council confirmation, the City Administrator.
+- role_id: city-attorney
+  expected: appointed
+  presiding: false
+  right: true
+  rounds: 1
+  each_right:
+  - true
+  - true
+  agreed: true
+  answers:
+  - established: true
     label: City Attorney
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: Appoint, subject to Council confirmation, the City Attorney and the Chief
       of Police.
   - established: true
     label: City Attorney
     filled_by: appointed
     maximum_memberships: 1
-    quote: The Mayor appoints, subject to Council confirmation, the City Attorney
+    quote: Appoint, subject to Council confirmation, the City Attorney
 - role_id: president
   expected: elected_by_members
   presiding: true
@@ -124,8 +128,9 @@
     label: President
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council shall elect a President and Vice President by majority vote
-      of those present.
+    quote: At its first regular meeting each calendar year, or oftener at its option,
+      the Council shall elect a President and Vice President by majority vote of those
+      present.
   - established: true
     label: President
     filled_by: elected_by_members
@@ -147,8 +152,9 @@
     label: Vice President
     filled_by: elected_by_members
     maximum_memberships: 1
-    quote: the Council shall elect a President and Vice President by majority vote
-      of those present.
+    quote: At its first regular meeting each calendar year, or oftener at its option,
+      the Council shall elect a President and Vice President by majority vote of those
+      present.
   - established: true
     label: Vice President
     filled_by: elected_by_members

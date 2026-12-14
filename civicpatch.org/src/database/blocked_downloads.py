@@ -21,6 +21,12 @@ MISS_ISSUE_TYPES: dict[PipelineRunKind, list[IssueType]] = {
 }
 
 
+LISTED_ISSUE_TYPES: dict[PipelineRunKind, list[IssueType]] = {
+    PipelineRunKind.GOVERNING_LAW_COLLECTOR: [IssueType.GOVERNING_LAW_NOT_FOUND, IssueType.SOURCE_BLOCKED],
+    PipelineRunKind.PEOPLE_COLLECTOR: [IssueType.SOURCE_BLOCKED],
+}
+
+
 class PendingBlockedIssue(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -31,10 +37,10 @@ class PendingBlockedIssue(BaseModel):
     failing: FailingRuns
 
 
-def _miss_pairs() -> tuple[list[str], list[str]]:
+def _pairs(types_by_kind: dict[PipelineRunKind, list[IssueType]]) -> tuple[list[str], list[str]]:
     kinds: list[str] = []
     issue_types: list[str] = []
-    for kind, types in MISS_ISSUE_TYPES.items():
+    for kind, types in types_by_kind.items():
         for issue_type in types:
             kinds.append(kind)
             issue_types.append(issue_type)
@@ -59,14 +65,15 @@ def failing_streak_sql(place: LiteralString, kind: LiteralString) -> LiteralStri
 
 
 async def get_pending_blocked_issues(state: str, limit: int, offset: int) -> tuple[list[PendingBlockedIssue], int]:
-    """Pipelines 1 and 3's pending source_blocked issues in a state's active places, by place name then pipeline: a
-    place's newest per pipeline only, since each run raises at most one and older ones describe an earlier try."""
-    miss_kinds, miss_types = _miss_pairs()
+    miss_kinds, miss_types = _pairs(MISS_ISSUE_TYPES)
+    listed_kinds, listed_types = _pairs(LISTED_ISSUE_TYPES)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             f"""WITH miss AS (
                 SELECT * FROM unnest(%(miss_kinds)s::text[], %(miss_types)s::text[]) AS miss(kind, issue_type)
+            ), listed AS (
+                SELECT * FROM unnest(%(listed_kinds)s::text[], %(listed_types)s::text[]) AS listed(kind, issue_type)
             ), newest AS (
                 SELECT DISTINCT ON (run.jurisdiction_ocdid, run.kind)
                        run.jurisdiction_ocdid, run.kind,
@@ -74,7 +81,8 @@ async def get_pending_blocked_issues(state: str, limit: int, offset: int) -> tup
                 FROM pipeline_run_issues issue
                 JOIN pipeline_runs run ON run.id = issue.pipeline_run_id
                 JOIN jurisdictions ON jurisdictions.jurisdiction_ocdid = run.jurisdiction_ocdid
-                WHERE run.kind = ANY(%(kinds)s) AND issue.issue_type = %(issue_type)s AND issue.status = %(pending)s
+                JOIN listed ON listed.kind = run.kind AND listed.issue_type = issue.issue_type
+                WHERE issue.status = %(pending)s
                   AND jurisdictions.state = %(state)s AND jurisdictions.status = 'active'
                 ORDER BY run.jurisdiction_ocdid, run.kind, issue.created_at DESC
             ), page AS (
@@ -90,8 +98,8 @@ async def get_pending_blocked_issues(state: str, limit: int, offset: int) -> tup
             {
                 "miss_kinds": miss_kinds,
                 "miss_types": miss_types,
-                "kinds": list(MISS_ISSUE_TYPES),
-                "issue_type": IssueType.SOURCE_BLOCKED,
+                "listed_kinds": listed_kinds,
+                "listed_types": listed_types,
                 "pending": PipelineIssueStatus.PENDING,
                 "state": state,
                 "limit": limit,

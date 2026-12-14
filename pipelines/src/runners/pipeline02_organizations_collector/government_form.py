@@ -8,7 +8,7 @@ import httpx
 import requests
 import services.civicpatch_api as civicpatch_api
 import services.open_router.llm as open_router_llm
-import services.open_router.prompts as open_router_prompts
+import services.open_router.governing_law_prompts as governing_law_prompts
 from .schemas import GovernmentFormAnswer, OrganizationsCollectorContext
 from .sections import GoverningLawPage
 from shared.schemas import GovernmentForm, JurisdictionExtras, RunFormSource, Source, SourceExtras
@@ -83,12 +83,12 @@ async def _asked(context: OrganizationsCollectorContext, logger: PipelineRunLogg
     law = context.data.selected_governing_law_text
     assert law is not None, "SELECT_SECTIONS leaves the law for CHOOSE_FORM"
     level = parse_jurisdiction_ocdid(context.data.jurisdiction_ocdid).level
-    question = open_router_prompts.governing_form_question(context.data.config.government_form_choices, level)
+    question = governing_law_prompts.governing_form_question(context.data.config.government_form_choices, level)
     try:
         response = await open_router_llm.run_prompt(
             context.pipeline_run_id,
             context.data.jurisdiction_ocdid,
-            open_router_prompts.governing_law_reader_prompt(),
+            governing_law_prompts.governing_law_reader_prompt(),
             prompt_name=PROMPT_NAME,
             response_schema=GovernmentFormAnswer,
             content=f"{law}\n\n{question}",

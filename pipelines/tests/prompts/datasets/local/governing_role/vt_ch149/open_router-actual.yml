@@ -57,11 +57,11 @@
     filled_by: appointed
     maximum_memberships: 1
     quote: The Selectboard shall appoint and remove, on the basis of qualifications
-      and performance alone, a Town Clerk
+      and performance alone, a Town Clerk, Town Treasurer, and Town Attorney.
   - established: true
     label: Town Clerk
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Selectboard shall appoint and remove, on the basis of qualifications
       and performance alone, a Town Clerk, Town Treasurer, and Town Attorney.
 - role_id: treasurer
@@ -77,7 +77,7 @@
   - established: true
     label: Town Treasurer
     filled_by: appointed
-    maximum_memberships: null
+    maximum_memberships: 1
     quote: The Selectboard shall appoint and remove, on the basis of qualifications
       and performance alone, a Town Clerk, Town Treasurer, and Town Attorney.
   - established: true
@@ -99,13 +99,13 @@
   - established: true
     label: Town Attorney
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Selectboard shall appoint and remove, on the basis of qualifications
       and performance alone, a Town Clerk, Town Treasurer, and Town Attorney.
   - established: true
     label: Town Attorney
     filled_by: appointed
-    maximum_memberships: 1
+    maximum_memberships: null
     quote: The Selectboard shall appoint and remove, on the basis of qualifications
       and performance alone, a Town Clerk, Town Treasurer, and Town Attorney.
 - role_id: chair
@@ -361,10 +361,10 @@
   - established: true
     label: Vice Chair
     filled_by: elected_by_members
-    maximum_memberships: null
-    quote: At the first meeting following the first day of February of odd numbered
-      years, the Board of Civil Authority shall elect a Chair and a Vice Chair from
-      among its members.
+    maximum_memberships: 1
+    quote: The Selectboard shall have a Chair who shall be elected annually by a majority
+      vote of the five members. The Board shall, in a similar manner, choose a Vice
+      Chair to serve in the absence or disability of the Chair.
 - role_id: commissioner-vice-president
   expected: probably_not_established
   presiding: true

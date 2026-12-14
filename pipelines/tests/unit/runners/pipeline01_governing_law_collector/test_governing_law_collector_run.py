@@ -389,3 +389,17 @@ async def test_a_copy_of_a_single_page_laws_url_is_stored_as_the_whole_law():
     assert _listed(api) == [[]]
     assert api.store_law_version.await_args.args[1:3] == (_CHARTER.id, _CHARTER.url)
     assert context.data.law_version_ids == ["version-1"]
+
+
+@pytest.mark.asyncio
+async def test_a_codes_charter_chapter_is_found_with_the_code_it_was_found_in():
+    listing = b'{"children": [{"type": "chapter", "title": "Charter", "guid": "9"}, {"type": "chapter", "title": "Zoning", "guid": "10"}]}'
+    pages: Pages = {_ECODE360.url: _html(_ECODE360.url, _CHARTER_TEXT), _ECODE360_TOC: _json(_ECODE360_TOC, listing)}
+    for guid in ["9", "10"]:
+        print_page = f"https://ecode360.com/print/ST1234?guid={guid}"
+        pages[print_page] = _html(print_page, _CHARTER_TEXT)
+
+    context, _ = await _run([_ECODE360], pages, choice="code")
+
+    found = [(law.kind, law.url, law.source_url) for law in context.data.found_laws]
+    assert found == [(LawKind.CHARTER, "https://ecode360.com/print/ST1234?guid=9", _ECODE360.url)]

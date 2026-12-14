@@ -300,3 +300,12 @@
   object-fit: contain;
   border-radius: 0;
 }
+
+/* A law's part: its neighbours under the text */
+.law-page__pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  font-size: var(--font-size-sm);
+}

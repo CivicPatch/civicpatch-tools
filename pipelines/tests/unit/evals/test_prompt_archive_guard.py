@@ -13,9 +13,9 @@ from eval_utils import record_run
 
 from services.google_gemini import prompts as gemini_prompts
 from shared.schemas import GovernmentForm, JurisdictionLevel
+from services.open_router.governing_law_prompts import governing_form_question
 from services.open_router.prompts import (
     elected_officials_prompt,
-    governing_form_question,
     relevant_page_prompt,
 )
 

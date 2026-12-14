@@ -145,6 +145,18 @@ async def get_parts(law_ids: list[str]) -> list[SavedLaw]:
     return [_saved(row) for row in rows]
 
 
+async def get_every_part(law_ids: list[str]) -> list[SavedLaw]:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            f"""SELECT {COLUMNS} FROM laws WHERE laws.part_of_law_id = ANY(%s::uuid[])
+            ORDER BY laws.part_of_law_id, laws.sort_order NULLS LAST, laws.id""",
+            (law_ids,),
+        )
+        rows = await cur.fetchall()
+    return [_saved(row) for row in rows]
+
+
 async def get_law_by_id(law_id: str) -> SavedLaw | None:
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:

@@ -3,7 +3,7 @@ naming another form drew answers of that form."""
 
 import pytest
 
-from services.open_router.prompts import governing_form_question
+from services.open_router.governing_law_prompts import governing_form_question
 from shared.schemas import GovernmentForm, JurisdictionLevel
 
 pytestmark = pytest.mark.unit

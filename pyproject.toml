@@ -11,6 +11,11 @@ dependencies = [
 [tool.uv.workspace]
 members = ["pipelines", "civicpatch.org", "shared"]
 
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [dependency-groups]
 dev = [
     "hatchling>=1.29.0",

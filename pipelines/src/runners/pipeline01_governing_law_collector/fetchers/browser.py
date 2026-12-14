@@ -1,5 +1,4 @@
-"""A real browser, for a script-rendered page or a publisher's 403. It names itself as `plain` does, and
-each main-frame navigation keeps to robots.txt and the host's pace."""
+"""Constraint: each main-frame navigation keeps to robots.txt and the host's pace, as `plain` does."""
 
 from http import HTTPStatus
 from typing import Optional
@@ -33,7 +32,7 @@ class LoadedPage(BaseModel):
 async def fetch(url: str) -> FetchedPage:
     await polite.obey_host(url, PAUSE_SECONDS)
     async with async_playwright() as playwright:
-        context = await shared_browser.open_browser(playwright)
+        context = await shared_browser.open_browser(playwright, user_agent=polite.USER_AGENT)
         try:
             stopped = await shared_browser.guard_hops(context, url, PAUSE_SECONDS)
             page = await context.new_page()

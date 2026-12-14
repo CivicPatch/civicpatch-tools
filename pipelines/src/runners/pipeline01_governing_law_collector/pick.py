@@ -5,7 +5,7 @@ table of contents, else one model call over the page's links. None found means t
 from typing import List
 
 from pydantic import BaseModel, ValidationError
-from services.open_router import llm, prompts
+from services.open_router import governing_law_prompts, llm
 from shared.schemas import LawKind, SavedLaw
 from shared.utils.run_reports import TriedReason
 from utils.log_utils import PipelineRunLogger
@@ -92,7 +92,7 @@ async def _asked(url: str, links: List[PageLink], law_name: str, pipeline_run_id
         answer = await llm.run_prompt(
             pipeline_run_id,
             jurisdiction_ocdid,
-            prompts.law_parts_prompt(law_name),
+            governing_law_prompts.law_parts_prompt(law_name),
             PROMPT_NAME,
             response_schema=LinkIds,
             content=parts.link_lines(links),

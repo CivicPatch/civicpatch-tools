@@ -390,7 +390,7 @@ async def test_a_law_miss_from_a_run_that_succeeded_is_not_a_failed_run():
     await _seed_jurisdiction(_OCDID_TWO)
     law_run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     await update_pipeline_run_status(law_run, PipelineRunStatus.SUCCESS.value)
-    await upsert_issue(law_run, LawMissIssue(data=MissDetail(missing=Missing.CHARTER, tried=[], skipped_urls=[])))
+    await upsert_issue(law_run, LawMissIssue(data=MissDetail(missing=Missing.LAW, tried=[], skipped_urls=[])))
     failed_run = await factories.start_run(_OCDID_TWO)
     await factories.fail_run(failed_run)
     await upsert_issue(failed_run, factories.pipeline_error_issue())

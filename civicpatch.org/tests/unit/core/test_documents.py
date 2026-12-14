@@ -73,15 +73,16 @@ _OTHER_PLACE_LAW = SavedLaw(
 )
 
 
-def test_a_blocked_download_keeps_the_urls_that_kept_the_pipeline_out_and_only_its_places_laws():
+def test_a_blocked_download_splits_the_urls_that_kept_the_pipeline_out_from_those_not_read_and_keeps_only_its_places_laws():
     detail = MissDetail(
-        missing=Missing.CHARTER,
+        missing=Missing.LAW,
         tried=[
             TriedUrl(url=_CHARTER.url, reason=TriedReason.CHALLENGED),
             TriedUrl(url="https://barharbormaine.gov/charter", reason=TriedReason.NOT_THE_TARGET),
             TriedUrl(url=_CODE.url, reason=TriedReason.DISALLOWED_BY_ROBOTS),
         ],
         skipped_urls=[],
+        missing_kinds=[LawKind.CHARTER],
     )
     failing = FailingRuns(since=datetime(2026, 12, 1, tzinfo=timezone.utc), runs=3)
 
@@ -93,7 +94,9 @@ def test_a_blocked_download_keeps_the_urls_that_kept_the_pipeline_out_and_only_i
         TriedUrl(url=_CHARTER.url, reason=TriedReason.CHALLENGED),
         TriedUrl(url=_CODE.url, reason=TriedReason.DISALLOWED_BY_ROBOTS),
     ]
+    assert download.not_read == [TriedUrl(url="https://barharbormaine.gov/charter", reason=TriedReason.NOT_THE_TARGET)]
     assert download.laws == [_CHARTER, _CODE]
+    assert download.missing_kinds == [LawKind.CHARTER]
     assert (download.jurisdiction_name, download.pipeline_kind, download.missing, download.failing) == (
-        "Bar Harbor", PipelineRunKind.GOVERNING_LAW_COLLECTOR, Missing.CHARTER, failing
+        "Bar Harbor", PipelineRunKind.GOVERNING_LAW_COLLECTOR, Missing.LAW, failing
     )

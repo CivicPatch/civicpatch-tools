@@ -127,6 +127,8 @@ A page the visitor can't view redirects to `/`.
   Accept adds a role its law and config miss (an office made by ordinance); reject removes one
   (an office voted away). A rerun of the organizations collector never undoes it.
 - Store a collected law version; the service key may too.
+- Read a law's text: its page `/laws/{id}` (a law with parts lists them, each on `/laws/{id}/parts/{part_id}`)
+  and `GET /api/v1/law_versions/{id}`; the service key may read the route too. Hidden from everyone below.
 - Scrape a single jurisdiction; read pipeline run details; resume a paused run.
 - Run a curated-sheet import and publish what it produced. Starting one is paused in the UI;
   `POST /api/v1/imports` still accepts it.

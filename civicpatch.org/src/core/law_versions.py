@@ -1,7 +1,8 @@
 import re
-from typing import Any, List
+from typing import Any, List, Optional
 
-from shared.utils.run_reports import GoverningLawReport, RunOutcome
+from shared.schemas import LawVersion, SavedLaw
+from shared.utils.run_reports import GoverningLawReport, RunOutcome, TriedUrl
 from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
 CONTENT_TYPE = "text/markdown"
@@ -14,14 +15,31 @@ def carries_html(text: str) -> bool:
     return _HTML_TAG.search(text) is not None
 
 
-def versions_read(kind: PipelineRunKind, context: dict[str, Any]) -> List[str]:
-    """What a pipeline 1 run that ended well and read every law and part read; any other run records nothing,
-    so pipeline 2 keeps reading the last complete run's."""
+def successful_run_report(kind: PipelineRunKind, context: dict[str, Any]) -> Optional[GoverningLawReport]:
     if kind != PipelineRunKind.GOVERNING_LAW_COLLECTOR:
-        return []
+        return None
     if RunOutcome.model_validate(context).current_state != PipelineRunStatus.SUCCESS:
-        return []
-    report = GoverningLawReport.model_validate(context["data"])
-    if report.tried:
-        return []
-    return report.law_version_ids
+        return None
+    return GoverningLawReport.model_validate(context["data"])
+
+
+def versions_to_record(
+    laws: List[SavedLaw], read: List[LawVersion], previous: List[LawVersion], tried: List[TriedUrl]
+) -> List[str]:
+    """Invariant: a law and its parts record one run's versions together, so pipeline 2 never reads half a law."""
+    tried_urls = [tried_url.url for tried_url in tried]
+    recorded: List[str] = []
+    for law in laws:
+        if law.part_of_law_id is not None:
+            continue
+        law_and_parts = [saved_law for saved_law in laws if saved_law.id == law.id or saved_law.part_of_law_id == law.id]
+        law_and_part_ids = [saved_law.id for saved_law in law_and_parts]
+        unread = False
+        for saved_law in law_and_parts:
+            if saved_law.url in tried_urls:
+                unread = True
+        source = previous if unread else read
+        for version in source:
+            if version.law_id in law_and_part_ids:
+                recorded.append(version.id)
+    return recorded

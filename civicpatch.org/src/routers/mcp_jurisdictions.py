@@ -14,6 +14,7 @@ import services.government_form as government_form_service
 import services.jurisdiction_extras as jurisdiction_extras_service
 import services.documents as documents_service
 import services.laws as laws_service
+import services.required_laws as required_laws_service
 from core.government_form_source import FormSourceRefused
 from core.page_urls import upload_link_url
 from routers.api.documents import UNKNOWN_CONTENT_TYPE, UPLOAD_TOKEN_HEADER
@@ -21,6 +22,7 @@ from routers.mcp_caller import maintainer_id
 from schemas.pagination import paginated_response, pagination_offset
 from schemas.documents import MAX_UPLOAD_LINKS, DocumentToUpload
 from schemas.laws import MAX_SAVES, LawSave
+from schemas.required_laws import MAX_RULES, RequiredLaw
 from shared.schemas import JurisdictionExtras
 
 # One page of blocked downloads is one batch the person approves.
@@ -80,12 +82,30 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
         ),
     )
     server.add_tool(
+        get_required_laws,
+        description=(
+            "The kinds of law a state's places must have (two letters, \"nh\"), each by the legal status word the "
+            "place's name ends in and the law that requires it. Pipeline 1 files an issue for a place with none of that kind saved."
+        ),
+    )
+    server.add_tool(
+        save_required_laws,
+        description=(
+            "Set kinds of law a state's places must have: state, lsad (the legal status word the "
+            "place's name ends in, \"city\"), kind, and citation, the state law that requires it (\"RSA 49-B:2\"). Save one only "
+            "when you have read that law and it requires every such place to have it; a law that lets places adopt "
+            "one is no requirement. Saving a rule again replaces its citation. Answers each state's rules."
+        ),
+    )
+    server.add_tool(
         list_blocked_downloads,
         description=(
             f"Places in a state (two letters, \"me\") where a pipeline was refused, challenged or kept out by "
-            f"robots.txt, {BLOCKED_DOWNLOADS_PAGE_SIZE} a page by name: which pipeline (`pipeline_kind`: "
-            "governing_law_collector reads laws, people_collector the roster), the urls that kept it out, since when "
-            "and for how many runs (`failing`), and the place's laws with the ids start_uploads takes. Open each "
+            "robots.txt, or where governing_law_collector found no law it needs, "
+            f"{BLOCKED_DOWNLOADS_PAGE_SIZE} a page by name: which pipeline (`pipeline_kind`: "
+            "governing_law_collector reads laws, people_collector the roster), the urls that kept it out (`blocked`), "
+            "those read that failed or were not the law saved (`not_read`, a link to correct), each kind of law the place must have and has none of (`missing_kinds`), since "
+            "when and for how many runs (`failing`), and the place's laws with the ids start_uploads takes. Open each "
             "listed url first; search only when it isn't what the pipeline needs."
         ),
     )
@@ -153,6 +173,21 @@ async def remove_law(jurisdiction_ocdid: str, law_id: str, ctx: Context) -> dict
         raise ToolError(str(error)) from error
     laws = await laws_service.get_laws(jurisdiction_ocdid)
     return {"laws": [law.model_dump(mode="json") for law in laws]}
+
+
+async def get_required_laws(state: str) -> dict:
+    rules = await required_laws_service.get_required_laws(state)
+    return {"required_laws": [rule.model_dump(mode="json") for rule in rules]}
+
+
+async def save_required_laws(
+    rules: Annotated[list[RequiredLaw], Field(min_length=1, max_length=MAX_RULES)], ctx: Context
+) -> dict:
+    try:
+        saved = await required_laws_service.save_required_laws(rules, maintainer_id(ctx))
+    except AGENT_REFUSALS as error:
+        raise ToolError(str(error)) from error
+    return {"required_laws": [rule.model_dump(mode="json") for rule in saved]}
 
 
 async def list_blocked_downloads(state: str, page: int = 1) -> dict:

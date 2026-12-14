@@ -62,6 +62,10 @@ RUN patchright install --with-deps chrome
 
 RUN python -m spacy download en_core_web_md
 
+# docling's layout and table models, in the image so a run never downloads them (converters/pdf.py).
+ENV DOCLING_ARTIFACTS_PATH="/opt/docling-models"
+RUN docling-tools models download layout tableformer -o "$DOCLING_ARTIFACTS_PATH"
+
 USER pipelines_user
 
 # ==========================================
