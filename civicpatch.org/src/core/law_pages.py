@@ -35,12 +35,6 @@ def part_title(part: SavedLaw) -> str:
     return part.name or f"Part {part.sort_order}"
 
 
-def part_count(count: int) -> str:
-    if count == 1:
-        return "1 part"
-    return f"{count} parts"
-
-
 def law_href(law_id: str) -> str:
     return f"/laws/{law_id}"
 
@@ -73,16 +67,13 @@ def neighbours(parts: list[SavedLaw], part_id: str) -> tuple[SavedLaw | None, Sa
     return previous, following
 
 
-def law_page(law: SavedLaw, place: PageLink, parts: list[SavedLaw], version: LawVersion | None, text: RenderedText | None) -> LawPage:
+def law_page(law: SavedLaw, place: PageLink, version: LawVersion | None, text: RenderedText | None) -> LawPage:
     title = law_title(law)
-    meta = f"{place.label}, {part_count(len(parts))}" if parts else f"{place.label}, {read_on(version)}"
-    source = _site(law.url) if parts else _source(version)
     return LawPage(
         title=title,
         breadcrumb=[HOME, _laws_of(place), PageLink(label=title, href=law_href(law.id))],
-        meta=meta,
-        source=source,
-        contents=[_part_link(law, part) for part in parts],
+        meta=f"{place.label}, {read_on(version)}",
+        source=_source(version),
         parts=[],
         text=text,
         previous=None,
@@ -100,7 +91,6 @@ def part_page(
         breadcrumb=[HOME, _laws_of(place), PageLink(label=law_title(law), href=law_href(law.id)), PageLink(label=title, href=part_href(law.id, part.id))],
         meta=f"{law_title(law)}, part {part.sort_order} of {len(parts)}, {read_on(version)}",
         source=_source(version),
-        contents=[],
         parts=[RailEntry(link=_part_link(law, each), current=each.id == part.id) for each in parts],
         text=text,
         previous=_part_link(law, previous) if previous else None,

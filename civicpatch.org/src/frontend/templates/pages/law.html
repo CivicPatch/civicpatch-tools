@@ -28,8 +28,8 @@ CivicPatch{% endblock %} {% block scripts %}
   <aside class="sectioned__rail blog-post__toc">
     <section class="rail-section">
       <details class="blog-post__toc-mobile" open>
-        <summary class="blog-post__toc-label rail-filters__label">parts</summary>
-        <nav aria-label="Parts of {{ page.breadcrumb[-2].label }}">
+        <summary class="blog-post__toc-label rail-filters__label">{{ page.breadcrumb[-2].label }}</summary>
+        <nav aria-label="Contents of {{ page.breadcrumb[-2].label }}">
           <ul>
             {% for entry in page.parts %}
             <li><a href="{{ entry.link.href }}"{% if entry.current %} class="blog-post__toc-link--active" aria-current="page"{% endif %}>{{ entry.link.label }}</a></li>
@@ -51,12 +51,7 @@ CivicPatch{% endblock %} {% block scripts %}
   {% endif %}
   <div class="secbody">
   <div class="blog-post__body" id="law-text">
-    {% if page.contents %}
-    <ol>
-      {% for link in page.contents %}<li><a href="{{ link.href }}">{{ link.label }}</a></li>
-      {% endfor %}
-    </ol>
-    {% elif page.text %}
+    {% if page.text %}
     {{ page.text.body_html | safe }}
     {% else %}
     <p>No text stored yet.</p>

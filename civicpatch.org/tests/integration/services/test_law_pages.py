@@ -6,6 +6,7 @@ import pytest_asyncio
 
 import services.laws as laws_service
 from database.database import get_pool
+from schemas.law_pages import LawPage, PartRedirect
 from services.law_pages import UnknownLaw, get_law_page, get_part_page
 from services.law_versions import store_law_version
 from shared.schemas import LawKind, LawPartLink
@@ -70,7 +71,7 @@ async def test_a_whole_laws_page_is_its_text_rendered_once_per_stored_text():
     ), patch("lib.cache.set_cached", new=set_cached):
         page = await get_law_page(law_id)
 
-    assert page.title == "Code library" and page.contents == []
+    assert isinstance(page, LawPage) and page.title == "Code library"
     assert page.text is not None
     assert '<h2 id="chapter-1-general-provisions">Chapter 1. General Provisions</h2>' in page.text.body_html
     assert "8728142" not in page.text.body_html
@@ -86,7 +87,7 @@ async def test_a_whole_laws_page_is_its_text_rendered_once_per_stored_text():
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_law_with_parts_lists_them_and_each_part_has_its_page_with_its_neighbours():
+async def test_a_law_with_parts_opens_on_its_first_part_and_each_part_has_its_page_with_its_neighbours():
     run_id = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     law_id = await _law(run_id)
     listed = [LawPartLink(url=f"{_URL}/ch{n}", name=f"Chapter {n}") for n in (1, 2)]
@@ -96,11 +97,10 @@ async def test_a_law_with_parts_lists_them_and_each_part_has_its_page_with_its_n
     with patch("lib.storage.download_bytes_from_storage", return_value=_TEXT.encode()), patch(
         "lib.cache.get_cached", new=AsyncMock(return_value=None)
     ), patch("lib.cache.set_cached", new=AsyncMock()):
-        contents = await get_law_page(law_id)
+        opened = await get_law_page(law_id)
         unread = await get_part_page(law_id, second.id)
 
-    assert [link.label for link in contents.contents] == ["Chapter 1", "Chapter 2"]
-    assert contents.text is None
+    assert opened == PartRedirect(href=f"/laws/{law_id}/parts/{first.id}")
     assert unread.text is None and unread.meta == "Code library, part 2 of 2, not read yet"
     assert unread.previous is not None and unread.previous.label == "Chapter 1" and unread.next is None
     assert [entry.current for entry in unread.parts] == [False, True]

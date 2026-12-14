@@ -11,8 +11,8 @@
  * When I send the code's text from its popup, then remove it
  * Then the upload carries the law's id, kind and how I got it, the row says the text was uploaded,
  * and after removing it the row no longer does
- * When I follow the code's kind label, then a part's title
- * Then the code's page lists its parts, and the part's page opens
+ * When I follow the code's kind label, then the next part in its rail
+ * Then the code opens on its first part, and the second part's page opens
  * Given I am signed in without maintainer rights
  * Then I see the state's and the place's laws, each linking its source, with no edit or add and no link to a
  * law's page
@@ -27,6 +27,7 @@ import {
   TEST_JURISDICTION_OCDID,
   TEST_LAW_ID,
   TEST_LAW_URL,
+  TEST_FIRST_PART_ID,
   TEST_SECOND_PART_ID,
   TEST_STATE_LAW_URL,
 } from "../fixtures/db.js";
@@ -123,7 +124,7 @@ test("a maintainer sends a law's text and removes it", async ({ maintainerPage: 
   await expect(code).not.toContainText("text uploaded");
 });
 
-test("a maintainer goes from the laws pane to the code's page and on to a part by links alone", async ({
+test("a maintainer opens the code from the laws pane on its first part and moves to the next by links alone", async ({
   maintainerPage: page,
 }) => {
   await page.goto(`/${TEST_JURISDICTION_OCDID}`);
@@ -132,9 +133,8 @@ test("a maintainer goes from the laws pane to the code's page and on to a part b
 
   await laws.getByRole("link", { name: "Code library", exact: true }).click();
 
-  await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Municipal Code");
-  await expect(page.locator(".blog-post__meta")).toContainText("2 parts");
+  await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}/parts/${TEST_FIRST_PART_ID}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Chapter 1");
 
   await page.getByRole("link", { name: "E2E Chapter 2" }).click();
 

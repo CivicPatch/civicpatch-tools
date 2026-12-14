@@ -22,6 +22,12 @@ class RenderedText(BaseModel):
     toc_html: str
 
 
+class PartRedirect(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    href: str
+
+
 class LawPage(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -29,7 +35,6 @@ class LawPage(BaseModel):
     breadcrumb: list[PageLink]
     meta: str
     source: PageLink | None
-    contents: list[PageLink]
     parts: list[RailEntry]
     text: RenderedText | None
     previous: PageLink | None
