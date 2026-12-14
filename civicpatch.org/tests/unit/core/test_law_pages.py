@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 import pytest
-from core.law_pages import law_page, law_title, neighbours, part_page, part_title, unlinked
+from core.law_pages import law_page, law_title, neighbours, part_count, part_page, part_title, unlinked
 from schemas.law_pages import PageLink, RenderedText
 from shared.schemas import LawKind, LawVersion, SavedLaw
 
@@ -30,6 +30,11 @@ def test_a_law_is_titled_by_its_name_else_its_kind_and_a_part_by_its_name_else_i
     assert law_title(_CODE.model_copy(update={"name": "Nashua Revised Ordinances"})) == "Nashua Revised Ordinances"
     assert part_title(_part(3)) == "Part 3"
     assert part_title(_part(1, "Chapter 1. General Provisions")) == "Chapter 1. General Provisions"
+
+
+def test_one_part_is_singular_and_more_are_plural():
+    assert part_count(1) == "1 part"
+    assert part_count(53) == "53 parts"
 
 
 def test_a_link_into_the_publishers_own_page_keeps_only_its_words():

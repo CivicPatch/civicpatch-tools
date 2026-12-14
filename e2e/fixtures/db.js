@@ -27,6 +27,9 @@ export const TEST_CHANGESET_ID = "00000000-0000-0000-eeee-000000000001";
 // A law a maintainer saved on the test jurisdiction, so a reader's laws pane has a row to show.
 export const TEST_LAW_ID = "00000000-0000-0000-1a00-000000000001";
 export const TEST_LAW_URL = "https://e2e-laws.example.gov/code";
+// Contract: jurisdiction-laws.spec.js opens the second of these parts from the code's page.
+const TEST_FIRST_PART_ID = "00000000-0000-0000-1a00-000000000011";
+export const TEST_SECOND_PART_ID = "00000000-0000-0000-1a00-000000000012";
 // The test place's state, with a statute its laws pane shows read-only.
 export const TEST_STATE_OCDID = "ocd-jurisdiction/country:us/state:nj/government";
 export const TEST_STATE_LAW_ID = "00000000-0000-0000-1a00-000000000002";
@@ -413,6 +416,25 @@ function asSourceRecords(proposed) {
 // jurisdiction has a published changeset of a collection kind. Replaces `jurisdictions.scraped_at`
 // (dropped by migration 181), so the fixture is previously collected rather than stamped.
 const priorCollectionId = (ocdid) => personUuid(`prior-collection:${ocdid}`);
+
+async function seedLawParts(client) {
+  await client.query(
+    `INSERT INTO laws (id, jurisdiction_ocdid, kind, url, name, part_of_law_id, sort_order, added_by_user_id)
+     SELECT part.id::uuid, $1, 'code', part.url, part.name, $2::uuid, part.sort_order, users.id
+     FROM (VALUES ($3, $4, 'E2E Chapter 1', 1), ($5, $6, 'E2E Chapter 2', 2)) AS part (id, url, name, sort_order)
+     CROSS JOIN users WHERE users.email = $7
+     ON CONFLICT (id) DO NOTHING`,
+    [
+      TEST_JURISDICTION_OCDID,
+      TEST_LAW_ID,
+      TEST_FIRST_PART_ID,
+      `${TEST_LAW_URL}/1`,
+      TEST_SECOND_PART_ID,
+      `${TEST_LAW_URL}/2`,
+      ELEVATED_USERS[0].email,
+    ],
+  );
+}
 
 async function seedPriorCollection(client, ocdid) {
   await client.query(
@@ -858,6 +880,7 @@ export async function seedE2eFixtures() {
        ON CONFLICT (id) DO NOTHING`,
       [TEST_LAW_ID, TEST_JURISDICTION_OCDID, TEST_LAW_URL, ELEVATED_USERS[0].email],
     );
+    await seedLawParts(client);
     await client.query(
       `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data)
        VALUES ($1, 'nj', 'active', '{"name":"New Jersey","e2e_seeded":true}')

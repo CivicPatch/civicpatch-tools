@@ -35,6 +35,12 @@ def part_title(part: SavedLaw) -> str:
     return part.name or f"Part {part.sort_order}"
 
 
+def part_count(count: int) -> str:
+    if count == 1:
+        return "1 part"
+    return f"{count} parts"
+
+
 def law_href(law_id: str) -> str:
     return f"/laws/{law_id}"
 
@@ -69,7 +75,7 @@ def neighbours(parts: list[SavedLaw], part_id: str) -> tuple[SavedLaw | None, Sa
 
 def law_page(law: SavedLaw, place: PageLink, parts: list[SavedLaw], version: LawVersion | None, text: RenderedText | None) -> LawPage:
     title = law_title(law)
-    meta = f"{place.label}, {len(parts)} parts" if parts else f"{place.label}, {read_on(version)}"
+    meta = f"{place.label}, {part_count(len(parts))}" if parts else f"{place.label}, {read_on(version)}"
     source = _site(law.url) if parts else _source(version)
     return LawPage(
         title=title,

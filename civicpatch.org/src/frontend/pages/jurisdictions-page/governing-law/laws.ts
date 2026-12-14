@@ -24,6 +24,7 @@ import { renderField } from "./governing-law.js";
 import {
   isWebLink,
   lawSlots,
+  lawPageUrl,
   lawStatus,
   lawTitle,
   linkError,
@@ -59,28 +60,43 @@ const editorId = (kind: LawKind) => `law-edit-${kind}`;
 const readOf = (reads: LawRead[], law: SavedLaw) =>
   reads.find((read) => read.law_id === law.id) ?? null;
 
-function renderLink(law: SavedLaw) {
-  if (isWebLink(law.url)) {
-    return html`<a href=${law.url} target=${SOURCE_LINK_TARGET} title=${law.url}
-      >${lawTitle(law)}</a
-    >`;
-  }
-  return html`<span>${law.url}</span>`;
+function renderSource(law: SavedLaw, title: string) {
+  if (!isWebLink(law.url)) return nothing;
+  return html` <a
+      href=${law.url}
+      target=${SOURCE_LINK_TARGET}
+      title=${law.url}
+      aria-label=${`Source of ${title}`}
+      ><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i
+    ></a>`;
 }
 
-function renderLaw(law: SavedLaw, read: LawRead | null, text: Document | null) {
+function renderLink(law: SavedLaw, canEdit: boolean) {
+  const title = isWebLink(law.url) ? lawTitle(law) : law.url;
+  const name = canEdit
+    ? html`<a href=${lawPageUrl(law.id)}>${title}</a>`
+    : html`${title}`;
+  return html`<span>${name}${renderSource(law, title)}</span>`;
+}
+
+function renderLaw(
+  law: SavedLaw,
+  read: LawRead | null,
+  text: Document | null,
+  canEdit: boolean,
+) {
   const status = lawStatus(read, text);
-  return html`${renderLink(law)}<span
+  return html`${renderLink(law, canEdit)}<span
       class="governing-law__fig ${status.short ? "governing-law__fig--short" : ""}"
       >${status.text}</span
     >`;
 }
 
-function renderStateLaw(law: SavedLaw, reads: LawRead[]) {
+function renderStateLaw(law: SavedLaw, reads: LawRead[], canEdit: boolean) {
   return html`<div class="governing-law__row">
     <span class="governing-law__label">${LAW_KIND_LABEL[law.kind]}</span>
     <span class="governing-law__law"
-      >${renderLaw(law, readOf(reads, law), null)}</span
+      >${renderLaw(law, readOf(reads, law), null, canEdit)}</span
     >
     <span></span>
   </div>`;
@@ -90,13 +106,14 @@ function renderStateLaws(
   stateCode: string,
   stateLaws: SavedLaw[],
   reads: LawRead[],
+  canEdit: boolean,
 ) {
   if (!stateLaws.length) return nothing;
   return html`<div class="pane__section">
       <a href=${municipalitiesUrl(stateCode)}>${stateLabelForCode(stateCode)}</a
       ><span class="pane__section-right">${stateLaws.length}</span>
     </div>
-    ${stateLaws.map((law) => renderStateLaw(law, reads))}`;
+    ${stateLaws.map((law) => renderStateLaw(law, reads, canEdit))}`;
 }
 
 // Saving: the trigger says so and opens nothing until the write settles.
@@ -258,7 +275,7 @@ function renderSlot(slot: LawSlot, view: LawsView) {
   return html`<div class="governing-law__row">
     <span class="governing-law__label">${LAW_KIND_LABEL[slot.kind]}</span>
     <span class="governing-law__law">
-      ${slot.law ? renderLaw(slot.law, readOf(view.reads, slot.law), text) : html`<span class="governing-law__fig">none</span>`}
+      ${slot.law ? renderLaw(slot.law, readOf(view.reads, slot.law), text, view.canEdit) : html`<span class="governing-law__fig">none</span>`}
       ${error ? html`<span class="governing-law__error" role="alert">${error}</span>` : nothing}
     </span>
     ${view.canEdit ? renderTrigger(slot, view.saving.includes(slot.kind)) : html`<span></span>`}
@@ -275,7 +292,7 @@ export function renderLaws(view: LawsView) {
       >`,
     null,
     html`<div class="governing-law__rows governing-law__laws">
-        ${renderStateLaws(view.stateCode, view.stateLaws, view.reads)}
+        ${renderStateLaws(view.stateCode, view.stateLaws, view.reads, view.canEdit)}
         <div class="pane__section">
           ${view.placeName}<span class="pane__section-right"
             >${view.laws.length}</span
