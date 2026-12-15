@@ -63,6 +63,7 @@ def _version(version_id: str, law: SavedLaw) -> LawVersion:
         last_checked_at=seen,
         pipeline_run_id="run",
         uploaded_by_user_id=None,
+        form_of_government=None,
     )
 
 

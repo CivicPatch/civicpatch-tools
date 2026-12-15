@@ -1,4 +1,4 @@
-"""What a governing_law_collector run is told: the place's name, its own laws, then its state's."""
+"""Contract: a governing_law_collector run is told its place's name and its own laws; its state's are the state's run's."""
 
 import json
 
@@ -67,15 +67,11 @@ async def zz_statutes(zz_places):
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_a_place_is_told_its_own_laws_then_its_states(zz_statutes):
+async def test_a_place_is_told_its_own_laws_only_and_its_state_its_statutes(zz_statutes):
     town = await collector_config(_ZZ_TOWN)
     state = await collector_config(_ZZ_STATE)
 
-    assert [(law.kind, law.url) for law in town.laws] == [
-        (LawKind.CHARTER, _ZZ_TOWN_CHARTER.url),
-        (LawKind.STATUTE, _ZZ_STATUTES.url),
-    ]
-    # A state's own laws are its statutes; it isn't told them twice.
+    assert [(law.kind, law.url) for law in town.laws] == [(LawKind.CHARTER, _ZZ_TOWN_CHARTER.url)]
     assert [law.url for law in state.laws] == [_ZZ_STATUTES.url]
 
 

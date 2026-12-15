@@ -16,6 +16,8 @@ from starlette.responses import PlainTextResponse
 from starlette.testclient import TestClient
 
 from lib.supabase_tokens import TokenRejected
+from shared.utils.file_limits import MAX_FILE_BYTES, MAX_PARTS
+from shared.utils.law_zip import LawZipEntry
 from routers import mcp as mcp_router
 from routers import mcp_caller
 from routers import mcp_roster_comparisons as roster_tools
@@ -91,6 +93,21 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
     assert f"settings to allow {_INSTANCE} for your code tool's network" in (instructions or "")
     assert "find_jurisdiction" in (instructions or "")
     assert (instructions or "").index("Once the report is") < 512
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_the_instructions_give_a_states_statute_zip_its_manifest_fields_and_limits():
+    async with mcp.Client(mcp_router.build_server(_INSTANCE)) as client:
+        instructions = client.instructions or ""
+
+    assert "{" + "max_" not in instructions
+    assert f"at most\n   {MAX_PARTS}: paths" in instructions
+    assert f"at most {MAX_FILE_BYTES // mcp_router.BYTES_PER_MB} MB unpacked" in instructions
+    for field in LawZipEntry.model_fields:
+        assert field in instructions
+    assert "never work around it, and name it to the\n   user" in instructions
+    assert "Leave out a chapter repealed whole" in instructions
 
 
 @pytest.mark.asyncio

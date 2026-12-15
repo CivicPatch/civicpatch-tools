@@ -2,7 +2,7 @@
 `governing_form_question` with the forms the place's name allows.
 
 A case is one charter from `governing_role` (its `input.md`) and, for a town, the state's statutes from
-`_statutes`, each read as SELECT_SECTIONS reads it under its kind's title; the place's name and level, the
+`_statutes`, each whole under its kind's title, the stand-in for the passages FIND_RULES names; the place's name and level, the
 expected form, and each choice's bodies and offices as `form_names` derives them from open-data's config. A case is right when the run would save the expected form: that form answered, with a
 quote `form_source` finds naming one of its bodies or offices. Expected `not_settled`: right when nothing
 would be saved. Asked once per case, as a run asks.
@@ -18,7 +18,7 @@ import yaml
 
 import services.open_router.llm as open_router_llm
 import services.open_router.governing_law_prompts as governing_law_prompts
-from eval_utils import gather_capped, record_history, record_run, text_as_read, write_pass_fail_report
+from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
 from runners.pipeline02_organizations_collector.government_form import answered_government_form, form_source
 from runners.pipeline02_organizations_collector.schemas import GovernmentFormAnswer
 from runners.pipeline02_organizations_collector.sections import LAW_KIND_TITLES, GoverningLawPage
@@ -51,17 +51,16 @@ def load_cases() -> list[dict]:
             continue
         expected = yaml.safe_load(expected_path.read_text())
         charter = (pathlib.Path(LAW_CASES_DIR) / expected["law_case"] / "input.md").read_text().removeprefix(_CHARTER_TITLE)
-        pages = [GoverningLawPage(id=case_dir.name, source_url=expected["source_url"], kind=LawKind.CHARTER, text=charter)]
+        pages = [GoverningLawPage(id=case_dir.name, source_url=expected["source_url"], kind=LawKind.CHARTER, text=charter, form_of_government=None)]
         for statute in expected.get("statutes", []):
             text = (pathlib.Path(STATUTES_DIR) / statute["file"]).read_text()
-            pages.append(GoverningLawPage(id=statute["file"], source_url=statute["source_url"], kind=LawKind.STATUTE, text=text))
+            pages.append(GoverningLawPage(id=statute["file"], source_url=statute["source_url"], kind=LawKind.STATUTE, text=text, form_of_government=None))
         cases.append({"id": case_dir.name, "case_path": str(case_dir), "expected": expected, "pages": pages, "law": law_as_read(pages)})
     return cases
 
 
 def law_as_read(pages: list[GoverningLawPage]) -> str:
-    """Each law under its kind's title, charter first, as SELECT_SECTIONS joins them."""
-    return "\n\n".join(f"{LAW_KIND_TITLES[page.kind]}\n\n{text_as_read(page.text, page.source_url, page.kind)}" for page in pages)
+    return "\n\n".join(f"{LAW_KIND_TITLES[page.kind]}\n\n{page.text}" for page in pages)
 
 
 _eval_cases = load_cases()

@@ -34,7 +34,7 @@ def _version(version_id: str, first_seen_at: datetime) -> LawVersion:
     return LawVersion(
         id=version_id, law_id=f"law-{version_id}", kind=LawKind.CHARTER, source_url=f"https://example.gov/{version_id}",
         text_blob_id=f"blob-{version_id}", file_blob_id=None, first_seen_at=first_seen_at, last_checked_at=first_seen_at,
-        pipeline_run_id="law-run", uploaded_by_user_id=None,
+        pipeline_run_id="law-run", uploaded_by_user_id=None, form_of_government=None,
     )
 
 

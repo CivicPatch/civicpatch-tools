@@ -1,0 +1,36 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:stowe/government
+name: Stowe town
+law_case: vt_ch153
+statute: null
+held_out: true
+confirmed: true
+asks:
+- organization_name: Selectboard
+  role_label: Select Board Member
+- organization_name: Town Manager
+  role_label: City Manager
+- organization_name: Other elected officers
+  role_label: Moderator
+- organization_name: Appointed officers
+  role_label: Clerk
+- organization_name: Appointed officers
+  role_label: Treasurer
+covering:
+  select-board-member:
+  - "\xA7 401. Officers generally; elected officers; recall"
+  moderator:
+  - "\xA7 301. Application of general law"
+  - "\xA7 401. Officers generally; elected officers; recall"
+  chair:
+  - "\xA7 403. Organization of Selectboard"
+  vice-chair:
+  - "\xA7 403. Organization of Selectboard"
+  city-manager:
+  - "\xA7 701. Town Manager; appointment; qualifications; term"
+  clerk:
+  - "\xA7 703. Powers and duties"
+  - "\xA7 403. Organization of Selectboard"
+  treasurer:
+  - "\xA7 703. Powers and duties"

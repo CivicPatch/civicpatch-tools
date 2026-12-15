@@ -24,6 +24,7 @@ from routers.mcp_roster_comparisons import add_roster_comparison_tools
 from schemas.common import AgentKey, Identity, RouteCategory, UserRole
 from schemas.pagination import paginated_response, pagination_offset
 from schemas.roster_comparisons import MAX_ROWS_PER_BATCH
+from shared.utils.file_limits import MAX_FILE_BYTES, MAX_PARTS
 
 logger = logging.getLogger(__name__)
 
@@ -42,12 +43,16 @@ AUTHORIZATION_SERVER_PATHS = [
     f"{MCP_PATH}/.well-known/openid-configuration",
 ]
 SEARCH_LIMIT = 10
+BYTES_PER_MB = 1024 * 1024
 LIST_PAGE_SIZE = MAX_SEARCH_LIMIT
 
 
 def build_server(instance_url: str) -> MCPServer:
-    instructions = INSTRUCTIONS.replace("{instance_url}", instance_url.rstrip("/")).replace(
-        "{batch}", str(MAX_ROWS_PER_BATCH)
+    instructions = (
+        INSTRUCTIONS.replace("{instance_url}", instance_url.rstrip("/"))
+        .replace("{batch}", str(MAX_ROWS_PER_BATCH))
+        .replace("{max_parts}", str(MAX_PARTS))
+        .replace("{max_mb}", str(MAX_FILE_BYTES // BYTES_PER_MB))
     )
     server = MCPServer(name="civicpatch", instructions=instructions, middleware=[log_tool_call])
     server.add_tool(

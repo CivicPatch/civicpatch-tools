@@ -1,0 +1,20 @@
+# Labels: drafted from the RSA text (https://gc.nh.gov/rsa/html/III/41/41-mrg.htm, .../III/40/40-mrg.htm), awaiting a
+# person's yes. Roles: open-data's open_town_meeting form. A general-law town with no law of its own.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nh/place:gilford/government
+name: Gilford town
+law_case: null
+statute: nh
+held_out: false
+confirmed: false
+asks:
+- {organization_name: Select Board, role_label: Select Board Member}
+- {organization_name: Select Board, role_label: Chair}
+- {organization_name: Select Board, role_label: Vice Chair}
+- {organization_name: Town Meeting, role_label: Moderator}
+covering:
+  # RSA 41:8
+  member:
+  - shall choose, by ballot, one selectman to hold office for 3 years
+  # RSA 40:1
+  moderator:
+  - a moderator shall be chosen by ballot

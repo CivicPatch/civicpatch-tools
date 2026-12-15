@@ -1,0 +1,27 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:hyde_park_village/government
+name: Hyde Park village
+law_case: vt_ch225
+statute: null
+held_out: false
+confirmed: true
+asks:
+- organization_name: Board of Trustees
+  role_label: Trustee
+- organization_name: Appointed Officers
+  role_label: Clerk
+- organization_name: Appointed Officers
+  role_label: Treasurer
+covering:
+  trustee:
+  - "\xA7 51. Elected officers"
+  chair:
+  - "\xA7 52. Trustees"
+  - "\xA7 8. Board of Civil Authority"
+  clerk:
+  - "\xA7 72. Village Clerk"
+  - "\xA7 71. Appointed officers"
+  treasurer:
+  - "\xA7 73. Village Treasurer"
+  - "\xA7 71. Appointed officers"

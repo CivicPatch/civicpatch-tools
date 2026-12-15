@@ -8,8 +8,8 @@ instead of on its own; `presiding_gold_right` is the number to compare with per-
 times, as EXTRACT does, and is right when any answer gives the expected method with a quote
 shared's verifier supports, or, expected "not_established", says the office is not established.
 Agreement between a role's answers is reported beside accuracy: the open "list every role" ask
-agreed 56% of the time, the number this design is meant to beat. A charter over
-WHOLE_TEXT_CHARS is read as its keyword sections, the pick's free and repeatable stand-in.
+agreed 56% of the time, the number this design is meant to beat. Each charter is read whole, the stand-in for the
+passages FIND_RULES names.
 """
 
 import asyncio
@@ -22,7 +22,7 @@ import yaml
 
 import services.open_router.llm as open_router_llm
 import services.open_router.governing_law_prompts as governing_law_prompts
-from eval_utils import gather_capped, law_as_read, record_history, record_run, write_pass_fail_report
+from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.schemas import FilledBy, PresidingAnswer, RoleAnswer
 from runners.pipeline02_organizations_collector.transitions.main import ASKS_PER_QUESTION, presiding_claims
@@ -54,7 +54,7 @@ def load_cases(base_dir: str) -> list[dict]:
         expected_path = case_dir / "expected.yml"
         if expected_path.exists() and case_dir.name.startswith(prefix):
             expected = yaml.safe_load(expected_path.read_text())
-            cases.append({"id": case_dir.name, "case_path": str(case_dir), "expected": expected, "law": law_as_read((case_dir / "input.md").read_text(), expected["source_url"])})
+            cases.append({"id": case_dir.name, "case_path": str(case_dir), "expected": expected, "law": (case_dir / "input.md").read_text()})
     return cases
 
 

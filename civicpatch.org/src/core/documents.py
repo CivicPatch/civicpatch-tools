@@ -33,11 +33,11 @@ def with_documents(laws: list[SavedLaw], found: list[LawDocuments]) -> list[Coll
     return collected
 
 
-def starts_a_law_run(description: DocumentDescription, laws_read: list[SavedLaw]) -> bool:
-    """`laws_read`: the laws the place's pipeline 1 run reads, its state's too."""
+def starts_a_law_run(description: DocumentDescription, laws: list[SavedLaw]) -> bool:
+    """Contract: `laws` are the place's own, the only ones its pipeline 1 run reads."""
     if description.law_id is not None:
         return True
-    for law in laws_read:
+    for law in laws:
         if law.url == description.copy_of_url:
             return True
     return False

@@ -14,8 +14,8 @@ import database.upload_links as upload_links_db
 import lib.hash as hash_utils
 import services.blobs as blobs_service
 import services.collector_runs as collector_runs_service
-import services.governing_law as governing_law_service
 import services.laws as laws_service
+from core.document_uploads import UnknownLaw, UploadFacts, check_body, check_description
 from core.documents import BlockedDownload, blocked_download, starts_a_law_run
 from database.database import get_pool
 from database.upload_links import ValidLink
@@ -23,7 +23,7 @@ from environment import get_env_vars
 from psycopg import AsyncCursor
 from pydantic import BaseModel, ConfigDict
 from schemas.documents import Document, DocumentDescription, DocumentToUpload, LoggedDocument
-from shared.schemas import DocumentFile, SavedLaw
+from shared.schemas import DocumentFile
 from shared.utils.statuses import PipelineRunKind
 
 DOCUMENT_FIELD = "document"
@@ -32,18 +32,6 @@ LINK_LIFETIME = timedelta(minutes=15)
 
 
 class UnknownJurisdiction(Exception):
-    pass
-
-
-class UnknownLaw(Exception):
-    pass
-
-
-class PartOfALaw(Exception):
-    """A law's text is the whole law, and a run reads no copy of a part's url: send the whole law's text instead."""
-
-
-class EmptyFile(Exception):
     pass
 
 
@@ -81,10 +69,7 @@ async def add_document(
     user_id: str,
     dispatch_mode: str,
 ) -> AddedDocument:
-    if not body:
-        raise EmptyFile()
-    name = await _jurisdiction_name(jurisdiction_ocdid)
-    await _check_law(jurisdiction_ocdid, description)
+    name = await _checked(jurisdiction_ocdid, description, body)
     blob = await blobs_service.store_blob(body, content_type)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -96,7 +81,8 @@ async def start_uploads(documents: list[DocumentToUpload], user_id: str) -> list
     """Every document is checked before any link is made, so a refusal leaves none behind."""
     for document in documents:
         await _jurisdiction_name(document.jurisdiction_ocdid)
-        await _check_law(document.jurisdiction_ocdid, document.description)
+        facts = await _upload_facts(document.jurisdiction_ocdid, document.description)
+        check_description(document.jurisdiction_ocdid, document.description, facts)
     links = []
     for document in documents:
         token = secrets.token_urlsafe(32)
@@ -127,10 +113,7 @@ async def add_document_by_link(
     link: ValidLink, token: str, body: bytes, content_type: str, dispatch_mode: str
 ) -> AddedDocument:
     """The link is spent in the save's transaction: a failed save leaves it working."""
-    if not body:
-        raise EmptyFile()
-    name = await _jurisdiction_name(link.jurisdiction_ocdid)
-    await _check_law(link.jurisdiction_ocdid, link.description)
+    name = await _checked(link.jurisdiction_ocdid, link.description, body)
     blob = await blobs_service.store_blob(body, content_type)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
@@ -202,8 +185,8 @@ def _logged(document: Document) -> LoggedDocument:
 
 
 async def _collect(document: Document, user_id: str, dispatch_mode: str) -> AddedDocument:
-    laws_read = await governing_law_service.laws_read_by(document.jurisdiction_ocdid)
-    if not starts_a_law_run(document, laws_read):
+    laws = await laws_db.get_laws(document.jurisdiction_ocdid)
+    if not starts_a_law_run(document, laws):
         return AddedDocument(document=document, pipeline_run_id=None)
     try:
         claimed = await collector_runs_service.start_collection(
@@ -221,31 +204,22 @@ async def _jurisdiction_name(jurisdiction_ocdid: str) -> str:
     return name
 
 
-async def _check_law(jurisdiction_ocdid: str, description: DocumentDescription) -> None:
-    """A law a document is the text of is a whole law of the document's place; a copy is never of a part's url."""
-    if description.copy_of_url is not None:
-        await _refuse_a_parts_url(description.copy_of_url)
-    if description.law_id is None:
-        return
-    law = await _law(jurisdiction_ocdid, description.law_id)
-    if law.part_of_law_id is not None:
-        raise PartOfALaw(f"Law {law.id} is a part of law {law.part_of_law_id}: add the whole law's text there")
+async def _checked(jurisdiction_ocdid: str, description: DocumentDescription, body: bytes) -> str:
+    """Contract: the place's name once the document may be added; the body is checked first, before any lookup."""
+    check_body(description.kind, body)
+    name = await _jurisdiction_name(jurisdiction_ocdid)
+    facts = await _upload_facts(jurisdiction_ocdid, description)
+    check_description(jurisdiction_ocdid, description, facts)
+    return name
 
 
-async def _refuse_a_parts_url(url: str) -> None:
+async def _upload_facts(jurisdiction_ocdid: str, description: DocumentDescription) -> UploadFacts:
+    part = None
+    law = None
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.get_part_by_url(cur, url)
-    if part is not None:
-        raise PartOfALaw(
-            f"{url} is a part of law {part.part_of_law_id}: send that law's whole text with its law_id instead"
-        )
-
-
-async def _law(jurisdiction_ocdid: str, law_id: str) -> SavedLaw:
-    pool = await get_pool()
-    async with pool.connection() as conn, conn.cursor() as cur:
-        law = await laws_db.get_law(cur, jurisdiction_ocdid, law_id)
-    if law is None:
-        raise UnknownLaw(f"No law {law_id} on {jurisdiction_ocdid}")
-    return law
+        if description.copy_of_url is not None:
+            part = await laws_db.get_part_by_url(cur, description.copy_of_url)
+        if description.law_id is not None:
+            law = await laws_db.get_law(cur, jurisdiction_ocdid, description.law_id)
+    return UploadFacts(law=law, part_at_copy_url=part)

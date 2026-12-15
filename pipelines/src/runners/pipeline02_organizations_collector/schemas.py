@@ -32,10 +32,6 @@ class OrganizationsCollectorConfig(BaseModel):
     government_form_choices: List[GovernmentForm] = []
 
 
-class GoverningSectionsResponse(BaseModel):
-    sections: List[str]
-
-
 class GovernmentFormAnswer(BaseModel):
     # One of the forms the question listed, or NOT_SETTLED.
     government_form: str
@@ -108,7 +104,7 @@ class OrganizationsCollectorData(OrganizationsRunReport):
     config: OrganizationsCollectorConfig
     # The cached pages, whole: what VERIFY checks quotes against. Never saved.
     governing_law_pages: List[GoverningLawPage] = Field(default=[], exclude=True)
-    # What EXTRACT reads: the whole law, or the sections picked from it. Never saved.
+    # Contract: the passages FIND_RULES named. Never saved.
     selected_governing_law_text: Optional[str] = Field(default=None, exclude=True)
     # The questions EXTRACT still has to ask: every role at first, then those VERIFY sends back.
     pending_asks: List[RoleAsk] = []

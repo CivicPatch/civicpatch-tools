@@ -1,0 +1,24 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:burlington/government
+name: Burlington city
+law_case: vt_ch003
+statute: null
+held_out: false
+confirmed: true
+asks:
+- organization_name: Mayor
+  role_label: Mayor
+- organization_name: City Council
+  role_label: Council Member
+covering:
+  mayor:
+  - "\xA7 3. Election of Mayor and City Councilors"
+  assessor:
+  - "\xA7 122. Enumerated"
+  council-member:
+  - "\xA7 3. Election of Mayor and City Councilors"
+  council-president:
+  - "\xA7 36. Administration; vested in Mayor and City Council; selection and terms of same"
+known_misses:
+  assessor: "\xA7 122's heading is 'Enumerated'; only its subchapter, Officers, says what it holds"

@@ -623,6 +623,8 @@ class LawVersion(BaseModel):
     last_checked_at: datetime
     pipeline_run_id: str | None
     uploaded_by_user_id: str | None
+    # Contract: its law's mark, set only on a part from a statute's zip manifest.
+    form_of_government: bool | None
 
 
 class Law(BaseModel):
@@ -651,6 +653,8 @@ class SavedLaw(Law):
     part_of_law_id: str | None = None
     # A part's place in its law's table of contents, from 1; none on a whole law or a part no longer listed.
     sort_order: int | None = Field(default=None, ge=1)
+    # Contract: set only on a part from a statute's zip manifest (shared.utils.law_zip).
+    form_of_government: bool | None = None
 
     def law(self) -> Law:
         return Law.model_validate(self.model_dump(include=set(Law.model_fields)))
@@ -661,6 +665,8 @@ class LawPartLink(BaseModel):
 
     url: str = Field(min_length=1)
     name: str | None = Field(default=None, min_length=1)
+    # Contract: set only from a statute's zip manifest (shared.utils.law_zip); a crawled part has none.
+    form_of_government: bool | None = None
 
     @field_validator("url")
     @classmethod

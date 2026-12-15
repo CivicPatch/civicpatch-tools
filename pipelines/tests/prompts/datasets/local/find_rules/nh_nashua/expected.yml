@@ -1,0 +1,18 @@
+# Labels: governing_role nh_nashua's (charter § 4: fifteen aldermen and the mayor, elected; the board chooses its
+# president). Reads the charter and NH's statute, as a run does since the state's statute joined a place's law.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nh/place:nashua/government
+name: Nashua city
+law_case: nh_nashua
+statute: nh
+held_out: false
+confirmed: true
+asks:
+- {organization_name: Council, role_label: Council Member}
+- {organization_name: Office of the Mayor, role_label: Mayor}
+covering:
+  member:
+  - The board of aldermen shall consist of fifteen aldermen
+  mayor:
+  - The mayor and six aldermen shall be chosen by the qualified voters
+  president:
+  - shall choose one of its own members, an alderman-at-large, as president

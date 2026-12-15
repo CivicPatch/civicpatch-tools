@@ -6,7 +6,8 @@ from shared.schemas import Law, LawKind, LawPartLink, SavedLaw
 
 COLUMNS = (
     "laws.id::text, laws.jurisdiction_ocdid, laws.kind, laws.url, laws.name, laws.citation, laws.source_url, "
-    "laws.added_by_user_id::text, laws.pipeline_run_id::text, laws.part_of_law_id::text, laws.sort_order"
+    "laws.added_by_user_id::text, laws.pipeline_run_id::text, laws.part_of_law_id::text, laws.sort_order, "
+    "laws.form_of_government"
 )
 
 
@@ -27,6 +28,7 @@ def _saved(row: tuple) -> SavedLaw:
         pipeline_run_id=row[8],
         part_of_law_id=row[9],
         sort_order=row[10],
+        form_of_government=row[11],
     )
 
 
@@ -103,18 +105,16 @@ async def insert_law(cur: AsyncCursor, jurisdiction_ocdid: str, law: Law, added_
     return _saved(row)
 
 
-async def insert_part(
-    cur: AsyncCursor, law: SavedLaw, url: str, name: str | None, sort_order: int, pipeline_run_id: str
-) -> SavedLaw:
+async def insert_part(cur: AsyncCursor, law: SavedLaw, part: LawPartLink, sort_order: int, pipeline_run_id: str) -> SavedLaw:
     """A url already saved under the law answers its row, keeping the run that first saved it; its name and order
     are the newest run's, as the table of contents now lists it."""
     await cur.execute(
-        f"""INSERT INTO laws (jurisdiction_ocdid, kind, url, name, sort_order, part_of_law_id, pipeline_run_id)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        f"""INSERT INTO laws (jurisdiction_ocdid, kind, url, name, sort_order, form_of_government, part_of_law_id, pipeline_run_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (part_of_law_id, url) WHERE part_of_law_id IS NOT NULL
-        DO UPDATE SET name = EXCLUDED.name, sort_order = EXCLUDED.sort_order
+        DO UPDATE SET name = EXCLUDED.name, sort_order = EXCLUDED.sort_order, form_of_government = EXCLUDED.form_of_government
         RETURNING {COLUMNS}""",
-        (law.jurisdiction_ocdid, law.kind.value, url, name, sort_order, law.id, pipeline_run_id),
+        (law.jurisdiction_ocdid, law.kind.value, part.url, part.name, sort_order, part.form_of_government, law.id, pipeline_run_id),
     )
     row = await cur.fetchone()
     assert row is not None
@@ -128,7 +128,7 @@ async def save_parts(cur: AsyncCursor, law: SavedLaw, parts: list[LawPartLink], 
     await cur.execute("UPDATE laws SET sort_order = NULL WHERE laws.part_of_law_id = %s::uuid", (law.id,))
     saved = []
     for sort_order, part in enumerate(parts, start=1):
-        saved.append(await insert_part(cur, law, part.url, part.name, sort_order, pipeline_run_id))
+        saved.append(await insert_part(cur, law, part, sort_order, pipeline_run_id))
     return saved
 
 

@@ -1,7 +1,3 @@
-"""What of a jurisdiction's cached law the model reads: all of it when it fits, else the sections
-picked from their headings. Pure: markdown in, sections out. A wrong pick can miss a claim but
-never make one, since VERIFY checks every quote against the full text."""
-
 import re
 from typing import List
 from urllib.parse import urlparse
@@ -10,24 +6,6 @@ from pydantic import BaseModel
 from semantic_text_splitter import TextSplitter
 from .section_formats import SECTION_FORMATS, SectionFormat
 from shared.schemas import LawKind
-
-# Whole text beat every pick on laws up to Burlington's 374k, at under 2 cents a place.
-WHOLE_TEXT_CHARS = 400_000
-
-
-# When the pick names nothing: headings about the governing body and its officers, not its
-# boards, money or utilities. From the prototypes' heading ranking (charter-loop-4).
-_GOVERNMENT_WORDS = (
-    "council", "mayor", "selectboard", "select board", "trustee", "officers", "elect",
-    "composition", "presid", "chair", "organization", "aldermen",
-)
-_OTHER_WORDS = (
-    "commission", "pension", "retire", "civil service", "bond", "budget", "tax", "water", "sewer",
-    "school", "library", "airport", "parks", "fire", "police", "cemetery", "street",
-)
-# "Board of Aldermen" is the governing body; any other "Board of" is not.
-_OTHER_BOARD = re.compile(r"board of (?!aldermen)", re.IGNORECASE)
-
 
 # A page with no known format splits at the law's own headings: `CHAPTER II`, `Section 5.`,
 # `§ 101.`, `221.160`. A comma or lower-case word after the number is a wrapped reference.
@@ -39,8 +17,6 @@ _SECTION_LINE = re.compile(
     # A markdown heading, as the publisher converters write them, whatever the state's wording.
     r"|(?m:^#{1,6}[ \t]+\S)"
 )
-# Over this share of a page's sections without a heading, its headings went unrecognised.
-UNHEADED_WARNING_SHARE = 0.5
 # A longer section is cut into parts of this size, each under its own heading.
 SECTION_MAX_CHARS = 4_000
 # "Chapter I" alone takes its title from the next line.
@@ -72,6 +48,8 @@ class GoverningLawPage(BaseModel):
     source_url: str
     kind: LawKind
     text: str
+    # Contract: set only on a statute's part, from its zip manifest.
+    form_of_government: bool | None
 
 
 def pages_by_kind(pages: List[GoverningLawPage]) -> List[tuple[LawKind, List[GoverningLawPage]]]:
@@ -94,10 +72,6 @@ class Section(BaseModel):
     text: str
 
 
-def fits_whole(markdown: str) -> bool:
-    return len(markdown) <= WHOLE_TEXT_CHARS
-
-
 def split_sections(pages: List[GoverningLawPage]) -> List[Section]:
     """Every section of every page, numbered across pages: by the publisher's format where it is
     known, else at the law's own headings."""
@@ -112,12 +86,6 @@ def split_sections(pages: List[GoverningLawPage]) -> List[Section]:
     return sections
 
 
-def unheaded_share(sections: List[Section]) -> float:
-    if not sections:
-        return 0.0
-    return sum(section.heading.startswith(NO_HEADING) for section in sections) / len(sections)
-
-
 def heading_listing(sections: List[Section]) -> str:
     lines: List[str] = []
     group = None
@@ -128,27 +96,6 @@ def heading_listing(sections: List[Section]) -> str:
                 lines.append(group)
         lines.append(f"  {section.id}: {section.heading}")
     return "\n".join(lines)
-
-
-def picked(sections: List[Section], ids: List[str]) -> List[Section]:
-    """In document order, whatever order the model named them in; ids it made up are dropped."""
-    wanted = set(ids)
-    return [section for section in sections if section.id in wanted]
-
-
-def keyword_sections(sections: List[Section]) -> List[Section]:
-    return [section for section in sections if _names_the_government(section.heading)]
-
-
-def _names_the_government(heading: str) -> bool:
-    lowered = heading.lower()
-    if _OTHER_BOARD.search(lowered) or any(word in lowered for word in _OTHER_WORDS):
-        return False
-    return any(word in lowered for word in _GOVERNMENT_WORDS)
-
-
-def joined(sections: List[Section]) -> str:
-    return "\n".join(section.text for section in sections)
 
 
 def _page_sections(page: str, section_format: SectionFormat, first_number: int) -> List[Section]:

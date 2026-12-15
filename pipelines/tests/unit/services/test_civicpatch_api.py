@@ -152,7 +152,7 @@ async def test_a_laws_table_of_contents_is_saved_as_its_parts_in_order():
 
     client.put.assert_awaited_once_with(
         "https://civicpatch.org/api/v1/laws/law-1/parts",
-        json={"parts": [{"url": "https://x.gov/code/ch1", "name": "Chapter 1"}], "pipeline_run_id": "run-1"},
+        json={"parts": [{"url": "https://x.gov/code/ch1", "name": "Chapter 1", "form_of_government": None}], "pipeline_run_id": "run-1"},
     )
     assert answer == [saved]
 

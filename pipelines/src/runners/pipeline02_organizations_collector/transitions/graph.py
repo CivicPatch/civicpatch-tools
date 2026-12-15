@@ -8,11 +8,14 @@ ORGANIZATIONS_COLLECTOR_TRANSITIONS: Transitions = {
     PipelineRunStatus.RUNNING: frozenset({PipelineRunStatus.INIT}),
     PipelineRunStatus.INIT: frozenset({OrganizationsCollectorStep.SELECT_SECTIONS}),
     OrganizationsCollectorStep.SELECT_SECTIONS: frozenset({
+        OrganizationsCollectorStep.FIND_RULES,
+        # No law version to read, or another place's answer to the same law and questions copied.
+        OrganizationsCollectorStep.WRITE,
+    }),
+    OrganizationsCollectorStep.FIND_RULES: frozenset({
         # The form is not set and the config allows more than one.
         OrganizationsCollectorStep.CHOOSE_FORM,
         OrganizationsCollectorStep.EXTRACT,
-        # No law version to read, or another place's answer to the same law and questions copied.
-        OrganizationsCollectorStep.WRITE,
     }),
     OrganizationsCollectorStep.CHOOSE_FORM: frozenset({
         OrganizationsCollectorStep.EXTRACT,

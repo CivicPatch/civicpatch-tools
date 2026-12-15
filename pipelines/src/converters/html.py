@@ -1,11 +1,15 @@
 import re
+from typing import List
 
-import trafilatura
+from bs4 import BeautifulSoup, Tag
+from markdownify import ATX, markdownify
 
-from .converter import Converter
+from .converter import Converter, Unreadable
 
-# Trafilatura keeps some inline formatting as literal tags: Barre town's charter has <u>Notes</u>.
-_LEFTOVER_TAG = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(\s[^<>]*)?>")
+CHROME_TAGS = ["script", "style", "nav", "header", "footer", "aside", "form"]
+MAIN_TAG = "main"
+ARTICLE_TAG = "article"
+BODY_TAG = "body"
 HTML_LABEL = "html"
 # A saved page may open with a byte-order mark, blank lines or comments ("saved from url") before its first tag.
 _HTML_START = re.compile(
@@ -24,17 +28,30 @@ def opens_as(body: bytes) -> bool:
 
 
 def to_markdown(body: bytes) -> str:
-    """The page's content as markdown: navigation and footers dropped, headings, tables and
-    in-content links kept, any leftover tag dropped with its words kept. Compared on six legal
-    pages (2026-10-18): every section kept."""
-    markdown = trafilatura.extract(
-        body,
-        output_format="markdown",
-        include_links=True,
-        include_tables=True,
-        include_formatting=True,
-        favor_recall=True,
-    ) or ""
-    return _LEFTOVER_TAG.sub("", markdown)
+    soup = BeautifulSoup(body, "html.parser")
+    for chrome in soup.find_all(CHROME_TAGS):
+        chrome.decompose()
+    html = "".join(str(element) for element in _content(soup))
+    try:
+        return markdownify(html, heading_style=ATX, escape_underscores=False).strip()
+    except RecursionError as too_deep:
+        raise Unreadable("nested past the recursion limit") from too_deep
+
+
+def _content(soup: BeautifulSoup) -> List[Tag]:
+    main = soup.find(MAIN_TAG)
+    if isinstance(main, Tag):
+        return [main]
+    articles = [
+        article for article in soup.find_all(ARTICLE_TAG)
+        if isinstance(article, Tag) and article.find_parent(ARTICLE_TAG) is None
+    ]
+    if articles:
+        return articles
+    body = soup.find(BODY_TAG)
+    if isinstance(body, Tag):
+        return [body]
+    return [soup]
+
 
 CONVERTER = Converter(name="web page", labelled=labelled, opens_as=opens_as, to_markdown=to_markdown)

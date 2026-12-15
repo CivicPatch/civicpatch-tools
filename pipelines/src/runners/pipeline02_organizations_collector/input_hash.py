@@ -5,7 +5,7 @@ from typing import List
 
 import services.open_router.governing_law_prompts as governing_law_prompts
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
-from runners.pipeline02_organizations_collector.sections import WHOLE_TEXT_CHARS, GoverningLawPage
+from runners.pipeline02_organizations_collector.sections import GoverningLawPage
 from services.open_router.llm import MODELS_BY_TYPE
 from shared.schemas import LawKind
 from shared.utils.cache_key import CacheKey, cache_key_hash
@@ -18,20 +18,21 @@ def input_hash(
     asks_per_question: int,
     rules: List[str],
 ) -> str:
-    """`law` is the pages as `sections.pages_by_kind` groups them. Page ids, when the law was
-    collected and the place's name are left out: they differ between towns reading one statute.
-    `rules` is VERIFY's source: a copied answer skips VERIFY, so it must have been decided by today's."""
+    """Contract: page ids, collection dates and the place's name are left out; `rules` is FIND_RULES' and VERIFY's source."""
     return cache_key_hash(
         CacheKey(
-            read=[text for kind, pages in law for page in pages for text in (kind.value, page.source_url, page.text)],
+            read=[
+                text for kind, pages in law for page in pages
+                for text in (kind.value, page.source_url, page.text, str(page.form_of_government))
+            ],
             prompts=[
                 *[governing_law_prompts.governing_role_question(ask.role_label, ask.organization_name, ask.names) for ask in asks],
                 *_presiding_prompts(presiding),
                 governing_law_prompts.governing_law_reader_prompt(),
-                governing_law_prompts.governing_sections_prompt(),
+                governing_law_prompts.find_rules_prompt(),
             ],
             # The asks' names are what VERIFY checks quotes against.
-            settings=[*[ask.model_dump_json() for ask in [*asks, *presiding]], str(asks_per_question), str(WHOLE_TEXT_CHARS)],
+            settings=[*[ask.model_dump_json() for ask in [*asks, *presiding]], str(asks_per_question)],
             model=MODELS_BY_TYPE["STANDARD"]["model"],
             rules=rules,
         )

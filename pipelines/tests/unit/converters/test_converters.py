@@ -3,6 +3,7 @@ section must survive and the chrome must not. No HTML out."""
 
 import io
 import re
+import sys
 import zipfile
 from pathlib import Path
 
@@ -101,17 +102,59 @@ def test_an_unknown_content_type_has_no_converter():
         to_markdown(FetchedPage(url="https://example.gov/c.zip", content_type="application/zip", body=b"PK", by_browser=False))
 
 
-def test_a_tag_trafilatura_leaves_is_dropped_and_its_words_kept():
-    """Barre town's charter underlines its notes; the converter used to pass <u> through."""
-    underlined = FetchedPage(
-        url="https://example.gov/charter", content_type="text/html",
-        body=("<html><body><article><p>" + "§ 101. Corporate existence retained. " * 10
-              + "(Amended 2023, No. M-3.) <u>Notes</u> History.</p></article></body></html>").encode(),
-        by_browser=False,
-    )
+def _html(body: str) -> FetchedPage:
+    return FetchedPage(url="https://example.gov/charter", content_type="text/html", body=f"<html><body>{body}</body></html>".encode(), by_browser=False)
 
-    markdown = to_markdown(underlined)
 
+def test_a_main_element_is_converted_alone():
+    markdown = to_markdown(_html("<p>Site banner</p><main><p>§ 101. Corporate existence retained.</p></main>"))
+
+    assert "§ 101. Corporate existence retained." in markdown
+    assert "Site banner" not in markdown
+
+
+def test_with_no_main_every_article_is_converted():
+    markdown = to_markdown(_html("<p>Site banner</p><article><p>§ 101. First.</p></article><article><p>§ 102. Second.</p></article>"))
+
+    assert "§ 101. First." in markdown
+    assert "§ 102. Second." in markdown
+    assert "Site banner" not in markdown
+
+
+def test_an_article_inside_an_article_is_converted_once():
+    markdown = to_markdown(_html("<article><p>§ 101. Outer.</p><article><p>§ 102. Inner.</p></article></article>"))
+
+    assert markdown.count("§ 102. Inner.") == 1
+
+
+def test_a_page_nested_past_the_recursion_limit_has_no_converter():
+    depth = sys.getrecursionlimit()
+    with pytest.raises(UnsupportedContentType):
+        to_markdown(_html("<div>" * depth + "<p>§ 101.</p>" + "</div>" * depth))
+
+
+def test_with_no_main_or_article_the_body_is_converted():
+    assert "§ 101. Corporate existence retained." in to_markdown(_html("<div><p>§ 101. Corporate existence retained.</p></div>"))
+
+
+def test_site_chrome_is_dropped_by_tag_name():
+    chrome = "".join(f"<{tag}>chrome {tag}</{tag}>" for tag in ["script", "style", "nav", "header", "footer", "aside", "form"])
+
+    markdown = to_markdown(_html(f"<main>{chrome}<p>§ 101. Kept.</p></main>"))
+
+    assert "chrome" not in markdown
+    assert "§ 101. Kept." in markdown
+
+
+def test_headings_tables_and_links_become_markdown_and_inline_tags_leave_their_words():
+    markdown = to_markdown(_html(
+        "<main><h2>Chapter 1</h2><table><tr><th>Ward</th></tr><tr><td>One</td></tr></table>"
+        "<p><a href='https://example.gov/41-8'>RSA 41:8</a> <u>Notes</u></p></main>"
+    ))
+
+    assert "## Chapter 1" in markdown
+    assert "| Ward |" in markdown
+    assert "[RSA 41:8](https://example.gov/41-8)" in markdown
     assert "Notes" in markdown
     assert not _HTML_TAG.search(markdown)
 

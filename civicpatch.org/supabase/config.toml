@@ -27,6 +27,16 @@ enabled = false
 [analytics]
 enabled = false
 
+# Contract: the OAuth server matches prod's, so a push leaves it unchanged; site_url is where Supabase sends a
+# sign-in to the consent page, so each remote sets its own below.
+[auth]
+site_url = "http://localhost:8000"
+
+[auth.oauth_server]
+enabled = true
+allow_dynamic_registration = true
+authorization_url_path = "/oauth/consent"
+
 # ── Email templates (apply to both local and cloud) ──────────────────────────
 # Magic Link template — fires for existing users on signInWithOtp.
 [auth.email.template.magic_link]
@@ -64,6 +74,9 @@ sender_name = "env(EMAIL_SENDER_NAME)"
 
 [remotes.prod]
 project_id = "vclvvgolzzebiojevjsx"
+
+[remotes.prod.auth]
+site_url = "https://civicpatch.org"
 
 [remotes.prod.auth.email.smtp]
 enabled = true

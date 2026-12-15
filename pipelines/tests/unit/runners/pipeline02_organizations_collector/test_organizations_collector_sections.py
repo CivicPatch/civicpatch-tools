@@ -1,6 +1,3 @@
-"""SELECT_SECTIONS' pure part over a trimmed copy of Burlington's charter (ch. 3) as plan 1's
-converter writes it: the site's header, subchapter lines, a wrapped heading, reserved ranges."""
-
 from pathlib import Path
 
 import pytest
@@ -8,19 +5,13 @@ import pytest
 from runners.pipeline02_organizations_collector.sections import (
     NO_HEADING,
     SECTION_MAX_CHARS,
-    WHOLE_TEXT_CHARS,
     GoverningLawPage,
     Section,
-    fits_whole,
     heading_listing,
-    joined,
-    keyword_sections,
     LAW_KIND_ORDER,
     LAW_KIND_TITLES,
     pages_by_kind,
-    picked,
     split_sections,
-    unheaded_share,
 )
 from shared.schemas import LawKind
 
@@ -31,6 +22,7 @@ BURLINGTON = GoverningLawPage(
     source_url="https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/003",
     kind=LawKind.CHARTER,
     text=(Path(__file__).parent / "fixtures" / "vt_burlington_excerpt.md").read_text(),
+    form_of_government=None,
 )
 
 
@@ -65,6 +57,7 @@ LAKEVIEW = GoverningLawPage(
         "COUNCIL\n"
         "Section 8. Council. The council consists of a mayor and four councilors.\n"
     ),
+    form_of_government=None,
 )
 
 
@@ -99,13 +92,6 @@ def test_other_states_heading_styles_start_sections():
     assert _headings(split_sections([page])) == [f"{NO_HEADING} Intro.", "Sec. 2.04.010 Mayor elected.", "Article 3 Council"]
 
 
-def test_a_page_whose_headings_go_unrecognised_reads_as_mostly_unheaded():
-    page = LAKEVIEW.model_copy(update={"text": "MAYOR ELECTED\n" + "The mayor is elected by the voters. " * 400})
-
-    assert unheaded_share(split_sections([page])) == 1.0
-    assert unheaded_share(split_sections([LAKEVIEW])) < 0.5
-
-
 def test_text_under_no_recognised_heading_is_listed_by_its_first_line():
     page = LAKEVIEW.model_copy(update={"text": "MAYOR ELECTED\nThe mayor is elected by the voters for two years.\n"})
 
@@ -133,7 +119,7 @@ def test_a_long_section_is_cut_into_parts_under_its_heading():
 
 
 def test_the_sites_header_belongs_to_no_section():
-    assert "The Vermont Statutes Online" not in joined(split_sections([BURLINGTON]))
+    assert "The Vermont Statutes Online" not in "".join(section.text for section in split_sections([BURLINGTON]))
 
 
 def test_a_section_mark_in_a_history_note_does_not_split():
@@ -174,32 +160,9 @@ def test_the_listing_shows_ids_under_their_subchapters():
     ]
 
 
-def test_a_pick_comes_back_in_document_order_without_made_up_ids():
-    found = split_sections([BURLINGTON])
-
-    assert _headings(picked(found, ["H0005", "H0002", "H9999"])) == [
-        "§ 3. Election of Mayor and City Councilors",
-        "§ 124. Chair; clerk, records",
-    ]
-
-
-def test_the_keyword_fallback_keeps_the_composition_clause():
-    assert "§ 3. Election of Mayor and City Councilors" in _headings(keyword_sections(split_sections([BURLINGTON])))
-
-
-def test_the_keyword_fallback_leaves_out_reserved_sections():
-    assert "§§ 32-35. \\[Reserved.\\]" not in _headings(keyword_sections(split_sections([BURLINGTON])))
-
-
-def test_charters_up_to_burlingtons_length_fit_whole():
-    assert fits_whole("x" * 21_000)
-    assert fits_whole("x" * 374_000)
-    assert not fits_whole("x" * (WHOLE_TEXT_CHARS + 1))
-
-
 _STATUTE_URL = "https://legislature.vermont.gov/statutes/section/24/033/00871"
-_STATUTE = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="")
-_CODE = GoverningLawPage(id="page-4", source_url="https://ecode360.com/BU0001", kind=LawKind.CODE, text="")
+_STATUTE = GoverningLawPage(id="page-3", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="", form_of_government=None)
+_CODE = GoverningLawPage(id="page-4", source_url="https://ecode360.com/BU0001", kind=LawKind.CODE, text="", form_of_government=None)
 
 
 def test_the_places_own_laws_are_read_before_the_states_whatever_order_they_were_stored_in():

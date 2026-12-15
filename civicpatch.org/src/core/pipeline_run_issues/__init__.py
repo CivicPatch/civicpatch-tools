@@ -4,11 +4,11 @@ failure first, whatever the kind; else the kind's own reader, one module each.""
 
 from typing import Any, Callable, Optional
 
-from shared.schemas import LawKind
 from shared.utils.run_reports import RunOutcome
 from shared.utils.statuses import PipelineRunKind
 from . import governing_law, organizations, people
 from .failures import failure_issue
+from .governing_law import NO_LAW_NEEDS, LawNeeds
 from .issue import Issue
 
 
@@ -18,10 +18,10 @@ ISSUE_READERS: dict[PipelineRunKind, Callable[[dict[str, Any]], Optional[Issue]]
 }
 
 
-def run_issue(kind: PipelineRunKind, context: dict[str, Any], required_kinds: list[LawKind]) -> Optional[Issue]:
+def run_issue(kind: PipelineRunKind, context: dict[str, Any], needs: LawNeeds) -> Optional[Issue]:
     failed = failure_issue(RunOutcome.model_validate(context))
     if failed is not None:
         return failed
     if kind == PipelineRunKind.GOVERNING_LAW_COLLECTOR:
-        return governing_law.read(context["data"], required_kinds)
+        return governing_law.read(context["data"], needs)
     return ISSUE_READERS[kind](context["data"])

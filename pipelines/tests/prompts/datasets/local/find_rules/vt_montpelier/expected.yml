@@ -1,0 +1,26 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:montpelier/government
+name: Montpelier city
+law_case: vt_ch005
+statute: null
+held_out: false
+confirmed: true
+asks:
+- organization_name: City Council
+  role_label: Mayor
+- organization_name: City Council
+  role_label: Council Member
+- organization_name: City Council
+  role_label: City Manager
+- organization_name: City Council
+  role_label: City Attorney
+covering:
+  mayor:
+  - "\xA7 401. Election and tenure of Mayor"
+  council-member:
+  - "\xA7 302. City Council composition and term of office"
+  council-president:
+  - "\xA7 304. Election of President, Vice President, and Parliamentarian"
+  council-vice-president:
+  - "\xA7 304. Election of President, Vice President, and Parliamentarian"

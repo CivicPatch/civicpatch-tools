@@ -1,0 +1,34 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:newport_city/government
+name: Newport city
+law_case: vt_ch007
+statute: null
+held_out: true
+confirmed: true
+asks:
+- organization_name: City Council
+  role_label: Mayor
+- organization_name: City Council
+  role_label: Alderperson
+- organization_name: City Council
+  role_label: City Attorney
+- organization_name: City Council
+  role_label: City Manager
+covering:
+  mayor:
+  - "\xA7 6. Elections of officers at annual meeting"
+  alderperson:
+  - "\xA7 6. Elections of officers at annual meeting"
+  council-president:
+  - "\xA7 7. Mayor and Board of Aldermen as City Council"
+  clerk:
+  - "\xA7 6. Elections of officers at annual meeting"
+  treasurer:
+  - "\xA7 6. Elections of officers at annual meeting"
+  city-attorney:
+  - "\xA7 8. Officers appointed by City Council"
+  city-manager:
+  - "\xA7 40. City Manager"
+  assessor:
+  - "\xA7 16. Department of Assessment"

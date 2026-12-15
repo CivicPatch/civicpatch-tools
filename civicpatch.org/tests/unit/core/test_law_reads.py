@@ -38,6 +38,7 @@ def _version(law_id: str, checked_at: datetime) -> LawVersion:
         last_checked_at=checked_at,
         pipeline_run_id="run-1",
         uploaded_by_user_id=None,
+        form_of_government=None,
     )
 
 

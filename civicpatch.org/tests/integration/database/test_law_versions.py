@@ -22,7 +22,7 @@ from database.law_versions import (
     touch_law_version,
 )
 from database.users import SYSTEM_USER_ID
-from shared.schemas import Law, LawKind, SavedLaw
+from shared.schemas import Law, LawKind, LawPartLink, SavedLaw
 from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
 
@@ -156,7 +156,7 @@ async def _law(ocdid: str, kind: LawKind) -> SavedLaw:
 async def _part(law: SavedLaw, url: str, run_id: str, sort_order: int = 1) -> SavedLaw:
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, url, None, sort_order, run_id)
+        part = await laws_db.insert_part(cur, law, LawPartLink(url=url), sort_order, run_id)
         await conn.commit()
     return part
 

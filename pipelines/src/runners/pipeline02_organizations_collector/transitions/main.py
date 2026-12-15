@@ -6,10 +6,10 @@ from datetime import datetime
 from typing import List
 
 import httpx
-from pydantic import ValidationError
 import services.civicpatch_api as civicpatch_api
 import services.open_router.llm as open_router_llm
 import services.open_router.governing_law_prompts as governing_law_prompts
+from runners.pipeline02_organizations_collector import find_rules as find_rules_loop
 from runners.pipeline02_organizations_collector import government_form, sections
 from runners.pipeline02_organizations_collector import verify as verify_rules
 from shared.utils import citation
@@ -18,7 +18,6 @@ from runners.pipeline02_organizations_collector.input_hash import input_hash
 from ..role_asks import RoleAsk, presiding_asks, role_asks
 from ..schemas import (
     FilledBy,
-    GoverningSectionsResponse,
     OrganizationsCollectorContext,
     OrganizationsCollectorState,
     OrganizationsCollectorStep,
@@ -51,7 +50,7 @@ class UnansweredRoles(Exception):
 # Each question twice, the verified answers' union kept: one ask's answer varied run to run.
 ASKS_PER_QUESTION = 2
 # Read once: the code that decides an answer from the model's, so a change to it stops copies.
-VERIFY_RULES = rules_source([verify_rules, citation])
+VERIFY_RULES = rules_source([verify_rules, citation, find_rules_loop])
 
 
 async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context: OrganizationsCollectorContext, _client: httpx.AsyncClient) -> Step:
@@ -59,7 +58,7 @@ async def start(_limits: PipelineRunLimits, _logger: PipelineRunLogger, context:
 
 
 async def select_sections(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
-    """With no form set, the questions would mix every form's organizations, so the form is asked first."""
+    """Constraint: with form choices, the copy is looked for only after CHOOSE_FORM."""
     versions = context.data.config.law_versions
     if not versions:
         logger.info("no law version to read")
@@ -69,22 +68,41 @@ async def select_sections(_limits: PipelineRunLimits, logger: PipelineRunLogger,
         for version in versions
     ]
     read = _next(context, governing_law_pages=pages)
-    if not context.data.config.government_form_choices:
-        return await _copied_or_asked(read, logger, client)
-    selected = await _selected_law(read, logger)
-    return _next(read, selected_governing_law_text=selected), OrganizationsCollectorStep.CHOOSE_FORM
+    if context.data.config.government_form_choices:
+        return read, OrganizationsCollectorStep.FIND_RULES
+    return await _copied_or_asked(read, logger, client, OrganizationsCollectorStep.FIND_RULES)
+
+
+async def find_rules(limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, _client: httpx.AsyncClient) -> Step:
+    config = context.data.config
+    asks = context.data.pending_asks or role_asks(config.jurisdiction_config, config.name, config.government_form)
+    question = governing_law_prompts.find_rules_question(config.name, [(ask.organization_name, ask.role_label) for ask in asks])
+    selected = await find_rules_loop.find_rules(
+        context.pipeline_run_id,
+        context.data.jurisdiction_ocdid,
+        question,
+        context.data.governing_law_pages,
+        lambda: cost_utils.total_cost(context.pipeline_run_id),
+        limits.pipeline_run_cap_usd,
+        logger,
+    )
+    found = _next(context, selected_governing_law_text=selected)
+    if config.government_form_choices:
+        return found, OrganizationsCollectorStep.CHOOSE_FORM
+    return found, OrganizationsCollectorStep.EXTRACT
 
 
 async def choose_form(_limits: PipelineRunLimits, logger: PipelineRunLogger, context: OrganizationsCollectorContext, client: httpx.AsyncClient) -> Step:
     chosen = await government_form.request_government_form(context, client, logger)
     if chosen is None:
-        return await _copied_or_asked(context, logger, client)
+        return await _copied_or_asked(context, logger, client, OrganizationsCollectorStep.EXTRACT)
     config = context.data.config.model_copy(update={"government_form": chosen})
-    return await _copied_or_asked(_next(context, config=config), logger, client)
+    return await _copied_or_asked(_next(context, config=config), logger, client, OrganizationsCollectorStep.EXTRACT)
 
 
-async def _copied_or_asked(context: OrganizationsCollectorContext, logger: PipelineRunLogger, client: httpx.AsyncClient) -> Step:
-    """Another place's answer to the same law and questions is copied; else EXTRACT asks them."""
+async def _copied_or_asked(
+    context: OrganizationsCollectorContext, logger: PipelineRunLogger, client: httpx.AsyncClient, asked_by: OrganizationsCollectorStep
+) -> Step:
     config = context.data.config
     pages = context.data.governing_law_pages
     asks = role_asks(config.jurisdiction_config, config.name, config.government_form)
@@ -95,23 +113,8 @@ async def _copied_or_asked(context: OrganizationsCollectorContext, logger: Pipel
         logger.info(f"same law and questions as an answer already read: copying its {len(copied.posts)} posts")
         outcomes = RoleOutcomes(posts=with_page_ids(copied.posts, pages))
         return _next(context, input_hash=hashed, outcomes=outcomes), OrganizationsCollectorStep.WRITE
-    selected = context.data.selected_governing_law_text
-    if selected is None:
-        selected = await _selected_law(context, logger)
     logger.info(f"{len(asks)} roles to ask about, {len(presiding)} presiding candidates in one question")
-    next_context = _next(
-        context, selected_governing_law_text=selected, pending_asks=asks, presiding_asks=presiding, input_hash=hashed
-    )
-    return next_context, OrganizationsCollectorStep.EXTRACT
-
-
-async def _selected_law(context: OrganizationsCollectorContext, logger: PipelineRunLogger) -> str:
-    """Each kind of law under its title, in `LAW_KIND_ORDER`."""
-    selected = [
-        f"{sections.LAW_KIND_TITLES[kind]}\n\n{await _selected_governing_law_text(context, logger, kind_pages)}"
-        for kind, kind_pages in sections.pages_by_kind(context.data.governing_law_pages)
-    ]
-    return "\n\n".join(selected)
+    return _next(context, pending_asks=asks, presiding_asks=presiding, input_hash=hashed), asked_by
 
 
 def with_page_ids(posts: List[GoverningLawPost], pages: List[sections.GoverningLawPage]) -> List[GoverningLawPost]:
@@ -122,38 +125,6 @@ def with_page_ids(posts: List[GoverningLawPost], pages: List[sections.GoverningL
 
 def _with_page_id(source: Source, page_ids: dict[str, str]) -> Source:
     return source.model_copy(update={"extras": source.extras.model_copy(update={"law_version_id": page_ids[source.url]})})
-
-
-async def _selected_governing_law_text(context: OrganizationsCollectorContext, logger: PipelineRunLogger, pages: List[sections.GoverningLawPage]) -> str:
-    """One kind's pages: all of them when they fit; else the sections picked from their headings,
-    else those whose headings name the government; with no sections to pick from, all of them."""
-    whole = "\n\n".join(page.text for page in pages)
-    found = sections.split_sections(pages)
-    if sections.fits_whole(whole) or not found:
-        return whole
-    if sections.unheaded_share(found) > sections.UNHEADED_WARNING_SHARE:
-        logger.warning(f"{len(whole):,} chars: headings unrecognised in {sections.unheaded_share(found):.0%} of {len(found)} sections")
-    try:
-        ids = await _pick(context, found)
-    except ValidationError as error:
-        # Flash can reason past its output limit on a long listing (Burlington's, every retry).
-        logger.warning(f"heading pick failed, reading the headings that name the government: {type(error).__name__}")
-        ids = []
-    chosen = sections.picked(found, ids) or sections.keyword_sections(found)
-    logger.info(f"{len(whole):,} chars in {len(found)} sections: reading {len(chosen)}")
-    return sections.joined(chosen) if chosen else whole
-
-
-async def _pick(context: OrganizationsCollectorContext, found: List[sections.Section]) -> List[str]:
-    response = await open_router_llm.run_prompt(
-        context.pipeline_run_id,
-        context.data.jurisdiction_ocdid,
-        governing_law_prompts.governing_sections_prompt(),
-        prompt_name="governing_sections",
-        response_schema=GoverningSectionsResponse,
-        content=sections.heading_listing(found),
-    )
-    return GoverningSectionsResponse.model_validate(response).sections
 
 
 def _next(context: OrganizationsCollectorContext, **data_updates) -> OrganizationsCollectorContext:
@@ -239,7 +210,7 @@ def _presiding_answer(office: PresidingOffice | None) -> RoleAnswer:
 async def _ask(context: OrganizationsCollectorContext, prompt_name: str, question: str, response_schema):
     """The law first, the question last, so every question shares the cached law as its prefix."""
     law = context.data.selected_governing_law_text
-    assert law is not None, "SELECT_SECTIONS always leaves the law for EXTRACT"
+    assert law is not None, "FIND_RULES always leaves the law for EXTRACT"
     return await open_router_llm.run_prompt(
         context.pipeline_run_id,
         context.data.jurisdiction_ocdid,
@@ -302,6 +273,7 @@ async def send_error(_limits: PipelineRunLimits, _logger: PipelineRunLogger, con
 TRANSITION_MAP = {
     PipelineRunStatus.INIT: start,
     OrganizationsCollectorStep.SELECT_SECTIONS: select_sections,
+    OrganizationsCollectorStep.FIND_RULES: find_rules,
     OrganizationsCollectorStep.CHOOSE_FORM: choose_form,
     OrganizationsCollectorStep.EXTRACT: extract,
     OrganizationsCollectorStep.VERIFY: verify,

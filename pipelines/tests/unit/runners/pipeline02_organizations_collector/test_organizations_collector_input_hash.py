@@ -11,7 +11,7 @@ from shared.schemas import LawKind
 pytestmark = pytest.mark.unit
 
 _STATUTE_URL = "https://legislature.vermont.gov/statutes/fullchapter/24/033"
-_STATUTE = GoverningLawPage(id="page-barnard", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="§ 2646. Town officers. The legal voters shall elect...")
+_STATUTE = GoverningLawPage(id="page-barnard", source_url=_STATUTE_URL, kind=LawKind.STATUTE, text="§ 2646. Town officers. The legal voters shall elect...", form_of_government=None)
 _LISTER = RoleAsk(organization_name="Board of Listers", role_id="lister", role_label="Lister", names=["Lister", "Listers"])
 _CHAIR = RoleAsk(organization_name="Selectboard", role_id="chair", role_label="Chair", names=["Chair"])
 
@@ -43,8 +43,9 @@ def test_the_same_text_stored_as_another_kind_of_law_changes_the_hash():
         {"asks": [_LISTER.model_copy(update={"names": ["Lister"]})]},
         {"presiding": []},
         {"asks_per_question": 3},
+        {"pages": [_STATUTE.model_copy(update={"form_of_government": True})]},
     ],
-    ids=["page text", "page url", "question", "names", "presiding", "asks per question"],
+    ids=["page text", "page url", "question", "names", "presiding", "asks per question", "mark"],
 )
 def test_a_change_to_what_is_read_or_asked_changes_the_hash(changes):
     assert _hash(**changes) != _hash()

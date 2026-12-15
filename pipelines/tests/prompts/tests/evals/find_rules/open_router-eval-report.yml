@@ -1,0 +1,115 @@
+run:
+  timestamp: '2026-12-15T18:49:35+00:00'
+  prompt_sha256: 216b47c24691
+  prompt_file: _prompts/216b47c24691.txt
+cost_summary:
+  model: deepseek/deepseek-v4-flash
+  elapsed_seconds: 37.98
+  total_input_tokens: 46385
+  total_output_tokens: 12823
+  total_cost_usd: 0.00360857
+total_cases: 6
+passed_cases: 3
+failed_cases:
+- case_id: vt_montpelier
+  missed: &id003
+  - council-president
+  - council-vice-president
+  stopped: ''
+- case_id: vt_newport
+  missed: &id001
+  - assessor
+  stopped: ''
+- case_id: vt_stowe
+  missed: &id002
+  - chair
+  - vice-chair
+  stopped: ''
+roles_covered: 12/15
+held_out:
+  vt_newport: &id004
+    kind: charter city
+    held_out: true
+    stopped: ''
+    actions: 4
+    named_share: 0.0764
+    cost_usd: 0.000475272
+    roles: 8
+    covered: 7
+    missed:
+    - assessor
+    unexpected_misses: *id001
+  vt_stowe: &id005
+    kind: charter city
+    held_out: true
+    stopped: ''
+    actions: 5
+    named_share: 0.1304
+    cost_usd: 0.000670754
+    roles: 7
+    covered: 5
+    missed:
+    - chair
+    - vice-chair
+    unexpected_misses: *id002
+by_kind:
+  charter city:
+    cases: 6
+    roles: 30
+    covered: 24
+    cost_usd: 0.003609
+    most_actions: 5
+waiting:
+  nh_belknap: labels not yet confirmed by a person
+  nh_gilford: labels not yet confirmed by a person
+  nh_nashua: statute nh not exported
+cases:
+  vt_burlington:
+    kind: charter city
+    held_out: false
+    stopped: ''
+    actions: 4
+    named_share: 0.0068
+    cost_usd: 0.000729344
+    roles: 4
+    covered: 3
+    missed:
+    - assessor
+    unexpected_misses: []
+  vt_hyde_park_village:
+    kind: charter city
+    held_out: false
+    stopped: ''
+    actions: 3
+    named_share: 1.0003
+    cost_usd: 0.000529844
+    roles: 4
+    covered: 4
+    missed: []
+    unexpected_misses: []
+  vt_montpelier:
+    kind: charter city
+    held_out: false
+    stopped: ''
+    actions: 5
+    named_share: 0.0471
+    cost_usd: 0.000848834
+    roles: 4
+    covered: 2
+    missed:
+    - council-president
+    - council-vice-president
+    unexpected_misses: *id003
+  vt_newport: *id004
+  vt_stowe: *id005
+  vt_woodstock_village:
+    kind: charter city
+    held_out: false
+    stopped: ''
+    actions: 3
+    named_share: 0.2288
+    cost_usd: 0.000354522
+    roles: 3
+    covered: 3
+    missed: []
+    unexpected_misses: []

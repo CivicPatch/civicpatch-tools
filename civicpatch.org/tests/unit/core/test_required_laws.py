@@ -1,8 +1,10 @@
+from datetime import datetime, timezone
+
 import pytest
 from pydantic import ValidationError
-from shared.schemas import Law, LawKind
+from shared.schemas import Law, LawKind, LawVersion
 
-from core.required_laws import missing_kinds, required_kinds
+from core.required_laws import has_a_statute, missing_kinds, required_kinds
 from schemas.required_laws import RequiredLaw
 
 pytestmark = pytest.mark.unit
@@ -39,3 +41,26 @@ def test_a_kind_is_missing_until_one_of_the_laws_is_of_it():
 def test_a_rule_for_a_code_that_is_no_state_is_refused():
     with pytest.raises(ValidationError, match="Not a state's two-letter code"):
         RequiredLaw(state="zz", lsad="city", kind=LawKind.CHARTER, citation="RSA 49-B:2")
+
+
+def _version(kind: LawKind) -> LawVersion:
+    seen = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    return LawVersion(
+        id="version",
+        law_id="law",
+        kind=kind,
+        source_url="https://x.gov/law",
+        text_blob_id="blob",
+        file_blob_id=None,
+        first_seen_at=seen,
+        last_checked_at=seen,
+        pipeline_run_id=None,
+        uploaded_by_user_id=None,
+        form_of_government=None,
+    )
+
+
+def test_a_statute_is_collected_once_any_version_read_is_one():
+    assert has_a_statute([_version(LawKind.CONSTITUTION), _version(LawKind.STATUTE)])
+    assert not has_a_statute([_version(LawKind.CONSTITUTION)])
+    assert not has_a_statute([])

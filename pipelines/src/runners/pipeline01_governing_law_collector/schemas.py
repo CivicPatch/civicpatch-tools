@@ -5,6 +5,7 @@ from converters.page import FetchedPage
 from domain.pipeline_run_context import PipelineRunContext
 from pydantic import BaseModel, ConfigDict, Field
 from shared.schemas import CollectedLaw, SavedLaw
+from shared.utils.law_zip import LawZipEntry
 from shared.utils.run_reports import GoverningLawReport
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
 from shared.utils.statuses import PipelineRunStatus
@@ -31,6 +32,15 @@ class ReadPage(BaseModel):
     markdown: str
 
 
+class ZippedPart(BaseModel):
+    """Contract: `read.page` is the entry's own file (a zip of its files when it has several), stored with its text."""
+
+    model_config = ConfigDict(frozen=True)
+
+    entry: LawZipEntry
+    read: ReadPage
+
+
 class LawParts(BaseModel):
     """What FIND_SOURCES read of one law, for STORE_SOURCES to store."""
 
@@ -39,6 +49,8 @@ class LawParts(BaseModel):
     part_links: List[PageLink]
     # The table of contents read when it is the whole law, with no parts; kept out of the context sent to cp.org.
     whole: Optional[ReadPage] = Field(default=None, exclude=True)
+    # Contract: kept out of the context sent to cp.org, as `whole` is.
+    zipped: List[ZippedPart] = Field(default=[], exclude=True)
 
 
 class GoverningLawCollectorData(GoverningLawReport):

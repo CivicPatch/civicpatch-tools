@@ -5,7 +5,7 @@ import lib.buckets as buckets
 import lib.pipeline_artifacts as artifacts
 import lib.storage as storage_service
 from core.images import cdn_urls, records_with_images, resolve_images
-from core.pipeline_run_issues import run_issue
+from core.pipeline_run_issues import NO_LAW_NEEDS, run_issue
 from core.pipeline_run_issues.failures import reported_failure_issue, run_level_type
 from core.pipeline_run_issues.issue import PipelineErrorIssue
 from core.pipeline_run_summary import pipeline_run_summary, summary_log_line
@@ -214,7 +214,7 @@ async def _ingest_roster(
     )
     # Before the publish decision, not after: these are what `_publish_if_nothing_to_review`
     # asks about, and filing them afterwards meant they never gated anything.
-    issue = run_issue(PipelineRunKind.PEOPLE_COLLECTOR, workflow_context, [])
+    issue = run_issue(PipelineRunKind.PEOPLE_COLLECTOR, workflow_context, NO_LAW_NEEDS)
     if issue is not None:
         await upsert_issue(request.pipeline_run_id, issue)
 

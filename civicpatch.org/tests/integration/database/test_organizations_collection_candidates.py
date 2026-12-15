@@ -13,11 +13,12 @@ import pytest_asyncio
 import database.laws as laws_db
 from database.database import get_pool
 from database.governing_law import get_organizations_collection_candidates
+from services.extras_organizations import get_law_versions_read
 from database.issues import upsert_issue
 from database.law_versions import record_law_versions_read
 from database.pipeline_runs import has_unfinished_run
 from database.users import SYSTEM_USER_ID
-from shared.schemas import Law, LawKind
+from shared.schemas import Law, LawKind, LawPartLink
 from shared.utils.statuses import PipelineRunKind
 
 from tests.integration import factories
@@ -118,14 +119,25 @@ async def test_a_newer_version_of_the_states_statutes_a_places_run_read_makes_it
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+async def test_a_newer_statute_version_the_states_own_run_read_makes_its_read_places_due():
+    state_run = await factories.collected_laws(_STATE, days_ago=5)
+    await _law_with_version(_STATE, LawKind.STATUTE, state_run, _JUNE)
+
+    candidates = [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)]
+
+    assert sorted(candidates) == sorted([_FRESH_ORG, _NEVER_ORG, _STALE_ORG])
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_a_newer_version_the_places_latest_run_no_longer_read_makes_it_not_due():
     earlier = await factories.collected_laws(_FRESH_ORG, days_ago=8)
     latest = await factories.collected_laws(_FRESH_ORG, days_ago=5)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         statutes = await laws_db.insert_law(cur, _STATE, Law(kind=LawKind.STATUTE, url="https://zz.gov/statutes"), SYSTEM_USER_ID)
-        kept = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-1", "Chapter 1", 1, earlier)
-        dropped = await laws_db.insert_part(cur, statutes, "https://zz.gov/statutes/chapter-2", "Chapter 2", 2, earlier)
+        kept = await laws_db.insert_part(cur, statutes, LawPartLink(url="https://zz.gov/statutes/chapter-1", name="Chapter 1"), 1, earlier)
+        dropped = await laws_db.insert_part(cur, statutes, LawPartLink(url="https://zz.gov/statutes/chapter-2", name="Chapter 2"), 2, earlier)
         await conn.commit()
     kept_version = await factories.law_version(kept.id, earlier, _JANUARY)
     dropped_version = await factories.law_version(dropped.id, earlier, _JUNE)
@@ -189,3 +201,16 @@ async def test_the_least_recently_tried_comes_first():
     await factories.backdate_run(run_id, 2)
 
     assert [c.jurisdiction_ocdid for c in await get_organizations_collection_candidates("zz", None, None)] == [_STALE_ORG, _NEVER_ORG]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_pipeline_2_reads_the_places_versions_then_its_states_and_a_state_only_its_own():
+    state_run = await factories.collected_laws(_STATE, days_ago=5)
+    await _law_with_version(_STATE, LawKind.STATUTE, state_run, _JUNE)
+
+    place = await get_law_versions_read(_FRESH_ORG)
+    state = await get_law_versions_read(_STATE)
+
+    assert [version.kind for version in place] == [LawKind.CHARTER, LawKind.STATUTE]
+    assert [version.kind for version in state] == [LawKind.STATUTE]
