@@ -1,7 +1,7 @@
 """Who a saved government form is recorded as set by: a person, or a run with the quote it read the form
 from. A run never replaces a person's."""
 
-from shared.schemas import GovernmentFormSource, PersonFormSource, RunFormSource
+from shared.schemas import GovernmentFormSource, PersonFormSource, RunFormSource, Source
 
 
 class FormSourceRefused(Exception):
@@ -17,3 +17,10 @@ def recorded_form_source(sent: RunFormSource | None, user_id: str | None) -> Gov
     if sent is None:
         raise FormSourceRefused("a run's form is sent with its source: the run and the quote it read it from")
     return sent
+
+
+def form_quote(source: GovernmentFormSource | None) -> Source | None:
+    """Contract: only a run's quote leaves for the page; a person's source carries their user id."""
+    if isinstance(source, RunFormSource):
+        return source.quote
+    return None

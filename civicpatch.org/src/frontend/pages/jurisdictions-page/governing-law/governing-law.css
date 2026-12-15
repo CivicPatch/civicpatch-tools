@@ -1,8 +1,4 @@
 @layer components {
-.governing-law__fields {
-  margin-bottom: 0.5rem;
-}
-
 /* One grid for every post, so the columns line up across organizations. */
 .governing-law__posts {
   display: grid;
@@ -40,20 +36,28 @@
   font-weight: 500;
 }
 
-.governing-law__quote {
-  grid-column: 1 / -1;
+/* Constraint: a post's quotes are long passages, so wider than a law's popup. */
+.governing-law__quotes {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.6rem 0.75rem;
+}
+
+.governing-law__quotes ol {
   margin: 0;
-  font-size: var(--font-size-sm);
+  padding-left: 1.25rem;
 }
 
-/* elements.css sets summaries to a 1rem line, which crowds this one under the post's name. */
-.governing-law__quote summary {
-  padding-top: 0.15rem;
-  line-height: var(--line-height);
+.governing-law__quotes li + li {
+  margin-top: 0.75rem;
 }
 
-.governing-law__quote p {
-  margin: 0.5rem 0;
+.governing-law__quotes blockquote {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border: 0;
+  font-style: normal;
 }
 
 /* Laws: kind, the law with its status line, and the row's edit; each row is a `governing-law__row`. */

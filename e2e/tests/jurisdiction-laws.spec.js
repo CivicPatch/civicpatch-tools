@@ -136,7 +136,7 @@ test("a maintainer opens the code from the laws pane on its first part and moves
   await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}/parts/${TEST_FIRST_PART_ID}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Chapter 1");
 
-  await page.getByRole("link", { name: "E2E Chapter 2" }).click();
+  await page.getByRole("navigation", { name: "Contents of E2E Municipal Code" }).getByRole("link", { name: "E2E Chapter 2" }).click();
 
   await expect(page).toHaveURL(`/laws/${TEST_LAW_ID}/parts/${TEST_SECOND_PART_ID}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2E Chapter 2");

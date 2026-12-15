@@ -15,7 +15,7 @@ from services.government_form import (
     government_form_choices,
     set_government_form,
 )
-from database.government_forms import get_resolved_government
+from database.government_forms import get_government_form_source, get_resolved_government
 from shared.schemas import GovernmentForm, PersonFormSource, QuoteScope, RunFormSource, Source, SourceExtras
 from shared.utils.government_forms import DerivedOrganization
 from shared.utils.layered_config import ConfigFile, ConfigRole, GovernmentFormConfig
@@ -125,6 +125,18 @@ async def test_setting_the_form_saves_it_and_who_set_it_logs_it_and_builds_its_o
     assert [{"field": "government_form", "before": None, "after": "mayor_council", "sources": []}] in (
         await _logged_fields()
     )
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_saved_forms_source_reads_back_as_the_run_or_person_that_set_it():
+    assert await get_government_form_source(_CITY) is None
+
+    await _by_run(GovernmentForm.MAYOR_COUNCIL)
+    assert await get_government_form_source(_CITY) == _RUN
+
+    await _by_person(GovernmentForm.MAYOR_COUNCIL)
+    assert await get_government_form_source(_CITY) == _PERSON
 
 
 @pytest.mark.integration

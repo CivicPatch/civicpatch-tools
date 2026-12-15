@@ -4,10 +4,9 @@
 // control, so a field looks and behaves the same wherever you meet it. What
 // differs is the save: a person's edits accumulate and publish together, while a
 // jurisdiction edit is a pull request a person merges — so it opens on an explicit
-// Save rather than on every keystroke. The government form is cp.org's own, not a PR, so it
-// saves as soon as it is picked.
+// Save rather than on every keystroke.
 //
-// The website and the government form are editable. The rest are shown because they
+// The website is editable. The rest are shown because they
 // identify the record, not because anyone edits them here.
 
 import { html, nothing } from "lit-html";
@@ -21,24 +20,13 @@ import { changedFields, type JurisdictionFields } from "./jurisdiction-edit.js";
 
 const WEBSITE_FIELD: FieldSpec = { key: "url", label: "Website", type: "text" };
 
-// The resolved government form; null when none is known yet.
-interface GovernmentForm {
-  value: string;
-  name: string;
-  description: string;
-}
-
 interface JurisdictionDetailsProps {
   data: any;
-  governmentForm: GovernmentForm | null;
-  // Every government form of the jurisdiction's level, for the picker.
-  governmentFormOptions: GovernmentForm[];
   openPullRequestUrl: string | null;
   // The permission, not a page-wide edit mode — this widget owns its own Edit button and
   // decides on its own when to show the field as editable.
   canEditPermission: boolean;
   onSave: (changes: any) => Promise<any>;
-  onGovernmentFormChange: (value: string) => Promise<void>;
   blockedReason: string | null;
 }
 
@@ -64,40 +52,6 @@ function readOnlyRows(data: any): ReadOnlyRow[] {
     { label: "OCD ID", value: data?.id ? breakAfterSlashes(data.id) : undefined, isIdentifier: true },
     { label: "Notes", value: data?.generated_comments },
   ];
-}
-
-function renderGovernmentForm(governmentForm: GovernmentForm | null, editLink: unknown) {
-  if (!governmentForm) return renderRow("Government form", html`<span class="person-editor__readonly jurisdiction-details__none">none</span>${editLink}`);
-  return renderRow(
-    "Government form",
-    html`<span class="person-editor__readonly">${governmentForm.name}</span>${editLink}
-      <div class="jurisdiction-details__hint">${governmentForm.description}</div>`,
-  );
-}
-
-// "Not known" only while nothing is saved: a saved form can be changed, not cleared.
-function renderGovernmentFormPicker(
-  options: GovernmentForm[],
-  selected: string,
-  isSaving: boolean,
-  onChange: (value: string) => void,
-) {
-  const description = options.find((option) => option.value === selected)?.description;
-  return renderRow(
-    "Government form",
-    html`<select
-        ?disabled=${isSaving}
-        @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}
-      >
-        ${selected ? nothing : html`<option value="" selected>Not known</option>`}
-        ${options.map(
-          (option) =>
-            html`<option value=${option.value} .selected=${option.value === selected}>${option.name}</option>`,
-        )}
-      </select>
-      ${isSaving ? html`<div class="jurisdiction-details__progress" role="progressbar"></div>` : nothing}
-      ${description ? html`<div class="jurisdiction-details__hint">${description}</div>` : nothing}`,
-  );
 }
 
 function renderWaitingPullRequest(url: string | null) {
@@ -150,18 +104,14 @@ function renderList(title: string, rows: [string, unknown][][]) {
 
 function JurisdictionDetails({
   data,
-  governmentForm,
-  governmentFormOptions,
   openPullRequestUrl,
   canEditPermission,
   onSave,
-  onGovernmentFormChange,
   blockedReason,
 }: JurisdictionDetailsProps) {
   const saved: JurisdictionFields = { url: data?.url ?? "" };
   const [draft, setDraft] = useState<JurisdictionFields>(saved);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSavingForm, setIsSavingForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [prResult, setPrResult] = useState<any>(null);
   const [editing, setEditing] = useState(false);
@@ -170,18 +120,6 @@ function JurisdictionDetails({
   useEffect(() => {
     setDraft(saved);
   }, [saved.url]);
-
-  const handleGovernmentFormChange = async (value: string) => {
-    setIsSavingForm(true);
-    setError(null);
-    try {
-      await onGovernmentFormChange(value);
-    } catch (e: any) {
-      setError(e.message ?? "Failed to save the government form.");
-    } finally {
-      setIsSavingForm(false);
-    }
-  };
 
   const changes = changedFields(saved, draft);
   const hasChanges = Object.keys(changes).length > 0;
@@ -274,14 +212,6 @@ function JurisdictionDetails({
     <div class="jurisdiction-details__fields">
       ${prResult ? nothing : renderWaitingPullRequest(openPullRequestUrl)}
       ${renderRow("Website", html`${website}${editLink("edit")}`)}
-      ${canEdit && governmentFormOptions.length
-        ? renderGovernmentFormPicker(
-            governmentFormOptions,
-            governmentForm?.value ?? "",
-            isSavingForm,
-            handleGovernmentFormChange,
-          )
-        : renderGovernmentForm(governmentForm, editLink("change"))}
       ${readOnlyRows(data).map(renderReadOnly)}
       ${renderList("Term information", terms)}
       ${renderList("Sourcing", sourcing)}

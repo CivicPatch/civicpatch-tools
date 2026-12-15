@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  describeFilled,
+  heldLine,
   holderCount,
+  quotesLabel,
   postsByOrganization,
   quotedUrls,
   siteOf,
@@ -58,17 +59,25 @@ describe("holderCount", () => {
   });
 });
 
-describe("describeFilled", () => {
-  it("says how many of how many", () => {
-    expect(describeFilled(3, 3)).toEqual({ text: "3 of 3", short: false });
+describe("heldLine", () => {
+  it("says how many hold it of the law's most", () => {
+    expect(heldLine(3, 15)).toEqual({ text: "3 held of at most 15", short: false });
   });
 
-  it("flags a post nobody holds", () => {
-    expect(describeFilled(0, 1)).toEqual({ text: "nobody on the roster", short: true });
+  it("flags only a post nobody holds", () => {
+    expect(heldLine(0, 1)).toEqual({ text: "0 held of at most 1", short: true });
+    expect(heldLine(0, null)).toEqual({ text: "0 held, law sets no number", short: true });
   });
 
-  it("does not count a post the law gives no number as short", () => {
-    expect(describeFilled(2, null)).toEqual({ text: "2 on the roster, law sets no number", short: false });
+  it("says when the law gives no number", () => {
+    expect(heldLine(2, null)).toEqual({ text: "2 held, law sets no number", short: false });
+  });
+});
+
+describe("quotesLabel", () => {
+  it("counts one quote and more", () => {
+    expect(quotesLabel(1)).toBe("1 quote");
+    expect(quotesLabel(2)).toBe("2 quotes");
   });
 });
 

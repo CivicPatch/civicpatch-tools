@@ -39,19 +39,15 @@ export function renderDetailsSection(
   jurisdictionData: any,
   canEditPermission: boolean,
   onSave: (form: any) => Promise<any>,
-  onGovernmentFormChange: (value: string) => Promise<void>,
   blockedReason: string | null,
 ) {
   return html`
     <section class="pane">
       <civ-jurisdiction-details
         .data=${jurisdictionData?.data}
-        .governmentForm=${jurisdictionData?.government_form}
-        .governmentFormOptions=${jurisdictionData?.government_form_options ?? []}
         .openPullRequestUrl=${jurisdictionData?.open_pull_request_url ?? null}
         .canEditPermission=${canEditPermission}
         .onSave=${onSave}
-        .onGovernmentFormChange=${onGovernmentFormChange}
         .blockedReason=${blockedReason}
       ></civ-jurisdiction-details>
     </section>
