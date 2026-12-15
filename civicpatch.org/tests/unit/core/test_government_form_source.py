@@ -2,7 +2,7 @@
 
 import pytest
 
-from core.government_form_source import FormSourceRefused, recorded_form_source
+from core.government_form_source import FormSourceRefused, form_quote, recorded_form_source
 from shared.schemas import PersonFormSource, QuoteScope, RunFormSource, Source, SourceExtras
 
 pytestmark = pytest.mark.unit
@@ -29,3 +29,9 @@ def test_a_runs_form_without_its_quote_is_refused():
 def test_a_person_claiming_a_runs_source_is_refused():
     with pytest.raises(FormSourceRefused):
         recorded_form_source(_RUN, "user-1")
+
+
+def test_only_a_runs_form_shows_its_quote():
+    assert form_quote(_RUN) == _RUN.quote
+    assert form_quote(PersonFormSource(user_id="user-1")) is None
+    assert form_quote(None) is None

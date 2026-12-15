@@ -38,11 +38,13 @@ export interface Filled {
   short: boolean;
 }
 
-export function describeFilled(holders: number, maximum: number | null): Filled {
-  if (maximum === null) return { text: `${holders} on the roster, law sets no number`, short: false };
-  if (holders === 0) return { text: "nobody on the roster", short: true };
-  return { text: `${holders} of ${maximum}`, short: holders < maximum };
+// Constraint: red only when nobody holds the post: a post short of its maximum may be one the law caps, not fills.
+export function heldLine(holders: number, maximum: number | null): Filled {
+  const text = maximum === null ? `${holders} held, law sets no number` : `${holders} held of at most ${maximum}`;
+  return { text, short: holders === 0 };
 }
+
+export const quotesLabel = (count: number): string => (count === 1 ? "1 quote" : `${count} quotes`);
 
 // A source link shows its site; the whole url wraps mid-word in the narrow column.
 export function siteOf(url: string): string {

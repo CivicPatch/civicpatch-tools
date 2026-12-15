@@ -44,6 +44,7 @@ import { renderGoverningLaw } from "./governing-law/governing-law.js";
 import { renderLaws } from "./governing-law/laws.js";
 import { lawKindsFor } from "./governing-law/laws-model.js";
 import { useLaws } from "./governing-law/use-laws.js";
+import { useGovernmentForm } from "./governing-law/use-government-form.js";
 import { renderRosterDisplay } from "./roster-section.js";
 import { renderDataFlag, renderDetailsSection } from "./jurisdiction-record.js";
 import { formatDay } from "../../utils/day-format.js";
@@ -145,6 +146,12 @@ function JurisdictionPage({
   const renderedData = jurisdiction_data ? JSON.parse(jurisdiction_data) : null;
   // Kept apart from `jurisdictionData`: each law write answers only its own row.
   const canEditLaws = !!permissions.can_write_config;
+  const governmentFormState = useGovernmentForm(async (governmentForm: string) => {
+    const result = await setGovernmentForm(jurisdiction_ocdid, governmentForm);
+    setSavedDetails(result.data);
+    // A government form may have created organizations the roster groups by.
+    reloadOrganizations();
+  });
   const lawsState = useLaws(jurisdiction_ocdid, renderedData?.laws ?? [], renderedData?.law_reads ?? [], canEditLaws);
   // The page is server-rendered; a saved government form answers with the details as they now are.
   const jurisdictionData = renderedData && savedDetails ? { ...renderedData, ...savedDetails } : renderedData;
@@ -190,13 +197,6 @@ function JurisdictionPage({
   const handleJurisdictionSave = async (formData: any) => {
     const result = await openJurisdictionPullRequest(jurisdiction_ocdid, formData);
     return result.data;
-  };
-
-  const handleGovernmentFormChange = async (governmentForm: string) => {
-    const result = await setGovernmentForm(jurisdiction_ocdid, governmentForm);
-    setSavedDetails(result.data);
-    // A government form may have created organizations the roster groups by.
-    reloadOrganizations();
   };
 
   // Both sources answer it themselves now — the socket payload and the in-flight row carry
@@ -319,11 +319,18 @@ function JurisdictionPage({
               jurisdictionData,
               isEditing && !jurisdictionBlockers.length,
               handleJurisdictionSave,
-              handleGovernmentFormChange,
               isEditing ? jurisdictionEditBlockedReason(jurisdictionBlockers) : null,
             )}
             ${isSignedIn
-              ? renderGoverningLaw(jurisdictionData?.extras_organizations ?? null, publishedGroups)
+              ? renderGoverningLaw({
+                  answer: jurisdictionData?.extras_organizations ?? null,
+                  groups: publishedGroups,
+                  form: jurisdictionData?.government_form ?? null,
+                  formOptions: jurisdictionData?.government_form_options ?? [],
+                  formQuote: jurisdictionData?.government_form_quote ?? null,
+                  canEdit: canEditLaws,
+                  formState: governmentFormState,
+                })
               : nothing}
             ${isSignedIn && renderedData
               ? renderLaws({

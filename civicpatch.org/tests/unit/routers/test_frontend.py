@@ -249,6 +249,7 @@ def test_the_jurisdiction_page_carries_its_government_form(permissions_client):
             value=GovernmentForm.TOWNSHIP_BOARD, name="Township board", description="one elected board"
         ),
         government_form_options=[],
+        government_form_quote=None,
         open_pull_request_url="https://example.test/pull/7",
         extras_government_form=GovernmentForm.TOWNSHIP_BOARD,
         extras_organizations=None,
@@ -273,6 +274,7 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_read(permissions_cl
     details = JurisdictionDetailsFields(
         government_form=None,
         government_form_options=[],
+        government_form_quote=None,
         open_pull_request_url=None,
         extras_government_form=None,
         extras_organizations=GoverningLawOrganizations(
@@ -294,6 +296,7 @@ def test_the_jurisdiction_page_renders_when_its_law_has_been_read(permissions_cl
 _NO_DETAILS = JurisdictionDetailsFields(
     government_form=None,
     government_form_options=[],
+    government_form_quote=None,
     open_pull_request_url=None,
     extras_government_form=None,
     extras_organizations=None,

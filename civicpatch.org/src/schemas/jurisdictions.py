@@ -5,7 +5,7 @@ from typing import Any, List
 from core.pipeline_run_issues.issue import Issue
 from pydantic import BaseModel, Field, field_validator, model_validator
 from schemas.activity import RosterChange
-from shared.schemas import GoverningLawOrganizations, GovernmentForm, SavedLaw
+from shared.schemas import GoverningLawOrganizations, GovernmentForm, SavedLaw, Source
 from shared.utils.statuses import PipelineIssueStatus
 
 
@@ -20,6 +20,7 @@ class JurisdictionDetailsFields(BaseModel):
 
     government_form: GovernmentFormSummary | None
     government_form_options: List[GovernmentFormSummary]
+    government_form_quote: Source | None
     # From our table only: a PR closed on GitHub shows until the next hourly sync.
     open_pull_request_url: str | None
     # cp.org's own fields, named as their columns; `government_form` above is the same form with

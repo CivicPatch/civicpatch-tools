@@ -2,6 +2,7 @@ import database.jurisdiction_configs as jurisdiction_configs_db
 from core.organization_build import GovernmentFormInputs, law_organization_names
 from core.organization_derivation import NOTHING_RESOLVED, ResolvedGovernment, resolve_government
 from database.database import get_pool
+from pydantic import TypeAdapter
 from shared.schemas import GoverningLawOrganizations, GovernmentForm, GovernmentFormSource, JurisdictionLevel, RunFormSource
 from shared.utils.id_utils import parse_jurisdiction_ocdid
 from shared.utils.layered_config import jurisdiction_config
@@ -60,6 +61,18 @@ async def list_government_form_inputs(cur, state: str, level: str) -> list[Gover
         (state, level),
     )
     return [_inputs(row) for row in await cur.fetchall()]
+
+
+async def get_government_form_source(jurisdiction_ocdid: str) -> GovernmentFormSource | None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            "SELECT extras_government_form_source FROM jurisdictions WHERE jurisdiction_ocdid = %s", (jurisdiction_ocdid,)
+        )
+        row = await cur.fetchone()
+    if row is None or row[0] is None:
+        return None
+    return TypeAdapter(GovernmentFormSource).validate_python(row[0])
 
 
 async def save_government_form(

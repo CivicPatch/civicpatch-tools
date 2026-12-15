@@ -83,6 +83,13 @@ export interface GoverningLawPost {
   extras: { selection_method: SelectionMethod | null };
 }
 
+// Contract: mirrors schemas.jurisdictions.GovernmentFormSummary: a form with its display name.
+export interface GovernmentFormSummary {
+  value: string;
+  name: string;
+  description: string;
+}
+
 export interface GoverningLawOrganizations {
   posts: GoverningLawPost[];
 }

@@ -45,6 +45,10 @@ def no_form_options_or_waiting_pull_request():
         new_callable=AsyncMock,
         return_value=None,
     ), patch(
+        "services.government_form.government_forms_db.get_government_form_source",
+        new_callable=AsyncMock,
+        return_value=None,
+    ), patch(
         "services.government_form.extras_organizations_service.get_extras_organizations",
         new_callable=AsyncMock,
         return_value=None,

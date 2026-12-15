@@ -288,6 +288,15 @@ export const HISTORY_COUNCIL = "E2E History Council";
 export const HISTORY_OUTGOING = { id: "history-olive", name: "Olive Outgoing" };
 export const HISTORY_INCOMING = { id: "history-ian", name: "Ian Incoming" };
 
+// Contract: jurisdiction-governing-law.spec.js picks this place's form and opens its post's quotes.
+// Own state (nm), whose seeded config alone offers government forms, so no other spec's place gets any.
+export const FORM_JURISDICTION_OCDID =
+  "ocd-jurisdiction/country:us/state:nm/place:e2e_form/government";
+export const FORM_POST_LABEL = "Councilor";
+export const FORM_QUOTE = "The council shall consist of seven councilors elected at large.";
+export const FORM_QUOTE_URL = "https://e2e-form.example.gov/charter";
+const FORM_CONFIG_PATH = "data_source/nm/local/config.yml";
+
 export const READ_ONLY_JURISDICTION_OCDID =
   "ocd-jurisdiction/country:us/state:ri/place:e2e_read_only/government";
 export const READ_ONLY_CHANGESET_ID = "00000000-0000-0000-eeee-000000000014";
@@ -822,6 +831,46 @@ async function seedLevelConfigs(client) {
       [`data_source/${level}/config.yml`, config],
     );
   }
+}
+
+async function seedGovernmentFormFixture(client) {
+  const council = { name: "Council", role_labels: ["Member"] };
+  const config = {
+    government_forms: {
+      mayor_council: { organizations: [council, { name: "Office of the Mayor", role_labels: ["Mayor"] }] },
+      council_manager: { organizations: [{ name: "Council", role_labels: ["Member", "Mayor"] }] },
+    },
+  };
+  await client.query(
+    `INSERT INTO jurisdiction_configs (path, content, commit_sha) VALUES ($1, $2, 'e2e')
+     ON CONFLICT (path) DO UPDATE SET content = EXCLUDED.content, commit_sha = EXCLUDED.commit_sha`,
+    [FORM_CONFIG_PATH, JSON.stringify(config)],
+  );
+  const answer = {
+    posts: [
+      {
+        role: "member",
+        label: FORM_POST_LABEL,
+        organization_id: "Council",
+        maximum_memberships: 7,
+        sources: [FORM_QUOTE, "Councilors serve four-year terms."].map((note) => ({
+          url: FORM_QUOTE_URL,
+          note,
+          extras: { law_version_id: "e2e-form-law-version", matched_in: "sentence" },
+        })),
+        extras: { selection_method: "elected_by_voters" },
+      },
+    ],
+    extras: { newest_law_version_seen_at: "2026-01-01T00:00:00Z" },
+  };
+  await client.query(
+    `INSERT INTO jurisdictions (jurisdiction_ocdid, state, status, data, extras_organizations)
+     VALUES ($1, 'nm', 'active', '{"name":"E2E Form City"}', $2)
+     ON CONFLICT (jurisdiction_ocdid)
+     DO UPDATE SET data = EXCLUDED.data, extras_organizations = EXCLUDED.extras_organizations,
+       extras_government_form = NULL, extras_government_form_source = NULL`,
+    [FORM_JURISDICTION_OCDID, JSON.stringify(answer)],
+  );
 }
 
 export async function seedE2eFixtures() {
@@ -1452,6 +1501,7 @@ export async function seedE2eFixtures() {
       ],
     );
     await seedCounties(client);
+    await seedGovernmentFormFixture(client);
   } finally {
     await client.end();
   }
@@ -1570,6 +1620,7 @@ export async function teardownE2eFixtures() {
     // RECONCILE mode.
     // The state's law by id, and its row only if this seed made it: a real NJ row is never ours to drop.
     await client.query(`DELETE FROM laws WHERE id = $1`, [TEST_STATE_LAW_ID]);
+    await client.query(`DELETE FROM jurisdiction_configs WHERE path = $1 AND commit_sha = 'e2e'`, [FORM_CONFIG_PATH]);
     await client.query(
       `DELETE FROM jurisdictions WHERE jurisdiction_ocdid = $1 AND data->>'e2e_seeded' = 'true'`,
       [TEST_STATE_OCDID],
@@ -1588,6 +1639,7 @@ export async function teardownE2eFixtures() {
       TWO_ORG_JURISDICTION_OCDID,
       SHAPES_JURISDICTION_OCDID,
       HISTORY_JURISDICTION_OCDID,
+      FORM_JURISDICTION_OCDID,
     ]) {
       // source_records cascades from changesets; identities cascade from source_records.
       await client.query(`DELETE FROM changesets WHERE jurisdiction_ocdid = $1`, [jOcdid]);

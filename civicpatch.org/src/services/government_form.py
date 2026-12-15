@@ -6,6 +6,7 @@ import services.laws as laws_service
 import database.jurisdiction_configs as jurisdiction_configs_db
 import database.jurisdictions as jurisdictions_db
 import database.organizations as organizations_db
+from core.government_form_source import form_quote
 from core.organization_build import GovernmentFormInputs, form_organization_rows
 from core.organization_derivation import with_role_labels
 from database.roles import get_taxonomy_for
@@ -175,6 +176,7 @@ async def jurisdiction_details_fields(jurisdiction_ocdid: str) -> JurisdictionDe
     return JurisdictionDetailsFields(
         government_form=await government_form_summary(jurisdiction_ocdid),
         government_form_options=await government_form_options(jurisdiction_ocdid),
+        government_form_quote=form_quote(await government_forms_db.get_government_form_source(jurisdiction_ocdid)),
         open_pull_request_url=waiting.pull_request_url if waiting else None,
         # The column as saved; `government_form` is the resolved one, which config can decide.
         extras_government_form=saved.government_form if saved else None,

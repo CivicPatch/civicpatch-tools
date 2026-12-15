@@ -53,7 +53,7 @@ def client():
 def _patch(client, identity, body, raises=None):
     client.app.dependency_overrides[get_optional_user] = identity
     details = JurisdictionDetailsFields(
-        government_form=None, government_form_options=[], open_pull_request_url=None,
+        government_form=None, government_form_options=[], government_form_quote=None, open_pull_request_url=None,
         extras_government_form=None, extras_organizations=None, laws=[],
     )
     with patch.object(
