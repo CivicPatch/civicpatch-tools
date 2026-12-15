@@ -8,6 +8,7 @@ import zipfile
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from core.pipeline_run_issues import NO_LAW_NEEDS
 from core.pipeline_run_issues.issue import NoDetailIssue
 from shared.schemas import LawKind
 from shared.utils.issue_types import IssueType
@@ -60,7 +61,7 @@ async def test_a_pipeline_1_upload_records_the_law_versions_it_read():
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_read,
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()),
     ):
@@ -75,7 +76,7 @@ async def test_a_clean_pipeline_1_run_files_no_issue():
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)),
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
     ):
@@ -105,7 +106,7 @@ async def test_a_pipeline_1_run_whose_reads_cannot_be_recorded_still_records_its
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=1)) as record,
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
         patch(f"{MODULE}._versions_to_record", new=AsyncMock(side_effect=RuntimeError("db down"))),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
     ):
@@ -122,7 +123,7 @@ async def test_a_pipeline_1_run_that_found_a_law_saves_it_on_its_place():
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
         patch(f"{MODULE}._run_jurisdiction", new=AsyncMock(return_value="ocd-jurisdiction/x")),
         patch(f"{MODULE}.laws_service.add_found_laws", new=AsyncMock(return_value=[])) as add,
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()),
@@ -140,7 +141,7 @@ async def test_a_pipeline_1_run_whose_required_laws_could_not_be_read_still_file
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(side_effect=RuntimeError("db down"))),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(side_effect=RuntimeError("db down"))),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
         patch(f"{MODULE}._versions_to_record", new=AsyncMock(return_value=[])),
     ):
@@ -157,7 +158,7 @@ async def test_a_pipeline_1_run_whose_issue_could_not_be_filed_still_records_its
 
     with (
         patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
-        patch(f"{MODULE}._required_kinds", new=AsyncMock(return_value=[])),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
         patch(f"{MODULE}.upsert_issue", new=AsyncMock(side_effect=RuntimeError("db down"))),
         patch(f"{MODULE}._versions_to_record", new=AsyncMock(return_value=["v1"])),
         patch(f"{MODULE}.record_law_versions_read", new=AsyncMock()) as record_versions,

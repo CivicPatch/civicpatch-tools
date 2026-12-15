@@ -21,7 +21,7 @@ _SOURCE_URL = "https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/1
 _SEEN = datetime(2026, 10, 18, tzinfo=timezone.utc)
 _PAGE = LawVersion(
     id="row-1", law_id="law-1", kind=LawKind.CHARTER, source_url=_SOURCE_URL, text_blob_id="blob-1",
-    file_blob_id="blob-2", first_seen_at=_SEEN, last_checked_at=_SEEN, pipeline_run_id="run-1", uploaded_by_user_id=None,
+    file_blob_id="blob-2", first_seen_at=_SEEN, last_checked_at=_SEEN, pipeline_run_id="run-1", uploaded_by_user_id=None, form_of_government=None,
 )
 _BODY = {"source_url": _SOURCE_URL, "text": "§ 1.", "pipeline_run_id": "run-1"}
 _FILE = {"file": ("153", b"<html>\xc2\xa7 1.</html>", "text/html")}

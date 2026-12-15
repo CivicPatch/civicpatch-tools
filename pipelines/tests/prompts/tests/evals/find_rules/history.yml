@@ -1,0 +1,17 @@
+runs:
+- timestamp: '2026-12-15T18:49:35+00:00'
+  provider: open_router
+  model: deepseek/deepseek-v4-flash
+  prompt_sha256: 216b47c24691
+  cost_usd: 0.00360857
+  elapsed_seconds: 37.98
+  scores:
+    roles_covered: 0.8
+  cases:
+    vt_burlington: 0.75
+    vt_hyde_park_village: 1.0
+    vt_montpelier: 0.5
+    vt_newport: 0.875
+    vt_stowe: 0.7142857142857143
+    vt_woodstock_village: 1.0
+  dispositions: {}

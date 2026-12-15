@@ -7,7 +7,6 @@ These rules keep diffs small enough for a human to reason about one thing at a t
 - Never commit or push here: the user commits by hand.
 - Only make the change that was asked for. Do not refactor, reformat or improve surrounding code.
 - Do not add type annotations, docstrings or comments to code you did not change.
-- Never mix a structural change (rename, move, restructure) with a behavioural one (new logic, bug fix). Do the structural change first and flag it.
 - Before writing any matcher, normaliser, parser or helper, search the codebase for one that already does it and say in your reply which one you reused or why none fit.
 - Follow existing patterns. A new pattern needs a stated reason.
 - For a change that touches more than one function, agree its shape in prose before writing code.

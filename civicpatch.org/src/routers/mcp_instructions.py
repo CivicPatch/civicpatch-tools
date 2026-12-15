@@ -40,4 +40,26 @@ To send files a pipeline could not download (list_blocked_downloads lists them, 
    exactly where in your own app's settings to allow {instance_url} for your code tool's network, and whether
    they then need a new chat.
    Don't retry until they say it's done.
+
+A state's statute (its code of general laws) is one law on the state, sent as a zip of its chapters' pages. Its
+places don't read it: the state's own run does.
+1. get_laws for the state. If it has no statute, save one on the state's ocdid with save_laws: the link to the
+   statutes' table of contents.
+2. Find the titles whose chapters set the form of local government: the offices of counties, cities and towns,
+   their councils and boards, and how each is chosen. Download each of those chapters' text, and any chapter that
+   comes with them at no extra cost. Take a page holding a whole chapter where the publisher has one, never only
+   index pages. Every page from one host. Leave out a chapter repealed whole: its page holds no law to read.
+3. A page you can't get (refused, challenged, not found): leave it out, never work around it, and name it to the
+   user with its url.
+4. Grep each chapter's files for those offices: form_of_government is true on a chapter that sets them, false on
+   every other.
+5. Put manifest.json at the zip's top: {"entries": [...]}, one entry per chapter in the code's own order, at most
+   {max_parts}: paths (the chapter's files in the zip, in reading order, each .html, .htm or .pdf), source_url (the
+   page it came from, each once), title (its title, "Title 5: Counties"), chapter ("31"), heading ("County Officers")
+   and form_of_government. Every file in the zip is in one entry. Zip with deflate, at most {max_mb} MB unpacked.
+6. Show the user the chapters (how many, the marked ones, the ones left out) and wait for a yes. Call start_uploads
+   with one document on the state: kind statute, law_id the statute's id, copy_of_url its link. A refused zip says
+   why: fix it and call again.
+7. When the run ends, list_blocked_downloads for the state lists any chapter not read: fix or drop it and send the
+   zip again.
 """

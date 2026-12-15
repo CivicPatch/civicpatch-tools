@@ -1,0 +1,14 @@
+# Labels: drafted from the RSA text (https://gc.nh.gov/rsa/html/II/28/28-mrg.htm), awaiting a person's yes. Roles:
+# NH's counties config (commission form). A county with no law of its own.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:nh/county:belknap/government
+name: Belknap County
+law_case: null
+statute: nh
+held_out: true
+confirmed: false
+asks:
+- {organization_name: Board of Commissioners, role_label: Commissioner}
+covering:
+  # RSA 28:1. The commissioners' election (RSA 662:4, Title LXIII) is outside Titles II and III.
+  member:
+  - The county commissioners of each county shall choose from their number a chairman

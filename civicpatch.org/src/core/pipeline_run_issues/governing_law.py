@@ -3,17 +3,30 @@
 from typing import Any, Optional
 
 from core import required_laws
+from pydantic import BaseModel, ConfigDict
 from shared.schemas import LawKind
 from shared.utils.run_reports import GoverningLawReport, MissDetail, Missing
 from .issue import Issue, LawMissIssue, SourceBlockedIssue
 
 
-def governing_law_issue(report: GoverningLawReport, required_kinds: list[LawKind]) -> Optional[Issue]:
+class LawNeeds(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    required_kinds: list[LawKind]
+    # Contract: the place's state's latest pipeline 1 run read a statute, so the place may have no law of its own.
+    state_statute_collected: bool
+
+
+NO_LAW_NEEDS = LawNeeds(required_kinds=[], state_statute_collected=False)
+
+
+def governing_law_issue(report: GoverningLawReport, needs: LawNeeds) -> Optional[Issue]:
     """Invariant: only a law a reviewer can act on files an issue."""
-    missing_kinds = required_laws.missing_kinds(report.laws, required_kinds)
-    if report.stored_anything and not report.uncollected and not missing_kinds:
+    missing_kinds = required_laws.missing_kinds(report.laws, needs.required_kinds)
+    has_a_law = report.stored_anything or needs.state_statute_collected
+    if has_a_law and not report.uncollected and not missing_kinds:
         return None
-    missing = Missing.LAW if report.stored_anything else Missing.EVERYTHING
+    missing = Missing.LAW if has_a_law else Missing.EVERYTHING
     detail = MissDetail(
         missing=missing, tried=report.uncollected, skipped_urls=[], laws=report.laws, missing_kinds=missing_kinds
     )
@@ -22,5 +35,5 @@ def governing_law_issue(report: GoverningLawReport, required_kinds: list[LawKind
     return LawMissIssue(data=detail)
 
 
-def read(data: dict[str, Any], required_kinds: list[LawKind]) -> Optional[Issue]:
-    return governing_law_issue(GoverningLawReport.model_validate(data), required_kinds)
+def read(data: dict[str, Any], needs: LawNeeds) -> Optional[Issue]:
+    return governing_law_issue(GoverningLawReport.model_validate(data), needs)

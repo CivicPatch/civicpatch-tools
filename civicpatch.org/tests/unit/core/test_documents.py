@@ -100,3 +100,4 @@ def test_a_blocked_download_splits_the_urls_that_kept_the_pipeline_out_from_thos
     assert (download.jurisdiction_name, download.pipeline_kind, download.missing, download.failing) == (
         "Bar Harbor", PipelineRunKind.GOVERNING_LAW_COLLECTOR, Missing.LAW, failing
     )
+

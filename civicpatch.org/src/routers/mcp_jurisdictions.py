@@ -15,15 +15,17 @@ import services.jurisdiction_extras as jurisdiction_extras_service
 import services.documents as documents_service
 import services.laws as laws_service
 import services.required_laws as required_laws_service
+from core.document_uploads import PartOfALaw, UnknownLaw
 from core.government_form_source import FormSourceRefused
 from core.page_urls import upload_link_url
 from routers.api.documents import UNKNOWN_CONTENT_TYPE, UPLOAD_TOKEN_HEADER
 from routers.mcp_caller import maintainer_id
 from schemas.pagination import paginated_response, pagination_offset
-from schemas.documents import MAX_UPLOAD_LINKS, DocumentToUpload
+from schemas.documents import MAX_UPLOAD_LINKS, DocumentKind, DocumentToUpload
 from schemas.laws import MAX_SAVES, LawSave
 from schemas.required_laws import MAX_RULES, RequiredLaw
 from shared.schemas import JurisdictionExtras
+from shared.utils.law_zip import MANIFEST_NAME, LawZipManifest
 
 # One page of blocked downloads is one batch the person approves.
 BLOCKED_DOWNLOADS_PAGE_SIZE = MAX_UPLOAD_LINKS
@@ -42,8 +44,8 @@ AGENT_REFUSALS = (
     laws_service.DuplicateLaw,
     laws_service.SavedTwice,
     documents_service.UnknownJurisdiction,
-    documents_service.UnknownLaw,
-    documents_service.PartOfALaw,
+    UnknownLaw,
+    PartOfALaw,
     documents_service.NoDocument,
 )
 
@@ -116,7 +118,9 @@ def add_jurisdiction_tools(server: MCPServer) -> None:
             ".docx or a saved page. Describe each: title, kind, obtained_how, and every other field the file or its "
             "source states. copy_of_url is the url the file is a copy of; leave it out for a file never on the web. "
             "law_id when the file is the whole text of one of the place's laws, never a chapter. Pipeline 1 reads a "
-            "law's text, or a copy of a law's url, in place of the web until it is removed. Before calling it, show "
+            "law's text, or a copy of a law's url, in place of the web until it is removed. A state's statute is a zip "
+            f"of its chapters' pages with {MANIFEST_NAME} at its top, shaped as the answer's manifest_schema; any "
+            "other law is one file. Before calling it, show "
             "the person the batch (place, title, file) and wait for one yes. Run `script` from a shell that holds the "
             "files, each `<file for link ...>` replaced by its file's path; every link works once and expires at "
             "`expires_at`. Never show a token anywhere else. Any document refused means no links are made: fix or "
@@ -209,7 +213,7 @@ async def start_uploads(
         raise ToolError(str(error)) from error
     instance_url = environment.instance_url()
     commands = [upload_command(upload_link_url(instance_url, link.id), link.token, link.id) for link in links]
-    return {
+    answer: dict = {
         "links": [
             {
                 "id": link.id,
@@ -221,6 +225,16 @@ async def start_uploads(
         ],
         "script": "\n".join(commands),
     }
+    if _has_a_statute(documents):
+        answer["manifest_schema"] = LawZipManifest.model_json_schema()
+    return answer
+
+
+def _has_a_statute(documents: list[DocumentToUpload]) -> bool:
+    for document in documents:
+        if document.description.kind == DocumentKind.STATUTE:
+            return True
+    return False
 
 
 async def list_documents(jurisdiction_ocdid: str, ctx: Context) -> dict:

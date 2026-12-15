@@ -5,7 +5,6 @@ import database.blocked_downloads as blocked_downloads_db
 import database.jurisdictions as jurisdictions_db
 import database.law_versions as law_versions_db
 import database.laws as laws_db
-import services.governing_law as governing_law_service
 from core.law_reads import law_reads
 from core.laws import SavedTwice, save_plan
 from database.activity import record_change
@@ -16,7 +15,8 @@ from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
 from schemas.laws import ChangedLaw, LawRead, LawSave, LawsPane, SavedLaws
 from database.users import SYSTEM_USER_ID
-from shared.schemas import Law, LawPartLink, SavedLaw
+from shared.schemas import JurisdictionLevel, Law, LawPartLink, SavedLaw
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
 from shared.utils.statuses import ActivityType
 
 LAW_FIELD = "law"
@@ -40,16 +40,17 @@ async def get_state_laws(state: str) -> list[SavedLaw]:
 
 
 async def get_laws_pane(jurisdiction_ocdid: str) -> LawsPane:
-    read = await governing_law_service.laws_read_by(jurisdiction_ocdid)
-    state_laws = []
-    for law in read:
-        if law.jurisdiction_ocdid != jurisdiction_ocdid:
-            state_laws.append(law)
-    return LawsPane(state_laws=state_laws, law_reads=await get_law_reads(jurisdiction_ocdid, read))
+    own = await get_law_reads(jurisdiction_ocdid, await laws_db.get_laws(jurisdiction_ocdid))
+    parsed = parse_jurisdiction_ocdid(jurisdiction_ocdid)
+    if parsed.level == JurisdictionLevel.STATE:
+        return LawsPane(state_laws=[], law_reads=own)
+    state = state_jurisdiction_ocdid(parsed.state)
+    state_laws = await laws_db.get_laws(state)
+    return LawsPane(state_laws=state_laws, law_reads=[*own, *await get_law_reads(state, state_laws)])
 
 
 async def get_law_reads(jurisdiction_ocdid: str, laws: list[SavedLaw]) -> list[LawRead]:
-    """`laws` are those the place's runs read: its own and its state's."""
+    """Contract: `laws` are the jurisdiction's own, read by its own pipeline 1 runs."""
     versions = await law_versions_db.get_newest_law_versions(jurisdiction_ocdid)
     parts = await laws_db.get_parts([law.id for law in laws])
     issue = await blocked_downloads_db.get_pending_law_issue(jurisdiction_ocdid)

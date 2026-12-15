@@ -1,12 +1,11 @@
 """A whole organizations_collector run through the engine, with cp.org and the model faked. What
-is under test is the walk through its graph and what SELECT_SECTIONS hands EXTRACT."""
+is under test is the walk through its graph and what FIND_RULES hands EXTRACT."""
 
 from datetime import datetime, timezone
 from typing import NamedTuple
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pydantic import ValidationError
 
 from runners.engine import Machine, PipelineRunError, run_pipeline, terminal_states
 from runners.pipeline02_organizations_collector.schemas import (
@@ -15,6 +14,7 @@ from runners.pipeline02_organizations_collector.schemas import (
     OrganizationsCollectorData,
     OrganizationsCollectorStep,
 )
+from runners.pipeline02_organizations_collector.find_rules import MAX_TOOL_CALLS
 from runners.pipeline02_organizations_collector.transitions.graph import ORGANIZATIONS_COLLECTOR_TRANSITIONS
 from runners.pipeline02_organizations_collector.transitions.main import TRANSITION_MAP
 from shared.schemas import (
@@ -69,6 +69,7 @@ def _versions(page_ids: list[str]) -> list[LawVersion]:
             last_checked_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
             pipeline_run_id="law-run",
             uploaded_by_user_id=None,
+            form_of_government=None,
         )
         for day, page_id in enumerate(page_ids)
     ]
@@ -102,19 +103,24 @@ _LONG_CHARTER = (
 class _Run(NamedTuple):
     states: list[str]
     context: OrganizationsCollectorContext
-    pick: AsyncMock
+    model: AsyncMock
     api: MagicMock
+
+
+def _done(ids: list[str]) -> dict:
+    return {"action": "done", "ids": ids, "words": ""}
+
+
+_SEARCH = {"action": "search", "ids": [], "words": "selectboard"}
 
 
 async def _walk(
     context: OrganizationsCollectorContext,
     pages: dict[str, str] | None = None,
-    picked: list[str] | None = None,
+    actions: list[dict] | None = None,
     stored: GoverningLawOrganizations | None = None,
-    pick_error: Exception | None = None,
 ) -> _Run:
-    """`pages` maps a source page id to its cached text; `picked` is the model's heading pick, or
-    `pick_error` what it raised; `stored` is an answer cp.org holds for the run's input hash."""
+    """Contract: `actions` are FIND_RULES' model answers in order; `stored` is cp.org's answer for the input hash."""
     pages = pages or {}
     engine_api = MagicMock()
     engine_api.fetch_pipeline_run_status = AsyncMock(return_value=PipelineRunStatus.RUNNING)
@@ -122,12 +128,13 @@ async def _walk(
     api = MagicMock()
     api.get_law_version = AsyncMock(
         side_effect=lambda _client, _logger, page_id: {
-            "id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "kind": _page_kind(page_id), "text": pages[page_id]
+            "id": page_id, "source_url": f"{_CHAPTERS}/{page_id}", "kind": _page_kind(page_id), "text": pages[page_id],
+            "form_of_government": None,
         }
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=stored)
     api.patch_jurisdiction_extras = AsyncMock()
-    pick = AsyncMock(side_effect=pick_error) if pick_error else AsyncMock(return_value={"sections": picked or []})
+    model = AsyncMock(side_effect=actions or [_done(["P01"])])
     seen: list[OrganizationsCollectorContext] = []
 
     async def capture(_limits, _logger, extracted, _client):
@@ -137,10 +144,14 @@ async def _walk(
     handlers = {**TRANSITION_MAP, OrganizationsCollectorStep.EXTRACT: capture}
     with patch("runners.engine.civicpatch_api", engine_api), patch("runners.engine.log_system_usage"), patch(
         f"{MAIN}.civicpatch_api", api
-    ), patch(f"{MAIN}.open_router_llm.run_prompt", new=pick):
-        walked = await run_pipeline(context, MagicMock(), Machine(transitions=ORGANIZATIONS_COLLECTOR_TRANSITIONS, handlers=handlers, submits_context=False), MagicMock())
+    ), patch(f"{MAIN}.open_router_llm.run_prompt", new=model):
+        machine = Machine(transitions=ORGANIZATIONS_COLLECTOR_TRANSITIONS, handlers=handlers, submits_context=False)
+        try:
+            walked = await run_pipeline(context, MagicMock(), machine, MagicMock())
+        except PipelineRunError as error:
+            walked = error.context
     states = [call.kwargs["status"] for call in engine_api.update_pipeline_run_status.call_args_list]
-    return _Run(states=states, context=seen[0] if seen else walked, pick=pick, api=api)
+    return _Run(states=states, context=seen[0] if seen else walked, model=model, api=api)
 
 
 def test_every_state_the_engine_handles_is_in_the_graph_and_vice_versa():
@@ -160,7 +171,7 @@ def test_the_graph_ends_where_every_run_ends():
 async def test_a_jurisdiction_with_cached_law_is_read_then_written():
     run = await _walk(_context(_versions(["page-1"])), {"page-1": _SHORT_CHARTER})
 
-    assert run.states == ["INIT", "SELECT_SECTIONS", "EXTRACT", "VERIFY", "WRITE", "SUCCESS"]
+    assert run.states == ["INIT", "SELECT_SECTIONS", "FIND_RULES", "EXTRACT", "VERIFY", "WRITE", "SUCCESS"]
 
 
 @pytest.mark.asyncio
@@ -172,42 +183,47 @@ async def test_a_jurisdiction_with_no_law_version_goes_straight_to_write_and_wri
 
 
 @pytest.mark.asyncio
-async def test_a_charter_that_fits_is_read_whole_without_a_pick():
-    run = await _walk(_context(_versions(["page-1"])), {"page-1": _SHORT_CHARTER})
+async def test_extract_reads_only_the_sections_find_rules_names():
+    run = await _walk(_context(_versions(["page-1"])), {"page-1": _LONG_CHARTER}, actions=[_SEARCH, _done(["S0002"])])
 
-    assert run.context.data.selected_governing_law_text == "# Charter\n\n" + _SHORT_CHARTER
-    run.pick.assert_not_called()
+    assert run.context.data.selected_governing_law_text == "# Charter\n\n- **§ 2. Selectboard; election**\nThe Selectboard shall consist of five members elected at large."
 
 
 @pytest.mark.asyncio
-async def test_the_charter_is_read_first_and_the_statutes_after_it():
-    run = await _walk(_context(_versions(["statute", "charter"])), {"charter": _SHORT_CHARTER, "statute": _STATUTE})
+async def test_named_parts_are_read_charter_first_and_statutes_after_whatever_order_they_were_named_in():
+    run = await _walk(
+        _context(_versions(["statute", "charter"])), {"charter": _SHORT_CHARTER, "statute": _STATUTE}, actions=[_done(["P02", "P01"])]
+    )
 
     assert run.context.data.selected_governing_law_text == f"# Charter\n\n{_SHORT_CHARTER}\n\n# Statutes\n\n{_STATUTE}"
 
 
 @pytest.mark.asyncio
-async def test_a_long_charter_is_read_as_the_sections_the_model_picks():
-    run = await _walk(_context(_versions(["page-1"])), {"page-1": _LONG_CHARTER}, picked=["H0002"])
+async def test_a_loop_that_names_nothing_that_exists_ends_the_run_in_error_and_writes_nothing():
+    run = await _walk(_context(_versions(["page-1"])), {"page-1": _SHORT_CHARTER}, actions=[_done(["P09"])])
 
-    assert run.context.data.selected_governing_law_text == "# Charter\n\n- **§ 2. Selectboard; election**\nThe Selectboard shall consist of five members elected at large."
-
-
-@pytest.mark.asyncio
-async def test_a_pick_naming_nothing_falls_back_to_the_headings_that_name_the_government():
-    run = await _walk(_context(_versions(["page-1"])), {"page-1": _LONG_CHARTER}, picked=[])
-
-    assert run.context.data.selected_governing_law_text == "# Charter\n\n- **§ 2. Selectboard; election**\nThe Selectboard shall consist of five members elected at large."
+    assert run.states[-1] == "ERROR"
+    assert "EXTRACT" not in run.states
+    run.api.patch_jurisdiction_extras.assert_not_called()
 
 
 @pytest.mark.asyncio
-async def test_a_pick_whose_output_stays_invalid_falls_back_to_the_headings_that_name_the_government():
-    invalid = ValidationError.from_exception_data("GoverningSectionsResponse", [])
+async def test_a_loop_that_reaches_the_action_cap_ends_the_run_in_error_and_writes_nothing():
+    run = await _walk(_context(_versions(["page-1"])), {"page-1": _SHORT_CHARTER}, actions=[_SEARCH] * MAX_TOOL_CALLS)
 
-    run = await _walk(_context(_versions(["page-1"])), {"page-1": _LONG_CHARTER}, pick_error=invalid)
+    assert run.model.await_count == MAX_TOOL_CALLS
+    assert run.states[-1] == "ERROR"
+    run.api.patch_jurisdiction_extras.assert_not_called()
 
-    assert run.states[-1] == "SUCCESS"
-    assert run.context.data.selected_governing_law_text == "# Charter\n\n- **§ 2. Selectboard; election**\nThe Selectboard shall consist of five members elected at large."
+
+@pytest.mark.asyncio
+async def test_a_loop_that_reaches_the_cost_cap_ends_the_run_in_error_before_asking_again():
+    with patch(f"{MAIN}.cost_utils.total_cost", return_value=100):
+        run = await _walk(_context(_versions(["page-1"])), {"page-1": _SHORT_CHARTER})
+
+    run.model.assert_not_called()
+    assert run.states[-1] == "ERROR"
+    run.api.patch_jurisdiction_extras.assert_not_called()
 
 
 def _stored_answer() -> GoverningLawOrganizations:
@@ -226,7 +242,7 @@ async def test_an_answer_read_from_the_same_inputs_is_copied_without_asking_the_
     run = await _walk(_context(_versions(["page-1"])), {"page-1": _LONG_CHARTER}, stored=_stored_answer())
 
     assert run.states == ["INIT", "SELECT_SECTIONS", "WRITE", "SUCCESS"]
-    run.pick.assert_not_called()
+    run.model.assert_not_called()
     [call] = run.api.patch_jurisdiction_extras.await_args_list
     written = call.args[2].extras_organizations
     assert [post.label for post in written.posts] == ["Selectboard member"]
@@ -272,7 +288,9 @@ async def _walk_asking(model_answers: list[Exception | dict]) -> _Run:
     engine_api.update_pipeline_run_status = AsyncMock()
     api = MagicMock()
     api.get_law_version = AsyncMock(
-        return_value={"id": "page-1", "source_url": f"{_CHAPTERS}/page-1", "kind": LawKind.CHARTER, "text": _SHORT_CHARTER}
+        return_value={
+            "id": "page-1", "source_url": f"{_CHAPTERS}/page-1", "kind": LawKind.CHARTER, "text": _SHORT_CHARTER, "form_of_government": None
+        }
     )
     api.get_extras_organizations_by_input_hash = AsyncMock(return_value=None)
     api.patch_jurisdiction_extras = AsyncMock()
@@ -286,12 +304,12 @@ async def _walk_asking(model_answers: list[Exception | dict]) -> _Run:
         except PipelineRunError as error:
             walked = error.context
     states = [call.kwargs["status"] for call in engine_api.update_pipeline_run_status.call_args_list]
-    return _Run(states=states, context=walked, pick=run_prompt, api=api)
+    return _Run(states=states, context=walked, model=run_prompt, api=api)
 
 
 @pytest.mark.asyncio
 async def test_a_run_whose_every_question_fails_ends_in_error_and_writes_nothing():
-    run = await _walk_asking([ValueError("OpenRouter error 403")] * 2 * 3)
+    run = await _walk_asking([_done(["P01"])] + [ValueError("OpenRouter error 403")] * 2 * 3)
 
     assert run.states[-1] == "ERROR"
     assert "WRITE" not in run.states
@@ -300,8 +318,8 @@ async def test_a_run_whose_every_question_fails_ends_in_error_and_writes_nothing
 
 @pytest.mark.asyncio
 async def test_a_question_that_failed_is_asked_again_and_its_answer_written():
-    run = await _walk_asking([ValueError("OpenRouter error 403")] * 2 + [_MEMBER_ANSWER] * 2)
+    run = await _walk_asking([_done(["P01"])] + [ValueError("OpenRouter error 403")] * 2 + [_MEMBER_ANSWER] * 2)
 
-    assert run.states == ["INIT", "SELECT_SECTIONS", "EXTRACT", "VERIFY", "EXTRACT", "VERIFY", "WRITE", "SUCCESS"]
+    assert run.states == ["INIT", "SELECT_SECTIONS", "FIND_RULES", "EXTRACT", "VERIFY", "EXTRACT", "VERIFY", "WRITE", "SUCCESS"]
     [call] = run.api.patch_jurisdiction_extras.await_args_list
     assert [post.role for post in call.args[2].extras_organizations.posts] == ["member"]

@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import main
+from core.document_uploads import EmptyFile, PartOfALaw, UnknownLaw
 import services.documents as documents_service
 import services.laws as laws_service
 from database.upload_links import ValidLink
@@ -19,6 +20,7 @@ from routers.api.pipeline_runs import DISPATCH_MODE
 from schemas.common import Identity, UserRole
 from schemas.documents import Document, DocumentDescription, DocumentKind, ObtainedHow
 from shared.schemas import DocumentFile
+from shared.utils.law_zip import ZipRefused
 
 pytestmark = pytest.mark.unit
 
@@ -82,9 +84,10 @@ def test_a_maintainers_document_is_theirs_for_the_paths_place_and_answers_the_do
 @pytest.mark.parametrize(
     "error,status",
     [
-        (documents_service.EmptyFile(), 422),
-        (documents_service.PartOfALaw("a part"), 422),
-        (documents_service.UnknownLaw("No law row-1"), 404),
+        (EmptyFile(), 422),
+        (PartOfALaw("a part"), 422),
+        (ZipRefused("manifest.json lists files the zip lacks: III/41.htm"), 422),
+        (UnknownLaw("No law row-1"), 404),
         (documents_service.UnknownJurisdiction(OCDID), 404),
     ],
 )

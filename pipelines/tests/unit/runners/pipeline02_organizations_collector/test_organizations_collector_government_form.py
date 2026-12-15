@@ -17,7 +17,7 @@ from runners.pipeline02_organizations_collector.schemas import (
     OrganizationsCollectorStep,
 )
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage
-from runners.pipeline02_organizations_collector.transitions.main import choose_form, select_sections
+from runners.pipeline02_organizations_collector.transitions.main import choose_form, find_rules, select_sections
 from services.open_router.governing_law_prompts import GOVERNMENT_FORM_NOT_SETTLED
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, LawVersion, RunFormSource
 from shared.utils.government_forms import DerivedOrganization
@@ -49,6 +49,7 @@ _CHARTER = GoverningLawPage(
     source_url="https://wayne.gov/charter",
     kind=LawKind.CHARTER,
     text="Section 1. The town shall be governed by a Select Board of five members elected at town meeting.",
+    form_of_government=None,
 )
 _VERSION = LawVersion(
     id="version-1",
@@ -61,6 +62,7 @@ _VERSION = LawVersion(
     last_checked_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
     pipeline_run_id="run-0",
     uploaded_by_user_id=None,
+    form_of_government=None,
 )
 _API = "services.civicpatch_api"
 _LLM = "services.open_router.llm.run_prompt"
@@ -176,28 +178,34 @@ async def test_a_form_cp_org_refuses_leaves_every_form():
     assert next_context.data.config.government_form is None
 
 
-async def _select(choices: list[GovernmentForm]):
+async def _select_and_find(choices: list[GovernmentForm]):
+    named = {"action": "done", "ids": ["P01"], "words": ""}
+    limits = MagicMock(pipeline_run_cap_usd=1)
     with (
         patch(f"{_API}.get_law_version", new=AsyncMock(return_value=_CHARTER.model_dump())),
         patch(f"{_API}.get_extras_organizations_by_input_hash", new=AsyncMock(return_value=None)),
-        patch(_LLM, new=AsyncMock()) as ask,
+        patch(_LLM, new=AsyncMock(return_value=named)) as ask,
     ):
-        next_context, next_state = await select_sections(MagicMock(), MagicMock(), _context(choices), AsyncMock())
-    return next_context, next_state, ask
+        selected, after_select = await select_sections(limits, MagicMock(), _context(choices), AsyncMock())
+        found, after_find = await find_rules(limits, MagicMock(), selected, AsyncMock())
+    return selected, after_select, found, after_find, ask
 
 
 @pytest.mark.asyncio
-async def test_with_choices_the_law_is_read_and_the_form_asked_before_any_role():
-    next_context, next_state, _ = await _select(_TWO)
+async def test_with_choices_the_rules_are_found_and_the_form_asked_before_any_role():
+    selected, after_select, found, after_find, _ = await _select_and_find(_TWO)
 
-    assert next_state == OrganizationsCollectorStep.CHOOSE_FORM
-    assert next_context.data.selected_governing_law_text == "# Charter\n\n" + _CHARTER.text
-    assert next_context.data.pending_asks == []
+    assert after_select == OrganizationsCollectorStep.FIND_RULES
+    assert selected.data.pending_asks == []
+    assert after_find == OrganizationsCollectorStep.CHOOSE_FORM
+    assert found.data.selected_governing_law_text == "# Charter\n\n" + _CHARTER.text
+    assert found.data.pending_asks == []
 
 
 @pytest.mark.asyncio
 async def test_with_no_choices_the_form_is_never_asked():
-    _, next_state, ask = await _select([])
+    _, after_select, _, after_find, ask = await _select_and_find([])
 
-    assert next_state == OrganizationsCollectorStep.EXTRACT
-    ask.assert_not_awaited()
+    assert after_select == OrganizationsCollectorStep.FIND_RULES
+    assert after_find == OrganizationsCollectorStep.EXTRACT
+    assert [call.kwargs["prompt_name"] for call in ask.await_args_list] == ["find_rules"]

@@ -12,6 +12,7 @@ class OrganizationsCollectorStep(StrEnum):
     """The organizations_collector's own steps; the lifecycle every pipeline shares is `PipelineRunStatus`."""
 
     SELECT_SECTIONS = "SELECT_SECTIONS"
+    FIND_RULES = "FIND_RULES"
     CHOOSE_FORM = "CHOOSE_FORM"
     EXTRACT = "EXTRACT"
     VERIFY = "VERIFY"

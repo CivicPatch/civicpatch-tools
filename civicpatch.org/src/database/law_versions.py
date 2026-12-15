@@ -11,7 +11,7 @@ from shared.utils.statuses import PipelineRunKind
 _COLUMNS = (
     "law_versions.id::text, law_versions.law_id::text, laws.kind, law_versions.source_url, "
     "law_versions.text_blob_id::text, law_versions.file_blob_id::text, law_versions.first_seen_at, law_versions.last_checked_at, "
-    "law_versions.pipeline_run_id::text, law_versions.uploaded_by_user_id::text"
+    "law_versions.pipeline_run_id::text, law_versions.uploaded_by_user_id::text, laws.form_of_government"
 )
 
 _SELECT = f"SELECT {_COLUMNS} FROM law_versions JOIN laws ON laws.id = law_versions.law_id"
@@ -44,6 +44,7 @@ def _version(row: tuple) -> LawVersion:
         last_checked_at=row[7],
         pipeline_run_id=row[8],
         uploaded_by_user_id=row[9],
+        form_of_government=row[10],
     )
 
 
@@ -143,8 +144,7 @@ async def get_newest_law_version(law_id: str) -> LawVersion | None:
 
 
 async def get_newest_law_versions(jurisdiction_ocdid: str) -> list[LawVersion]:
-    """The versions the place's latest pipeline 1 run read, its state's statutes among them, in the order the
-    laws were saved."""
+    """Contract: the versions the place's latest pipeline 1 run read, in the order the laws were saved."""
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(

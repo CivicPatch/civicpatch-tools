@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 from schemas.required_laws import RequiredLaw
-from shared.schemas import Law, LawKind
+from shared.schemas import Law, LawKind, LawVersion
 
 
 def required_kinds(place_name: str, rules: list[RequiredLaw]) -> list[LawKind]:
@@ -19,3 +19,10 @@ def required_kinds(place_name: str, rules: list[RequiredLaw]) -> list[LawKind]:
 def missing_kinds(laws: Sequence[Law], required: list[LawKind]) -> list[LawKind]:
     present = [law.kind for law in laws]
     return [kind for kind in required if kind not in present]
+
+
+def has_a_statute(versions: list[LawVersion]) -> bool:
+    for version in versions:
+        if version.kind == LawKind.STATUTE:
+            return True
+    return False

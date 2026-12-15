@@ -1,0 +1,15 @@
+kind: charter city
+held_out: true
+stopped: ''
+actions: 5
+named_share: 0.1304
+cost_usd: 0.000670754
+roles: 7
+covered: 5
+missed:
+- chair
+- vice-chair
+unexpected_misses:
+- chair
+- vice-chair
+named_text_chars: 6438

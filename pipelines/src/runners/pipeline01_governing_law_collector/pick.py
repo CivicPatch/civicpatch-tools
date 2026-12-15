@@ -7,6 +7,7 @@ from typing import List
 from pydantic import BaseModel, ValidationError
 from services.open_router import governing_law_prompts, llm
 from shared.schemas import LawKind, SavedLaw
+from shared.utils.file_limits import MAX_PARTS
 from shared.utils.run_reports import TriedReason
 from utils.log_utils import PipelineRunLogger
 from utils.page_links import PageLink
@@ -49,8 +50,8 @@ async def pick(
 ) -> List[PageLink]:
     """Raises Unread, or Unpicked when the parts can't be trusted."""
     found = await _found(page, law_name, pipeline_run_id, jurisdiction_ocdid, logger)
-    if len(found) > parts.MAX_PARTS:
-        raise Unpicked(page.url, f"{len(found)} parts, past the cap of {parts.MAX_PARTS}")
+    if len(found) > MAX_PARTS:
+        raise Unpicked(page.url, f"{len(found)} parts, past the cap of {MAX_PARTS}")
     return found
 
 

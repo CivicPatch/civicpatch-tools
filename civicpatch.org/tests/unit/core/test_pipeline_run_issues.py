@@ -14,7 +14,7 @@ from core.pipeline_run_issues import governing_law, run_issue
 from core.pipeline_run_issues.failures import crash_issue, settled_run_issue
 from core.pipeline_run_issues.issue import MISMATCHED_DETAIL, PipelineErrorIssue, RosterMissIssue, TimeCapIssue, issue_of
 from shared.utils.run_reports import ERROR_DETAIL_ADAPTER, FailureDetail, LastSeen, MissDetail, NavigationFailureDetail, NavigationFailureReason, TimeCapDetail
-from core.pipeline_run_issues.governing_law import governing_law_issue
+from core.pipeline_run_issues.governing_law import NO_LAW_NEEDS, LawNeeds, governing_law_issue
 from shared.utils.run_reports import Missing
 from core.pipeline_run_issues.organizations import organizations_issue
 from core.pipeline_run_issues.people import people_issue
@@ -36,11 +36,11 @@ def _report(uncollected: list[TriedUrl], law_version_ids=("statute-row",), part_
 
 
 def test_every_law_collected_files_nothing():
-    assert governing_law_issue(_report([], law_version_ids=("charter-row", "statute-row")), []) is None
+    assert governing_law_issue(_report([], law_version_ids=("charter-row", "statute-row")), NO_LAW_NEEDS) is None
 
 
 def test_a_law_not_collected_beside_others_is_a_law_not_found_naming_it():
-    issue = governing_law_issue(_report(_NOT_THE_LAW), [])
+    issue = governing_law_issue(_report(_NOT_THE_LAW), NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
@@ -48,7 +48,7 @@ def test_a_law_not_collected_beside_others_is_a_law_not_found_naming_it():
 
 
 def test_a_law_whose_host_refused_us_is_source_blocked():
-    issue = governing_law_issue(_report(_REFUSED), [])
+    issue = governing_law_issue(_report(_REFUSED), NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
@@ -59,7 +59,7 @@ def test_a_law_a_host_kept_the_run_out_of_a_part_of_is_source_blocked_naming_the
     refused_part = TriedUrl(url="https://ecode360.com/print/MA2843?guid=1", reason=TriedReason.REFUSED)
     kept_out = [TriedUrl(url=code, reason=TriedReason.REFUSED)]
 
-    issue = governing_law_issue(_report(kept_out, law_version_ids=("part-row",), part_failures=[refused_part]), [])
+    issue = governing_law_issue(_report(kept_out, law_version_ids=("part-row",), part_failures=[refused_part]), NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
@@ -69,28 +69,52 @@ def test_a_law_a_host_kept_the_run_out_of_a_part_of_is_source_blocked_naming_the
 def test_a_part_that_could_not_be_read_beside_stored_ones_files_nothing():
     failed_part = TriedUrl(url="https://ecode360.com/print/MA2843?guid=2", reason=TriedReason.FAILED)
 
-    assert governing_law_issue(_report([], law_version_ids=("part-row",), part_failures=[failed_part]), []) is None
+    assert governing_law_issue(_report([], law_version_ids=("part-row",), part_failures=[failed_part]), NO_LAW_NEEDS) is None
 
 
 def test_a_report_from_before_parts_were_tried_still_reads():
     report = GoverningLawReport.model_validate({"law_version_ids": ["part-row"], "skipped_urls": ["https://x.gov/part"]})
 
-    assert governing_law_issue(report, []) is None
+    assert governing_law_issue(report, NO_LAW_NEEDS) is None
 
 
 def test_nothing_collected_is_missing_everything_even_with_no_law_to_try():
-    issue = governing_law_issue(GoverningLawReport(), [])
+    issue = governing_law_issue(GoverningLawReport(), NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
     assert _stored(issue)["missing"] == Missing.EVERYTHING
 
 
+def _needs(required_kinds: list[LawKind], *, state_statute_collected: bool = False) -> LawNeeds:
+    return LawNeeds(required_kinds=required_kinds, state_statute_collected=state_statute_collected)
+
+
+def test_a_place_with_no_law_of_its_own_files_nothing_once_its_states_statute_is_collected():
+    assert governing_law_issue(GoverningLawReport(), _needs([], state_statute_collected=True)) is None
+
+
+def test_a_place_reading_its_states_statute_still_files_its_own_missing_kind():
+    issue = governing_law_issue(GoverningLawReport(), _needs([LawKind.CHARTER], state_statute_collected=True))
+
+    assert issue is not None
+    assert _stored(issue)["missing"] == Missing.LAW
+    assert _stored(issue)["missing_kinds"] == [LawKind.CHARTER]
+
+
+def test_a_place_reading_its_states_statute_still_files_its_own_unread_law():
+    issue = governing_law_issue(GoverningLawReport(uncollected=_REFUSED), _needs([], state_statute_collected=True))
+
+    assert issue is not None
+    assert _stored(issue)["missing"] == Missing.LAW
+    assert _stored(issue)["tried"] == [url.model_dump(mode="json") for url in _REFUSED]
+
+
 def test_a_miss_names_the_laws_the_run_started_from():
     listed = Law(kind=LawKind.CHARTER, url="https://www.oaklandca.gov/charter")
     report = _report(_NOT_THE_LAW).model_copy(update={"laws": [listed]})
 
-    issue = governing_law_issue(report, [])
+    issue = governing_law_issue(report, NO_LAW_NEEDS)
 
     assert issue is not None
     assert _stored(issue)["laws"] == [listed.model_dump(mode="json", exclude_none=True)]
@@ -103,7 +127,7 @@ _CHARTER = Law(kind=LawKind.CHARTER, url="https://nashuanh.gov/charter.pdf")
 def test_a_run_that_collected_everything_but_lacks_a_required_kind_files_a_miss_naming_the_kind():
     report = _report([]).model_copy(update={"laws": [_STATUTE]})
 
-    issue = governing_law_issue(report, [LawKind.CHARTER])
+    issue = governing_law_issue(report, _needs([LawKind.CHARTER]))
 
     assert issue is not None
     assert issue.issue_type == IssueType.GOVERNING_LAW_NOT_FOUND
@@ -113,13 +137,13 @@ def test_a_run_that_collected_everything_but_lacks_a_required_kind_files_a_miss_
 def test_a_required_kind_the_place_has_files_nothing():
     report = _report([]).model_copy(update={"laws": [_STATUTE, _CHARTER]})
 
-    assert governing_law_issue(report, [LawKind.CHARTER]) is None
+    assert governing_law_issue(report, _needs([LawKind.CHARTER])) is None
 
 
 def test_the_reader_takes_a_pipeline_1_context_with_fields_it_does_not_need():
     data = _report(_REFUSED).model_dump(mode="json") | {"jurisdiction_ocdid": "ocd-jurisdiction/x", "config": {"name": "Malheur County"}}
 
-    issue = governing_law.read(data, [])
+    issue = governing_law.read(data, NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.SOURCE_BLOCKED
@@ -160,7 +184,7 @@ def test_a_run_that_ended_in_error_files_pipeline_error_with_its_failure_whateve
         "data": _report(_REFUSED).model_dump(mode="json"),
     }
 
-    issue = run_issue(PipelineRunKind.GOVERNING_LAW_COLLECTOR, context, [])
+    issue = run_issue(PipelineRunKind.GOVERNING_LAW_COLLECTOR, context, NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.PIPELINE_ERROR
@@ -170,7 +194,7 @@ def test_a_run_that_ended_in_error_files_pipeline_error_with_its_failure_whateve
 def test_a_run_that_ended_well_files_what_its_kind_reads():
     context = {"current_state": "SUCCESS", "data": {"input_hash": None}}
 
-    issue = run_issue(PipelineRunKind.ORGANIZATIONS_COLLECTOR, context, [])
+    issue = run_issue(PipelineRunKind.ORGANIZATIONS_COLLECTOR, context, NO_LAW_NEEDS)
 
     assert issue is not None
     assert issue.issue_type == IssueType.NO_GOVERNING_LAW

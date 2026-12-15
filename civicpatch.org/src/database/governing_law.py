@@ -1,4 +1,4 @@
-from typing import LiteralString
+from typing import LiteralString, cast
 
 from pydantic import BaseModel
 
@@ -11,6 +11,7 @@ from database.changeset_predicates import (
 )
 from database.database import get_pool
 from database.law_versions import versions_read_sql
+from shared.schemas import JurisdictionLevel
 from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 
 
@@ -38,10 +39,18 @@ _LAW_COLLECTOR_SUCCEEDED = (
     "SELECT 1 FROM pipeline_runs done WHERE done.jurisdiction_ocdid = j.jurisdiction_ocdid "
     f"AND done.kind = '{PipelineRunKind.GOVERNING_LAW_COLLECTOR.value}' AND done.status = '{PipelineRunStatus.SUCCESS.value}'"
 )
-# The newest version pipeline 2 reads for the place: its own laws' and its state's statutes, as its run read them.
+# Invariant: a closed enum's value, never input, so it may be spliced.
+_STATE_LEVEL = cast(LiteralString, JurisdictionLevel.STATE.value)
+_PLACES_STATE_OCDID: LiteralString = (
+    "(SELECT states.jurisdiction_ocdid FROM jurisdictions states "
+    f"WHERE states.state = j.state AND states.level = '{_STATE_LEVEL}')"
+)
+# Contract: the newest version pipeline 2 reads for the place: its own laws' and its state's, each as its own run read them.
 _NEWEST_LAW_VERSION: LiteralString = (
     "(SELECT max(law_versions.first_seen_at) FROM law_versions WHERE law_versions.id IN ("
     + versions_read_sql("j.jurisdiction_ocdid")
+    + ") OR law_versions.id IN ("
+    + versions_read_sql(_PLACES_STATE_OCDID)
     + "))"
 )
 

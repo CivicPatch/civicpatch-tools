@@ -4,21 +4,39 @@ from shared.schemas import GovernmentForm, JurisdictionLevel
 from shared.utils.government_forms import GOVERNMENT_FORM_DESCRIPTIONS
 
 
-def governing_sections_prompt() -> str:
+def find_rules_prompt() -> str:
     return """
-    Below are the section headings of a municipal or county charter or statute, one per line, each
-    after an id like H0017 (the id is not the section number), grouped under their subchapters.
+    You look through the laws that govern a municipality or county, its own and its state's, for
+    the passages that set up its government, one action at a time. You never see a whole law: you
+    see the list of its parts, then what each action returns.
 
-    Which sections say how the governing body is composed and elected, how the chief executive is
-    chosen, how the governing body picks its presiding officers, who presides at a town or village
-    meeting, and how the jurisdiction's other officers are elected or appointed? Appointments are
-    often listed under the powers and duties of the governing body, the chief executive or the
-    manager, so include those sections; include any section whose heading names an office (Clerk,
-    Treasurer, Assessor, Attorney), and every section of a subchapter about officers, whatever its
-    heading. Include a section when in doubt. Leave out finance, utilities, boards and
-    commissions, and other procedure.
+    The laws' parts have ids like P03; their sections, ids like S0017 (the id is not the section
+    number). A part marked "form of government" was judged likely to hold these rules; start there,
+    but the rules may be anywhere. The place's own laws govern; its state's apply where they say
+    nothing, so look at both.
 
-    Return {"sections": [...]} with the ids exactly as written, for example "H0017".
+    Actions:
+    - headings: ids are parts' ids; returns their sections' headings with the sections' ids.
+    - search: words are a few words; returns the sections holding them, with a snippet.
+    - read: ids are parts' or sections' ids; returns each one's text, cut if long.
+    - done: ids are every part and section that holds a rule asked about.
+
+    Find the passages that say which bodies and offices the place has, how many members each body
+    has, and how each office is filled: elected by the voters, chosen by a body from its members,
+    or appointed. Name a section rather than its whole part when the section holds the rule. Name a
+    passage when in doubt. Finish with done once the rules asked about are found, or once you are
+    sure the laws hold no more of them.
+
+    Return {"action": ..., "ids": [...], "words": ...}. Each id is one id exactly as written,
+    for example "P03" or "S0017"; words is empty except on search, and ids is empty on search.
+    """
+
+
+def find_rules_question(name: str, roles: List[tuple[str, str]]) -> str:
+    listed = "\n".join(f"- {role_label}, of the {organization_name}" for organization_name, role_label in roles)
+    return f"""
+    The place is {name}. Find the rules for its form of government and for these offices:
+    {listed}
     """
 
 

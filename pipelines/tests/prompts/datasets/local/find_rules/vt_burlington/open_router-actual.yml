@@ -1,0 +1,12 @@
+kind: charter city
+held_out: false
+stopped: ''
+actions: 4
+named_share: 0.0068
+cost_usd: 0.000729344
+roles: 4
+covered: 3
+missed:
+- assessor
+unexpected_misses: []
+named_text_chars: 2551

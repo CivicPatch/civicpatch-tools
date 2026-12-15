@@ -45,6 +45,6 @@ class LawsPane(BaseModel):
     """What the jurisdiction page's laws pane shows beside the place's own laws, to a signed-in user: pipeline 1's
     failures are issue data, so the public jurisdiction GET never carries it."""
 
-    # Its state's laws, which its runs read too; none for a state.
+    # Contract: its state's laws, read by the state's runs, so their reads are the state's; none for a state.
     state_laws: list[SavedLaw]
     law_reads: list[LawRead]

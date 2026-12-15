@@ -1,0 +1,22 @@
+# Labels: governing_sections' (the sections holding each role's verified claim), each heading as it reads
+# in the charter text.
+jurisdiction_ocdid: ocd-jurisdiction/country:us/state:vt/place:woodstock_village/government
+name: Woodstock village
+law_case: vt_ch291
+statute: null
+held_out: false
+confirmed: true
+asks:
+- organization_name: Village of Woodstock
+  role_label: Trustee
+- organization_name: Village of Woodstock
+  role_label: Clerk
+- organization_name: Village of Woodstock
+  role_label: Treasurer
+covering:
+  clerk:
+  - "\xA7 3. Annual meeting; election of officers"
+  trustee:
+  - "\xA7 3. Annual meeting; election of officers"
+  treasurer:
+  - "\xA7 3. Annual meeting; election of officers"

@@ -12,8 +12,8 @@ from database.roles import get_taxonomy_for
 from pydantic import BaseModel
 from schemas.activity import Change, FieldChange
 from schemas.claims import EntityType
-from shared.schemas import GovernmentForm, GoverningLawOrganizations, LawVersion
-from shared.utils.id_utils import parse_jurisdiction_ocdid
+from shared.schemas import GovernmentForm, GoverningLawOrganizations, JurisdictionLevel, LawVersion
+from shared.utils.id_utils import parse_jurisdiction_ocdid, state_jurisdiction_ocdid
 from shared.utils.layered_config import MergedConfig, jurisdiction_config
 from shared.utils.statuses import ActivityType
 from services.law_organizations import apply_law_organizations
@@ -91,7 +91,7 @@ async def collector_config(jurisdiction_ocdid: str) -> CollectorConfig:
     jury_config = jurisdiction_config(configs, parsed.state, parsed.level)
     return CollectorConfig(
         name=name,
-        law_versions=await law_versions_db.get_newest_law_versions(jurisdiction_ocdid),
+        law_versions=await get_law_versions_read(jurisdiction_ocdid),
         jurisdiction_config=jury_config,
         government_form=government_form,
         government_form_choices=await government_form_service.government_form_choices(jurisdiction_ocdid),
@@ -118,3 +118,12 @@ async def _record(
             fields=[FieldChange(field=FIELD, before=before, after=organizations.model_dump(mode="json"))],
         ),
     )
+
+
+async def get_law_versions_read(jurisdiction_ocdid: str) -> list[LawVersion]:
+    """Contract: its own laws' versions, then its state's, each as its own latest pipeline 1 run read them."""
+    own = await law_versions_db.get_newest_law_versions(jurisdiction_ocdid)
+    parsed = parse_jurisdiction_ocdid(jurisdiction_ocdid)
+    if parsed.level == JurisdictionLevel.STATE:
+        return own
+    return [*own, *await law_versions_db.get_newest_law_versions(state_jurisdiction_ocdid(parsed.state))]

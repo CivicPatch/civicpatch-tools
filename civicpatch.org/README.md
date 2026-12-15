@@ -230,7 +230,11 @@ browser accepts only OAuth too, and has not been tried.
    claude mcp add --scope user --transport http civicpatch https://civicpatch.org/mcp \
      --header 'Authorization: Bearer ${CIVICPATCH_API_KEY}'
    ```
-   For dev, use `http://localhost:8000/mcp`. Check it with `/mcp` inside Claude Code, or with
+   For dev, use `http://localhost:8000/mcp`; it signs in through local Supabase's OAuth server
+   (`supabase/config.toml`, `[auth.oauth_server]`), which starts with the local stack. After changing that file,
+   restart it: `cd civicpatch.org && supabase stop && supabase start`. It worked when
+   `curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/.well-known/oauth-authorization-server` prints
+   `200`. Check it with `/mcp` inside Claude Code, or with
    `npx @modelcontextprotocol/inspector` (Streamable HTTP, same url and header). Claude.ai calls
    from Anthropic's servers, so on dev it needs a public tunnel and that tunnel's host in
    `MCP_ALLOWED_HOSTS`.
@@ -279,13 +283,23 @@ of when there is one, and the law it is the whole text of, if any.
 Pipeline 1 reads a law's text in place of its url, until it is removed or the law gets a new url; failing that, the
 newest copy of the law's url from any place. Either starts the place's pipeline 1 run, unless one is going, when the
 next run reads it. A state's statutes or constitution are the state's law: add their text on the state's ocdid
-(`ocd-jurisdiction/country:us/state:<state>/government`), and every place in the state reads it. The routes refuse
+(`ocd-jurisdiction/country:us/state:<state>/government`). The state's own pipeline 1 run reads it, and its places'
+pipeline 2 runs read what that run stored. A statute's text is a zip of its chapters' pages with `manifest.json` at
+its top (`LawZipManifest`, `shared/utils/law_zip.py`); a zip of pages is refused on any other law. The routes refuse
 agent keys, so adding by hand needs a full key.
 
 Deploy order, the first time: cp.org first (its pods apply migrations 287 to 290 as they start), then pipelines
 straight after. A pipeline deployed first refuses cp.org's law list (it has no `document` field yet), and one left
 on its old code after cp.org saves parts through a route that is gone (one `PUT .../parts` replaced each part's
 `POST`): either way its pipeline 1 runs end in error.
+
+The state-law deploy (migration 293) goes in the same order: cp.org first, then pipelines straight after. It worked
+when this prints `293_laws_form_of_government`:
+```
+cd ~/CivicPatch/cp-infrastructure && \
+  mise run prod-sql <<< \
+  "select version from schema_migrations where version = '293_laws_form_of_government'"
+```
 
 From a chat with the civicpatch connector, a maintainer can ask: "Clear `<state>`'s blocked downloads." The chat
 lists them (`list_blocked_downloads`), gets each file the way its publisher allows, asks for one yes a batch, and

@@ -5,6 +5,7 @@ import asyncio
 from typing import Annotated, Awaitable, Callable
 
 import services.documents as documents_service
+from core.document_uploads import EmptyFile, PartOfALaw, UnknownLaw
 from core.page_urls import UPLOAD_LINKS_PATH
 from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request, Response, UploadFile
 from lib.auth import require_route_access
@@ -15,6 +16,7 @@ from routers.api.pipeline_runs import DISPATCH_MODE
 from schemas.common import Identity, RouteCategory, ServiceKey, UserRole
 from schemas.documents import DocumentDescription
 from shared.utils.file_limits import MAX_FILE_BYTES
+from shared.utils.law_zip import ZipRefused
 
 # The type is the uploader's: a browser must save the file, never render it on our origin.
 SERVED_AS_DOWNLOAD = {"Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff"}
@@ -33,18 +35,19 @@ UNKNOWN_CONTENT_TYPE = "application/octet-stream"
 
 REFUSALS = (
     documents_service.UnknownJurisdiction,
-    documents_service.UnknownLaw,
-    documents_service.PartOfALaw,
-    documents_service.EmptyFile,
+    UnknownLaw,
+    PartOfALaw,
+    EmptyFile,
     documents_service.NoDocument,
     documents_service.NoLink,
+    ZipRefused,
 )
 
 
 def _refusal(error: Exception) -> HTTPException:
-    if isinstance(error, documents_service.EmptyFile):
+    if isinstance(error, EmptyFile):
         return HTTPException(status_code=422, detail="The file is empty.")
-    if isinstance(error, documents_service.PartOfALaw):
+    if isinstance(error, (PartOfALaw, ZipRefused)):
         return HTTPException(status_code=422, detail=str(error))
     if isinstance(error, documents_service.UnknownJurisdiction):
         return HTTPException(status_code=404, detail=f"No such jurisdiction: {error}")

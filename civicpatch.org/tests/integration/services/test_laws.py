@@ -3,6 +3,7 @@ source, and is logged; one per kind per place, but parts beside their law."""
 
 import asyncio
 import json
+from datetime import datetime, timezone
 
 import pytest
 import pytest_asyncio
@@ -17,6 +18,7 @@ from services.laws import (
     UnknownJurisdiction,
     UnknownLaw,
     get_laws,
+    get_laws_pane,
     get_state_laws,
     remove_law,
     save_laws,
@@ -25,6 +27,8 @@ from services.laws import (
 from database.users import SYSTEM_USER_ID
 from shared.schemas import Law, LawKind, LawPartLink
 from shared.utils.statuses import PipelineRunKind
+from database.law_versions import record_law_versions_read
+from tests.integration import factories
 from tests.integration.factories import start_run
 
 _STATE = "zz"
@@ -240,6 +244,17 @@ async def test_a_law_needs_exactly_one_source(_user_id, source):
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+async def test_only_a_part_carries_the_form_of_government_mark(_user_id):
+    code_id = await _insert({"kind": "code", "url": _CODE.url, "added_by_user_id": _user_id})
+    part = {"kind": "code", "url": f"{_CODE.url}/title-1", "part_of_law_id": code_id, "added_by_user_id": _user_id}
+
+    await _insert({**part, "form_of_government": True})
+    with pytest.raises(CheckViolation):
+        await _insert({"kind": "code", "url": f"{_CODE.url}/whole", "added_by_user_id": _user_id, "form_of_government": False})
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_a_law_needs_a_link(_user_id):
     with pytest.raises(NotNullViolation):
         await _insert({"kind": "code", "added_by_user_id": _user_id})
@@ -269,6 +284,21 @@ async def test_a_laws_parts_are_its_table_of_contents_as_the_newest_run_listed_i
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+async def test_a_statutes_parts_from_its_zip_keep_their_marks_and_a_new_zip_replaces_them(_user_id):
+    [code] = (await save_laws([_CODE], _user_id)).rows()
+    first_upload = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    second_upload = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+    towns, counties, elections = (LawPartLink(url=f"{_CODE.url}/chapter-{n}", name=f"Chapter {n}") for n in (1, 2, 3))
+
+    await save_parts(code.id, [towns.model_copy(update={"form_of_government": True}), counties.model_copy(update={"form_of_government": True})], first_upload)
+    again = await save_parts(code.id, [towns.model_copy(update={"form_of_government": False}), elections], second_upload)
+
+    assert [(part.url, part.form_of_government) for part in await laws_db.get_parts([code.id])] == [(towns.url, False), (elections.url, None)]
+    assert again[0].form_of_government is False
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_a_part_of_an_unknown_law_is_refused(_user_id):
     run_id = await start_run(_CITY, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     with pytest.raises(UnknownLaw):
@@ -288,3 +318,44 @@ async def test_a_found_law_is_saved_by_the_system_only_where_its_place_has_none_
     assert sorted(_fields(rows)) == [(LawKind.CHARTER, _CHARTER.url), (LawKind.CODE, _CODE.url)]
     assert [(law.kind, law.added_by_user_id) for law in added] == [(LawKind.CODE, SYSTEM_USER_ID)]
     assert await _edits(_CITY) == 2
+
+
+# Constraint: its own sentinel state 'zl'; a state row in 'zz' would race the other tests that seed one.
+_ZL_STATE = "ocd-jurisdiction/country:us/state:zl/government"
+_ZL_TOWN = "ocd-jurisdiction/country:us/state:zl/place:zylaw/government"
+
+
+async def _wipe_zl():
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        places = [_ZL_STATE, _ZL_TOWN]
+        await cur.execute("DELETE FROM laws WHERE jurisdiction_ocdid = ANY(%s)", (places,))
+        await cur.execute("DELETE FROM activity WHERE jurisdiction_ocdid = ANY(%s)", (places,))
+        await cur.execute("DELETE FROM pipeline_runs WHERE jurisdiction_ocdid = ANY(%s)", (places,))
+        await cur.execute("DELETE FROM jurisdictions WHERE jurisdiction_ocdid = ANY(%s)", (places,))
+        await conn.commit()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_a_places_pane_shows_its_states_statute_as_the_states_run_read_it(_user_id):
+    await _wipe_zl()
+    try:
+        await factories.seed_jurisdiction(_ZL_STATE, "zl", "Zedland", "state")
+        await factories.seed_jurisdiction(_ZL_TOWN, "zl", "Zylaw town")
+        charter = LawSave(jurisdiction_ocdid=_ZL_TOWN, kind=LawKind.CHARTER, url="https://zylaw.example/charter.pdf")
+        statute = LawSave(jurisdiction_ocdid=_ZL_STATE, kind=LawKind.STATUTE, url="https://zl.gov/statutes")
+        [charter_row, statute_row] = (await save_laws([charter, statute], _user_id)).rows()
+        state_run = await start_run(_ZL_STATE, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
+        version = await factories.law_version(statute_row.id, state_run, datetime(2026, 12, 14, tzinfo=timezone.utc))
+        await record_law_versions_read(state_run, [version])
+
+        pane = await get_laws_pane(_ZL_TOWN)
+        state_pane = await get_laws_pane(_ZL_STATE)
+    finally:
+        await _wipe_zl()
+
+    assert [law.url for law in pane.state_laws] == [statute.url]
+    assert [(read.law_id, read.last_read_at is not None) for read in pane.law_reads] == [(charter_row.id, False), (statute_row.id, True)]
+    assert state_pane.state_laws == []
+    assert [read.law_id for read in state_pane.law_reads] == [statute_row.id]

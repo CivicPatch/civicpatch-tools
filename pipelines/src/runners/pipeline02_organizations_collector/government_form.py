@@ -81,7 +81,7 @@ async def request_government_form(
 async def _asked(context: OrganizationsCollectorContext, logger: PipelineRunLogger) -> GovernmentFormAnswer | None:
     """The law first, the question last, as every question of the run, so the law stays the cached prefix."""
     law = context.data.selected_governing_law_text
-    assert law is not None, "SELECT_SECTIONS leaves the law for CHOOSE_FORM"
+    assert law is not None, "FIND_RULES leaves the law for CHOOSE_FORM"
     level = parse_jurisdiction_ocdid(context.data.jurisdiction_ocdid).level
     question = governing_law_prompts.governing_form_question(context.data.config.government_form_choices, level)
     try:

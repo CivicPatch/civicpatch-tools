@@ -22,6 +22,7 @@ def _version(law_id: str) -> LawVersion:
         id="v1", law_id=law_id, kind=LawKind.CODE, source_url="https://www.ecode360.com/print/NA2698?guid=1",
         text_blob_id="b1", file_blob_id=None, first_seen_at=read, last_checked_at=read, pipeline_run_id="r1",
         uploaded_by_user_id=None,
+        form_of_government=None,
     )
 
 

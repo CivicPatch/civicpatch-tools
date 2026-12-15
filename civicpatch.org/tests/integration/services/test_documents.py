@@ -19,12 +19,10 @@ from database.database import get_pool
 from database.users import SYSTEM_USER_ID
 from schemas.documents import DocumentDescription, DocumentKind, DocumentTag, DocumentToUpload, ObtainedHow
 from schemas.laws import LawSave
+from core.document_uploads import EmptyFile, PartOfALaw, UnknownLaw, UploadFacts
 from services.documents import (
-    EmptyFile,
     NoDocument,
     NoLink,
-    PartOfALaw,
-    UnknownLaw,
     add_document,
     add_document_by_link,
     get_blocked_downloads,
@@ -37,7 +35,7 @@ from services.documents import (
 )
 from services.governing_law import collector_config
 from services.laws import save_laws
-from shared.schemas import Law, LawKind, SavedLaw
+from shared.schemas import Law, LawKind, LawPartLink, SavedLaw
 from shared.utils.run_reports import MissDetail, Missing, TriedReason, TriedUrl
 from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
@@ -251,7 +249,7 @@ async def _wipe_zd() -> None:
         await conn.commit()
 
 
-async def test_a_copy_of_a_state_laws_url_added_on_the_place_starts_the_places_run():
+async def test_a_copy_of_a_state_laws_url_added_on_the_place_starts_no_run_of_the_places():
     # Its own sentinel state 'zd': a state row in 'zz' would race the other tests that seed one.
     await _wipe_zd()
     try:
@@ -266,8 +264,8 @@ async def test_a_copy_of_a_state_laws_url_added_on_the_place_starts_the_places_r
     finally:
         await _wipe_zd()
 
-    assert added.pipeline_run_id is not None
-    start.assert_awaited_once()
+    assert added.pipeline_run_id is None
+    start.assert_not_awaited()
 
 
 async def test_another_places_document_is_not_removed_through_this_place():
@@ -285,7 +283,7 @@ async def test_a_part_a_copy_of_a_parts_url_an_unknown_or_another_places_law_and
     run_id = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", "Article 1", 1, run_id)
+        part = await laws_db.insert_part(cur, law, LawPartLink(url=f"{law.url}/article-1", name="Article 1"), 1, run_id)
         await conn.commit()
 
     copy_of_a_part = DocumentDescription(
@@ -362,7 +360,8 @@ async def test_a_law_removed_while_its_text_is_sent_saves_nothing_and_leaves_the
         await conn.commit()
 
     # The law was there when the link was checked; gone by the time the row is written.
-    with patch("services.documents._check_law", new=AsyncMock()), pytest.raises(UnknownLaw):
+    facts_when_checked = UploadFacts(law=law, part_at_copy_url=None)
+    with patch("services.documents._upload_facts", new=AsyncMock(return_value=facts_when_checked)), pytest.raises(UnknownLaw):
         await add_document_by_link(checked, link.token, _FILE, "application/pdf", _DISPATCH_MODE)
 
     assert await get_documents(_OCDID) == []
@@ -447,7 +446,7 @@ async def test_a_batch_with_a_part_of_a_law_makes_no_link_at_all():
     run_id = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
-        part = await laws_db.insert_part(cur, law, f"{law.url}/article-1", "Article 1", 1, run_id)
+        part = await laws_db.insert_part(cur, law, LawPartLink(url=f"{law.url}/article-1", name="Article 1"), 1, run_id)
         await conn.commit()
 
     with pytest.raises(PartOfALaw):

@@ -7,12 +7,14 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
+from core.document_uploads import PartOfALaw
 from routers import mcp_caller
 from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
 from schemas.documents import DocumentDescription, DocumentKind, DocumentToUpload, ObtainedHow
 from schemas.laws import LawSave, SavedLaws
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, SavedLaw
+from shared.utils.law_zip import LawZipManifest
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
 _EXTRAS = JurisdictionExtras(extras_government_form=GovernmentForm.MAYOR_COUNCIL)
@@ -205,7 +207,7 @@ async def test_a_contributor_gets_no_upload_links():
 @pytest.mark.asyncio
 @pytest.mark.unit
 async def test_upload_links_for_a_part_of_a_law_are_an_error_the_agent_can_read():
-    part = mcp_jurisdictions.documents_service.PartOfALaw("Law row-2 is a part of law row-1")
+    part = PartOfALaw("Law row-2 is a part of law row-1")
     with patch.object(mcp_jurisdictions.documents_service, "start_uploads", AsyncMock(side_effect=part)):
         with pytest.raises(ToolError, match="part of law row-1"):
             await mcp_jurisdictions.start_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
@@ -247,3 +249,23 @@ async def test_a_maintainer_removes_a_document_as_theirs_and_gets_the_places_doc
 
     remove.assert_awaited_once_with(_OCDID, "document-1", "u-1")
     assert result == {"documents": []}
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_a_batch_with_a_statute_answers_the_zips_manifest_schema_and_one_without_does_not():
+    statute = [
+        DocumentToUpload(
+            jurisdiction_ocdid="ocd-jurisdiction/country:us/state:nh/government",
+            description=_TO_UPLOAD[0].description.model_copy(update={"kind": DocumentKind.STATUTE}),
+        )
+    ]
+    with (
+        patch.object(mcp_jurisdictions.documents_service, "start_uploads", AsyncMock(return_value=[_LINK])),
+        patch.object(mcp_jurisdictions.environment, "instance_url", return_value="https://civicpatch.org/"),
+    ):
+        with_statute = await mcp_jurisdictions.start_uploads(statute, _ctx(UserRole.MAINTAINERS))
+        without = await mcp_jurisdictions.start_uploads(_TO_UPLOAD, _ctx(UserRole.MAINTAINERS))
+
+    assert with_statute["manifest_schema"] == LawZipManifest.model_json_schema()
+    assert "manifest_schema" not in without

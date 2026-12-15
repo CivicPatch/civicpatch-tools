@@ -27,7 +27,7 @@ PASS_FAIL_KEY = "failed_cases"
 ORGANIZATIONS_COLLECTOR = "Pipeline 2: organizations collector"
 PEOPLE_COLLECTOR = "Pipeline 3: people collector"
 PIPELINE_OF_EVAL = {
-    "governing_sections": ORGANIZATIONS_COLLECTOR,
+    "find_rules": ORGANIZATIONS_COLLECTOR,
     "governing_role": ORGANIZATIONS_COLLECTOR,
     "governing_form": ORGANIZATIONS_COLLECTOR,
     OFFICIALS: PEOPLE_COLLECTOR,

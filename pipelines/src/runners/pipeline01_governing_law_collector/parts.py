@@ -9,8 +9,6 @@ from utils.page_links import PageLink, page_links
 
 from converters.page import FetchedPage
 
-# A law past this many parts is raised as an issue rather than fetched.
-MAX_PARTS = 500
 LINK_ID_PREFIX = "L"
 
 

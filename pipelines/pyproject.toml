@@ -9,7 +9,6 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "bs4 (>=0.0.2,<0.0.3)",
     "markdownify (>=1.1.0,<2.0.0)",
-    "trafilatura (>=2.0.0,<3.0.0)",
     "spacy (>=3.8.7,<4.0.0)",
     "pyyaml (>=6.0.2,<7.0.0)",
     "requests (>=2.32.4,<3.0.0)",
