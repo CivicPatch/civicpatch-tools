@@ -17,6 +17,7 @@ class IssueType(StrEnum):
     GOVERNING_LAW_NOT_FOUND = "governing_law_not_found"
     # The same miss where a host refused us, challenged us or robots.txt kept us out, so the source may be there.
     SOURCE_BLOCKED = "source_blocked"
+    FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND = "form_of_government_quote_not_found"
 
     # Pipeline 2, organizations
     # No law to read: pipeline 1 has stored none for the place.
@@ -63,6 +64,7 @@ ISSUE_TYPES: dict[IssueType, IssueTypeInfo] = {
     IssueType.PIPELINE_ERROR: IssueTypeInfo(filed_by=frozenset(PipelineRunKind), hangs_on=IssueHangsOn.RUN),
     IssueType.GOVERNING_LAW_NOT_FOUND: IssueTypeInfo(filed_by=frozenset({_PIPELINE_1, _PIPELINE_2}), hangs_on=IssueHangsOn.RUN),
     IssueType.SOURCE_BLOCKED: IssueTypeInfo(filed_by=frozenset({_PIPELINE_1, _PIPELINE_3}), hangs_on=IssueHangsOn.RUN),
+    IssueType.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND: IssueTypeInfo(filed_by=frozenset({_PIPELINE_1}), hangs_on=IssueHangsOn.RUN),
     IssueType.NO_GOVERNING_LAW: IssueTypeInfo(filed_by=frozenset({_PIPELINE_2}), hangs_on=IssueHangsOn.RUN),
     IssueType.COST_CAP_REACHED: IssueTypeInfo(filed_by=frozenset({_PIPELINE_2, _PIPELINE_3}), hangs_on=IssueHangsOn.CHANGESET),
     IssueType.TIME_CAP_REACHED: IssueTypeInfo(filed_by=frozenset(PipelineRunKind), hangs_on=IssueHangsOn.RUN),

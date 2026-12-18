@@ -15,7 +15,6 @@ from accuracy import as_report
 from eval_utils import (
     PROVIDER_COMPARISON,
     archive_case_prompts,
-    gather_capped,
     make_provider_client,
     record_history,
     record_provider_failure,
@@ -25,6 +24,7 @@ from eval_utils import (
     write_comparison_report,
     write_pass_fail_report,
 )
+from utils.concurrency import gather_capped
 from utils.dispositions import Disposition, classify_membership, tally
 from shared.schemas import GovernmentForm
 from shared.utils.government_forms import describe_government_form

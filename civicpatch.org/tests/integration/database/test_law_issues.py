@@ -8,12 +8,12 @@ import pytest
 import pytest_asyncio
 
 import database.issues as issues_db
-from core.pipeline_run_issues.issue import RosterMissIssue, SourceBlockedIssue
+from core.pipeline_run_issues.issue import QuoteMissIssue, RosterMissIssue, SourceBlockedIssue
 from database.database import get_pool
 from database.blocked_downloads import get_pending_law_issue
 from database.pipeline_runs import update_pipeline_run_status
 from shared.utils.issue_types import IssueType
-from shared.utils.run_reports import MissDetail, Missing, TriedReason, TriedUrl
+from shared.utils.run_reports import MissDetail, Missing, TriedReason, TriedUrl, UnverifiedMark, UnverifiedMarksDetail
 from shared.utils.statuses import PipelineRunKind, PipelineRunStatus
 from tests.integration import factories
 
@@ -87,6 +87,16 @@ async def test_a_report_that_arrives_after_a_newer_run_finished_settles_its_own(
     await _report(older)
 
     assert await _statuses(older) == ["superseded"]
+
+
+async def test_a_newer_run_settles_an_earlier_runs_quote_miss():
+    earlier, newer = await _run(), await _run()
+    await update_pipeline_run_status(earlier, PipelineRunStatus.SUCCESS.value)
+    mark = UnverifiedMark(title="Title III", chapter="41", source_url="https://zz.example/41", quote="The mayor")
+    await issues_db.upsert_issue(earlier, QuoteMissIssue(data=UnverifiedMarksDetail(unverified_marks=[mark])))
+    await _report(newer, blocked=False)
+
+    assert await _statuses(earlier) == ["superseded"]
 
 
 async def test_a_run_still_going_does_not_settle_the_issue_before_it():

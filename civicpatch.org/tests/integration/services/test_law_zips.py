@@ -32,6 +32,7 @@ _ENTRY = {
     "chapter": "41",
     "heading": "Selectmen in Towns",
     "form_of_government": True,
+    "form_of_government_quote": "The selectmen shall be chosen by ballot.",
 }
 _DISPATCH_MODE = "local"
 _START_WORKFLOW = "lib.temporal.client.start_collector_workflow"

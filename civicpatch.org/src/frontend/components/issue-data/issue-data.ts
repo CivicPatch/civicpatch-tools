@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from "lit-html";
 import { ISSUE_TYPE } from "../../schemas/issue-types.js";
 import { TRIED_REASON_LABEL, type Law, type TriedUrl } from "../../schemas/governing-law.js";
-import type { CostCapIssue, LastSeen, RunIssue } from "../../schemas/issues.js";
+import type { CostCapIssue, LastSeen, RunIssue, UnverifiedMark } from "../../schemas/issues.js";
 import "./issue-data.css";
 
 export type IssueDataRow = [label: string, value: string | TemplateResult];
@@ -23,6 +23,9 @@ const lawItem = (source: Law) => html`<li>${source.kind}${source.url ? html` ${l
 
 const lawRows = (sources: Law[] | undefined): IssueDataRow[] =>
   sources?.length ? [["laws", html`<ul class="issue-data__urls">${sources.map(lawItem)}</ul>`]] : [];
+
+const markItem = (mark: UnverifiedMark) =>
+  html`<li>${mark.title}, chapter ${mark.chapter}: "${mark.quote}" ${link(mark.source_url)}</li>`;
 
 const optional = (label: string, value: string | null | undefined): IssueDataRow[] =>
   value ? [[label, code(value)]] : [];
@@ -59,6 +62,8 @@ function typeRows(issue: RunIssue): IssueDataRow[] {
         ...(issue.data.skipped_urls.length ? [["skipped", urlList(issue.data.skipped_urls)] as IssueDataRow] : []),
         ...lawRows(issue.data.laws),
       ];
+    case ISSUE_TYPE.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND:
+      return [["not found", html`<ul class="issue-data__urls">${issue.data.unverified_marks.map(markItem)}</ul>`]];
     case ISSUE_TYPE.DOMAIN_NAVIGATION_ERROR:
       return [["failure", code(issue.data.failure_reason)], ...optional("failure source", issue.data.failure_source)];
     case ISSUE_TYPE.FEWER_THAN_EXPECTED:

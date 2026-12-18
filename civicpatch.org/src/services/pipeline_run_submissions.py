@@ -1,5 +1,5 @@
 """What a collector run sends when it ends: its context and its model calls, in one zip. The calls are
-recorded, a pipeline 1 run's found laws saved, its issue filed by `core.pipeline_run_issues` and the law versions it
+recorded, a pipeline 1 run's found laws saved, its issues filed by `core.pipeline_run_issues` and the law versions it
 read recorded."""
 
 import json
@@ -13,6 +13,7 @@ import database.laws as laws_db
 import services.laws as laws_service
 from core.law_versions import successful_run_report, versions_to_record
 from core.pipeline_run_issues import NO_LAW_NEEDS, LawNeeds, run_issue
+from core.pipeline_run_issues.governing_law import quote_issue
 from core.required_laws import has_a_statute, missing_kinds, required_kinds
 from database.governing_law import get_jurisdiction_name
 from database.issues import upsert_issue
@@ -49,6 +50,7 @@ async def handle_pipeline_run_submission(kind: PipelineRunKind, pipeline_run_id:
         return
     await _step(pipeline_run_id, "found laws", _add_found_laws(pipeline_run_id, report))
     await _step(pipeline_run_id, "issue", _file_law_issue(kind, pipeline_run_id, context))
+    await _step(pipeline_run_id, "quote issue", _file_quote_issue(pipeline_run_id, report))
     await _step(pipeline_run_id, "law versions", _record_versions(pipeline_run_id, report))
 
 
@@ -77,6 +79,12 @@ async def _file_law_issue(kind: PipelineRunKind, pipeline_run_id: str, context: 
         logger.exception(f"[{pipeline_run_id}] required laws not read")
         needs = NO_LAW_NEEDS
     await _file_issue(kind, pipeline_run_id, context, needs)
+
+
+async def _file_quote_issue(pipeline_run_id: str, report: GoverningLawReport) -> None:
+    issue = quote_issue(report)
+    if issue is not None:
+        await upsert_issue(pipeline_run_id, issue)
 
 
 async def _record_versions(pipeline_run_id: str, report: GoverningLawReport) -> None:

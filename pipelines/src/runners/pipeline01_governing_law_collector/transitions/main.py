@@ -1,6 +1,7 @@
 """One handler per state of GOVERNING_LAW_COLLECTOR_TRANSITIONS. Each takes the context and
 answers it with the next state; the engine checks the answer against the graph."""
 
+from functools import partial
 from http import HTTPStatus
 from typing import List
 
@@ -14,8 +15,9 @@ from ..schemas import ReadPage
 from shared.schemas import CollectedLaw, Law, LawDocument, LawPartLink, PipelineRunLimits, SavedLaw
 from shared.utils.law_zip import is_law_zip
 from shared.utils.pipeline_steps import GoverningLawCollectorStep
-from shared.utils.run_reports import TriedReason, TriedUrl
+from shared.utils.run_reports import TriedReason, TriedUrl, UnverifiedMark
 from shared.utils.statuses import PipelineRunStatus
+from utils.concurrency import gather_capped, results_or_raise
 from utils.log_utils import PipelineRunLogger
 
 Step = tuple[GoverningLawCollectorContext, GoverningLawCollectorState]
@@ -119,14 +121,24 @@ async def store_sources(_limits: PipelineRunLimits, logger: PipelineRunLogger, c
     stored_ids: List[str] = []
     tried: List[TriedUrl] = list(context.data.tried)
     uncollected: List[TriedUrl] = list(context.data.uncollected)
+    unverified: List[UnverifiedMark] = list(context.data.unverified_marks)
     for found in context.data.law_parts:
         stored, unread = await _stored_versions(found, context.pipeline_run_id, client, logger)
         stored_ids.extend(stored)
+        unverified.extend(_unverified(found, logger))
         tried.extend(unread)
         needs_a_reviewer = law_outcome.uncollected(found.law.url, unread)
         if needs_a_reviewer is not None:
             uncollected.append(needs_a_reviewer)
-    return _next(context, law_version_ids=stored_ids, tried=tried, uncollected=uncollected), PipelineRunStatus.SUCCESS
+    next_context = _next(context, law_version_ids=stored_ids, tried=tried, uncollected=uncollected, unverified_marks=unverified)
+    return next_context, PipelineRunStatus.SUCCESS
+
+
+def _unverified(found: LawParts, logger: PipelineRunLogger) -> List[UnverifiedMark]:
+    marks = zip_parts.unverified_marks(found.zipped)
+    for mark in marks:
+        logger.warning(f"{mark.source_url}: its form_of_government quote is not in its text, so it is stored unmarked")
+    return marks
 
 
 async def _stored_versions(
@@ -152,13 +164,13 @@ async def _stored_versions(
 
 async def _stored_zip(found: LawParts, pipeline_run_id: str, client: httpx.AsyncClient) -> List[str]:
     """Contract: save_parts answers the parts in the order sent, so each lines up with its entry."""
-    listed = [zip_parts.part_link(zipped.entry) for zipped in found.zipped]
+    listed = [zip_parts.part_link(zipped) for zipped in found.zipped]
     saved_parts = await civicpatch_api.save_parts(client, found.law.id, listed, pipeline_run_id)
-    stored_ids: List[str] = []
-    for part, zipped in zip(saved_parts, found.zipped, strict=True):
-        stored = await _store(client, part.id, zipped.entry.source_url, zipped.read, pipeline_run_id)
-        stored_ids.append(stored["id"])
-    return stored_ids
+    stores = [
+        partial(_stored_id, client, part.id, zipped.entry.source_url, zipped.read, pipeline_run_id)
+        for part, zipped in zip(saved_parts, found.zipped, strict=True)
+    ]
+    return results_or_raise(await gather_capped(stores))
 
 
 async def _read_part(part: SavedLaw, client: httpx.AsyncClient, logger: PipelineRunLogger) -> PartRead | TriedUrl:
@@ -173,14 +185,19 @@ async def _read_part(part: SavedLaw, client: httpx.AsyncClient, logger: Pipeline
 
 
 async def _store_parts(reads: List[tuple[SavedLaw, PartRead]], pipeline_run_id: str, client: httpx.AsyncClient) -> List[str]:
-    stored_ids: List[str] = []
-    for part, outcome in reads:
-        if isinstance(outcome, str):
-            stored_ids.append(outcome)
-            continue
-        stored = await _store(client, part.id, part.url, outcome, pipeline_run_id)
-        stored_ids.append(stored["id"])
-    return stored_ids
+    stores = [partial(_read_part_id, client, part, outcome, pipeline_run_id) for part, outcome in reads]
+    return results_or_raise(await gather_capped(stores))
+
+
+async def _read_part_id(client: httpx.AsyncClient, part: SavedLaw, outcome: PartRead, pipeline_run_id: str) -> str:
+    if isinstance(outcome, str):
+        return outcome
+    return await _stored_id(client, part.id, part.url, outcome, pipeline_run_id)
+
+
+async def _stored_id(client: httpx.AsyncClient, law_id: str, source_url: str, read_page: ReadPage, pipeline_run_id: str) -> str:
+    stored = await _store(client, law_id, source_url, read_page, pipeline_run_id)
+    return stored["id"]
 
 
 async def _store(client: httpx.AsyncClient, law_id: str, source_url: str, read_page: ReadPage, pipeline_run_id: str) -> dict:

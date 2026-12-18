@@ -1,4 +1,4 @@
-"""Contract: a statute's text sent as a zip of its chapters' pages, with `manifest.json` at the top saying what each
+"""Contract: a law's text sent as a zip of its chapters' pages, with `manifest.json` at the top saying what each
 file is. cp.org refuses a zip that breaks these rules before it is stored; pipeline 1 reads the same manifest."""
 
 import io
@@ -16,6 +16,12 @@ LAW_FILE_SUFFIXES = (".html", ".htm", ".pdf")
 # Constraint: zipfile inflates bzip2 and LZMA whole, past any declared size; stored and deflate it reads in chunks.
 ZIP_COMPRESSIONS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
 PARENT_DIRECTORY = ".."
+ENTRIES_FIELD = "entries"
+UNQUOTED_MARK = (
+    "form_of_government is true without form_of_government_quote: quote, word for word, the sentence that sets an "
+    "office or how it is chosen"
+)
+QUOTE_ON_FALSE = "form_of_government_quote is set on a chapter marked false: mark it true or drop the quote"
 
 
 class ZipRefused(Exception):
@@ -35,7 +41,7 @@ def path_refusal(path: str) -> str | None:
 
 
 class LawZipEntry(BaseModel):
-    """Contract: one chapter, its files in order, joined into one part of the statute."""
+    """Contract: one chapter, its files in order, joined into one part of the law."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -45,6 +51,7 @@ class LawZipEntry(BaseModel):
     chapter: str = Field(min_length=1)
     heading: str = Field(min_length=1)
     form_of_government: bool
+    form_of_government_quote: str | None = Field(default=None, min_length=1)
 
     @field_validator("source_url")
     @classmethod
@@ -71,20 +78,38 @@ class LawZipManifest(BaseModel):
 
     @model_validator(mode="after")
     def _each_file_and_url_once_on_one_host(self) -> "LawZipManifest":
-        first_url = self.entries[0].source_url
-        seen_paths: list[str] = []
-        seen_urls: list[str] = []
-        for entry in self.entries:
-            if not same_domain(first_url, entry.source_url):
-                raise ValueError(f"{entry.source_url} is on another host than {first_url}: one source a zip")
-            if entry.source_url in seen_urls:
-                raise ValueError(f"{entry.source_url} is listed twice")
-            seen_urls.append(entry.source_url)
-            for path in entry.paths:
-                if path in seen_paths:
-                    raise ValueError(f"{path} is listed twice")
-                seen_paths.append(path)
+        problems = listing_problems(self.entries)
+        if problems:
+            raise ValueError("; ".join(problems))
         return self
+
+
+def listing_problems(entries: tuple[LawZipEntry, ...]) -> list[str]:
+    first_url = entries[0].source_url
+    problems: list[str] = []
+    seen_paths: set[str] = set()
+    seen_urls: set[str] = set()
+    for entry in entries:
+        if not same_domain(first_url, entry.source_url):
+            problems.append(f"{entry.source_url} is on another host than {first_url}: one source a zip")
+        if entry.source_url in seen_urls:
+            problems.append(f"{entry.source_url} is listed twice")
+        seen_urls.add(entry.source_url)
+        for path in entry.paths:
+            if path in seen_paths:
+                problems.append(f"{path} is listed twice")
+            seen_paths.add(path)
+    return problems
+
+
+def quote_problems(entries: tuple[LawZipEntry, ...]) -> list[str]:
+    problems: list[str] = []
+    for entry in entries:
+        if entry.form_of_government and entry.form_of_government_quote is None:
+            problems.append(f"{entry.title}, chapter {entry.chapter}: {UNQUOTED_MARK}")
+        if not entry.form_of_government and entry.form_of_government_quote is not None:
+            problems.append(f"{entry.title}, chapter {entry.chapter}: {QUOTE_ON_FALSE}")
+    return problems
 
 
 def manifest_paths(manifest: LawZipManifest) -> list[str]:

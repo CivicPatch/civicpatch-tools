@@ -24,6 +24,7 @@ from psycopg import AsyncCursor
 from pydantic import BaseModel, ConfigDict
 from schemas.documents import Document, DocumentDescription, DocumentToUpload, LoggedDocument
 from shared.schemas import DocumentFile
+from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineRunKind
 
 DOCUMENT_FIELD = "document"
@@ -127,8 +128,10 @@ def token_hash(token: str) -> str:
     return hash_utils.hash_string(token, cast(str, get_env_vars()["DATABASE_HASH_KEY"]))
 
 
-async def get_blocked_downloads(state: str, limit: int, offset: int) -> tuple[list[BlockedDownload], int]:
-    issues, total = await blocked_downloads_db.get_pending_blocked_issues(state, limit, offset)
+async def get_blocked_downloads(
+    state: str, listed: dict[PipelineRunKind, list[IssueType]], limit: int, offset: int
+) -> tuple[list[BlockedDownload], int]:
+    issues, total = await blocked_downloads_db.get_pending_blocked_issues(state, listed, limit, offset)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         laws = await laws_db.get_places_laws(cur, [issue.jurisdiction_ocdid for issue in issues])
@@ -188,13 +191,19 @@ async def _collect(document: Document, user_id: str, dispatch_mode: str) -> Adde
     laws = await laws_db.get_laws(document.jurisdiction_ocdid)
     if not starts_a_law_run(document, laws):
         return AddedDocument(document=document, pipeline_run_id=None)
+    pipeline_run_id = await start_law_run(document.jurisdiction_ocdid, user_id, dispatch_mode)
+    return AddedDocument(document=document, pipeline_run_id=pipeline_run_id)
+
+
+async def start_law_run(jurisdiction_ocdid: str, user_id: str, dispatch_mode: str) -> str | None:
+    """Contract: None when the place's pipeline 1 run is already in flight."""
     try:
         claimed = await collector_runs_service.start_collection(
-            PipelineRunKind.GOVERNING_LAW_COLLECTOR, document.jurisdiction_ocdid, user_id, dispatch_mode
+            PipelineRunKind.GOVERNING_LAW_COLLECTOR, jurisdiction_ocdid, user_id, dispatch_mode
         )
     except collector_runs_service.AlreadyCollecting:
-        return AddedDocument(document=document, pipeline_run_id=None)
-    return AddedDocument(document=document, pipeline_run_id=claimed.pipeline_run_id)
+        return None
+    return claimed.pipeline_run_id
 
 
 async def _jurisdiction_name(jurisdiction_ocdid: str) -> str:

@@ -6,13 +6,14 @@ import database.jurisdictions as jurisdictions_db
 import database.pipeline_runs as pipeline_runs_db
 import database.review_pool as review_pool_db
 from core.coverage import StateCoverage, summarize_state_coverage
+from shared.utils.statuses import PipelineRunKind
 
 
 async def get_state_coverage(state: str) -> StateCoverage:
     sets, to_review, scraping, blocked = await asyncio.gather(
         jurisdictions_db.get_state_jurisdiction_sets(state),
         review_pool_db.jurisdiction_ocdids_with_open_changesets(state),
-        pipeline_runs_db.jurisdiction_ocdids_with_unfinished_runs_in_state(state),
+        pipeline_runs_db.jurisdiction_ocdids_with_unfinished_runs_in_state(state, PipelineRunKind.PEOPLE_COLLECTOR),
         issues_db.jurisdiction_ocdids_with_pending_issues_in_state(state),
     )
     return summarize_state_coverage(

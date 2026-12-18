@@ -8,7 +8,8 @@ import pytest
 import yaml
 
 import services.open_router.governing_law_prompts as governing_law_prompts
-from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
+from eval_utils import record_history, record_run, write_pass_fail_report
+from utils.concurrency import gather_capped
 from runners.pipeline02_organizations_collector import find_rules as find_rules_loop
 from runners.pipeline02_organizations_collector.sections import GoverningLawPage
 from shared.schemas import JurisdictionLevel, LawKind

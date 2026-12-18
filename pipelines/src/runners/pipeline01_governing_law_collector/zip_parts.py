@@ -1,4 +1,4 @@
-"""Contract: a statute's zip (shared.utils.law_zip) as pipeline 1 reads it: one part per manifest entry, its files read
+"""Contract: a law's zip (shared.utils.law_zip) as pipeline 1 reads it: one part per manifest entry, its files read
 in memory by their manifest names, never written to disk."""
 
 import io
@@ -8,7 +8,7 @@ from typing import List
 from pydantic import BaseModel, ConfigDict
 from shared.schemas import LawPartLink
 from shared.utils.law_zip import LawZipEntry, LawZipManifest, ZipRefused, read_manifest
-from shared.utils.run_reports import TriedReason
+from shared.utils.run_reports import TriedReason, UnverifiedMark
 from utils.log_utils import PipelineRunLogger
 
 from converters.page import FetchedPage
@@ -59,8 +59,37 @@ def entry_file(files: EntryFiles) -> FetchedPage:
     return FetchedPage(url=files.entry.source_url, content_type=ZIP_TYPE, body=buffer.getvalue(), by_browser=False)
 
 
-def part_link(entry: LawZipEntry) -> LawPartLink:
-    return LawPartLink(url=entry.source_url, name=f"{entry.chapter}: {entry.heading}", form_of_government=entry.form_of_government)
+def part_link(part: ZippedPart) -> LawPartLink:
+    entry = part.entry
+    marked = entry.form_of_government and unverified_mark(part) is None
+    return LawPartLink(url=entry.source_url, name=f"{entry.chapter}: {entry.heading}", form_of_government=marked)
+
+
+def unverified_marks(parts: List[ZippedPart]) -> List[UnverifiedMark]:
+    found: List[UnverifiedMark] = []
+    for part in parts:
+        mark = unverified_mark(part)
+        if mark is not None:
+            found.append(mark)
+    return found
+
+
+def unverified_mark(part: ZippedPart) -> UnverifiedMark | None:
+    entry = part.entry
+    quote = entry.form_of_government_quote
+    if not entry.form_of_government or quote is None:
+        return None
+    if quote_found(quote, part.read.markdown):
+        return None
+    return UnverifiedMark(title=entry.title, chapter=entry.chapter, source_url=entry.source_url, quote=quote)
+
+
+def quote_found(quote: str, markdown: str) -> bool:
+    return _collapsed(quote) in _collapsed(markdown)
+
+
+def _collapsed(text: str) -> str:
+    return " ".join(text.split())
 
 
 def checked_part(parts: List[ZippedPart]) -> ZippedPart:

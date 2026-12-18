@@ -21,8 +21,11 @@ MISS_ISSUE_TYPES: dict[PipelineRunKind, list[IssueType]] = {
 }
 
 
-LISTED_ISSUE_TYPES: dict[PipelineRunKind, list[IssueType]] = {
+LAW_MISSES: dict[PipelineRunKind, list[IssueType]] = {
     PipelineRunKind.GOVERNING_LAW_COLLECTOR: [IssueType.GOVERNING_LAW_NOT_FOUND, IssueType.SOURCE_BLOCKED],
+}
+LISTED_ISSUE_TYPES: dict[PipelineRunKind, list[IssueType]] = {
+    **LAW_MISSES,
     PipelineRunKind.PEOPLE_COLLECTOR: [IssueType.SOURCE_BLOCKED],
 }
 
@@ -64,9 +67,11 @@ def failing_streak_sql(place: LiteralString, kind: LiteralString) -> LiteralStri
     )
 
 
-async def get_pending_blocked_issues(state: str, limit: int, offset: int) -> tuple[list[PendingBlockedIssue], int]:
+async def get_pending_blocked_issues(
+    state: str, listed: dict[PipelineRunKind, list[IssueType]], limit: int, offset: int
+) -> tuple[list[PendingBlockedIssue], int]:
     miss_kinds, miss_types = _pairs(MISS_ISSUE_TYPES)
-    listed_kinds, listed_types = _pairs(LISTED_ISSUE_TYPES)
+    listed_kinds, listed_types = _pairs(listed)
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(

@@ -1,5 +1,6 @@
 """The jurisdiction tools: a maintainer's edit reaches the route's own service, anyone else's is refused."""
 
+import json
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -13,8 +14,10 @@ from routers import mcp_jurisdictions
 from schemas.common import Identity, UserRole
 from schemas.documents import DocumentDescription, DocumentKind, DocumentToUpload, ObtainedHow
 from schemas.laws import LawSave, SavedLaws
+from services.law_tasks import SavedAndStarted
 from shared.schemas import GovernmentForm, JurisdictionExtras, LawKind, SavedLaw
 from shared.utils.law_zip import LawZipManifest
+from shared.utils.law_zip_check import NONE_MARKED
 
 _OCDID = "ocd-jurisdiction/country:us/state:ca/place:fresno/government"
 _EXTRAS = JurisdictionExtras(extras_government_form=GovernmentForm.MAYOR_COUNCIL)
@@ -85,14 +88,15 @@ async def test_reading_an_unknown_jurisdiction_is_an_error_not_empty_fields():
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_a_maintainers_saved_laws_are_theirs_and_answer_with_what_changed():
-    answer = SavedLaws(added=[_SAVED], changed=[], unchanged=[])
-    service = mcp_jurisdictions.laws_service
-    with patch.object(service, "save_laws", AsyncMock(return_value=answer)) as save:
+async def test_a_maintainers_saved_laws_are_theirs_and_answer_with_what_changed_and_the_runs_started():
+    saved = SavedLaws(added=[_SAVED], changed=[], unchanged=[])
+    answer = SavedAndStarted(saved=saved, pipeline_run_ids=["run-1"])
+    service = mcp_jurisdictions.law_tasks_service
+    with patch.object(service, "save_laws_and_collect", AsyncMock(return_value=answer)) as save:
         result = await mcp_jurisdictions.save_laws([_LAW], _ctx(UserRole.MAINTAINERS))
 
-    save.assert_awaited_once_with([_LAW], "u-1")
-    assert result == answer.model_dump(mode="json")
+    save.assert_awaited_once_with([_LAW], "u-1", mcp_jurisdictions.DISPATCH_MODE)
+    assert result == {**saved.model_dump(mode="json"), "pipeline_run_ids": ["run-1"]}
 
 
 @pytest.mark.asyncio
@@ -223,7 +227,7 @@ async def test_blocked_downloads_come_a_page_at_a_time_for_the_lowercased_state(
         result = await mcp_jurisdictions.list_blocked_downloads("ME", page=2)
 
     page_size = mcp_jurisdictions.BLOCKED_DOWNLOADS_PAGE_SIZE
-    get.assert_awaited_once_with("me", page_size, page_size)
+    get.assert_awaited_once_with("me", mcp_jurisdictions.LISTED_ISSUE_TYPES, page_size, page_size)
     assert result["data"] == [{"jurisdiction_ocdid": _OCDID}]
     assert (result["total_items"], result["page"]) == (11, 2)
 
@@ -269,3 +273,29 @@ async def test_a_batch_with_a_statute_answers_the_zips_manifest_schema_and_one_w
 
     assert with_statute["manifest_schema"] == LawZipManifest.model_json_schema()
     assert "manifest_schema" not in without
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_the_manifest_check_answers_the_shared_checks_result_as_json():
+    entry = {
+        "paths": ["III/41/41-mrg.htm"],
+        "source_url": "https://gc.nh.gov/rsa/html/III/41/41-mrg.htm",
+        "title": "Title III",
+        "chapter": "41",
+        "heading": "Selectmen in Towns",
+        "form_of_government": False,
+    }
+
+    quote = "Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years."
+    marked = {**entry, "form_of_government": True, "form_of_government_quote": quote}
+    good = await mcp_jurisdictions.check_law_manifest(json.dumps({"entries": [marked]}))
+    unmarked = await mcp_jurisdictions.check_law_manifest(json.dumps({"entries": [entry]}))
+
+    assert good == {
+        "chapters": 1,
+        "marked": 1,
+        "titles": [{"title": "Title III", "chapters": 1}],
+        "marked_chapters": [{"title": "Title III", "chapter": "41", "quote": quote}],
+    }
+    assert unmarked == {"problems": [NONE_MARKED]}

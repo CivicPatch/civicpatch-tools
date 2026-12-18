@@ -5,6 +5,7 @@ import pytest
 from core.coverage import Bucket
 from schemas.common import StateJurisdictionSets
 from services.coverage import get_municipality_list, get_state_coverage
+from shared.utils.statuses import PipelineRunKind
 
 STATE = "wa"
 
@@ -104,7 +105,7 @@ async def test_get_state_coverage_scopes_pipeline_and_issue_lookups_by_state():
     ):
         result = await get_state_coverage(STATE)
 
-    scraping_mock.assert_awaited_once_with(STATE)
+    scraping_mock.assert_awaited_once_with(STATE, PipelineRunKind.PEOPLE_COLLECTOR)
     blocked_mock.assert_awaited_once_with(STATE)
     to_review_mock.assert_awaited_once_with(STATE)
     assert result.covered_fresh == 1
