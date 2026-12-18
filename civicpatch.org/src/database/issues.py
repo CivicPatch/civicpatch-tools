@@ -25,6 +25,7 @@ from database.earlier_run_issues import supersede_earlier_run_issues
 from database.pipeline_outcome_refresh import refresh_pipeline_outcomes
 from psycopg import AsyncCursor, sql
 from shared.utils.issue_types import IssueType
+from shared.utils.run_reports import UnverifiedMarksDetail
 from shared.utils.statuses import PipelineIssueStatus
 from core.pipeline_run_issues.issue import Issue
 from schemas.issues import UserReportedDetail
@@ -60,6 +61,24 @@ async def jurisdiction_ocdids_with_pending_issues_in_state(state_code: str) -> s
         )
         rows = await cur.fetchall()
     return {row[0] for row in rows}
+
+
+async def get_pending_quote_miss(jurisdiction_ocdid: str) -> UnverifiedMarksDetail | None:
+    pool = await get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
+            SELECT issue.data FROM pipeline_run_issues issue
+            JOIN pipeline_runs run ON run.id = issue.pipeline_run_id
+            WHERE run.jurisdiction_ocdid = %s AND issue.issue_type = %s AND issue.status = %s
+            ORDER BY issue.created_at DESC LIMIT 1
+            """,
+            (jurisdiction_ocdid, IssueType.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND, PipelineIssueStatus.PENDING),
+        )
+        row = await cur.fetchone()
+    if row is None:
+        return None
+    return UnverifiedMarksDetail.model_validate(row[0])
 
 
 async def has_pending_issues(changeset_id: str) -> bool:

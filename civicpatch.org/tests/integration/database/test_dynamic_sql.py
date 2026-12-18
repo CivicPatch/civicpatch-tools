@@ -21,6 +21,7 @@ import database.issue_listings as db_issue_listings
 import database.issues as db_issues
 import database.summary as db_summary
 import database.users as db_users
+from shared.utils.statuses import PipelineRunKind
 from tests.integration import factories
 
 _FAKE_UUID = "00000000-0000-0000-0000-000000000000"
@@ -280,7 +281,7 @@ async def test_get_active_pipeline_run_jurisdiction_ocdids():
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_get_active_pipeline_run_jurisdiction_ocdids_by_state():
-    result = await db_jobs.jurisdiction_ocdids_with_unfinished_runs_in_state("zz")
+    result = await db_jobs.jurisdiction_ocdids_with_unfinished_runs_in_state("zz", PipelineRunKind.PEOPLE_COLLECTOR)
     assert isinstance(result, set)
 
 

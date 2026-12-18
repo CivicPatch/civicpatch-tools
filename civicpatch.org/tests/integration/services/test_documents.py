@@ -15,6 +15,7 @@ import pytest_asyncio
 import database.issues as issues_db
 import database.laws as laws_db
 from core.pipeline_run_issues.issue import LawMissIssue, SourceBlockedIssue
+from database.blocked_downloads import LISTED_ISSUE_TYPES
 from database.database import get_pool
 from database.users import SYSTEM_USER_ID
 from schemas.documents import DocumentDescription, DocumentKind, DocumentTag, DocumentToUpload, ObtainedHow
@@ -476,7 +477,7 @@ async def test_a_states_blocked_downloads_list_each_pipelines_urls_that_kept_it_
     roster_run = await factories.start_run(_OCDID, kind=PipelineRunKind.PEOPLE_COLLECTOR)
     await issues_db.upsert_issue(roster_run, SourceBlockedIssue(data=_ROSTER_BLOCKED))
 
-    downloads, total = await get_blocked_downloads("zz", limit=10, offset=0)
+    downloads, total = await get_blocked_downloads("zz", LISTED_ISSUE_TYPES, limit=10, offset=0)
 
     assert total == 2
     assert [(download.jurisdiction_ocdid, download.pipeline_kind) for download in downloads] == [
@@ -495,7 +496,7 @@ async def test_a_place_missing_a_kind_of_law_it_must_have_is_listed_with_nothing
     missing = MissDetail(missing=Missing.LAW, tried=[], skipped_urls=[], missing_kinds=[LawKind.CHARTER])
     await issues_db.upsert_issue(run, LawMissIssue(data=missing))
 
-    [download], total = await get_blocked_downloads("zz", limit=10, offset=0)
+    [download], total = await get_blocked_downloads("zz", LISTED_ISSUE_TYPES, limit=10, offset=0)
 
     assert total == 1
     assert (download.blocked, download.missing_kinds) == ([], [LawKind.CHARTER])
@@ -508,7 +509,7 @@ async def test_a_place_blocked_on_several_runs_is_listed_once_with_its_newest_is
         run = await factories.start_run(_OCDID, kind=PipelineRunKind.GOVERNING_LAW_COLLECTOR)
         await issues_db.upsert_issue(run, SourceBlockedIssue(data=detail))
 
-    downloads, total = await get_blocked_downloads("zz", limit=10, offset=0)
+    downloads, total = await get_blocked_downloads("zz", LISTED_ISSUE_TYPES, limit=10, offset=0)
 
     assert total == 1
     assert [download.missing for download in downloads] == [Missing.LAW]
@@ -532,7 +533,7 @@ async def test_a_blocked_download_says_since_when_and_for_how_many_runs_since_it
         row = await cur.fetchone()
     assert row is not None
 
-    [download], _ = await get_blocked_downloads("zz", limit=10, offset=0)
+    [download], _ = await get_blocked_downloads("zz", LISTED_ISSUE_TYPES, limit=10, offset=0)
 
     assert (download.failing.since, download.failing.runs) == (row[0], 2)
 
@@ -545,4 +546,4 @@ async def test_an_inactive_place_is_not_listed():
         await cur.execute("UPDATE jurisdictions SET status = 'inactive' WHERE jurisdiction_ocdid = %s", (_OCDID,))
         await conn.commit()
 
-    assert await get_blocked_downloads("zz", limit=10, offset=0) == ([], 0)
+    assert await get_blocked_downloads("zz", LISTED_ISSUE_TYPES, limit=10, offset=0) == ([], 0)

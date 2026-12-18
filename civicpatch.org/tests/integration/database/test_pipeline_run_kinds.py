@@ -113,7 +113,7 @@ async def test_a_collection_in_flight_does_not_block_a_scrape():
     await factories.start_run(_OCDID, kind=_COLLECTOR)
 
     assert _OCDID not in await jurisdiction_ocdids_with_unfinished_runs()
-    assert _OCDID not in await jurisdiction_ocdids_with_unfinished_runs_in_state("zz")
+    assert _OCDID not in await jurisdiction_ocdids_with_unfinished_runs_in_state("zz", PipelineRunKind.PEOPLE_COLLECTOR)
 
 
 @pytest.mark.integration
@@ -122,7 +122,7 @@ async def test_a_scrape_in_flight_still_does():
     await factories.start_run(_OCDID)
 
     assert _OCDID in await jurisdiction_ocdids_with_unfinished_runs()
-    assert _OCDID in await jurisdiction_ocdids_with_unfinished_runs_in_state("zz")
+    assert _OCDID in await jurisdiction_ocdids_with_unfinished_runs_in_state("zz", PipelineRunKind.PEOPLE_COLLECTOR)
     assert await _last_attempt_at() is not None
 
 

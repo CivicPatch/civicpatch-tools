@@ -9,7 +9,7 @@ from runners.pipeline01_governing_law_collector import zip_parts
 from runners.pipeline01_governing_law_collector.schemas import ReadPage, ZippedPart
 from shared.schemas import DocumentFile, LawPartLink
 from shared.utils.law_zip import MANIFEST_NAME, LawZipManifest
-from shared.utils.run_reports import TriedReason, TriedUrl
+from shared.utils.run_reports import TriedReason, TriedUrl, UnverifiedMark
 from shared.utils.statuses import PipelineRunStatus
 from tests.unit.runners.pipeline01_governing_law_collector.test_governing_law_collector_run import (
     _STATUTES,
@@ -28,8 +28,13 @@ _SECTION_41_1 = "III/41/41-1.htm"
 _SECTION_41_2 = "III/41/41-2.pdf"
 
 
+_QUOTE = "The selectmen shall be elected."
+
+
 def _entry(paths: list[str], chapter: str, mark: bool) -> dict:
+    quoted = {"form_of_government_quote": _QUOTE} if mark else {}
     return {
+        **quoted,
         "paths": paths,
         "source_url": f"{_HOST}/{paths[0]}",
         "title": "Title III",
@@ -87,10 +92,38 @@ def test_a_part_keeps_its_one_file_or_a_zip_of_its_several_in_order():
         assert archive.namelist() == [_SECTION_41_1, _SECTION_41_2]
 
 
-def test_a_part_is_named_for_its_chapter_and_carries_its_mark():
-    [entry] = _manifest([_ENTRIES[1]]).entries
+def _part(entry: dict, markdown: str) -> ZippedPart:
+    [parsed] = _manifest([entry]).entries
+    page = FetchedPage(url=_HOST, content_type="text/html", body=b"", by_browser=False)
+    return ZippedPart(entry=parsed, read=ReadPage(page=page, markdown=markdown))
 
-    assert zip_parts.part_link(entry) == LawPartLink(url=f"{_HOST}/{_CHAPTER_24}", name="24: Chapter 24", form_of_government=True)
+
+def test_a_part_is_named_for_its_chapter_and_carries_its_mark_when_its_text_holds_the_quote():
+    part = _part(_ENTRIES[1], f"24:1 {_QUOTE}")
+
+    assert zip_parts.part_link(part) == LawPartLink(url=f"{_HOST}/{_CHAPTER_24}", name="24: Chapter 24", form_of_government=True)
+
+
+def test_a_quote_is_found_across_line_breaks_and_spaces_and_not_when_absent():
+    assert zip_parts.quote_found("The selectmen  shall\nbe elected.", "24:1 The selectmen shall be\n\nelected. More.")
+    assert not zip_parts.quote_found("The mayor shall be elected.", "24:1 The selectmen shall be elected.")
+
+
+def test_a_true_mark_whose_quote_its_text_lacks_is_unverified_and_its_part_unmarked():
+    part = _part(_ENTRIES[1], "24:1 The county shall keep a jail.")
+
+    assert zip_parts.unverified_mark(part) == UnverifiedMark(
+        title="Title III", chapter="24", source_url=f"{_HOST}/{_CHAPTER_24}", quote=_QUOTE
+    )
+    assert zip_parts.part_link(part).form_of_government is False
+
+
+def test_a_true_mark_with_no_quote_stays_marked_unverified_and_a_false_one_is_never_checked():
+    unquoted = {key: value for key, value in _ENTRIES[1].items() if key != "form_of_government_quote"}
+
+    assert zip_parts.unverified_mark(_part(unquoted, "")) is None
+    assert zip_parts.part_link(_part(unquoted, "")).form_of_government is True
+    assert zip_parts.unverified_mark(_part(_ENTRIES[0], "")) is None
 
 
 def test_the_law_check_reads_the_first_marked_part_or_else_the_first():
@@ -123,6 +156,23 @@ async def test_a_statutes_zip_stores_a_part_per_entry_in_order_with_its_mark_and
     ]
     assert "RSA 24:1" in stored[1][2]
     assert context.data.law_version_ids == ["version-1", "version-2"]
+
+
+@pytest.mark.asyncio
+async def test_a_quote_not_in_its_chapter_stores_the_law_with_that_part_unmarked_and_reports_it():
+    wrong = {**_ENTRIES[1], "form_of_government_quote": "The mayor shall be elected by the council."}
+    body = _zip({_CHAPTER_31: _page("31:1"), _CHAPTER_24: _page("24:1")}, [_ENTRIES[0], wrong])
+
+    context, api = await _run(
+        [_uploaded(_STATUTES)], {}, choice="statute", uploaded={f"document:{_STATUTES.id}": DocumentFile(body=body, content_type="application/zip")}
+    )
+
+    assert context.current_state == PipelineRunStatus.SUCCESS
+    assert [link.form_of_government for link in _listed(api)[0]] == [False, False]
+    assert context.data.law_version_ids == ["version-1", "version-2"]
+    assert context.data.unverified_marks == [
+        UnverifiedMark(title="Title III", chapter="24", source_url=f"{_HOST}/{_CHAPTER_24}", quote=wrong["form_of_government_quote"])
+    ]
 
 
 @pytest.mark.asyncio

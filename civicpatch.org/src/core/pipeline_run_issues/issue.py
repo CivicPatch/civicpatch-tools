@@ -10,6 +10,7 @@ from shared.utils.run_reports import (
     NoDetail,
     Shortfall,
     TimeCapDetail,
+    UnverifiedMarksDetail,
 )
 from shared.utils.issue_types import IssueType
 
@@ -31,6 +32,11 @@ class SourceBlockedIssue(BaseModel):
 
     issue_type: Literal[IssueType.SOURCE_BLOCKED] = IssueType.SOURCE_BLOCKED
     data: MissDetail
+
+
+class QuoteMissIssue(BaseModel):
+    issue_type: Literal[IssueType.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND] = IssueType.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND
+    data: UnverifiedMarksDetail
 
 
 class NoDetailIssue(BaseModel):
@@ -69,6 +75,7 @@ Issue = Annotated[
         PipelineErrorIssue,
         LawMissIssue,
         SourceBlockedIssue,
+        QuoteMissIssue,
         NoDetailIssue,
         CostCapIssue,
         TimeCapIssue,

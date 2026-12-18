@@ -22,7 +22,8 @@ import yaml
 
 import services.open_router.llm as open_router_llm
 import services.open_router.governing_law_prompts as governing_law_prompts
-from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
+from eval_utils import record_history, record_run, write_pass_fail_report
+from utils.concurrency import gather_capped
 from runners.pipeline02_organizations_collector.role_asks import RoleAsk
 from runners.pipeline02_organizations_collector.schemas import FilledBy, PresidingAnswer, RoleAnswer
 from runners.pipeline02_organizations_collector.transitions.main import ASKS_PER_QUESTION, presiding_claims

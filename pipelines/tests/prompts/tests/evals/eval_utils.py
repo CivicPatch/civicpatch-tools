@@ -1,4 +1,3 @@
-import asyncio
 import hashlib
 import os
 import re
@@ -106,24 +105,6 @@ def _prune_provider_reports(evals_dir: str, providers) -> None:
 # every body of every case at once across four providers, which is ~40 full-page calls, and
 # OpenRouter returned 504s with `error_type: timeout` — the upstream host queueing, not
 # OpenRouter itself. A slower run that finishes beats a fast one that discards its work.
-PROVIDER_CONCURRENCY = 4
-
-
-async def gather_capped(tasks, limit: int = PROVIDER_CONCURRENCY):
-    """`asyncio.gather` with a ceiling on how many run at once, exceptions returned not raised.
-
-    Takes thunks rather than coroutines so nothing starts before its turn: coroutines passed to
-    `gather` are all scheduled immediately, which is the thing being capped.
-    """
-    semaphore = asyncio.Semaphore(limit)
-
-    async def run(thunk):
-        async with semaphore:
-            return await thunk()
-
-    return await asyncio.gather(*(run(t) for t in tasks), return_exceptions=True)
-
-
 REPORT_SUFFIX = "-eval-report.yml"
 
 

@@ -5,8 +5,8 @@ from typing import Any, Optional
 from core import required_laws
 from pydantic import BaseModel, ConfigDict
 from shared.schemas import LawKind
-from shared.utils.run_reports import GoverningLawReport, MissDetail, Missing
-from .issue import Issue, LawMissIssue, SourceBlockedIssue
+from shared.utils.run_reports import GoverningLawReport, MissDetail, Missing, UnverifiedMarksDetail
+from .issue import Issue, LawMissIssue, QuoteMissIssue, SourceBlockedIssue
 
 
 class LawNeeds(BaseModel):
@@ -33,6 +33,12 @@ def governing_law_issue(report: GoverningLawReport, needs: LawNeeds) -> Optional
     if report.blocked:
         return SourceBlockedIssue(data=detail)
     return LawMissIssue(data=detail)
+
+
+def quote_issue(report: GoverningLawReport) -> Optional[QuoteMissIssue]:
+    if not report.unverified_marks:
+        return None
+    return QuoteMissIssue(data=UnverifiedMarksDetail(unverified_marks=report.unverified_marks))
 
 
 def read(data: dict[str, Any], needs: LawNeeds) -> Optional[Issue]:

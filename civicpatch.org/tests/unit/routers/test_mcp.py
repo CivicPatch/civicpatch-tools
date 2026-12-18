@@ -20,6 +20,7 @@ from shared.utils.file_limits import MAX_FILE_BYTES, MAX_PARTS
 from shared.utils.law_zip import LawZipEntry
 from routers import mcp as mcp_router
 from routers import mcp_caller
+from routers.mcp_jurisdictions import BYTES_PER_MB
 from routers import mcp_roster_comparisons as roster_tools
 from schemas.common import ApiKeyScope, Identity, UserRole
 from schemas.jurisdictions import JurisdictionSearchResult
@@ -46,6 +47,8 @@ from shared.schemas import Person
 _INSTANCE = "https://civicpatch.test"
 _RUN_ID = "11111111-1111-1111-1111-111111111111"
 _OCDID = "ocd-jurisdiction/country:us/state:vt/place:barre/government"
+
+_CLIENT_CUT_CHARS = 4000
 
 
 def _run() -> RosterComparisonRun:
@@ -84,6 +87,8 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
         "remove_law",
         "list_blocked_downloads",
         "start_uploads",
+        "check_law_manifest",
+        "get_next_law_task",
         "list_documents",
         "remove_document",
     }
@@ -97,17 +102,32 @@ async def test_the_server_lists_its_tools_and_names_itself_in_the_instructions()
 
 @pytest.mark.asyncio
 @pytest.mark.unit
-async def test_the_instructions_give_a_states_statute_zip_its_manifest_fields_and_limits():
+async def test_the_instructions_send_law_collection_to_the_next_task_before_the_clients_cut():
     async with mcp.Client(mcp_router.build_server(_INSTANCE)) as client:
         instructions = client.instructions or ""
 
-    assert "{" + "max_" not in instructions
-    assert f"at most\n   {MAX_PARTS}: paths" in instructions
-    assert f"at most {MAX_FILE_BYTES // mcp_router.BYTES_PER_MB} MB unpacked" in instructions
+    assert "call get_next_law_task, do its task, call it again" in instructions
+    assert len(instructions) < _CLIENT_CUT_CHARS
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+async def test_the_manifest_checks_description_carries_the_steps_fields_and_limits():
+    async with mcp.Client(mcp_router.build_server(_INSTANCE)) as client:
+        tools = {tool.name: tool.description or "" for tool in (await client.list_tools()).tools}
+    steps = tools["check_law_manifest"]
+
+    assert "{" + "max_" not in steps
+    assert f"at most {MAX_PARTS}: paths" in steps
+    assert f"at most {MAX_FILE_BYTES // BYTES_PER_MB} MB unpacked" in steps
     for field in LawZipEntry.model_fields:
-        assert field in instructions
-    assert "never work around it, and name it to the\n   user" in instructions
-    assert "Leave out a chapter repealed whole" in instructions
+        assert field in steps
+    assert "never only its title or heading" in steps
+    assert "copied word for word" in steps
+    assert "never work around it, and name it to the user" in steps
+    assert "Leave out a chapter repealed whole" in steps
+    assert steps.index("with its quote, and wait for a yes") < steps.index("Zip the files") < steps.index("start_uploads")
+    assert steps.index("run its script at once") < steps.index("list_blocked_downloads")
 
 
 @pytest.mark.asyncio

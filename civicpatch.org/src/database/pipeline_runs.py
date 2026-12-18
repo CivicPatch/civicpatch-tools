@@ -177,18 +177,16 @@ async def jurisdiction_ocdids_with_unfinished_runs() -> set[str]:
         return {row[0] for row in await cur.fetchall()}
 
 
-async def jurisdiction_ocdids_with_unfinished_runs_in_state(
-    state_code: str,
-) -> set[str]:
+async def jurisdiction_ocdids_with_unfinished_runs_in_state(state_code: str, kind: PipelineRunKind) -> set[str]:
     pool = await get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            f"""
+            """
             SELECT DISTINCT jurisdiction_ocdid
             FROM pipeline_runs
-            WHERE finished_at IS NULL AND jurisdiction_ocdid LIKE %s AND kind = '{PipelineRunKind.PEOPLE_COLLECTOR.value}'
+            WHERE finished_at IS NULL AND jurisdiction_ocdid LIKE %s AND kind = %s
             """,
-            (f"%state:{state_code}%",),
+            (f"%state:{state_code}%", kind),
         )
         return {row[0] for row in await cur.fetchall()}
 

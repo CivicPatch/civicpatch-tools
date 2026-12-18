@@ -52,7 +52,10 @@ def check_body(kind: DocumentKind, body: bytes) -> None:
     if not law_zip.is_law_zip(body):
         return
     if kind == DocumentKind.STATUTE:
-        law_zip.read_manifest(body)
+        manifest = law_zip.read_manifest(body)
+        problems = law_zip.quote_problems(manifest.entries)
+        if problems:
+            raise law_zip.ZipRefused("; ".join(problems))
         return
     if not is_law_kind(kind):
         return

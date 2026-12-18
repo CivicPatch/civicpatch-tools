@@ -18,7 +18,8 @@ import yaml
 
 import services.open_router.llm as open_router_llm
 import services.open_router.governing_law_prompts as governing_law_prompts
-from eval_utils import gather_capped, record_history, record_run, write_pass_fail_report
+from eval_utils import record_history, record_run, write_pass_fail_report
+from utils.concurrency import gather_capped
 from runners.pipeline02_organizations_collector.government_form import answered_government_form, form_source
 from runners.pipeline02_organizations_collector.schemas import GovernmentFormAnswer
 from runners.pipeline02_organizations_collector.sections import LAW_KIND_TITLES, GoverningLawPage

@@ -5,7 +5,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import List, Optional, Union
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 from shared.schemas import Law, LawKind
 
 
@@ -94,6 +94,19 @@ class NavigationFailureDetail(IssueDetail):
     failure_source: Optional[str] = None
 
 
+class UnverifiedMark(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    title: str
+    chapter: str
+    source_url: str
+    quote: str
+
+
+class UnverifiedMarksDetail(IssueDetail):
+    unverified_marks: List[UnverifiedMark]
+
+
 class GoverningLawReport(BaseModel):
     law_version_ids: List[str] = []
     # Each law whose table of contents could not be read, was not that law, or whose parts couldn't be picked,
@@ -103,6 +116,7 @@ class GoverningLawReport(BaseModel):
     uncollected: List[TriedUrl] = []
     laws: List[Law] = []
     found_laws: List[Law] = []
+    unverified_marks: List[UnverifiedMark] = []
 
     @property
     def stored_anything(self) -> bool:

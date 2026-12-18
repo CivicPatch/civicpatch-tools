@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from core.pipeline_run_issues import NO_LAW_NEEDS
-from core.pipeline_run_issues.issue import NoDetailIssue
+from core.pipeline_run_issues.issue import NoDetailIssue, QuoteMissIssue
 from shared.schemas import LawKind
 from shared.utils.issue_types import IssueType
 from shared.utils.statuses import PipelineRunKind
@@ -166,3 +166,21 @@ async def test_a_pipeline_1_run_whose_issue_could_not_be_filed_still_records_its
         await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
 
     record_versions.assert_awaited_once_with(_RUN_ID, ["v1"])
+
+
+@pytest.mark.asyncio
+async def test_a_pipeline_1_run_with_a_quote_not_found_files_it():
+    mark = {"title": "Title III", "chapter": "41", "source_url": "https://x.gov/41", "quote": "The mayor"}
+    zip_path, temp_dir = _upload({"law_version_ids": ["v1"], "unverified_marks": [mark]})
+
+    with (
+        patch(f"{MODULE}.record_calls", new=AsyncMock(return_value=0)),
+        patch(f"{MODULE}._law_needs", new=AsyncMock(return_value=NO_LAW_NEEDS)),
+        patch(f"{MODULE}.upsert_issue", new=AsyncMock()) as upsert,
+        patch(f"{MODULE}._versions_to_record", new=AsyncMock(return_value=[])),
+    ):
+        await handle_pipeline_run_submission(PipelineRunKind.GOVERNING_LAW_COLLECTOR, _RUN_ID, zip_path, temp_dir)
+
+    [_, issue] = upsert.await_args.args
+    assert isinstance(issue, QuoteMissIssue)
+    assert issue.data.unverified_marks[0].chapter == "41"

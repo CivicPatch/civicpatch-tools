@@ -26,6 +26,17 @@ export interface MissDetail extends IssueDetail {
   laws?: Law[];
 }
 
+export interface UnverifiedMark {
+  title: string;
+  chapter: string;
+  source_url: string;
+  quote: string;
+}
+
+export interface UnverifiedMarksDetail extends IssueDetail {
+  unverified_marks: UnverifiedMark[];
+}
+
 export interface NavigationFailureDetail extends IssueDetail {
   failure_reason: string;
   failure_source?: string | null;
@@ -60,6 +71,11 @@ export interface LawMissIssue {
 export interface SourceBlockedIssue {
   issue_type: typeof ISSUE_TYPE.SOURCE_BLOCKED;
   data: MissDetail;
+}
+
+export interface QuoteMissIssue {
+  issue_type: typeof ISSUE_TYPE.FORM_OF_GOVERNMENT_QUOTE_NOT_FOUND;
+  data: UnverifiedMarksDetail;
 }
 
 export interface NoDetailIssue {
@@ -97,6 +113,7 @@ export type RunIssue =
   | PipelineErrorIssue
   | LawMissIssue
   | SourceBlockedIssue
+  | QuoteMissIssue
   | NoDetailIssue
   | CostCapIssue
   | TimeCapIssue

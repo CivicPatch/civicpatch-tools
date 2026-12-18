@@ -22,7 +22,8 @@ _PART = SavedLaw(
 _NO_FACTS = UploadFacts(law=None, part_at_copy_url=None)
 _MANIFEST = (
     b'{"entries": [{"paths": ["30-A/1.htm"], "source_url": "https://legislature.maine.gov/statutes/30-A/1.htm",'
-    b' "title": "Title 30-A", "chapter": "1", "heading": "Counties", "form_of_government": true}]}'
+    b' "title": "Title 30-A", "chapter": "1", "heading": "Counties", "form_of_government": true,'
+    b' "form_of_government_quote": "The county commissioners shall be elected."}]}'
 )
 
 
@@ -67,6 +68,13 @@ def test_a_statutes_zip_with_a_good_manifest_passes_and_a_bad_one_is_refused():
 
     with pytest.raises(ZipRefused, match="lacks: 30-A/1.htm"):
         check_body(DocumentKind.STATUTE, _zip({MANIFEST_NAME: _MANIFEST}))
+
+
+def test_a_statutes_true_mark_without_its_quote_is_refused_naming_the_chapter():
+    unquoted = _MANIFEST.replace(b', "form_of_government_quote": "The county commissioners shall be elected."', b"")
+
+    with pytest.raises(ZipRefused, match="Title 30-A, chapter 1: form_of_government is true without"):
+        check_body(DocumentKind.STATUTE, _zip({MANIFEST_NAME: unquoted, "30-A/1.htm": b"<html></html>"}))
 
 
 def test_a_zip_of_pages_on_any_other_law_kind_is_refused():
